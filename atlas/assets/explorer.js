@@ -145,6 +145,11 @@
       el("h2", fn.name, "fn-title mono"),
       a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
     );
+    if (Number.isInteger(fn.review_change)) {
+      const review = el("a", "Investigate this change", "action");
+      review.href = "review.html#investigate-" + fn.review_change;
+      card.append(review);
+    }
     if (fn.projection) {
       card.append(el("p", "Projected function · remaining arguments: " + fn.projection.remaining.join(", "), "hint"));
       if (fn.projection.target) {
@@ -410,6 +415,14 @@
     const table = db.tables[index],
       panel = el("article", undefined, "panel");
     panel.append(el("h2", table.name, "mono"));
+    if (table.review_changes?.length) {
+      panel.append(el("h3", "Changed writers"));
+      list(panel, table.review_changes.map(change => {
+        const target = el("a", change.name + " · " + change.path);
+        target.href = "review.html#investigate-" + change.change;
+        return target;
+      }));
+    }
     for (const [heading, sites] of [
       ["Possible writes", table.sites.filter((s) => s.kind.startsWith("write-"))],
       ["Inputs and reads", table.sites.filter((s) => !s.kind.startsWith("write-"))],

@@ -309,7 +309,7 @@ def _construction_lines(definition):
             yield f'{site_label(fact)} {fact["target"]}' + (f' · candidate source {matches}' if matches else "")
 
 
-def _change_html(change, i, index):
+def _change_html(change, i, index, investigation=None):
     details = [f'<article class="change" id="change-{i}"><header class="change-head">'
                f'<span class="status">{_h(change["status"])}</span><h3>{_dec(change["name"])}</h3></header>']
     locations = []
@@ -357,6 +357,9 @@ def _change_html(change, i, index):
         details.append('<p class="hint">The same file also assigns another value to this name. Path-level test hits cannot select this body.</p>')
     elif any(change.get(s) and change[s].get("ambiguous") for s in SIDES):
         details.append('<p class="hint">Multiple definitions share this name. Only file-specific hits can be attributed here.</p>')
+    if investigation is not None:
+        from .investigation import render_investigation
+        details.append(render_investigation(investigation))
     details.extend([_source_panels(change, i), '</article>'])
     return "".join(details)
 
@@ -491,7 +494,7 @@ main{padding-bottom:55px}.intro{padding:32px 0 22px;border-bottom:2px solid var(
 """
 
 
-def render_html(review: dict) -> str:
+def render_html(review: dict, investigations=None) -> str:
     from .test_plan_view import test_plan_html
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
@@ -526,7 +529,8 @@ def render_html(review: dict) -> str:
               ('<section><h2>Process startup changes</h2>' + _list(_h(item) for item in launch) + '</section>') if launch else "",
               _section_title("Function changes", "changes")]
     if changes:
-        pieces.extend(_change_html(c, i, index) for i, c in enumerate(changes))
+        pieces.extend(_change_html(c, i, index, investigations[i] if investigations is not None else None)
+                      for i, c in enumerate(changes))
     else:
         pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
     if review.get("deployment_changes"):

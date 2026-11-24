@@ -51,12 +51,15 @@ def build_bundle(args):
             docs[stem + ".html"] = linked_page(render(data))
         docs["data/" + stem + ".json"] = canonical(data)
 
-    report("Change review", "review", review, render_html)
+    links.append(dict(title="Change review", href="review.html"))
+    docs["data/review.json"] = canonical(review)
+    capture_pages = []
     links.append(dict(title="Source browser", href="source.html"))
     docs["source.html"] = render_source(sources)
     report("Data lineage", "lineage", lineage, render_lineage_document)
     if trace:
         report("Runtime replay", "trace", trace, render_runtime_document)
+        capture_pages.append(("trace.html", trace))
     if captures:
         from .runtime import load_trace
         extra = [load_trace(path, head.revision, repo=args.repo) for path in captures]
@@ -67,6 +70,7 @@ def build_bundle(args):
             seen.add(capture["run_id"])
             capture["write_comparison"] = compare_writes(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
+            capture_pages.append((f"replay-{i}.html", capture))
     if all(profile_inputs):
         from .profile_runs import build_profile_report
         from .profile_runs_view import render_html as render_profiles
@@ -88,8 +92,17 @@ def build_bundle(args):
             links.append(dict(title="Download CodeTour", href="walkthrough.tour"))
             break
     project["related"] = links
+    from .investigation import build_investigations
+    investigations = build_investigations(review, project, capture_pages)
+    for row in investigations:
+        location = dict(change=row["change"], name=row["name"], path=row["path"])
+        if row["head_function"] is not None:
+            project["functions"][row["head_function"]]["review_change"] = row["change"]
+        for table in row["head_tables"]:
+            project["tables"][table].setdefault("review_changes", []).append(location)
     docs["data/system.json"] = canonical(project)
     with bundle_citations(sources):
+        docs["review.html"] = linked_page(render_html(review, investigations))
         docs["index.html"] = render_explorer(project)
     return docs
 
