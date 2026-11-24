@@ -144,17 +144,41 @@ def verify_rollout(previous, first, rebuilt, repo):
             if (source/"atlas/store_observed.py").exists():
                 fixed = ["--project","desk","--store",store]
                 invoke(install,local,"index",*fixed,"--repo",app,"--ref",head)
-                cmd = ["attach",*fixed,"--repo",app,"--ref",head,"--report",raw/"head/test-results.json","--coverage",raw/"head/coverage.json"]
+                rules = entry["analyzer"]["rules_sha256"]
+                cmd = ["attach",*fixed,"--rules",rules,"--repo",app,"--ref",head,"--report",raw/"head/test-results.json","--coverage",raw/"head/coverage.json"]
                 first_attach = json.loads(invoke(install,local,*cmd).stdout)
                 require(first_attach["created"], "Missing new per-rules attachment")
                 second = json.loads(invoke(install,local,*cmd).stdout)
                 require(not second["created"] and second["attachment_id"] == first_attach["attachment_id"], "Re-attaching changed evidence identity")
                 query = ["evidence",".desk.reprice",*fixed,"--revision",head,"--format","json"]
                 document = json.loads(invoke(install,local,*query,"--rules",entry["analyzer"]["rules_sha256"]).stdout)
-                entry.update(attachment_id=first_attach["attachment_id"], observations=document["observations"]["total"])
+                entry.update(attachment_id=first_attach["attachment_id"], receipts=first_attach["receipts"],
+                             observations=document["observations"]["total"])
+                require(document["rules"]==rules and document["revision"]==head, "Evidence query returned the wrong snapshot")
                 require(entry["observations"]>0, "Attached hits absent from offline lookup")
                 if prior_observations is not None:
-                    older = json.loads(invoke(install,local,*query,"--rules",old["analyzer"]["rules_sha256"]).stdout)
+                    prior_rules=old["analyzer"]["rules_sha256"]
+                    error=invoke(install,local,*query,check=False)
+                    require(error.returncode and all(r.encode() in error.stderr for r in (rules,prior_rules)),
+                            "Ambiguous evidence lookup did not name both rule keys")
+                    wrong=invoke(install,local,*query,"--rules","0"*64,check=False)
+                    require(wrong.returncode and b"No indexed snapshot" in wrong.stderr, "Unknown rules were accepted")
+                    wrong=invoke(install,local,*cmd[:cmd.index("--rules")],"--rules",prior_rules,*cmd[cmd.index("--rules")+2:],check=False)
+                    require(wrong.returncode and b"installed analysis rules differ" in wrong.stderr,
+                            "A new analyzer was allowed to attach to the old rules")
+                    # Keep a byte-distinct new observation exclusively under the new rules.
+                    state=raw/"head/state.json"
+                    newer_attach=json.loads(invoke(install,local,"attach",*fixed,"--rules",rules,"--repo",app,
+                                                   "--ref",head,"--state",state).stdout)
+                    after=json.loads(invoke(install,local,*query,"--rules",rules).stdout)
+                    expected={first_attach["attachment_id"],newer_attach["attachment_id"]}
+                    got={a["attachment_id"] for a in after["observations"]["attachments"]}
+                    require(got==expected and newer_attach["receipts"]["state"]["sha256"]==file_hash(state),
+                            "The new rules snapshot did not preserve independent raw receipts")
+                    entry.update(new_only_state_attachment=newer_attach["attachment_id"],new_only_state_receipts=newer_attach["receipts"],
+                                 ambiguous_rules_rejected=True, unknown_rules_rejected=True, wrong_writer_rules_rejected=True,
+                                 observations_after_state=after["observations"]["total"])
+                    older = json.loads(invoke(install,local,*query,"--rules",prior_rules).stdout)
                     require(older["observations"] == prior_observations, "New release changed previously attached evidence")
                     entry["prior_observations_preserved"] = True
                 prior_observations = document["observations"]
