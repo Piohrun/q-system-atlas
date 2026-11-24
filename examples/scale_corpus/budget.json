@@ -1,0 +1,17 @@
+{
+  "description": "Synthetic q service tree, 1,024 q files, 4,096 functions, 8 changes, serial Linux measurements with a prepared parser and network namespace",
+  "base": "05403518a72fa51e58e9b9e8e50866f25926f422",
+  "head": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+  "minimum_pairs": 3,
+  "peak_rss_kib": 524288,
+  "median_seconds": {
+    "index": {"cold": 30, "warm": 8},
+    "review": {"cold": 60, "warm": 15},
+    "bundle": {"cold": 75, "warm": 25}
+  },
+  "search_median_seconds": 2,
+  "q_files": 1024,
+  "definitions": 4096,
+  "function_changes": 8,
+  "changed_q_files": 8
+}
