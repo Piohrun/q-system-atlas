@@ -23,7 +23,7 @@ Use `--cache FILE` on `index` to reuse the usual parse cache. The cache and stor
 
 | Result section | What it contains |
 | --- | --- |
-| Entities | Stable, project-scoped IDs for files, functions, table bindings/fields, guarded bindings, processes, capabilities, tests, services, storage and IPC aliases. Separate definitions with the same q name retain their file and process identity. |
+| Entities | Stable, project-scoped IDs for files, functions, table bindings/fields, guarded bindings, processes, capabilities, walkthroughs, tests, services, storage and IPC aliases. Separate definitions with the same q name retain their file and process identity. |
 | Files | Repository path, Git blob ID, available source SHA-256 and parsing status. The manifest's blob ID identifies its committed contents. |
 | Sites | A source-derived fact or authored declaration, its owning entity, rule, target, scope, blob and location. Source extracts use one-based UTF-8 byte columns. Absolute byte offsets use a zero-based half-open interval when both endpoints are available. A point-only fact keeps an absent endpoint. A manifest declaration uses a JSON Pointer. |
 | Relationships | Directed source/target IDs and names, the role, evidence class and the supporting site ID. Candidate call targets, possible loads and query input/destination bindings remain individually inspectable. |
@@ -44,3 +44,5 @@ python examples/evidence_store/portable.py --out /tmp/atlas-portable
 The automated synthetic fixture gives an RDB caller two compatible definitions and an HDB a third definition of the same name. A process-scoped lookup returns the two RDB candidate edges and the exact UTF-8 byte span of the caller expression. Querying an authored capability alias links both its function and intended test. Additional checks cover a failing multi-revision update, conflicting analyzer versions and concurrent writers creating a store at the same path. The read-only test moves a copy into a separate directory, empties PATH and confirms two lookups produce identical JSON without changing the database bytes.
 
 On the public TorQ revision below, a lookup for `.clients.hit` returned the definition and ten further sites in `code/handlers/trackclients.q`, including its qSQL update. The result included three relationships and no observations. This source-only lookup succeeded with networking disabled and no Git, compiler, q or parser on PATH. [TorQ handler at the indexed revision](https://github.com/AquaQAnalytics/TorQ/blob/e901a32e044f14b7d3b3a6a117119ed8c6b36f99/code/handlers/trackclients.q#L26)
+
+The 1,024-file qualification built a two-revision portable store, removed a disposable source checkout, and verified a changed predicate on each side, a paginated capability, a walkthrough and two absent results. [Portable lookup timings and hashes](../examples/store_scale/README.md)

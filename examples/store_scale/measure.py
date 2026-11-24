@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import platform
 import shutil
+import socket
 from statistics import median
 import subprocess
 import sys
@@ -86,7 +87,7 @@ def run(atlas, repo):
     plan = json.loads(PROTOCOL.read_bytes())
     checked(platform.system() == "Linux" and Path(os.environ["QATLAS_PARSER_DIR"]).is_absolute(),
             "Use Linux and set an absolute prepared parser path")
-    devices = sorted(p.name for p in Path("/sys/class/net").iterdir())
+    devices = sorted(name for _, name in socket.if_nameindex())
     checked(devices == ["lo"], "Run in a fresh network namespace (loopback only)")
     commit = resolve(atlas, "HEAD")
     checked(not git(atlas, "status", "--porcelain").strip(), "Measure a clean Atlas checkout")

@@ -1,0 +1,261 @@
+{
+  "atlas": "1018f87aac20db6918a9f680f6718436659af175",
+  "corpus": {
+    "base": "05403518a72fa51e58e9b9e8e50866f25926f422",
+    "head": "a97f5628d2c34d3ed1628d793ef6aff2e290d643"
+  },
+  "failures": [],
+  "machine": "x86_64",
+  "median_seconds": {
+    "absent-symbol": 0.1938,
+    "base-function": 0.2013,
+    "build": 5.6586,
+    "capability-page": 0.2671,
+    "head-function": 0.1959,
+    "other-process": 0.1945,
+    "walkthrough": 0.1959
+  },
+  "network_devices": [
+    "lo"
+  ],
+  "protocol": {
+    "bytes": 1148,
+    "sha256": "4c32ab6f406b2ef7028889bccba2c0ffb9249e01f667858bc553d5e7772978fe"
+  },
+  "python": "3.15.2",
+  "samples": [
+    {
+      "output": {
+        "bytes": 582,
+        "sha256": "3e91110062d63bae82da7be10419f392ce4bcb218f0aa8c66f32fafe16cc6387"
+      },
+      "peak_rss_kib": 56812,
+      "repetition": 1,
+      "seconds": 5.7049,
+      "task": "build"
+    },
+    {
+      "output": {
+        "bytes": 7595,
+        "sha256": "105ff8f8d249db63bc8ac0af5cddb849016e614b4be447e8ba065694034cfba9"
+      },
+      "peak_rss_kib": 31640,
+      "repetition": 1,
+      "seconds": 0.1959,
+      "task": "head-function"
+    },
+    {
+      "output": {
+        "bytes": 7593,
+        "sha256": "987998783cdfde5ae3a52e5748082c016e6ebaaf10613d94d3f7b9d425b0b93a"
+      },
+      "peak_rss_kib": 31296,
+      "repetition": 1,
+      "seconds": 0.1978,
+      "task": "base-function"
+    },
+    {
+      "output": {
+        "bytes": 849,
+        "sha256": "eb12facd78d42143414a0af7e5d012c0ad82392d965b35e1c3b3cb895be8d597"
+      },
+      "peak_rss_kib": 32092,
+      "repetition": 1,
+      "seconds": 0.1945,
+      "task": "other-process"
+    },
+    {
+      "output": {
+        "bytes": 4206,
+        "sha256": "6ceaa57e9694a1d00a2223e065618590775a043377dc9717e4626a1064352d5b"
+      },
+      "peak_rss_kib": 30680,
+      "repetition": 1,
+      "seconds": 0.2614,
+      "task": "capability-page"
+    },
+    {
+      "output": {
+        "bytes": 6949,
+        "sha256": "4cc659f6bc396016bf3a0d9be08d7a8740e7fb39df9ced0a5e53e223d0edccf9"
+      },
+      "peak_rss_kib": 31380,
+      "repetition": 1,
+      "seconds": 0.1959,
+      "task": "walkthrough"
+    },
+    {
+      "output": {
+        "bytes": 844,
+        "sha256": "5c54327911cbffddf31556982d0005952a49ff962382242fe10d1c46fcec3a46"
+      },
+      "peak_rss_kib": 31264,
+      "repetition": 1,
+      "seconds": 0.1962,
+      "task": "absent-symbol"
+    },
+    {
+      "output": {
+        "bytes": 582,
+        "sha256": "3e91110062d63bae82da7be10419f392ce4bcb218f0aa8c66f32fafe16cc6387"
+      },
+      "peak_rss_kib": 55208,
+      "repetition": 2,
+      "seconds": 5.6586,
+      "task": "build"
+    },
+    {
+      "output": {
+        "bytes": 7595,
+        "sha256": "105ff8f8d249db63bc8ac0af5cddb849016e614b4be447e8ba065694034cfba9"
+      },
+      "peak_rss_kib": 31216,
+      "repetition": 2,
+      "seconds": 0.1983,
+      "task": "head-function"
+    },
+    {
+      "output": {
+        "bytes": 7593,
+        "sha256": "987998783cdfde5ae3a52e5748082c016e6ebaaf10613d94d3f7b9d425b0b93a"
+      },
+      "peak_rss_kib": 31312,
+      "repetition": 2,
+      "seconds": 0.2013,
+      "task": "base-function"
+    },
+    {
+      "output": {
+        "bytes": 849,
+        "sha256": "eb12facd78d42143414a0af7e5d012c0ad82392d965b35e1c3b3cb895be8d597"
+      },
+      "peak_rss_kib": 32300,
+      "repetition": 2,
+      "seconds": 0.1937,
+      "task": "other-process"
+    },
+    {
+      "output": {
+        "bytes": 4206,
+        "sha256": "6ceaa57e9694a1d00a2223e065618590775a043377dc9717e4626a1064352d5b"
+      },
+      "peak_rss_kib": 31332,
+      "repetition": 2,
+      "seconds": 0.2671,
+      "task": "capability-page"
+    },
+    {
+      "output": {
+        "bytes": 6949,
+        "sha256": "4cc659f6bc396016bf3a0d9be08d7a8740e7fb39df9ced0a5e53e223d0edccf9"
+      },
+      "peak_rss_kib": 31504,
+      "repetition": 2,
+      "seconds": 0.1965,
+      "task": "walkthrough"
+    },
+    {
+      "output": {
+        "bytes": 844,
+        "sha256": "5c54327911cbffddf31556982d0005952a49ff962382242fe10d1c46fcec3a46"
+      },
+      "peak_rss_kib": 31156,
+      "repetition": 2,
+      "seconds": 0.1938,
+      "task": "absent-symbol"
+    },
+    {
+      "output": {
+        "bytes": 582,
+        "sha256": "3e91110062d63bae82da7be10419f392ce4bcb218f0aa8c66f32fafe16cc6387"
+      },
+      "peak_rss_kib": 55456,
+      "repetition": 3,
+      "seconds": 5.5752,
+      "task": "build"
+    },
+    {
+      "output": {
+        "bytes": 7595,
+        "sha256": "105ff8f8d249db63bc8ac0af5cddb849016e614b4be447e8ba065694034cfba9"
+      },
+      "peak_rss_kib": 31804,
+      "repetition": 3,
+      "seconds": 0.195,
+      "task": "head-function"
+    },
+    {
+      "output": {
+        "bytes": 7593,
+        "sha256": "987998783cdfde5ae3a52e5748082c016e6ebaaf10613d94d3f7b9d425b0b93a"
+      },
+      "peak_rss_kib": 31140,
+      "repetition": 3,
+      "seconds": 0.2083,
+      "task": "base-function"
+    },
+    {
+      "output": {
+        "bytes": 849,
+        "sha256": "eb12facd78d42143414a0af7e5d012c0ad82392d965b35e1c3b3cb895be8d597"
+      },
+      "peak_rss_kib": 31980,
+      "repetition": 3,
+      "seconds": 0.1958,
+      "task": "other-process"
+    },
+    {
+      "output": {
+        "bytes": 4206,
+        "sha256": "6ceaa57e9694a1d00a2223e065618590775a043377dc9717e4626a1064352d5b"
+      },
+      "peak_rss_kib": 30568,
+      "repetition": 3,
+      "seconds": 0.2742,
+      "task": "capability-page"
+    },
+    {
+      "output": {
+        "bytes": 6949,
+        "sha256": "4cc659f6bc396016bf3a0d9be08d7a8740e7fb39df9ced0a5e53e223d0edccf9"
+      },
+      "peak_rss_kib": 31180,
+      "repetition": 3,
+      "seconds": 0.1944,
+      "task": "walkthrough"
+    },
+    {
+      "output": {
+        "bytes": 844,
+        "sha256": "5c54327911cbffddf31556982d0005952a49ff962382242fe10d1c46fcec3a46"
+      },
+      "peak_rss_kib": 31516,
+      "repetition": 3,
+      "seconds": 0.1935,
+      "task": "absent-symbol"
+    }
+  ],
+  "stores": [
+    {
+      "bytes": 51089408,
+      "rules": [
+        "0e728e6102f0b3d98f074f5be0c41bd067f6ccaf0a04fb26a2401747c528f961"
+      ],
+      "sha256": "f403df869b133ccf47533bc900fe9458b2aec8a5a9e951aa064343957519d633"
+    },
+    {
+      "bytes": 51089408,
+      "rules": [
+        "0e728e6102f0b3d98f074f5be0c41bd067f6ccaf0a04fb26a2401747c528f961"
+      ],
+      "sha256": "f403df869b133ccf47533bc900fe9458b2aec8a5a9e951aa064343957519d633"
+    },
+    {
+      "bytes": 51089408,
+      "rules": [
+        "0e728e6102f0b3d98f074f5be0c41bd067f6ccaf0a04fb26a2401747c528f961"
+      ],
+      "sha256": "f403df869b133ccf47533bc900fe9458b2aec8a5a9e951aa064343957519d633"
+    }
+  ]
+}
