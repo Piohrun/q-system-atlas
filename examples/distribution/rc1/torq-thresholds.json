@@ -1,0 +1,62 @@
+{
+  "budget_sha256": "68ce9448db74c519ea7d0ecf72a837fe08b77eb508284ccffff8bf58afc9eae6",
+  "cells": [
+    {
+      "cache": "cold",
+      "measurements": 3,
+      "median_seconds": 3.6135,
+      "median_seconds_limit": 10,
+      "peak_rss_kib": 62264,
+      "peak_rss_kib_limit": 262144,
+      "task": "index"
+    },
+    {
+      "cache": "warm",
+      "measurements": 3,
+      "median_seconds": 0.1162,
+      "median_seconds_limit": 2,
+      "peak_rss_kib": 62264,
+      "peak_rss_kib_limit": 262144,
+      "task": "index"
+    },
+    {
+      "cache": "cold",
+      "measurements": 3,
+      "median_seconds": 3.7599,
+      "median_seconds_limit": 12,
+      "peak_rss_kib": 62916,
+      "peak_rss_kib_limit": 262144,
+      "task": "review"
+    },
+    {
+      "cache": "warm",
+      "measurements": 3,
+      "median_seconds": 0.2965,
+      "median_seconds_limit": 3,
+      "peak_rss_kib": 62440,
+      "peak_rss_kib_limit": 262144,
+      "task": "review"
+    },
+    {
+      "cache": "cold",
+      "measurements": 3,
+      "median_seconds": 3.9108,
+      "median_seconds_limit": 15,
+      "peak_rss_kib": 93520,
+      "peak_rss_kib_limit": 262144,
+      "task": "bundle"
+    },
+    {
+      "cache": "warm",
+      "measurements": 3,
+      "median_seconds": 0.4494,
+      "median_seconds_limit": 4,
+      "peak_rss_kib": 88788,
+      "peak_rss_kib_limit": 262144,
+      "task": "bundle"
+    }
+  ],
+  "failures": [],
+  "measurements_sha256": "8feb6a47ded62f5b3d86b2ebb79ae08229d1043678d361e06e690a8006df44a7",
+  "passed": true
+}

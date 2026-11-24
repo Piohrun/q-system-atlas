@@ -1,0 +1,22 @@
+{
+  "base": {
+    "results": [
+      12,
+      12,
+      192
+    ],
+    "revision": "4ef582667363416cc2f9b86f231b4df042122829",
+    "runtime": "4.1 2026.05.01 l64",
+    "sha256": "ce5f0202dd57dafe076e75c4fa11d61f06c520da66120a43c26a3f029c1abe14"
+  },
+  "head": {
+    "results": [
+      12,
+      22,
+      193
+    ],
+    "revision": "3010dd5a46afe5255add409ceba64b8d95c911fa",
+    "runtime": "4.1 2026.05.01 l64",
+    "sha256": "df8e15a71053042e6ef0257500859f016f8b3d1a98fb815f344e24ecab7f6f50"
+  }
+}
