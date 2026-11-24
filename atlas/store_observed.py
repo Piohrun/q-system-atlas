@@ -1,0 +1,189 @@
+"""Attach immutable recorded evidence to an existing indexed revision."""
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from .evidence import hit_match, load_evidence, load_junit
+from .repository import AtlasError, resolve
+
+SCHEMA = (
+    """CREATE TABLE IF NOT EXISTS observed_artifacts(
+       snapshot_id TEXT NOT NULL REFERENCES atlas_snapshots(snapshot_id),
+       attachment_id TEXT NOT NULL, category TEXT NOT NULL, summary TEXT NOT NULL,
+       PRIMARY KEY(snapshot_id,attachment_id))""",
+    """CREATE TABLE IF NOT EXISTS observed_rows(
+       snapshot_id TEXT NOT NULL, attachment_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
+       process TEXT, row_json TEXT NOT NULL, PRIMARY KEY(snapshot_id,attachment_id,ordinal),
+       FOREIGN KEY(snapshot_id,attachment_id) REFERENCES observed_artifacts)""",
+    """CREATE TABLE IF NOT EXISTS observed_terms(
+       snapshot_id TEXT NOT NULL, term TEXT NOT NULL, attachment_id TEXT NOT NULL, ordinal INTEGER NOT NULL,
+       PRIMARY KEY(snapshot_id,term,attachment_id,ordinal),
+       FOREIGN KEY(snapshot_id,attachment_id,ordinal) REFERENCES observed_rows)""",
+)
+
+
+def encoded(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=True, separators=(",", ":"), allow_nan=False)
+
+
+def source_anchor(snap, definition):
+    path = definition["path"]
+    return dict(scope="revision", path=path, blob=snap.blobs[path], sha256=snap.hashes[path],
+                **{k: definition[k] for k in ("line", "column", "end_line", "end_column")})
+
+
+def row(kind, subject, basis, details, *, site=None, process=None, terms=()):
+    data = dict(kind=kind, subject=subject, basis=basis, details=details, site=site, process=process)
+    return data, sorted({s for s in (subject, *terms) if isinstance(s, str) and s})
+
+
+def test_rows(snap, run):
+    binding = run["revision_binding"]
+    for test in run["tests"]:
+        details = {k: v for k, v in test.items() if k not in {"functions", "locations"}}
+        yield row("test outcome", test["id"], binding, details, terms=(test.get("test_id"), test["label"]))
+        for name in test["functions"]:
+            paths = test["locations"].get(name, [])
+            matches = [d for d in snap.groups.get(name, []) if hit_match(binding, d, paths)]
+            if matches:
+                for definition in matches:
+                    yield row("attributed test hit", name, "reported file and commit match", details,
+                              site=source_anchor(snap, definition), terms=(test["id"],))
+            else:
+                yield row("reported test hit", name, "body unresolved", dict(details, reported_paths=paths), terms=(test["id"],))
+
+
+def trace_rows(snap, trace):
+    sources = {s["id"]: s for s in trace["sources"]}
+
+    def anchor(loc):
+        source = sources[loc["source"]]
+        path = source["path"]
+        result = dict(scope=source["scope"], path=path, sha256=source["sha256"], line=loc["line"], verified=source["verified"])
+        if source["verified"]:
+            result["blob"] = snap.blobs.get(path)
+        return result
+
+    for event in trace["events"]:
+        fields = {k: v for k, v in event.items() if k not in {"source", "line", "process"}}
+        yield row("event " + event["kind"], event["topic"], "producer marker", fields,
+                  site=anchor(event), process=event["process"], terms=(event.get("correlation"), event.get("peer")))
+    for delivery in trace["deliveries"]:
+        yield row("IPC delivery", delivery["topic"], "matched send and receive", delivery, process=delivery["recipient"],
+                  terms=(delivery["correlation"], delivery["sender"], delivery["recipient"]))
+    for measurement in trace["profiles"]:
+        fields = {k: v for k, v in measurement.items() if k not in {"source", "line", "process", "function"}}
+        site = anchor(measurement)
+        definition = snap.definitions.get((site["path"], measurement["function"])) if site["verified"] else None
+        bound = bool(definition and definition["line"] == site["line"] and not definition.get("reassigned_in_file")
+                     and not definition.get("conditionally_reassigned"))
+        yield row("profile " + measurement["method"], measurement["function"],
+                  "reported function location matches source" if bound else "reported measurement site",
+                  fields, site=site, process=measurement["process"])
+
+
+def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, trace=None):
+    if sum(p is not None for p in (report, junit, state, trace)) != 1 or (coverage and not report):
+        raise AtlasError("Attach one test report, JUnit file, state file or trace. Coverage belongs with a resQ report.")
+    receipts = {}
+    if report or junit:
+        run = load_evidence(report, coverage, snap.revision) if report else load_junit(junit, snap.revision)
+        rows = list(test_rows(snap, run))
+        summary = {k: run[k] for k in ("run_id", "revision_binding", "binding", "limitations", "diagnostics")}
+        receipts = run["artifacts"]
+        category = "resq" if report else "junit"
+    elif state:
+        from .review import observations
+        states = observations(state, snap, receipts=receipts)
+        rows = []
+        for key, values in sorted(states.items()):
+            path, name, scenario = key
+            evidence = dict(scenario=scenario, values=values, input_sha256=states.input_digests.get(key))
+            rows.append(row("scenario measurement", name, "function and source digest match", evidence,
+                            site=source_anchor(snap, snap.definitions[path, name]), terms=(scenario,)))
+        summary = dict(limitations=["State describes the supplied scenarios and captured measurements."])
+        category = "state"
+    else:
+        from .runtime import load_trace
+        capture = load_trace(trace, snap.revision, repo=repo, receipts=receipts)
+        rows = list(trace_rows(snap, capture))
+        summary = {k: capture[k] for k in ("producer", "runtime", "run_id", "scenario", "limitations", "processes")}
+        if "workload_sha256" in capture:
+            summary["workload_sha256"] = capture["workload_sha256"]
+        category = "trace"
+    attachment_id = sha256(encoded([category, receipts]).encode()).hexdigest()
+    return dict(attachment_id=attachment_id, category=category, receipts=receipts, **summary), rows
+
+
+def persist(conn, snapshot_id, attachment, rows):
+    aid = attachment["attachment_id"]
+    with conn:
+        conn.execute("BEGIN IMMEDIATE")
+        for statement in SCHEMA:
+            conn.execute(statement)
+        exists = conn.execute("SELECT 1 FROM observed_artifacts WHERE snapshot_id=? AND attachment_id=?", (snapshot_id, aid)).fetchone()
+        if exists:
+            return False
+        conn.execute("INSERT INTO observed_artifacts VALUES (?,?,?,?)",
+                     (snapshot_id, aid, attachment["category"], encoded(attachment)))
+        for index, (data, terms) in enumerate(rows):
+            conn.execute("INSERT INTO observed_rows VALUES (?,?,?,?,?)", (snapshot_id, aid, index, data["process"], encoded(data)))
+            conn.executemany("INSERT INTO observed_terms VALUES (?,?,?,?)", ((snapshot_id, term, aid, index) for term in terms))
+    return True
+
+
+def lookup_observed(conn, snapshot_id, target, *, process=None, limit=100, offset=0):
+    if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='observed_artifacts'").fetchone():
+        return dict(total=0, rows=[], attachments=[])
+    joins = """FROM observed_terms t JOIN observed_rows r USING(snapshot_id,attachment_id,ordinal)
+               WHERE t.snapshot_id=? AND t.term=?"""
+    args = [snapshot_id, target]
+    if process is not None:
+        joins += " AND r.process=?"
+        args.append(process)
+    count = conn.execute("SELECT COUNT(*) " + joins, args).fetchone()[0]
+    selected = conn.execute("SELECT r.attachment_id,r.row_json " + joins +
+                            " ORDER BY r.attachment_id,r.ordinal LIMIT ? OFFSET ?", (*args, limit, offset))
+    rows = [dict(json.loads(data), attachment_id=aid, evidence_class="observed") for aid, data in selected]
+    attachments = []
+    for aid in sorted({item["attachment_id"] for item in rows}):
+        raw = conn.execute("SELECT summary FROM observed_artifacts WHERE snapshot_id=? AND attachment_id=?", (snapshot_id, aid)).fetchone()[0]
+        attachments.append(json.loads(raw))
+    return dict(total=count, rows=rows, attachments=attachments)
+
+
+def command(args):
+    from .cli import canonical
+    from .evidence_store import open_store, select_snapshot
+    from .workspace import snapshot
+    inputs = [p for p in (args.report, args.coverage, args.junit, args.state, args.trace) if p is not None]
+    paths = [args.store, *([args.cache] if args.cache else []), *inputs]
+    resolved = [p.resolve() for p in paths]
+    inodes = [(s.st_dev, s.st_ino) for p in paths if p.exists() for s in [p.stat()]]
+    if len(set(resolved)) != len(resolved) or len(set(inodes)) != len(inodes):
+        raise AtlasError("Choose distinct files for the evidence store, parser cache and source artifacts.")
+    rev = resolve(args.repo, args.ref)
+    with open_store(args.store) as conn:
+        stored = select_snapshot(conn, args.project, rev, args.rules)
+    snap = snapshot(args.repo, rev, args.cache)
+    if stored["rules"] != snap.analyzer["rules_sha256"]:
+        raise AtlasError("The installed analysis rules differ from this stored snapshot. Index the revision with the installed Atlas version.")
+    metadata, rows = collect(snap, args.repo, **{k: getattr(args, k) for k in ("report", "coverage", "junit", "state", "trace")})
+    with open_store(args.store, write=True) as conn:
+        stored = select_snapshot(conn, args.project, rev, stored["rules"])
+        created = persist(conn, stored["snapshot_id"], metadata, rows)
+    print(canonical(dict(project=args.project, revision=rev, created=created, row_count=len(rows), **metadata)), end="")
+
+
+def add_commands(sub):
+    cmd = sub.add_parser("attach", help="Keep original evidence digests and recorded observations beside an indexed revision.")
+    cmd.add_argument("--project", required=True)
+    cmd.add_argument("--repo", type=Path, default=Path("."))
+    cmd.add_argument("--ref", default="HEAD")
+    cmd.add_argument("--store", type=Path, required=True)
+    cmd.add_argument("--rules", help="Full rules fingerprint when several source indexes exist for this revision.")
+    category = cmd.add_mutually_exclusive_group(required=True)
+    for name in ("report", "junit", "state", "trace"):
+        category.add_argument("--"+name, type=Path)
+    cmd.add_argument("--coverage", type=Path, help="Optional coverage from the same resQ report.")
+    cmd.set_defaults(action=command)
