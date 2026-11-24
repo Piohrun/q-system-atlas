@@ -6,6 +6,7 @@ from .render import safe_text
 from .repository import AtlasError
 from .runtime_view import _anchors
 from .source_browser import source_target
+from .write_messages import related_to_write
 from .test_plan_view import STATE_LABEL, _anchor
 
 LIMIT = 6
@@ -46,6 +47,9 @@ def replay_links(runs, bindings):
             for key in sorted(keys):
                 if key in bindings:
                     result[key].append(link(describe(observed), address))
+        routes = {(w["process"], w["seq"]): (path, w) for path in comparison.get("message_paths", {}).get("paths", [])
+                  for w in path["writes"]}
+        routed_bindings = set()
         for marker in comparison.get("markers", []):
             if marker["status"] != "declared statement matches source" or marker["site"] is None:
                 continue
@@ -55,6 +59,12 @@ def replay_links(runs, bindings):
                 continue
             label = (f'{run["run_id"]} · {marker["process"]} #{marker["seq"]} · {marker["phase"]} '
                      f'{marker["kind"]} marker at the declared statement')
+            if route := routes.get((marker["process"], marker["seq"])):
+                label += " · " + related_to_write(*route)
+                if key not in routed_bindings:
+                    result[key].append(link(f'{run["run_id"]} · other publisher and subscriber outcomes in this replay',
+                                            f"{page}#message-paths"))
+                    routed_bindings.add(key)
             result[key].append(link(label, f'{page}#{events[marker["process"], marker["seq"]]}'))
     return result
 

@@ -1,0 +1,320 @@
+{
+  "events": [
+    {
+      "correlation": "fanout",
+      "kind": "receive",
+      "line": 6,
+      "peer": "tp",
+      "process": "book-a",
+      "seq": 1,
+      "source": "sink-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "insert",
+      "line": 8,
+      "peer": "tp",
+      "process": "book-a",
+      "rows": 1,
+      "seq": 2,
+      "source": "sink-probe.q",
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
+    },
+    {
+      "correlation": "fanout",
+      "kind": "receive",
+      "line": 6,
+      "peer": "tp",
+      "process": "book-b@1",
+      "seq": 1,
+      "source": "sink-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "insert",
+      "line": 8,
+      "peer": "tp",
+      "process": "book-b@1",
+      "rows": 1,
+      "seq": 2,
+      "source": "sink-probe.q",
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
+    },
+    {
+      "correlation": "bad",
+      "kind": "receive",
+      "line": 6,
+      "peer": "tp",
+      "process": "book-b@1",
+      "seq": 3,
+      "source": "sink-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "bad",
+      "kind": "reject",
+      "line": 15,
+      "peer": "tp",
+      "process": "book-b@1",
+      "seq": 4,
+      "source": "sink-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "receive",
+      "line": 6,
+      "peer": "tp",
+      "process": "book-b@2",
+      "seq": 1,
+      "source": "sink-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "insert",
+      "line": 8,
+      "peer": "tp",
+      "process": "book-b@2",
+      "rows": 1,
+      "seq": 2,
+      "source": "sink-probe.q",
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
+    },
+    {
+      "correlation": "ack-only",
+      "kind": "insert",
+      "line": 8,
+      "peer": "tp",
+      "process": "book-b@2",
+      "rows": 1,
+      "seq": 3,
+      "source": "sink-probe.q",
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
+    },
+    {
+      "correlation": "subscription",
+      "kind": "subscribe",
+      "line": 6,
+      "peer": "book-a",
+      "process": "tp",
+      "seq": 1,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "subscription",
+      "kind": "subscribe",
+      "line": 6,
+      "peer": "book-b@1",
+      "process": "tp",
+      "seq": 2,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "quote-1",
+      "kind": "filter",
+      "line": 18,
+      "peer": "book-a",
+      "process": "tp",
+      "seq": 3,
+      "source": "publisher-probe.q",
+      "topic": "quote"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "send",
+      "line": 17,
+      "peer": "book-a",
+      "process": "tp",
+      "seq": 4,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "send",
+      "line": 17,
+      "peer": "book-b@1",
+      "process": "tp",
+      "seq": 5,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "bad",
+      "kind": "send",
+      "line": 17,
+      "peer": "book-b@1",
+      "process": "tp",
+      "seq": 6,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "subscription",
+      "kind": "unsubscribe",
+      "line": 12,
+      "peer": "book-b@1",
+      "process": "tp",
+      "seq": 7,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "subscription",
+      "kind": "subscribe",
+      "line": 6,
+      "peer": "book-b@2",
+      "process": "tp",
+      "seq": 8,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "fanout",
+      "kind": "send",
+      "line": 17,
+      "peer": "book-b@2",
+      "process": "tp",
+      "seq": 9,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "ack-only",
+      "kind": "send",
+      "line": 17,
+      "peer": "book-b@2",
+      "process": "tp",
+      "seq": 10,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "subscription",
+      "kind": "unsubscribe",
+      "line": 12,
+      "peer": "book-a",
+      "process": "tp",
+      "seq": 11,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    },
+    {
+      "correlation": "subscription",
+      "kind": "unsubscribe",
+      "line": 12,
+      "peer": "book-b@2",
+      "process": "tp",
+      "seq": 12,
+      "source": "publisher-probe.q",
+      "topic": "trade"
+    }
+  ],
+  "kind": "atlas-trace",
+  "processes": [
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "book-a",
+      "label": "Subscriber book-a",
+      "last_seq": 2
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "book-b@1",
+      "label": "Subscriber book-b@1",
+      "last_seq": 4
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "book-b@2",
+      "label": "Subscriber book-b@2",
+      "last_seq": 3
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "tp",
+      "label": "Tickerplant",
+      "last_seq": 12
+    }
+  ],
+  "producer": "Native synthetic q IPC fixture",
+  "profiles": [],
+  "revision": "b9cd49b39d8f48bad3a0543928ab656f9ed60e4b",
+  "run_id": "fanout-reconnect-rejection-1",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Fan-out and subscriber restart",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "sink.q",
+      "path": "sink.q",
+      "scope": "revision",
+      "sha256": "b9bfc2d6e94f721ed6f76c3ed467bd1bea38fa4b41b0e996f32b93622f5469e3"
+    },
+    {
+      "id": "publisher.q",
+      "path": "publisher.q",
+      "scope": "revision",
+      "sha256": "e775a654f7543264f341ac9b55b385d11dd44d4773e43522cc3eff5253e0b0bc"
+    },
+    {
+      "id": "sink-probe.q",
+      "path": "sink-probe.q",
+      "scope": "revision",
+      "sha256": "1cb6350ac72d09ab8287ea1f5ea89287268f9c39ba9c294bec7fb5b32492b0bc"
+    },
+    {
+      "id": "publisher-probe.q",
+      "path": "publisher-probe.q",
+      "scope": "revision",
+      "sha256": "0921e23d874cb667fe0236d539e4afca891e1a08a6caa858abb7e63b680e995f"
+    },
+    {
+      "id": "probe.q",
+      "path": "probe.q",
+      "scope": "revision",
+      "sha256": "15d11add3fe7a0a388150c25a72900b17270db9b9948b11497a5991778cd82cd"
+    }
+  ]
+}

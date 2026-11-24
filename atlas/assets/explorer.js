@@ -789,11 +789,12 @@
     if (!results.length)
       screen.append(el("p", "Try a symbol, business name, repository path, or table.", "hint"));
   }
+  const runtimeAnchor = /^(?:at-(?:event|span)-\d+|dispatch(?:-\d+)?|message-paths)$/;
   function draw() {
     screen.replaceChildren();
     const parts = location.hash.slice(1).split("/");
-    const eventAnchor = /^at-event-\d+$/.test(parts[0]);
-    const view = eventAnchor ? "runtime" : parts[0] || "architecture";
+    const replayAnchor = runtimeAnchor.test(parts[0]);
+    const view = replayAnchor ? "runtime" : parts[0] || "architecture";
     const active =
       { function: "architecture", capability: "catalog", tour: "tours", table: "tables", script: "scripts", guarded: "scripts" }[
         view
@@ -832,7 +833,7 @@
         break;
       case "runtime":
         runtime();
-        if (eventAnchor)
+        if (replayAnchor)
           requestAnimationFrame(() =>
             document.getElementById(parts[0])?.scrollIntoView({ block: "nearest" }),
           );
@@ -866,7 +867,7 @@
     query.value = saved;
     // Keep the target element alive when navigating between recorded endpoints.
     if (
-      !saved && /^#at-event-\d+$/.test(location.hash) &&
+      !saved && runtimeAnchor.test(location.hash.slice(1)) &&
       screen.querySelector(".at-runtime") &&
       document.getElementById(location.hash.slice(1))
     )

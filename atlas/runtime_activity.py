@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from .repository import AtlasError
+from .write_messages import message_paths
 
 
 def subscription_activity(events, streams):
@@ -101,6 +102,8 @@ def compare_writes(data, snapshot):
         if row["site"] is not None:
             sites[row["site"]]["markers"].append(dict(process=row["process"], seq=row["seq"]))
         markers.append(row)
-    return dict(scope="recognized write syntax in digest-matched, revision-scoped capture sources",
-                paths=sorted(paths), markers=markers, sites=sites,
-                diagnostics=[d for d in snapshot.diagnostics if d["path"] in paths])
+    result = dict(scope="recognized write syntax in digest-matched, revision-scoped capture sources",
+                  paths=sorted(paths), markers=markers, sites=sites,
+                  diagnostics=[d for d in snapshot.diagnostics if d["path"] in paths])
+    result["message_paths"] = message_paths(data, result)
+    return result

@@ -30,13 +30,25 @@ SCRIPTS = ("sink.q", "publisher.q", "sink-probe.q", "publisher-probe.q", "probe.
 SITES = ("subscribed", "unsubscribed", "filtered", "sent", "received", "inserted")
 
 
-def create_fixture(repo):
+def create_fixture(repo, *, rejections=False):
     git = fixture_git(repo)
     for name in SCRIPTS:
         source = HERE.parent / "replay/probe.q" if name == "probe.q" else HERE / name
         shutil.copyfile(source, repo / name)
+    if rejections:
+        with (repo / "sink-probe.q").open("ab") as probe:
+            probe.write((HERE / "rejection-probe.q").read_bytes())
+        sink = repo / "sink.q"
+        current = sink.read_bytes()
+        if current.count(b"if[px<0;") != 1:
+            raise ValueError("Missing synthetic subscriber boundary change")
+        sink.write_bytes(current.replace(b"if[px<0;", b"if[px<1;"))
+        git("add", ".")
+        git("commit", "-qm", "Synthetic subscriber rejects prices below one")
+        sink.write_bytes(current)
     git("add", ".")
-    git("commit", "-qm", "Synthetic native IPC acceptance workload")
+    title = "Accept zero prices in synthetic subscriber" if rejections else "Synthetic native IPC acceptance workload"
+    git("commit", "-qm", title)
     return git("rev-parse", "HEAD")
 
 
@@ -91,18 +103,19 @@ def run(q, directory, mode):
                 stream.close()
 
 
-def trace(repo, logs, revision, runtime):
+def trace(repo, logs, revision, runtime, *, rejections=False):
+    site_names = (*SITES, "rejected") if rejections else SITES
     sources, sites, processes, events = [], {}, [], []
     for name in SCRIPTS:
         data = (repo / name).read_bytes()
         sources.append(dict(id=name, path=name, scope="revision", sha256=hashlib.sha256(data).hexdigest()))
         for number, line in enumerate(data.decode().splitlines(), 1):
-            for site in SITES:
+            for site in site_names:
                 if "`" + site + ";" in line:
                     if site in sites:
                         raise ValueError(f"Ambiguous probe site {site}")
                     sites[site] = dict(source=name, line=number)
-    if set(sites) != set(SITES):
+    if set(sites) != set(site_names):
         raise ValueError("Could not find each synthetic probe site")
     # Producer declaration. The wrapper emits the write marker after a successful
     # callback. The callback's q statement is a second, separately verified site.
@@ -124,11 +137,12 @@ def trace(repo, logs, revision, runtime):
                     event["write"] = dict(phase="after-success", statement=dict(source="sink.q", line=line, column=column))
                 events.append(dict(event, process=peer, **sites[row["site"]]))
     return dict(kind="atlas-trace", schema_version=1, revision=revision, scenario="Fan-out and subscriber restart",
-                producer="Native synthetic q IPC fixture", run_id="fanout-reconnect-1", runtime=runtime,
+                producer="Native synthetic q IPC fixture", runtime=runtime,
+                run_id=("fanout-reconnect-rejection-1" if rejections else "fanout-reconnect-1"),
                 sources=sources, processes=processes, events=events, profiles=[])
 
 
-def verify(repo, raw, state, control):
+def verify(repo, raw, state, control, *, rejections=False):
     if state != EXPECTED or control != EXPECTED:
         raise ValueError(f"Application outcomes differ from the expected replies or state: {state}, {control}")
     checked = validate_trace(raw, raw["revision"], repo=repo)
@@ -143,7 +157,13 @@ def verify(repo, raw, state, control):
     if deliveries != expected or not any("ack-only" in g and "unmatched send" in g for g in checked["limitations"]):
         raise ValueError(f"Unexpected delivery evidence: {deliveries}, {checked['limitations']}")
     counts = Counter(e["kind"] for e in checked["events"])
-    if counts != dict(filter=1, subscribe=3, unsubscribe=3, send=5, receive=4, insert=4):
+    expected_counts = dict(filter=1, subscribe=3, unsubscribe=3, send=5, receive=4, insert=4)
+    if rejections:
+        expected_counts["reject"] = 1
+        rejected = [(e["process"],e["peer"],e["correlation"]) for e in checked["events"] if e["kind"] == "reject"]
+        if rejected != [("book-b@1","tp","bad")]:
+            raise ValueError(f"Unexpected subscriber rejection evidence: {rejected}")
+    if counts != expected_counts:
         raise ValueError(f"Unexpected event counts: {counts}")
     if any(e["kind"] == "insert" and e["correlation"] == "bad" for e in checked["events"]):
         raise ValueError("Rejected callback emitted a write marker")
@@ -153,10 +173,12 @@ def verify(repo, raw, state, control):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--q", default="q")
+    parser.add_argument("--rejections", action="store_true", help="Add a rejection probe and two reviewable Git revisions")
+    parser.add_argument("--fixture-only", action="store_true", help="Rebuild the source repository for the archived capture without starting q")
     parser.add_argument("--out", type=Path, required=True, help="Fresh output directory for evidence and fixture repository")
     args = parser.parse_args()
     q = shutil.which(args.q)
-    if not q:
+    if not q and not args.fixture_only:
         parser.error("Provide a licensed q executable")
     destination = args.out.resolve()
     if destination.exists():
@@ -166,7 +188,11 @@ def main():
         output = Path(tmp) / "verified"
         output.mkdir()
         repo = output / "repo"
-        revision = create_fixture(repo)
+        revision = create_fixture(repo, rejections=args.rejections)
+        if args.fixture_only:
+            output.rename(destination)
+            print(revision)
+            return
         version = subprocess.run([q, "-q"], input='-1 string[.z.K]," ",string .z.k;\nexit 0\n',
                                  text=True, capture_output=True, check=True, timeout=8, cwd=repo)
         if version.stderr or not version.stdout.strip():
@@ -175,8 +201,8 @@ def main():
         if any(control_logs.values()):
             raise ValueError("Control unexpectedly emitted probe data")
         observed, logs = run(q, repo, "recorded")
-        raw = trace(repo, logs, revision, "q " + version.stdout.strip())
-        validated = verify(repo, raw, observed, control)
+        raw = trace(repo, logs, revision, "q " + version.stdout.strip(), rejections=args.rejections)
+        validated = verify(repo, raw, observed, control, rejections=args.rejections)
         evidence = {"trace.json": raw, "application.json": dict(control=control, instrumented=observed)}
         for name, data in evidence.items():
             (output / name).write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")

@@ -7,7 +7,7 @@ import re
 from .repository import AtlasError, resolve
 from .runtime_spans import reconcile_spans, span_fields
 
-KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call"}
+KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call", "reject"}
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 

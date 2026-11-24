@@ -1,0 +1,66 @@
+{
+  "control": {
+    "remaining": 0,
+    "replies": [
+      "filtered",
+      1,
+      1,
+      "badPrice",
+      1,
+      2
+    ],
+    "sinks": {
+      "book-a": {
+        "errors": 0,
+        "prices": [
+          11
+        ]
+      },
+      "book-b@1": {
+        "errors": 1,
+        "prices": [
+          11
+        ]
+      },
+      "book-b@2": {
+        "errors": 0,
+        "prices": [
+          17,
+          23
+        ]
+      }
+    }
+  },
+  "instrumented": {
+    "remaining": 0,
+    "replies": [
+      "filtered",
+      1,
+      1,
+      "badPrice",
+      1,
+      2
+    ],
+    "sinks": {
+      "book-a": {
+        "errors": 0,
+        "prices": [
+          11
+        ]
+      },
+      "book-b@1": {
+        "errors": 1,
+        "prices": [
+          11
+        ]
+      },
+      "book-b@2": {
+        "errors": 0,
+        "prices": [
+          17,
+          23
+        ]
+      }
+    }
+  }
+}

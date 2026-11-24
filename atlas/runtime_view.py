@@ -2,6 +2,7 @@
 from html import escape
 
 from .source_browser import citation
+from .write_messages import event_links, text_summary
 
 
 RUNTIME_STYLE = """
@@ -141,6 +142,31 @@ def _activity_sections(data):
         yield "Write statements in cited revision sources", sites
 
 
+def _message_paths(data):
+    return data.get("write_comparison", {}).get("message_paths", {}).get("paths", [])
+
+
+def _message_paths_html(data, anchors):
+    paths = _message_paths(data)
+    if not paths:
+        return ""
+    sites = data["write_comparison"]["sites"]
+    out = ['<h3 id="message-paths">Publisher and subscriber outcomes</h3>',
+           '<p>Follow the send and receive for a propagated message ID on one pair of process instances. '
+           'A linked write also requires a later subscriber postmark naming a matching q statement in this revision. '
+           'A rejection requires an explicit subscriber marker. Each group describes this replay only.</p><ol>']
+    for path in paths:
+        out.append(f'<li>{h(text_summary(path))}')
+        for kind, pid, seq in event_links(path):
+            out.append(f' · <a href="#{anchors[pid, seq]}">{h(kind)} {h(pid)} #{seq}</a>')
+        for index in sorted({w["site"] for w in path["writes"] if w["site"] is not None}):
+            site = sites[index]
+            label = f'{site["path"]}:{site["line"]}:{site["column"]}'
+            out.append(' · declared q statement ' + citation("head", site["path"], site["line"], label, column=site["column"]))
+        out.append('</li>')
+    return "".join(out) + '</ol>'
+
+
 def render_runtime(data):
     anchors = _anchors(data)
     sources = {s["id"]: s for s in data["sources"]}
@@ -151,6 +177,10 @@ def render_runtime(data):
         receiver = (edge["recipient"], edge["receive_seq"])
         links[sender], links[receiver] = receiver, sender
 
+    outcomes = {}
+    for path in _message_paths(data):
+        for item in [*path["writes"], *path["rejections"]]:
+            outcomes[item["process"], item["seq"]] = (path["delivery"], item)
     events_by_process = {p: [] for p in labels}
     for event in data["events"]:
         events_by_process[event["process"]].append(event)
@@ -160,6 +190,8 @@ def render_runtime(data):
            '<h3>Process lanes</h3><p>Read each lane from top to bottom. Linked endpoints share a '
            'propagated message ID and explicit sender and recipient. Vertical position across lanes has no timing meaning.</p>',
            '<div class="at-lanes">']
+    if outcomes:
+        out.insert(3, '<p><a href="#message-paths">Inspect publisher and subscriber outcomes</a></p>')
     if data.get("dispatch", {}).get("observations"):
         out.insert(3, '<p><a href="#dispatch">Inspect dynamic applications in this replay</a></p>')
     for stream in data["processes"]:
@@ -182,9 +214,18 @@ def render_runtime(data):
                            f'{h(labels[p])} · #{seq}</a>')
             elif e["peer"]:
                 out.append(f'<small>Recorded peer · {h(e["peer"])}</small>')
+            if key in outcomes:
+                pair, item = outcomes[key]
+                out.append(f'<small>{h(item["status"])}')
+                if item["delivery_match"]:
+                    for role, actor, position in (("Publisher", "sender", "send_seq"), ("Subscriber receipt", "recipient", "receive_seq")):
+                        pid_ref, seq_ref = pair[actor], pair[position]
+                        out.append(f' · <a href="#{anchors[pid_ref, seq_ref]}">{role} {h(pid_ref)} #{seq_ref}</a>')
+                out.append('</small>')
             out.append(f'<small>{h(src["scope"].title())} source · <code>{_source_label(src, e["line"])}</code></small></li>')
         out.append('</ol></section>')
     out.append('</div>')
+    out.append(_message_paths_html(data, anchors))
     if data.get("spans"):
         out.append(_spans_html(data["spans"], anchors, sources))
     if "dispatch" in data:
@@ -241,6 +282,11 @@ def render_runtime_text(data):
     lines.append(f'\nCorrelated deliveries · {len(data["deliveries"])}')
     for e in data["deliveries"]:
         lines.append(f'  {e["sender"]} #{e["send_seq"]} → {e["recipient"]} #{e["receive_seq"]} · {e["topic"]} · {e["correlation"]}')
+    if paths := _message_paths(data):
+        lines.append("Publisher and subscriber outcomes")
+        for path in paths:
+            refs = ", ".join(f"{kind} {pid} #{seq}" for kind, pid, seq in event_links(path))
+            lines.append(f"  {text_summary(path)} · {refs}")
     sources = {v["id"]: v for v in data["sources"]}
     for s in data.get("spans", []):
         parent = f' · parent #{s["parent"]}' if s["parent"] is not None else ""
