@@ -1,0 +1,971 @@
+{
+  "blocks": 3,
+  "cap_per_worker": 32,
+  "clock": "q .z.p wall clock; pacing and acknowledgement measured at sender",
+  "keys": 256,
+  "machine": "x86_64",
+  "oracle_acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+  "oracle_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+  "rates": [
+    400,
+    2000
+  ],
+  "retry_every": 17,
+  "runs": [
+    {
+      "achieved_attempts_per_second": 399.984,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677526903,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 27955,
+      "sync_p95_ns": 136127,
+      "sync_total_ns": 11296249,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.873,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677714662,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 432058,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 107469
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 910414,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 122691
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 68327,
+      "sync_p95_ns": 237302,
+      "sync_total_ns": 26058473,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.963,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677562365,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 63342,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 56531
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 59509,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 29671
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 78242,
+      "sync_p95_ns": 187815,
+      "sync_total_ns": 25431619,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.652,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135523585,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 23057,
+      "sync_p95_ns": 61611,
+      "sync_total_ns": 8191712,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.035,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135565397,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 692283,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 90952
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 752872,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 75411
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 54007,
+      "sync_p95_ns": 94143,
+      "sync_total_ns": 16217465,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.232,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135552073,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 1,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 57660,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 61461
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 116707,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 50262
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 51598,
+      "sync_p95_ns": 79145,
+      "sync_total_ns": 16200109,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.047,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135564600,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 410025,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 80324
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 918006,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 86328
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 55586,
+      "sync_p95_ns": 222623,
+      "sync_total_ns": 21493123,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.227,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135552390,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 57491,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 43279
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 53621,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 30827
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 54271,
+      "sync_p95_ns": 169699,
+      "sync_total_ns": 18484095,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.654,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135523446,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 22414,
+      "sync_p95_ns": 83643,
+      "sync_total_ns": 8104434,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.957,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677572285,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 405456,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 88738
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 890541,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 117917
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 71061,
+      "sync_p95_ns": 161183,
+      "sync_total_ns": 22061107,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.965,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677559222,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 56603,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 48756
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 113775,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 56573
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 66761,
+      "sync_p95_ns": 203199,
+      "sync_total_ns": 24422434,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.984,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677527535,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 2,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 27003,
+      "sync_p95_ns": 195683,
+      "sync_total_ns": 12813402,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.976,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677540077,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 67519,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 52111
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 59714,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 29745
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 53171,
+      "sync_p95_ns": 100619,
+      "sync_total_ns": 15589646,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.878,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677706244,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 34391,
+      "sync_p95_ns": 219311,
+      "sync_total_ns": 17723550,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 399.969,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 677551932,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 409065,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 80773
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 393009,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 58504
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 74706,
+      "sync_p95_ns": 255304,
+      "sync_total_ns": 29572199,
+      "target_attempts_per_second": 400,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.369,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135542776,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 239,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "capped",
+      "retained_pairs": 32,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 3839,
+          "dropped": 239,
+          "encode_ns": 54747,
+          "retained": 32,
+          "sha256": "f1cb345617a7333ac954a86d7652228bfda8753af45b1b9ad1e09d68a16089f2",
+          "write_ns": 56906
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 3967,
+          "dropped": 239,
+          "encode_ns": 54250,
+          "retained": 32,
+          "sha256": "93a15f0b353687b14cce1e55b1d526f2d8ed566c34cb2812cdcb72b1dd18920e",
+          "write_ns": 35234
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 39904,
+      "sync_p95_ns": 67911,
+      "sync_total_ns": 12548008,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1999.636,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135524693,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 271,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "plain",
+      "retained_pairs": 0,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        },
+        "sink": {
+          "attempted": 0,
+          "bytes": 0,
+          "dropped": 0,
+          "encode_ns": 0,
+          "retained": 0,
+          "sha256": null,
+          "write_ns": 0
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 23933,
+      "sync_p95_ns": 34948,
+      "sync_total_ns": 6829639,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    },
+    {
+      "achieved_attempts_per_second": 1998.913,
+      "acks_sha256": "91a47cb323781d2753595eaa772532ca35becc4d087687b713f030cc00dbe511",
+      "application_ns": 135573695,
+      "attempts": 271,
+      "attempts_without_recorded_pair": 0,
+      "block": 3,
+      "business_keys": 256,
+      "business_state_sha256": "b38400f44b697bcda29d0259332a50552e96f4897906732f32c7f03d96b2a127",
+      "client_acknowledgements": 271,
+      "mode": "retained",
+      "retained_pairs": 271,
+      "retries": 15,
+      "runtime": "q 4.1 2026.05.01",
+      "server_requests": 271,
+      "server_stored_rows": 256,
+      "server_unique_keys": 256,
+      "streams": {
+        "sender": {
+          "attempted": 271,
+          "bytes": 32622,
+          "dropped": 0,
+          "encode_ns": 407963,
+          "retained": 271,
+          "sha256": "b9ecfa6510e6248c736705e99c9294109c0ed8455c7234cdfbe623db0f1bdf1b",
+          "write_ns": 50642
+        },
+        "sink": {
+          "attempted": 271,
+          "bytes": 33706,
+          "dropped": 0,
+          "encode_ns": 925319,
+          "retained": 271,
+          "sha256": "54eb250772b482f30a3d7643655590b09a0dba038df6b973be4368a6ad08b24a",
+          "write_ns": 97160
+        }
+      },
+      "sum_value": 4847,
+      "sync_median_ns": 56151,
+      "sync_p95_ns": 192829,
+      "sync_total_ns": 18872554,
+      "target_attempts_per_second": 2000,
+      "unmatched_retained_receives": 0,
+      "unmatched_retained_sends": 0
+    }
+  ],
+  "runtime": "q 4.1 2026.05.01",
+  "schema_version": 1,
+  "source_sha256": {
+    "export.q": "458092cc65508171350190ae976ff9654c54e21979868b84a95eb4eb6f07ccf8",
+    "probe.q": "e5997430ca4c5132dc885a6c313651776e18a3dd6cbe3b1b9609208c9c2e9e01",
+    "receiver-probe.q": "d2ef37ea2494b95a9f362bd5f797958d73d3a086d0d53850946ebb2e6f44be14",
+    "sender-probe.q": "a80053c353ee600dc7519acefb384a01c7505670271e48e1d9bf73723ab89593",
+    "sender.q": "6eb36685f99ebd32d0fd89553983b02f224d9202f957cc5ccca29cc44c30a7a5",
+    "sink.q": "47cf7e3525b631196491760be6a1885528e414e68cfb671808596a5d6a13cbfe"
+  },
+  "summary": [
+    {
+      "median": {
+        "achieved_attempts_per_second": 399.984,
+        "application_ns": 677527535,
+        "sync_median_ns": 27955,
+        "sync_p95_ns": 195683
+      },
+      "mode": "plain",
+      "retained_pairs": 0,
+      "runs": 3,
+      "target_attempts_per_second": 400,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 0,
+          "write_ns": 0
+        },
+        "sink": {
+          "encode_ns": 0,
+          "write_ns": 0
+        }
+      }
+    },
+    {
+      "median": {
+        "achieved_attempts_per_second": 399.957,
+        "application_ns": 677572285,
+        "sync_median_ns": 71061,
+        "sync_p95_ns": 237302
+      },
+      "mode": "retained",
+      "retained_pairs": 271,
+      "runs": 3,
+      "target_attempts_per_second": 400,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 409065,
+          "write_ns": 88738
+        },
+        "sink": {
+          "encode_ns": 890541,
+          "write_ns": 117917
+        }
+      }
+    },
+    {
+      "median": {
+        "achieved_attempts_per_second": 399.965,
+        "application_ns": 677559222,
+        "sync_median_ns": 66761,
+        "sync_p95_ns": 187815
+      },
+      "mode": "capped",
+      "retained_pairs": 32,
+      "runs": 3,
+      "target_attempts_per_second": 400,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 63342,
+          "write_ns": 52111
+        },
+        "sink": {
+          "encode_ns": 59714,
+          "write_ns": 29745
+        }
+      }
+    },
+    {
+      "median": {
+        "achieved_attempts_per_second": 1999.652,
+        "application_ns": 135523585,
+        "sync_median_ns": 23057,
+        "sync_p95_ns": 61611
+      },
+      "mode": "plain",
+      "retained_pairs": 0,
+      "runs": 3,
+      "target_attempts_per_second": 2000,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 0,
+          "write_ns": 0
+        },
+        "sink": {
+          "encode_ns": 0,
+          "write_ns": 0
+        }
+      }
+    },
+    {
+      "median": {
+        "achieved_attempts_per_second": 1999.035,
+        "application_ns": 135565397,
+        "sync_median_ns": 55586,
+        "sync_p95_ns": 192829
+      },
+      "mode": "retained",
+      "retained_pairs": 271,
+      "runs": 3,
+      "target_attempts_per_second": 2000,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 410025,
+          "write_ns": 80324
+        },
+        "sink": {
+          "encode_ns": 918006,
+          "write_ns": 86328
+        }
+      }
+    },
+    {
+      "median": {
+        "achieved_attempts_per_second": 1999.232,
+        "application_ns": 135552073,
+        "sync_median_ns": 51598,
+        "sync_p95_ns": 79145
+      },
+      "mode": "capped",
+      "retained_pairs": 32,
+      "runs": 3,
+      "target_attempts_per_second": 2000,
+      "worker_medians": {
+        "sender": {
+          "encode_ns": 57491,
+          "write_ns": 56906
+        },
+        "sink": {
+          "encode_ns": 54250,
+          "write_ns": 35234
+        }
+      }
+    }
+  ],
+  "system": "Linux"
+}
