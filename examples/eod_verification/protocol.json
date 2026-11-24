@@ -1,0 +1,27 @@
+{
+  "order": "Caller-facing questions frozen before running native fixtures or inspecting any new EOD analyzer results. The two public source sites were labelled by reading immutable Git blobs only.",
+  "public": [
+    ["EVP1","KxSystems/kdb-tick","85c08ff192b0a103b323246c7300a37919be6159","tick/r.q",12,".u.end",".Q.hdpf","complete four-argument call; a remote handle is constructed from .u.x, root is relative, partition x is dynamic, sym is a supplied field. No particular saved table, successful HDB reload or physical storage identity follows from this line."],
+    ["EVP2","AquaQAnalytics/TorQ","e901a32e044f14b7d3b3a6a117119ed8c6b36f99","code/processes/tickerlogreplay.q",216,"branch guarded by basicmode",".Q.hdpf","complete four-argument call with runtime hdbdir and partition expression. The conditional alternate branch calls finishreplay instead. Source alone cannot show either branch ran."]
+  ],
+  "review_questions": [
+    ["EV1","Can a reviewer identify the exact simple save helper, full Git source span, declared named table and field or dynamic operand on the selected revision? A complete call inside a function is source evidence only."],
+    ["EV2","Distinguish a complete call with dynamic arguments from a projection, an uninvoked nested lambda, a quoted helper name, a different namespace's dpt function and a literal-false branch. Attaching a producer's claimed after-success window to a projection, quoted string or different function must never establish that helper ran."],
+    ["EV3","A stale full revision, incorrect file blob or SHA-256, incorrect byte position, or substituted helper family cannot bind observed persistence to that source site. A mismatched or stale artifact may be rejected or remain explicitly unbound."],
+    ["EV4","Across same-role instances and roots, identical run/window/table/partition spellings must never collapse observed filesystem states or link an unrelated process. Duplicate identifiers within one observation scope must remain separate with provenance or be refused."],
+    ["EV5","A failed helper can leave changed filesystem bytes. Show the reported error together with measured physical changes; a zero-success count, error, or returned value alone is insufficient evidence of rollback or complete persistence."],
+    ["EV6","When a second save removes a column from .d but an old column file survives, distinguish physical file presence, membership in the current schema, and logical query projection. Preserve the stale file's unchanged digest."],
+    ["EV7","A reference schema can yield a zero-row HDB query in a partition whose table directories or .d are absent. Verify physical evidence independently. An unavailable watched table cannot acquire a readable physical schema or zero-row observation by borrowing another binding, root, partition or table."],
+    ["EV8","After a successful save, an independent fresh reader should distinguish physical columns enumerated in .d and a virtual partition column, with type and attribute from the actual reader. Physical bytes, field order, row count, outcomes and revision must match the producer evidence. No process-wide/shared filesystem inference."],
+    ["EV9","Exercise ordinary lineage JSON, text and HTML, plus the base/head bundle and its source navigation or matching anchors where available. The reviewer must retain run, process instance, root, site and limits while following an observed delta."],
+    ["EV10","Check real public source without executing either public application; source shape and branch scope only. Native claims use independently authored synthetic data in temporary directories. Human comprehension outcomes remain unmeasured."]
+  ],
+  "native_controls": [
+    ["N1","Write and replace a simple partitioned table using .Q.dpt. Include a retired column on the first write and exclude it on the second. Compare all physical SHA-256 values, .d order, independent q schema and row values before and after."],
+    ["N2","Attempt .Q.dpt or .Q.dpft with incompatible nested data or a deterministic local filesystem obstacle on one column. Compare before/after inventory and independently attempt to reopen the table after the native error. Report which mutation actually occurred."],
+    ["N3","Create two partitions; a selected table exists only in the later partition with a different prototype schema. Inspect the earlier partition in a fresh q both with and without .Q.bv[]. Compare the logical filtered result to physical presence of .d."],
+    ["N4","Use the same relative database spelling, partition and table names in two isolated local roots, and repeat one window number under distinct writer identities. Verify different stored values and original file hashes survive both independent reads."],
+    ["N5","Load a synthetic function, construct a partial save helper, retain an uninvoked lambda, and skip a literal-false guard; compare an untouched directory against an actually invoked complete call on dynamic root/table arguments."],
+    ["N6","Negative source anchors include wrong namespace, same family name as a string, call declared as a different helper, stale commit, wrong blob or byte column. Keep the observed artifact and the claimed source separately auditable."]
+  ]
+}
