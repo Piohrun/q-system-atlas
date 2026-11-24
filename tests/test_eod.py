@@ -101,6 +101,26 @@ class EndOfDayTests(unittest.TestCase):
         check(lambda f: f["tables"][0].update(status="absent",reason="claimed absent"), "although its files")
         check(lambda f: f["tables"][0].update(samples=[{"madeUp":7}]), "absent from the recorded schema")
 
+    def test_explicit_passive_and_set_replacements_respect_process_scope(self):
+        from atlas.demo import fixture_git
+        with TemporaryDirectory() as tmp:
+            repo=Path(tmp)/"project"
+            git=fixture_git(repo)
+            (repo/".qatlas.json").write_text(json.dumps(dict(schema_version=1,processes={"writer":["writer.q","shadow.q"],"other":["other.q"]})))
+            (repo/"writer.q").write_text(".save:{[].Q.dpt[`:db;2030.01.01;`trade]};\n")
+            (repo/"other.q").write_text(".Q.dpt:([]v:1 2);\n")
+            git("add",".")
+            git("commit","-qm","Separate process has a different native helper binding")
+            same,=sites(snapshot(repo,"HEAD"))
+            self.assertNotIn("binding_note",same)
+            for change in (".Q.dpt:42;", "\\d .Q\ndpt:42;", "`.Q.dpt set 42;"):
+                (repo/"shadow.q").write_text(change+"\n")
+                git("add",".")
+                git("commit","-qm","Explicitly replace a helper in this writer")
+                revised,=sites(snapshot(repo,"HEAD"))
+                self.assertEqual(revised["binding_paths"],["shadow.q"],change)
+                self.assertIn("replace this helper",revised["binding_note"])
+
     def test_in_memory_semantic_consumers_can_retain_an_unverified_site(self):
         with grammar() as parser:
             result = analyze_file(b'.Q.dpt[`:db;2040.01.02;`trades]\n',parser)

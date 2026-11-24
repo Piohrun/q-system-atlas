@@ -740,6 +740,8 @@ def extract(data, root, *, initial_namespace="."):
                         conditional_inputs.append((entry, expr, namespace))
                     if assignment:
                         rebound_names.add(name)
+                        if rhs.tag in PASSIVE_LITERALS or rhs.tag == "table_definition":
+                            entry["literal_binding"] = name
                         if rhs.tag == "table_definition":
                             entry["table_declaration"] = literal_declaration(source, name, rhs)
                             table_literals[name] = position(lhs)

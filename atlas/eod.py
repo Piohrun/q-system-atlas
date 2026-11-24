@@ -83,7 +83,21 @@ def attach_function_guards(source, body, facts):
 
 def sites(snapshot, target=None):
     result = []
-    redeclared = set(ROLES).intersection(snapshot.groups) | {name for _, name in snapshot.runtime_bindings if name in ROLES}
+    declarations = {name: set() for name in ROLES}
+    for name in ROLES:
+        declarations[name].update(d["path"] for d in snapshot.groups.get(name, ()))
+    for path, name in (*snapshot.runtime_bindings, *snapshot.duplicates):
+        if name in ROLES:
+            declarations[name].add(path)
+    for path, statements in snapshot.top_level.items():
+        for item in statements:
+            if (name := item.get("literal_binding")) in ROLES:
+                declarations[name].add(path)
+            for fact in item.get("startup_facts", ()):
+                if fact["kind"] == "replace-binding-by-name" and fact["target"] in ROLES:
+                    declarations[fact["target"]].add(path)
+    scoped = {name: [(p, labels(p, snapshot.config.get("processes", {}))) for p in sorted(paths)]
+              for name, paths in declarations.items()}
     def collect(path, owner, processes, facts, phase):
         for item in facts:
             detail=item.get("eod")
@@ -96,8 +110,11 @@ def sites(snapshot, target=None):
                 continue
             row=dict(detail,function=owner,path=path,processes=processes,phase=phase,blob=snapshot.blobs.get(path),
                      source_sha256=snapshot.hashes.get(path),**{k:item[k] for k in ("line","column","end_line","end_column")})
-            if detail["helper"] in redeclared:
-                row["binding_note"]="The examined source also declares this helper name."
+            alternatives = [p for p, roles in scoped[detail["helper"]]
+                            if not roles or not processes or not set(processes).isdisjoint(roles)]
+            if alternatives:
+                row["binding_note"]="The examined source can replace this helper name in a compatible process."
+                row["binding_paths"]=alternatives
             for k in ("guards","iterator_path"):
                 if k in item:
                     row[k]=item[k]
