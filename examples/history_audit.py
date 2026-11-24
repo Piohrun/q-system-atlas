@@ -31,7 +31,47 @@ def byte_span(lines, row):
     return b"\n".join([lines[begin][left:], *lines[begin+1:end], lines[end][:right]]).decode()
 
 
-def inspect(snap):
+def derived_sites(snap, encoded, lineage, counts):
+    """Check source ranges that later review features expose to engineers."""
+    for section in ("amend_sites", "file_sites"):
+        rows = lineage[section]
+        for row in rows:
+            path = row["path"]
+            if row["blob"] != snap.blobs[path] or row["source_sha256"] != snap.hashes[path]:
+                raise ValueError(f"{snap.revision}:{path}: {section} has a different source identity")
+            if not byte_span(encoded[path], row):
+                raise ValueError(f"{snap.revision}:{path}: empty {section} range")
+        counts[section] = len(rows)
+    timers = 0
+    for path, sites in snap.timer_sites.items():
+        for site in sites:
+            if not byte_span(encoded[path], site):
+                raise ValueError(f"{snap.revision}:{path}: empty timer source range")
+            timers += 1
+    counts["timer_declarations"] = timers
+    statement_sets = []
+    checked = 0
+    for (path, name), segments in sorted(snap.clone_statements.items()):
+        if (path, name) in snap.duplicates:
+            continue
+        function = snap.definitions[path, name]
+        for segment in segments:
+            for _, tokens, line, column, last_line, last_column in segment:
+                site = dict(line=line, column=column, end_line=last_line, end_column=last_column)
+                if not (tokens > 0 and byte_span(encoded[path], site)
+                        and (function["line"], function["column"]) <= (line, column)
+                        and (last_line, last_column) <= (function["end_line"], function["end_column"])):
+                    raise ValueError(f"{snap.revision}:{path}:{line}: duplicate-code statement outside {name}")
+                checked += 1
+        statement_sets.append([path, name, segments])
+    counts["clone_statements"] = checked
+    counts["clone_omissions"] = len(snap.clone_omissions)
+    return dict(amend_sites=checksum(lineage["amend_sites"]), file_sites=checksum(lineage["file_sites"]),
+                timer_declarations=checksum(snap.timer_sites), clone_statements=checksum(statement_sets),
+                clone_omissions=checksum(sorted(snap.clone_omissions)))
+
+
+def inspect(snap, check_derived=False):
     fields = {}
     counts = dict(files=len(snap.blobs), parse_withheld=len(snap.unavailable), functions=len(snap.definitions),
                   declarations=0, query_sites=0, unresolved=0)
@@ -49,11 +89,14 @@ def inspect(snap):
             for col in shape["columns"]:
                 if not byte_span(encoded[path], col):
                     raise ValueError(f"{snap.revision}:{path}: empty column span")
-    queries = collect_lineage(snap)["operations"]
+    lineage = collect_lineage(snap)
+    queries = lineage["operations"]
     for op in queries:
         text = byte_span(encoded[op["path"]], op)
         if not text:
             raise ValueError(f"{snap.revision}:{op['path']}: empty query span")
+    if check_derived:
+        fields.update(derived_sites(snap, encoded, lineage, counts))
     gaps = unresolved_sites(snap, "head")
     counts.update(query_sites=len(queries), unresolved=len(gaps))
     for label, rows in (("files", snap.blobs), ("definitions", defs), ("startup", snap.top_level),
@@ -68,7 +111,7 @@ def inspect(snap):
                 partial_sources=sorted(snap.partial_sources))
 
 
-def audit(repo, ref, last, progress=False):
+def audit(repo, ref, last, progress=False, check_derived=False):
     head = resolve(repo, ref)
     limit = ["--max-count=" + str(last)] if last is not None else []
     revisions = list(reversed(git(repo, "rev-list", "--first-parent", *limit, head).decode().splitlines()))
@@ -83,7 +126,7 @@ def audit(repo, ref, last, progress=False):
             seen = 0
             for batch in batches:
                 for snap in iter_snapshots(repo, batch, disk):
-                    row = inspect(snap)
+                    row = inspect(snap, check_derived)
                     before = rows.setdefault(snap.revision, row)
                     if before != row:
                         raise ValueError(f"Revision evidence changed during {phase}: {snap.revision}")
@@ -108,7 +151,8 @@ if __name__ == "__main__":
     parser.add_argument("--ref", required=True)
     parser.add_argument("--last", type=int, help="Check only this many first-parent revisions")
     parser.add_argument("--progress", action="store_true")
+    parser.add_argument("--derived-sites", action="store_true", help="Also verify amendment, storage, timer and cloned-statement source ranges.")
     args = parser.parse_args()
     if args.last is not None and args.last < 1:
         parser.error("--last must be positive")
-    print(json.dumps(audit(args.repo, args.ref, args.last, args.progress), sort_keys=True, indent=2))
+    print(json.dumps(audit(args.repo, args.ref, args.last, args.progress, args.derived_sites), sort_keys=True, indent=2))
