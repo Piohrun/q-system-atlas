@@ -118,7 +118,7 @@ def manifest(data):
         raise AtlasError(f"Invalid .qatlas.json: {exc}") from exc
     if not isinstance(obj, dict) or type(obj.get("schema_version")) is not int or obj["schema_version"] != 1:
         raise AtlasError(".qatlas.json requires schema_version 1")
-    if set(obj) - {"schema_version", "processes", "capabilities", "catalog", "tours"}:
+    if set(obj) - {"schema_version", "processes", "capabilities", "catalog", "tours", "deployment", "load_contexts"}:
         raise AtlasError("Unknown section in .qatlas.json")
     result = {}
     for key in ("processes", "capabilities"):
@@ -129,6 +129,12 @@ def manifest(data):
         ):
             raise AtlasError(f"Each {key} entry in .qatlas.json needs a name and a list of patterns")
         result[key] = rules
+    if "load_contexts" in obj:
+        from .load_context import validate_contexts
+        result["load_contexts"] = validate_contexts(obj["load_contexts"], result["processes"])
+    if "deployment" in obj:
+        from .deployment import validate_deployment
+        result["deployment"] = validate_deployment(obj["deployment"], result["processes"])
     if "catalog" in obj or "tours" in obj:
         from .guide import validate_guide
         result.update(validate_guide(obj))

@@ -290,6 +290,31 @@
       (id) => (db.functions[id].ambiguous ? db.functions[id].path : ""),
     );
     screen.append(map);
+    const context = db.load_contexts && Object.hasOwn(db.load_contexts, process.name) && db.load_contexts[process.name];
+    if (context) {
+      const detail = el("div");
+      detail.append(el("p", "Entrypoint " + context.config.entrypoint + " · working directory " + context.config.cwd));
+      list(detail, context.loads.map(s => el("span", s.path + " · starting namespace " + s.namespace)));
+      for (const gap of context.gaps) {
+        detail.append(el("p", "Stopped at " + gap.path + ":" + gap.line + " · " + gap.reason, "stale"));
+      }
+      if (context.complete) {
+        detail.append(el("h3", "Bindings after the declared startup"));
+        list(detail, context.bindings.map(binding => {
+          const block = el("div");
+          const last = binding.selected;
+          block.append(el("strong", binding.name), el("span", " · " + last.kind + " · " + last.path + ":" + last.line));
+          if (hasSourceBrowser) block.append(" ", fileLink(last.path, last.line));
+          for (const call of binding.applications) {
+            const target = call.declared_target;
+            const label = target ? target.path + ":" + target.line : "unknown in this context";
+            block.append(el("p", "Line " + call.line + " applies " + call.target + " · " + label, "context"));
+          }
+          return block;
+        }));
+      }
+      disclosure(screen, "Declared process startup", detail);
+    }
     if (process.unassigned)
       screen.append(el("p", "These files have no matching process declaration.", "hint"));
     if (ids.length) functionDetail(screen, db.functions[ids[fi]], focus);

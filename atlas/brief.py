@@ -2,6 +2,7 @@
 from collections import Counter
 import json
 
+from .deployment import change_description
 from .render import safe_text
 
 
@@ -48,10 +49,14 @@ def render_brief(review, limit=8):
             counts = Counter(test["status"] for test in run["tests"])
             outcomes = ", ".join(f"{n} {status}" for status, n in sorted(counts.items()))
             lines.append(f'{side.title()} tests · {outcomes or "no cases"} · {run["binding"]}')
+    if review.get("scenario_support", {}).get("total"):
+        from .scenarios import support_line
+        lines.append(support_line(review["scenario_support"]))
     section("Scenario measurements", (
         f'{row["scenario"]} · {row["measurement"]} · {reading(row["base"], row["base_present"])} → '
         f'{reading(row["head"], row["head_present"])} · {row["name"]}'
         for row in review["measurement_changes"]))
+    section("Deployment declaration changes", (change_description(row) for row in review.get("deployment_changes", [])))
     section("Changed test outcomes", (f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}'
                                      for r in review["verdict_changes"]))
     source = []

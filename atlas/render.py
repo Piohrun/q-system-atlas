@@ -5,6 +5,7 @@ from difflib import SequenceMatcher
 from html import escape
 import json
 
+from .deployment import change_description
 from .startup import render_startup_html, render_startup_text
 from .query_compare import render_queries_html, render_queries_text
 from .evidence import hit_match, revision_binding_kind
@@ -53,6 +54,8 @@ def fact_label(kind):
 
 def site_label(site):
     label = fact_label(site["kind"])
+    if site.get("resolution") == "qsql-column-or-binding":
+        label += " if the qSQL operator resolves to this binding; a column may shadow it"
     if site.get("phase") == "projection-construction":
         label += " at projection construction"
     if site.get("other_definitions"):
@@ -267,13 +270,21 @@ def _measurements(obs):
         yield key, *values
 
 
+def _observation_lines(obs):
+    for key, base, head in _measurements(obs):
+        if obs.get("pairing") == "input identity mismatch":
+            yield f'    {key} · Base {base} · Head {head}'
+        else:
+            yield f'    {key}  {base} → {head}'
+
+
 def _observation_html(obs):
     rows = ''.join(f'<tr><th scope="row">{_h(k)}</th><td>{_dec(a)}</td><td>{_dec(b)}</td></tr>'
                    for k, a, b in _measurements(obs))
     return (f'<section class="observation"><h4>Observed in scenario · {_h(obs["scenario"])}</h4>'
             '<div class="scroll"><table><thead><tr><th>Measurement</th><th>Base</th><th>Head</th></tr>'
             f'</thead><tbody>{rows}</tbody></table></div>'
-            '<p class="hint">Captured values for this scenario. Source blobs matched.</p></section>')
+            f'<p class="hint">Source blobs matched. {_h(obs.get("pairing", "matched by scenario name").capitalize())}.</p></section>')
 
 
 def _standalone_observations(review, index):
@@ -483,6 +494,8 @@ def render_html(review: dict) -> str:
     nav = [("changes", "Functions")]
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
+    if review.get("deployment_changes"):
+        nav.append(("deployment", "Deployment"))
     if review.get("startup_changes"):
         nav.append(("startup", "Top-level code"))
     if review.get("query_changes"):
@@ -496,15 +509,24 @@ def render_html(review: dict) -> str:
               '<header class="top"><div class="wrap"><span class="brand">Q System Atlas</span><nav aria-label="Report sections">'
               + "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in nav) + '</nav></div></header>')
     ids = ' &nbsp;→&nbsp; '.join(f'{s.title()} <code title="{_h(review[s])}">{_h(review[s][:12])}</code>' for s in SIDES)
+    from .scenarios import support_line
+    support = review.get("scenario_support", {})
+    from .load_context import change_lines
+    launch = change_lines(review.get("load_context_changes", []))
     pieces = [header, '<main><div class="intro"><h1>Change review</h1>',
               f'<p class="revs">{ids}</p><p>{_count(len(changes), "function change")} · '
               f'Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}</p></div>',
               _changed_files_html(review),
+              ('<p>' + _h(support_line(support)) + '</p>') if support.get("total") else "",
+              ('<section><h2>Process startup changes</h2>' + _list(_h(item) for item in launch) + '</section>') if launch else "",
               _section_title("Function changes", "changes")]
     if changes:
         pieces.extend(_change_html(c, i, index) for i, c in enumerate(changes))
     else:
         pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
+    if review.get("deployment_changes"):
+        pieces.append('<section id="deployment"><h2>Deployment declaration changes</h2>' +
+                      _list(_h(change_description(row)) for row in review["deployment_changes"]) + '</section>')
     pieces.append(render_startup_html(review.get("startup_changes", [])))
     pieces.append(render_queries_html(review.get("query_changes", [])))
     if review.get("test_plan"):
@@ -546,6 +568,12 @@ def render_text(review: dict) -> str:
     files = review["files"]
     lines = ["Q System Atlas · Change review", f'Base {review["base"]} → Head {review["head"]}',
              f'{_count(len(review["changes"]), "function change")} · Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}']
+    if review.get("scenario_support", {}).get("total"):
+        from .scenarios import support_line
+        lines.append(support_line(review["scenario_support"]))
+    if review.get("load_context_changes"):
+        from .load_context import change_lines
+        lines.extend(["", "Process startup changes", *change_lines(review["load_context_changes"])])
     if not review["changes"]:
         lines.append("No changes to supported named functions were identified.")
     for f in review.get("changed_files", []):
@@ -592,8 +620,10 @@ def render_text(review: dict) -> str:
             if caller_source is not None:
                 lines.append(f'      {caller_source}')
         for obs in index.observations[(change["path"], change["name"])]:
-            lines.append(f'  Observed in scenario · {obs["scenario"]} · source blobs matched')
-            lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+            lines.append(f'  Observed in scenario · {obs["scenario"]} · source blobs matched · {obs.get("pairing", "matched by scenario name")}')
+            lines.extend(_observation_lines(obs))
+    if review.get("deployment_changes"):
+        lines.extend(["", "Deployment declaration changes", *(change_description(row) for row in review["deployment_changes"])])
     lines.extend(render_startup_text(review.get("startup_changes", [])))
     lines.extend(render_queries_text(review.get("query_changes", [])))
     if review.get("test_plan"):
@@ -604,8 +634,8 @@ def render_text(review: dict) -> str:
         from .impact import render_impact_text
         lines.extend(["", render_impact_text(review["impact"]).rstrip()])
     for obs in _standalone_observations(review, index):
-        lines.append(f'  Observed in scenario · {obs["scenario"]} · {obs["name"]} in {obs["path"]} · source blobs matched')
-        lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+        lines.append(f'  Observed in scenario · {obs["scenario"]} · {obs["name"]} in {obs["path"]} · source blobs matched · {obs.get("pairing", "matched by scenario name")}')
+        lines.extend(_observation_lines(obs))
     lines.extend(["", "Table access"])
     if not review.get("tables"):
         lines.append("  No table access identified by the supported rules.")

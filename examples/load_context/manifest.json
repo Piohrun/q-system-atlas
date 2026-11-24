@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "processes": {"Day": ["day.q", "rules/common.q"], "Night": ["night.q", "rules/*.q"]},
+  "load_contexts": {
+    "Day": {"entrypoint": "day.q", "cwd": "rules"},
+    "Night": {"entrypoint": "night.q", "cwd": "rules"}
+  }
+}

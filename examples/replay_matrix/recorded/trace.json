@@ -19,7 +19,15 @@
       "rows": 1,
       "seq": 2,
       "source": "sink-probe.q",
-      "topic": "trade"
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
     },
     {
       "correlation": "fanout",
@@ -40,7 +48,15 @@
       "rows": 1,
       "seq": 2,
       "source": "sink-probe.q",
-      "topic": "trade"
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
     },
     {
       "correlation": "bad",
@@ -71,7 +87,15 @@
       "rows": 1,
       "seq": 2,
       "source": "sink-probe.q",
-      "topic": "trade"
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
     },
     {
       "correlation": "ack-only",
@@ -82,7 +106,15 @@
       "rows": 1,
       "seq": 3,
       "source": "sink-probe.q",
-      "topic": "trade"
+      "topic": "trade",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 7,
+          "source": "sink.q"
+        }
+      }
     },
     {
       "correlation": "subscription",

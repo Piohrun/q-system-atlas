@@ -433,6 +433,8 @@ class FunctionScan:
                     and handles[0] is not None and message and regular_symbol(message[0])):
                 self.emit(node, "possible-async-ipc", regular_symbol(message[0]))
                 self.emit(fn, "unresolved-peer", self.text(handles[0]))
+                if handles[0].tag == "variable" and self.text(handles[0]) not in self.bound:
+                    self.facts[-1]["peer_binding"] = qualify(self.namespace, self.text(handles[0]))
             else:
                 self.emit(fn, "unresolved-computed-application", self.text(fn))
             self.visit(fn)
@@ -470,12 +472,15 @@ ssr string sum sums tables til type upper var where xbar
 """.split())
 
 
-def syntax_encoding(source, root, inspect=None, rename=None):
+def syntax_bytes(source, root, inspect=None, rename=None, *, statement=False):
     """Represent a concrete q tree without source coordinates or comment trivia."""
     size = 0
     def encode(node):
         nonlocal size
-        tag, role = node.tag, node.get("field", "")
+        tag = node.tag
+        # A statement may be the last expression of one lambda and precede
+        # another statement in its copy. Its internal operand roles still matter.
+        role = "" if statement and node is root else node.get("field", "")
         if inspect is not None:
             inspect(node, role)
         if tag in {"variable", "symbol", "char", "string"} or (not len(node) and tag not in {"parameter_pass", "list_definition", "func_body"}):
@@ -493,7 +498,12 @@ def syntax_encoding(source, root, inspect=None, rename=None):
             size += len(gaps)
         return result
     value = encode(root)
-    return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest(), size
+    return json.dumps(value, separators=(",", ":")).encode(), size
+
+
+def syntax_encoding(source, root, inspect=None, rename=None):
+    encoded, size = syntax_bytes(source, root, inspect, rename)
+    return hashlib.sha256(encoded).hexdigest(), size
 
 
 def fingerprints(source, rhs):
@@ -559,19 +569,21 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
     return fn, dict(bound=bound, remaining=remaining, **origin)
 
 
-def extract(data, root):
+def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
+    from .guarded import collect as collect_guarded
     from .schema_literals import literal_declaration
     from .lineage import QueryScan, position
 
     source = Source(data)
-    namespace = "."
+    namespace = initial_namespace
     pending = []
     top_level = []
     rebound_names = set()
     known_lambdas = {}
     table_literals = {}
     assignment_counts = Counter()
+    conditional_inputs = []
     for statement in root:
         if statement.tag == "system_command":
             text = source.text(statement)
@@ -708,7 +720,7 @@ def mask_script_comments(source):
     return b"\n".join(rows)
 
 
-def analyze_file(source: bytes, library: Path) -> dict:
+def analyze_file(source: bytes, library: Path, *, extractor=extract) -> dict:
     """Analyze UTF-8 source bytes, retaining one-based line and UTF-8 byte columns."""
     try:
         source.decode("utf-8")
@@ -746,6 +758,6 @@ def analyze_file(source: bytes, library: Path) -> dict:
     if root is None:
         raise RuntimeError("Unexpected q grammar output. Rebuild the vendored parser.")
     try:
-        return extract(source, root)
+        return extractor(source, root)
     except RecursionError:
         return withheld(1, "Expression nesting exceeds the analyzer limit; file definitions withheld.")

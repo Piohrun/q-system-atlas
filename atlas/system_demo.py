@@ -35,6 +35,9 @@ def build_bundle(args):
         raise AtlasError("Use different files for the parse cache and runtime captures.")
     review, indexed, trace = review_context(args)
     base, head = indexed
+    from .runtime_activity import compare_writes
+    if trace:
+        trace["write_comparison"] = compare_writes(trace, head)
     project = build_explorer(head, review["evidence"]["head"], trace)
     lineage = collect_lineage(head)
     duplicates = find_duplicates(head)
@@ -62,6 +65,7 @@ def build_bundle(args):
             if capture["run_id"] in seen:
                 raise AtlasError(f'Repeated replay run ID {capture["run_id"]!r}. Each capture must identify a distinct run.')
             seen.add(capture["run_id"])
+            capture["write_comparison"] = compare_writes(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
     if all(profile_inputs):
         from .profile_runs import build_profile_report

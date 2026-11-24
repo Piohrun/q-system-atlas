@@ -66,9 +66,13 @@ def review_context(args):
     if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
         raise AtlasError("Use different files for outputs, cache and input evidence.")
     base, head = snapshots(repo, revisions, args.cache)
-    states = observations(args.base_state, base, receipts=receipts["base"]), observations(args.head_state, head, receipts=receipts["head"])
+    states = (observations(args.base_state, base, receipts=receipts["base"]),
+              observations(args.head_state, head, receipts=receipts["head"]))
     review = compare(base, head, evidence, states)
     review["artifacts"] = receipts
+    if base.load_contexts or head.load_contexts:
+        from .load_context import context_diff
+        review["load_context_changes"] = context_diff(base.load_contexts, head.load_contexts)
     if any(traces.values()):
         from .profiles import profile_comparison
         review["profiles"] = profile_comparison(traces)
@@ -143,8 +147,8 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import duplicates, explore, history, import_trace, lineage, prepare_parser, profile_runs, runtime, source_browser, system_demo
-    for module in (duplicates, explore, history, import_trace, lineage, prepare_parser, profile_runs, runtime, source_browser, system_demo):
+    from . import deployment, duplicates, explore, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, source_browser, system_demo
+    for module in (deployment, duplicates, explore, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, source_browser, system_demo):
         module.add_commands(sub)
 
 

@@ -60,6 +60,49 @@ def _spans_html(spans, anchors, sources):
     return "".join(out) + '</ol>'
 
 
+def _activity_sections(data):
+    sources = {s["id"]: s["path"] for s in data["sources"]}
+    subscriptions = []
+    for group in data.get("subscriptions", []):
+        pid = group["publisher"]
+        name = f'{pid} → {group["subscriber"] or "unknown peer"} · {group["topic"]}'
+        for row in group["intervals"]:
+            refs = [(pid, n) for n in row["subscribes"] + ([row["unsubscribe"]] if row["unsubscribe"] is not None else [])]
+            subscriptions.append((f'{name} · {row["status"]} · {len(row["sends"])} sends and {len(row["filters"])} '
+                                  'filters between or following recorded subscribe markers', refs))
+        for event in group["outside_markers"]:
+            subscriptions.append((f'{name} · {event["kind"]} outside a recorded subscription interval', [(pid,event["seq"])]))
+        subscriptions.extend((f'{name} · {note}', []) for note in group["limitations"])
+    if subscriptions:
+        yield "Subscription markers", subscriptions
+
+    comparison = data.get("write_comparison")
+    writes = []
+    for observation in (comparison["markers"] if comparison else data.get("write_observations", [])):
+        obs = observation
+        marker = obs["marker"]
+        summary = f'{obs["kind"]} marker · {sources[marker["source"]]}:{marker["line"]}'
+        if obs["phase"]:
+            summary += " · producer-declared " + obs["phase"]
+        if stmt := obs["statement"]:
+            summary += f' · declared q statement {sources[stmt["source"]]}:{stmt["line"]}:{stmt["column"]}'
+        if comparison:
+            summary += " · " + obs["status"]
+        writes.append((summary, [(obs["process"], obs["seq"])]))
+    if writes:
+        yield "Write observations", writes
+    if comparison:
+        sites = []
+        for site in comparison["sites"]:
+            summary = (f'{site["path"]}:{site["line"]}:{site["column"]} · {site["function"]} · '
+                       f'{site["operation"]} · {site["effect"]} · {len(site["markers"])} matching declared markers')
+            sites.append((summary, [(m["process"], m["seq"]) for m in site["markers"]]))
+        if not sites:
+            sites.append(("No supported q write statement in the digest-matched capture sources.", []))
+        sites.extend((f'{d["path"]}:{d["line"]} · {d["message"]}', []) for d in comparison["diagnostics"])
+        yield "Write statements in cited revision sources", sites
+
+
 def render_runtime(data):
     anchors = _anchors(data)
     sources = {s["id"]: s for s in data["sources"]}
@@ -104,6 +147,12 @@ def render_runtime(data):
     out.append('</div>')
     if data.get("spans"):
         out.append(_spans_html(data["spans"], anchors, sources))
+    for title, items in _activity_sections(data):
+        out.append(f'<h3>{h(title)}</h3><ul>')
+        for description, refs in items:
+            links = "".join(f' · <a href="#{anchors[pid, n]}">{h(pid)} #{n}</a>' for pid,n in refs)
+            out.append(f'<li>{h(description)}{links}</li>')
+        out.append('</ul>')
     out.append('<h3>Profiles</h3>')
     if data["profiles"]:
         out.append('<div class="at-scroll"><table><thead><tr><th>Function and location</th><th>Instance</th>'
@@ -161,6 +210,10 @@ def render_runtime_text(data):
         duration = f' · {p["duration_ns"]} ns ({p["clock"]})' if "duration_ns" in p else ""
         sampling = f' / {p["samples_taken"]} snapshots at {p["interval_ns"]} ns' if "samples_taken" in p else ""
         lines.append(f'Profile · {p["function"]} · {p["method"]} · {p["count"]}{sampling}{duration}')
+    for title, items in _activity_sections(data):
+        lines.append(title)
+        for description, refs in items:
+            lines.append("  " + description + "".join(f" · {pid} #{n}" for pid, n in refs))
     lines.extend("Capture gap · " + g for g in data["limitations"])
     lines.append("Coverage is limited to instrumented sites in this run.")
     return "\n".join(lines) + "\n"

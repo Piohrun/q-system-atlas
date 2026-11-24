@@ -1,0 +1,43 @@
+{
+  "observations": [
+    {
+      "function": ".desk.mark",
+      "input_sha256": "2fceacb3d1d0a4ba7f3aa99ff00eff93ce5c2dc6ba95ae3d4b05a83a32a6d36d",
+      "path": "mark.q",
+      "scenario": "Positive price",
+      "source_sha256": "1c967b47275c8754d0279685e7c17aaa93944f34ce7f4aefd47b6a8eb0c42158",
+      "values": {
+        "returnType": -7,
+        "returned": 10,
+        "stored": 10,
+        "storedType": -7
+      }
+    },
+    {
+      "function": ".desk.mark",
+      "input_sha256": "2903ddb61029ef9ce9897efba3e4f11111a2f31bdcc7dd5c3bf3be78290fa56f",
+      "path": "mark.q",
+      "scenario": "Negative price",
+      "source_sha256": "1c967b47275c8754d0279685e7c17aaa93944f34ce7f4aefd47b6a8eb0c42158",
+      "values": {
+        "returnType": -7,
+        "returned": 10,
+        "stored": 10,
+        "storedType": -7
+      }
+    },
+    {
+      "function": ".desk.size",
+      "input_sha256": "0a7cc5c43eee7c0af4cc88c76807d80aba2186ea5db1c5266f723b9f34940dcc",
+      "path": "mark.q",
+      "scenario": "Size type",
+      "source_sha256": "1c967b47275c8754d0279685e7c17aaa93944f34ce7f4aefd47b6a8eb0c42158",
+      "values": {
+        "returnType": -6,
+        "returned": 42
+      }
+    }
+  ],
+  "revision": "2e933d53f4a2b2e64bce723062a5733e7a09aa1c",
+  "schema_version": 1
+}

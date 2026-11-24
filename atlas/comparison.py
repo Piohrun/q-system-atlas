@@ -40,6 +40,8 @@ def verdict_diff(evidence):
 def scenario_diff(observations):
     changed = []
     for obs in observations:
+        if obs.get("pairing") == "input identity mismatch":
+            continue
         a, b = obs["base"] or {}, obs["head"] or {}
         for measurement in sorted(a.keys() | b.keys()):
             if measurement not in a or measurement not in b:

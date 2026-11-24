@@ -13,6 +13,8 @@ class Snapshot:
     revision: str
     config: dict = field(default_factory=dict)
     analyzer: dict = field(default_factory=dict)
+    load_contexts: dict = field(default_factory=dict)
+    manifest_blob: str | None = None
     blobs: dict = field(default_factory=dict)
     hashes: dict = field(default_factory=dict)
     source_lines: dict = field(default_factory=dict)
@@ -94,7 +96,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
     if config_entry and (config_entry.mode == "120000" or config_entry.size > 1024 * 1024):
         raise AtlasError(f"{revision[:12]}: .qatlas.json must be a regular file under 1 MiB")
     config = manifest(read(config_entry.oid) if config_entry else None)
-    snap = Snapshot(revision, config=config)
+    snap = Snapshot(revision, config=config, manifest_blob=config_entry.oid if config_entry else None)
     for entry in files:
         if entry == config_entry:
             continue
@@ -130,6 +132,9 @@ def index(repo, revision, library, read, cache, *, persist=None):
         snap.top_level[path] = parsed.get("top_level", [])
         snap.load_sites[path] = parsed.get("load_sites", [])
         for statement in snap.top_level[path]:
+            for row in statement.get("guarded", []):
+                record = {k: row[k] for k in ("line", "column", "end_line", "end_column", "source", "guards")}
+                snap.runtime_bindings.setdefault((path, row["name"]), []).append(dict(record, path=path))
             if "runtime_binding" in statement:
                 key = path, statement["runtime_binding"]
                 span = {k: statement[k] for k in ("line", "column", "end_line", "end_column")}
@@ -150,12 +155,18 @@ def index(repo, revision, library, read, cache, *, persist=None):
     for name, definitions in sorted(snap.groups.items()):
         ambiguous = len(definitions) > 1 or any(key[1] == name for key in snap.duplicates)
         for d in definitions:
-            d["ambiguous"] = ambiguous or bool(d.get("reassigned_in_file"))
+            d["ambiguous"] = ambiguous or bool(d.get("reassigned_in_file") or d.get("conditionally_reassigned"))
             if d.get("reassigned_in_file"):
                 snap.note(d["path"], d["line"], f"{name} also has a non-lambda assignment in this file. "
                           "A function hit identified only by path and name cannot select this body.")
+            if d.get("conditionally_reassigned"):
+                snap.note(d["path"], d["line"], f"{name} also has a guarded assignment in this file. "
+                          "A function hit identified only by path and name cannot select a body.")
         if ambiguous:
             first = definitions[0]
             snap.note(first["path"], first["line"], f"{name} has multiple source definitions. Use file-specific evidence to distinguish them.")
     resolve_applications(snap)
+    if config.get("load_contexts"):
+        from .load_context import model_contexts
+        snap.load_contexts = model_contexts(snap, read, library)
     return snap

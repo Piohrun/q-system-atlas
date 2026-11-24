@@ -66,3 +66,7 @@ The shipped Jenkinsfile ran on Jenkins LTS 2.580.2 with OpenJDK 25.0.5 and JUnit
 | Generic JUnit XML with a deliberate failing limit test | FAILURE | JUnit test report retained one failing case and the review remained downloadable |
 
 The controller’s artifact endpoint returned `review.html`, `review.json` and `review.txt` for each build. Every JSON report identified synthetic commit `2c333c8d3f7023b5a2528136f4d741a8e8aab8e7`. The source checkout, controller and agent were disposable. A separate [shell integration test](../tests/test_ci_recipe.py) exercises incorrect revision binding, runner exit status, retries and source-only review.
+
+## Identifying the q runner
+
+The tested public q framework is `Piohrun/resq` at commit `a3a84159bff04d218b53fcec11b932de42072728`. A public repository-name search on 2026-11-24 identified a separate exact-name `resqkit` project whose README describes a TypeScript emergency-call backend. We could not verify a distinct public q test reporter under that name. An internal distribution can use the Atlas integration through the actual resQ v2 or JUnit contract it emits. [Pinned q reporter contract](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/docs/REPORTING.md) · [Separate ResQKit project](https://github.com/RosogaMatei/resqkit/blob/main/README.md)

@@ -4,6 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .dependencies import script_dependencies
+from .guarded import grouped as guarded_groups
 from .evidence import hit_match, load_evidence, revision_binding_kind
 from .index import facts_with_application_gaps
 from .render import fact_label, safe_text, site_label
@@ -61,6 +62,7 @@ def build_explorer(snap, evidence=None, runtime=None):
             "id": index, "name": d["name"], "namespace": namespace, "path": d["path"], "line": d["line"],
             "end_line": d["end_line"], "source": d["source"], "ambiguous": d["ambiguous"], "projection": d.get("projection"),
             "reassigned_in_file": bool(d.get("reassigned_in_file")),
+            "conditionally_reassigned": bool(d.get("conditionally_reassigned")),
             "processes": d["processes"], "capabilities": d["capabilities"],
             "facts": [dict(f, label=site_label(f)) for f in facts_with_application_gaps(d)],
             "lineage": d.get("lineage", []), "calls": calls[key], "callers": callers[key],
@@ -109,8 +111,11 @@ def build_explorer(snap, evidence=None, runtime=None):
     processes = [{"name": label or "Unassigned files", "unassigned": unassigned,
                   "namespaces": [{"name": n, "functions": members[n]} for n in sorted(members)]}
                  for (label, unassigned), members in sorted(groups.items(), key=lambda g: (g[0][1], g[0][0]))]
+    guarded = [dict(r, path=path, facts=[dict(f, label=site_label(f)) for f in r["facts"]])
+               for (path, _), rows in sorted(guarded_groups(snap).items()) for r in rows]
     return {"schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "functions": functions,
-            "processes": processes, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
+            "guarded_bindings": guarded,
+            "processes": processes, "load_contexts": snap.load_contexts, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
             "evidence": evidence, "diagnostics": snap.diagnostics}
 
 
@@ -153,6 +158,8 @@ def _project(args):
     if getattr(args, "trace", None):
         from .runtime import load_trace
         runtime = load_trace(args.trace, snap.revision, repo=args.repo)
+        from .runtime_activity import compare_writes
+        runtime["write_comparison"] = compare_writes(runtime, snap)
     return build_explorer(snap, evidence, runtime)
 
 

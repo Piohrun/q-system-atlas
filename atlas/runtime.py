@@ -97,6 +97,17 @@ def _streams(doc, sources, limitations):
                      correlation=_text(row, "correlation", optional=True), **_location(row, sources))
         if row.get("rows") is not None:
             event["rows"] = _int(row, "rows")
+        if "write" in row:
+            write = _object(row["write"], "Write observation")
+            if kind not in {"insert", "update"} or set(write) - {"phase", "statement"} or write.get("phase") not in ("after-success", "before-operation"):
+                raise AtlasError("Write metadata requires an insert/update event and a declared probe phase.")
+            event["write"] = {"phase": write["phase"]}
+            if "statement" in write:
+                raw_site = _object(write["statement"], "Declared q write statement")
+                stmt = _location(raw_site, sources)
+                if sources[stmt["source"]]["scope"] != "revision":
+                    raise AtlasError("A declared q write statement requires revision-scoped source.")
+                event["write"]["statement"] = dict(stmt, column=_int(raw_site, "column", 1))
         event.update(span_fields(row))
         if "implementation" in row:
             if event.get("span", {}).get("phase") != "enter":
@@ -225,7 +236,9 @@ def validate_trace(document, revision, *, repo=None):
     spans = reconcile_spans(events, streams, limitations)
     if "workload_sha256" in doc and (not isinstance(doc["workload_sha256"], str) or not DIGEST.fullmatch(doc["workload_sha256"])):
         raise AtlasError("workload_sha256 must be a lowercase SHA-256 digest")
-    return dict(schema_version=1, kind="atlas-runtime-view", revision=revision, scenario=_text(doc, "scenario"),
+    from .runtime_activity import subscription_activity, write_observations
+    return dict(subscriptions=subscription_activity(events, streams), write_observations=write_observations(events),
+                schema_version=1, kind="atlas-runtime-view", revision=revision, scenario=_text(doc, "scenario"),
                 producer=_text(doc, "producer"), runtime=_text(doc, "runtime"), run_id=_text(doc, "run_id"),
                 sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
                 events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
@@ -239,6 +252,10 @@ def command(args):
     from .runtime_view import render_runtime_document, render_runtime_text
     revision = resolve(args.repo, args.ref)
     data = load_trace(args.file, revision, repo=args.repo)
+    if args.compare_writes:
+        from .runtime_activity import compare_writes
+        from .workspace import snapshot
+        data["write_comparison"] = compare_writes(data, snapshot(args.repo, revision, args.cache))
     if args.html:
         if args.html.resolve() == args.file.resolve():
             raise AtlasError("Use different files for input capture and output HTML")
@@ -258,4 +275,5 @@ def add_commands(sub):
     trace.add_argument("--ref", default="HEAD")
     trace.add_argument("--format", choices=("text", "json", "html"), default="text")
     trace.add_argument("--html", type=Path, metavar="FILE")
+    trace.add_argument("--compare-writes", action="store_true", help="Compare reported write markers with recognized q statements in cited Git source.")
     trace.set_defaults(action=command)

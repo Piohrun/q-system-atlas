@@ -104,6 +104,14 @@ def trace(repo, logs, revision, runtime):
                     sites[site] = dict(source=name, line=number)
     if set(sites) != set(SITES):
         raise ValueError("Could not find each synthetic probe site")
+    # Producer declaration. The wrapper emits the write marker after a successful
+    # callback. The callback's q statement is a second, separately verified site.
+    spelling = "`.epoch.book insert enlist px"
+    statements = [(n, line.index(spelling) + 1) for n, line in enumerate((repo / "sink.q").read_text().splitlines(), 1)
+                  if spelling in line]
+    if len(statements) != 1:
+        raise ValueError("Expected a unique synthetic business insert")
+    line, column = statements[0]
     for peer, items in sorted(logs.items()):
         end, = [r for r in items if r["record"] == "finish"]
         label = "Tickerplant" if peer == "tp" else "Subscriber " + peer
@@ -112,6 +120,8 @@ def trace(repo, logs, revision, runtime):
             if row["record"] == "event":
                 fields = ("kind", "topic", "seq", "peer", "correlation", "rows")
                 event = {key: row[key] for key in fields if row.get(key) is not None}
+                if row["site"] == "inserted":
+                    event["write"] = dict(phase="after-success", statement=dict(source="sink.q", line=line, column=column))
                 events.append(dict(event, process=peer, **sites[row["site"]]))
     return dict(kind="atlas-trace", schema_version=1, revision=revision, scenario="Fan-out and subscriber restart",
                 producer="Native synthetic q IPC fixture", run_id="fanout-reconnect-1", runtime=runtime,
@@ -122,6 +132,12 @@ def verify(repo, raw, state, control):
     if state != EXPECTED or control != EXPECTED:
         raise ValueError(f"Application outcomes differ from the expected replies or state: {state}, {control}")
     checked = validate_trace(raw, raw["revision"], repo=repo)
+    episodes = [row for group in checked["subscriptions"] for row in group["intervals"]]
+    if len(episodes) != 3 or any(row["status"] != "both markers recorded" for row in episodes):
+        raise ValueError("Expected three distinct subscription lifecycles")
+    if len(checked["write_observations"]) != 4 or any(
+            row["phase"] != "after-success" or row["statement"]["source"] != "sink.q" for row in checked["write_observations"]):
+        raise ValueError("Expected four separate successful callback markers citing the synthetic insert")
     deliveries = sorted((d["recipient"], d["correlation"]) for d in checked["deliveries"])
     expected = sorted([("book-a", "fanout"), ("book-b@1", "fanout"), ("book-b@1", "bad"), ("book-b@2", "fanout")])
     if deliveries != expected or not any("ack-only" in g and "unmatched send" in g for g in checked["limitations"]):

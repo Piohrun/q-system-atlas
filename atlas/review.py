@@ -51,12 +51,18 @@ def table_sites(snapshot, side):
 
 
 def unresolved_sites(snapshot, side):
+    from .guarded import grouped
     sites = []
     for d in snapshot.definitions.values():
         loc = dict(side=side, name=d["name"], path=d["path"])
         sites.extend(dict(f, **loc) for f in facts_with_application_gaps(d) if f["kind"].startswith("unresolved-"))
         for arg in d.get("construction_inputs", []):
             sites.extend(dict(f, phase=arg["phase"], **loc) for f in arg["facts"] if f["kind"].startswith("unresolved-"))
+    for (path, name), rows in sorted(grouped(snapshot).items()):
+        for row in rows:
+            loc = dict(side=side, path=path, name=name, guards=row["guards"])
+            sites.append(dict(loc, kind="unresolved-conditional-binding", target=name, line=row["line"], column=row["column"]))
+            sites.extend(dict(f, **loc) for f in row["facts"] if f["kind"].startswith("unresolved-"))
     return sites
 
 
@@ -70,7 +76,10 @@ def observations(filename, snapshot, *, receipts=None):
         receipts["state"] = artifact_receipt(raw)
     if not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1 or not isinstance(doc.get("observations"), list):
         raise AtlasError("Observation file requires schema_version 1 and an observations array")
-    result = {}
+    if "revision" in doc and doc["revision"] != snapshot.revision:
+        raise AtlasError("State capture revision differs from the selected Git revision")
+    from .scenarios import CapturedReadings
+    result = CapturedReadings()
     for row in doc["observations"]:
         fields = ("path", "function", "scenario", "source_sha256")
         if not isinstance(row, dict) or not all(isinstance(row.get(f), str) and row[f] for f in fields):
@@ -87,6 +96,12 @@ def observations(filename, snapshot, *, receipts=None):
         key = path, name, scenario
         if key in result:
             raise AtlasError(f"Duplicate observations for {name} in {scenario}")
+        if "input_sha256" in row:
+            from .runtime import DIGEST
+            digest = row["input_sha256"]
+            if not isinstance(digest, str) or not DIGEST.fullmatch(digest):
+                raise AtlasError("State input_sha256 must be a lowercase SHA-256 digest")
+            result.input_digests[key] = digest
         result[key] = values
     return result
 
@@ -152,22 +167,23 @@ def compare(base, head, evidence, states):
         lines = (head if side == "head" else base).source_lines.get(path, [])
         if 0 < line <= len(lines):
             excerpts.append(dict(side=side, path=path, line=line, source=lines[line - 1]))
-    bo, ho = states
-    observed = [dict(path=path, name=name, scenario=scenario,
-                     base=bo.get((path, name, scenario)), head=ho.get((path, name, scenario)))
-                for path, name, scenario in sorted(bo.keys() | ho.keys())]
+    from .scenarios import pair_scenarios, scenario_support
+    observed = pair_scenarios(states)
     for change in changes:
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
+    from .deployment import deployment_changes
+    from .guarded import changes as guarded_changes
     from .impact import impact_summary
     from .test_plan import build_test_plan
     impact = impact_summary(changes, base, head)
     return dict(schema_version=1, base=base.revision, head=head.revision, analyzer=head.analyzer,
+                guarded_changes=guarded_changes(base, head),
                 impact=impact, test_plan=build_test_plan(changes, base, head, evidence, impact, callers=callers),
                 startup_changes=startup_changes(base, head, changed_files),
                 query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
-                verdict_changes=verdict_diff(evidence),
-                measurement_changes=scenario_diff(observed),
+                deployment_changes=deployment_changes(base, head), verdict_changes=verdict_diff(evidence),
+                measurement_changes=scenario_diff(observed), scenario_support=scenario_support(observed),
                 files=dict(base=len(base.blobs), head=len(head.blobs)), changed_files=changed_files,
                 changes=changes, tables=tables, observations=observed, evidence=evidence, source_sites=excerpts, unresolved_sites=unresolved,
                 diagnostics=sorted(diagnostics, key=lambda d: (d["side"], d["path"], d["line"], d["message"])))

@@ -67,3 +67,26 @@ Inspect the [measured base trace](../examples/replay/base-trace.json) and [measu
 | `profiles[]` | Per-process, per-function summaries at a source and line. Each has a nonnegative integer `count`. For `timed-calls` include `duration_ns` (total across those calls) and the `clock`. For `call-count` supply observed calls. For `stack-samples` supply `samples_taken` and `interval_ns`; count each frame at most once per snapshot. An empty list represents a trace with no profile. |
 
 The example's timed interval brackets one real invocation in the RDB using the q wall clock. For a profiling comparison use repeated comparable workloads, fresh runs, matching collector methods and a separately measured uninstrumented baseline. Missing probes, samples and events limit what this run can establish about the rest of the system.
+
+## Subscription lifecycle and write markers
+
+The runtime view groups publisher markers by publisher instance, peer instance and topic. Open a marker number in the HTML view to jump to its exact position in the publisher lane. The same friendly label on a replacement process can have a different instance ID. Atlas keeps the two instances separate. An open interval, repeated subscribes, an unsubscribe without a start, and a gap in the publisher stream each have a distinct status. Unknown peer instances cannot establish a paired interval. Send/filter markers outside an observed subscription interval remain visible. A missing marker can reflect the instrumentation boundary.
+
+An `insert` or `update` event always identifies the marker's source and line. A producer can additionally declare `write.phase` as `after-success` or `before-operation`, and optionally cite its corresponding q statement. The statement uses a revision-scoped source descriptor, a one-based line and the one-based UTF-8 byte column at the start of the query or write expression. This example is from the [native replay matrix](../examples/replay_matrix/README.md).
+
+```json
+{
+  "process": "book-a", "seq": 2, "kind": "insert", "topic": "trade",
+  "peer": "tp", "correlation": "fanout", "rows": 1,
+  "source": "sink-probe.q", "line": 8,
+  "write": {"phase": "after-success", "statement": {"source": "sink.q", "line": 7, "column": 2}}
+}
+```
+
+```sh
+./qatlas trace trace.json --repo /repos/replay --ref HEAD --compare-writes --format html > runtime.html
+```
+
+The optional source comparison uses the normal offline parser. It checks the producer's declared file digest, exact line, column and compatible operation against the Git tree. A retained marker without a declared statement is displayed as **marker only**. A mismatched anchor remains visible. Source candidates with zero matching markers indicate the scope of this capture. Atlas does not derive a table name from an event topic or an automatic executed-statement count from either marker type. Standalone explorer and bundle replay pages use their already indexed revision for this comparison.
+
+In two fresh native runs of the synthetic matrix, each publisher recorded three trade subscription intervals across three subscriber instances. One quote filter fell outside a captured quote subscription. Four insert postmarks at `sink-probe.q:8` cite the same named mutation of `.epoch.book` at `sink.q:7:2`. The subscription table's insert and delete have zero directly mapped write markers. The rejected request has a receive marker and no insert postmark. The successful quiet callback has an insert postmark and no receive marker. The independently read business state agreed with the control in both runs.

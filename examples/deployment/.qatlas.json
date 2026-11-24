@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "processes": {"tp": ["tp.q"], "rdb": ["rdb.q"], "hdb": ["hdb.q"]},
+  "deployment": {
+    "tables": {
+      "rdb": {".feed.trade": {"service": "intraday-risk", "storage": "memory/rdb"}},
+      "hdb": {".feed.trade": {"service": "historical-risk", "storage": "store/history"}}
+    },
+    "ipc_aliases": {
+      "tp": {".wire.dest": "rdb"},
+      "hdb": {".wire.dest": "tp"}
+    }
+  }
+}
