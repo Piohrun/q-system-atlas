@@ -88,17 +88,17 @@ def open_cache(path, rules=None):
         raise AtlasError(f"Cannot use Atlas cache {path}: {exc}") from exc
 
 
-def snapshots(repo: Path, refs, cache_path=None):
+def snapshots(repo: Path, refs, cache_path=None, *, library=None):
     """Resolve refs first, then share one grammar build and parsed blobs across revisions."""
     repo = Path(repo).resolve()
     revisions = [resolve(repo, ref) for ref in refs]
-    return list(iter_snapshots(repo, revisions, cache_path))
+    return list(iter_snapshots(repo, revisions, cache_path, library=library))
 
 
-def iter_snapshots(repo, revisions, cache_path=None):
+def iter_snapshots(repo, revisions, cache_path=None, *, library=None):
     """Stream already resolved revisions, reusing a grammar and the preceding tree's parsed blobs."""
     cache = {}
-    with grammar() as lib, blob_reader(repo) as read:
+    with (nullcontext(library) if library is not None else grammar()) as lib, blob_reader(repo) as read:
         version = subprocess.check_output(["tree-sitter", "--version"])
         rules = rule_key(version)
         provenance = dict(atlas_version=__version__, parser_cli=version.decode().strip(), rules_sha256=rules)

@@ -9,7 +9,7 @@ from .startup import render_startup_html, render_startup_text
 from .guarded import change_lines as guarded_change_lines
 from .query_compare import render_queries_html, render_queries_text
 from .evidence import hit_match, revision_binding_kind
-from .text_edits import function_edits, source_lines as _source_lines
+from .text_edits import function_edits, source_lines as _source_lines, token_jump
 from .profiles import profile_html, profile_lines
 
 
@@ -197,14 +197,26 @@ def _source_panels(change, i):
             continue
         source = []
         altered = changed_offsets(edits,side,definition)
+        executable = edits.get("executable", {})
+        jump = token_jump(executable, side)
+        token_anchor = f"change-{i}-{side}-token"
         for offset, line in enumerate(lines):
             n = definition["line"] + offset
             anchor = f"change-{i}-{side}-L{n}"
             tone = ' difference' if offset in altered else ''
+            code = _h(line)
+            if jump and n == jump[1]["line"]:
+                point = jump[1]
+                first_column = definition["column"] if offset == 0 else 1
+                raw = line.encode("utf-8")
+                start = point["column"] - first_column
+                end = point["end_column"] - first_column if n == point["end_line"] else len(raw)
+                code = (_h(raw[:start].decode()) + f'<mark id="{token_anchor}" title="{_h(jump[0])}">'
+                        + _h(raw[start:end].decode()) + '</mark>' + _h(raw[end:].decode()))
             source.append(
                 f'<span id="{anchor}" class="code-line{tone}"><a href="#{anchor}" '
                 f'aria-label="{side.title()} line {n}" class="ln">{n}</a>'
-                f'<code>{_h(line)}</code></span>'
+                f'<code>{code}</code></span>'
             )
         locations = [pair[side] for pair in edits["regions"] if side in pair]
         jumps = []
@@ -221,6 +233,15 @@ def _source_panels(change, i):
             lead = '<p class="locations">' + " · ".join(jumps) + extra + '</p>'
         if edits["coarse"]:
             lead += '<p>Large changed region. Some lines inside it may be identical.</p>'
+        if jump:
+            label, point = jump
+            line, column = point["line"], point["column"]
+            href = available_link(side, definition["path"], line, column) or f"#{token_anchor}"
+            lead = f'<p><a href="{_h(href)}">{_h(label.capitalize())} · line {line}, column {column}</a></p>' + lead
+        elif executable.get("status") == "same-syntax":
+            lead += '<p>Both revisions have the same indexed q syntax in this definition.</p>'
+        elif executable.get("reason"):
+            lead += f'<p>{_h(executable["reason"])}</p>'
         panels.append(f'<section class="source {side}"><h4>{side.title()} <span>{_h(definition["path"])}</span></h4>{lead}'
                       f'<div class="listing" tabindex="0" aria-label="{side.title()} source">{"".join(source)}</div></section>')
     if not panels:
@@ -661,6 +682,14 @@ def render_text(review: dict) -> str:
             if not d:
                 continue
             lines.append(f'  {side.title()}  {_location(d["path"], d["line"])}')
+            executable = edits.get("executable", {})
+            if jump := token_jump(executable, side):
+                label, point = jump
+                lines.append(f'    {label.capitalize()} · {d["path"]}:{point["line"]}:{point["column"]}')
+            elif side == "head" and executable.get("reason"):
+                lines.append(f'    {executable["reason"]}')
+            elif side == "head" and executable.get("status") == "same-syntax":
+                lines.append("    Both revisions have the same indexed q syntax in this definition.")
             for fact in change.get(key, []):
                 lines.append(f'    {key.title()}  {effect_label(fact)} {fact["target"]}'
                              f'  [{_location(d["path"], fact["line"])}:{fact["column"]}]')

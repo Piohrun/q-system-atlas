@@ -6,6 +6,7 @@ from .render import safe_text
 from .repository import AtlasError
 from .runtime_view import _anchors
 from .source_browser import source_target
+from .text_edits import token_jump
 from .write_messages import related_to_write
 from .test_plan_view import STATE_LABEL, _anchor
 
@@ -104,6 +105,14 @@ def build_investigations(review, project, runs):
             if d := change.get(side):
                 locations.append(link(f'{side.title()} · {d["path"]}:{d["line"]}', source_target(side,d["path"],d["line"])))
         edits = change.get("source_edits", {})
+        token_places = set()
+        for side in ("base", "head"):
+            if jump := token_jump(edits.get("executable", {}), side):
+                label, point = jump
+                path = change[side]["path"]
+                token_places.add((side, point["line"], point["column"]))
+                locations.append(link(f'{side.title()} · {label} · {path}:{point["line"]}:{point["column"]}',
+                                      source_target(side, path, point["line"], point["column"])))
         if change.get("base") and change.get("head"):
             for pair in edits.get("regions", [])[:1]:
                 for side, point in pair.items():
@@ -111,6 +120,8 @@ def build_investigations(review, project, runs):
                     if point["line"] == d["line"] and not point.get("column"):
                         continue
                     column = point.get("column")
+                    if (side, point["line"], column) in token_places:
+                        continue
                     place = f'{point["line"]}:{column}' if column else str(point["line"])
                     label = "changed region" if edits["coarse"] else "first source edit"
                     locations.append(link(f'{side.title()} · {label} · {d["path"]}:{place}',

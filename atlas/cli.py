@@ -65,10 +65,13 @@ def review_context(args):
     destinations = [p.resolve() for p in outputs if p]
     if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
         raise AtlasError("Use different files for outputs, cache and input evidence.")
-    base, head = snapshots(repo, revisions, args.cache)
-    states = (observations(args.base_state, base, receipts=receipts["base"]),
-              observations(args.head_state, head, receipts=receipts["head"]))
-    review = compare(base, head, evidence, states)
+    from .text_edits import add_executable_edits
+    with grammar() as library:
+        base, head = snapshots(repo, revisions, args.cache, library=library)
+        states = (observations(args.base_state, base, receipts=receipts["base"]),
+                  observations(args.head_state, head, receipts=receipts["head"]))
+        review = compare(base, head, evidence, states)
+        add_executable_edits(review["changes"], library)
     review["artifacts"] = receipts
     if base.load_contexts or head.load_contexts:
         from .load_context import context_diff
