@@ -72,6 +72,12 @@ def orderbook(review, system, src):
     exact_jump = all(any(row.get(side, {}).get("line") == row.get(side, {}).get("end_line") == n
                          for row in edit.get("regions", []))
                      for side,n in [("base",54),("head",58)])
+    token = edit.get("executable", {})
+    head_site, old_context = token.get("head", {}), token.get("base_context", {})
+    token_jump = (token.get("status") == "changed" and token.get("operation") == "insert"
+                  and (head_site.get("line"), head_site.get("column"), head_site.get("end_column")) == (58,10,12)
+                  and (old_context.get("line"), old_context.get("column"), old_context.get("relation")) == (54,10,"next token")
+                  and src["head",path][57].encode()[9:11] == b"1_")
     origin_link = (origin["path"] == "refactor-claude-2026-05/ob_replay.q" and origin["line"] == 72
                    and any(c["line"] == 58 and c["id"] == origin["id"] for c in fn["calls"]))
     caller = next(f for f in system["functions"] if f["name"] == ".sim.runScenario")
@@ -79,7 +85,7 @@ def orderbook(review, system, src):
                      and caller["path"] == path and caller["line"] <= 70 <= caller["end_line"]
                      and "res[`book;idx]" in caller["source"].splitlines()[70 - caller["line"]])
     return {
-        "O1": ("source-assisted-exact" if source_available and exact_jump else "source-assisted" if source_available else "missing"),
+        "O1": ("source-assisted-exact" if source_available and (token_jump or exact_jump) else "source-assisted" if source_available else "missing"),
         "O2": ("indexed" if origin_link else "missing"),
         "O3": ("source-assisted" if caller_source else "missing"),
         "O4": ("unobserved" if (system["runtime"] is None and review["evidence"] == {"base": None, "head": None}
