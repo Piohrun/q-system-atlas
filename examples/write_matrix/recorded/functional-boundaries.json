@@ -1,0 +1,2382 @@
+[
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;`symbol$()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": []
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;()!()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();1b;()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();1b;`symbol$()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": []
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();1b;()!()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();1b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();();()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();();`symbol$()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();();()!()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();();(enlist `v)!enlist (+;`v;1)]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(enlist `g)!enlist `v;`symbol$()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": []
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(enlist `g)!enlist `v;()!()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;`symbol$()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;()!()]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);1b;()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);1b;`symbol$()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);1b;()!()]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);1b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "true",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);();()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);();`symbol$()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);();()!()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);();(enlist `v)!enlist (+;`v;1)]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;`symbol$()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;()!()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();0b;()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [],
+    "expression": "![`.wm.t;();0b;`symbol$()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();0b;()!()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 4
+      }
+    ],
+    "expression": "![`.wm.t;();0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();1b;()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [],
+    "expression": "![`.wm.t;();1b;`symbol$()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();1b;()!()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 4
+      }
+    ],
+    "expression": "![`.wm.t;();1b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();();()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();();`symbol$()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();();()!()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();();(enlist `v)!enlist (+;`v;1)]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [],
+    "expression": "![`.wm.t;();(enlist `g)!enlist `v;`symbol$()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();(enlist `g)!enlist `v;()!()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 4
+      }
+    ],
+    "expression": "![`.wm.t;();(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;`symbol$()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;()!()]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);1b;()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);1b;`symbol$()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);1b;()!()]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);1b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "true",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);();()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);();`symbol$()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);();()!()]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);();(enlist `v)!enlist (+;`v;1)]",
+    "group": "general empty",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;`symbol$()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;()!()]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;(`symbol$())!(())]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();0b;(`symbol$())!(`symbol$())]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;(`symbol$())!(())]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);0b;(`symbol$())!(`symbol$())]",
+    "group": "false",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();0b;(`symbol$())!(())]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();0b;(`symbol$())!(`symbol$())]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;(`symbol$())!(())]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);0b;(`symbol$())!(`symbol$())]",
+    "group": "false",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed symbol-keyed empty dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(`symbol$())!();`symbol$()]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": []
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;();(`symbol$())!();(enlist `v)!enlist (+;`v;1)]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "rank"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(`symbol$())!();`symbol$()]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![.wm.t;enlist (=;`v;2);(`symbol$())!();(enlist `v)!enlist (+;`v;1)]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "value",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "rank"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [],
+    "expression": "![`.wm.t;();(`symbol$())!();`symbol$()]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;();(`symbol$())!();(enlist `v)!enlist (+;`v;1)]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "rank"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(`symbol$())!();`symbol$()]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.t"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "typed empty symbols"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "![`.wm.t;enlist (=;`v;2);(`symbol$())!();(enlist `v)!enlist (+;`v;1)]",
+    "group": "empty symbol-keyed dictionary",
+    "op": "!",
+    "operand": "name",
+    "predicate": "filter",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "rank"
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[.wm.t;();0b;()]",
+    "group": "false",
+    "op": "?",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[.wm.t;();0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "?",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[.wm.t;();(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "?",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 99,
+      "status": "ok",
+      "value": [
+        {
+          "g": 1,
+          "v": 1
+        },
+        {
+          "g": 2,
+          "v": 2
+        },
+        {
+          "g": 3,
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[.wm.t;();(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "?",
+    "operand": "value",
+    "predicate": "none",
+    "returned": {
+      "qtype": 99,
+      "status": "ok",
+      "value": [
+        {
+          "g": 1,
+          "v": [
+            2
+          ]
+        },
+        {
+          "g": 2,
+          "v": [
+            3
+          ]
+        },
+        {
+          "g": 3,
+          "v": [
+            4
+          ]
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[`.wm.t;();0b;()]",
+    "group": "false",
+    "op": "?",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[`.wm.t;();0b;(enlist `v)!enlist (+;`v;1)]",
+    "group": "false",
+    "op": "?",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[`.wm.t;();(enlist `g)!enlist `v;()]",
+    "group": "dictionary",
+    "op": "?",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": 99,
+      "status": "ok",
+      "value": [
+        {
+          "g": 1,
+          "v": 1
+        },
+        {
+          "g": 2,
+          "v": 2
+        },
+        {
+          "g": 3,
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "general empty"
+  },
+  {
+    "after": [
+      {
+        "v": 1
+      },
+      {
+        "v": 2
+      },
+      {
+        "v": 3
+      }
+    ],
+    "expression": "?[`.wm.t;();(enlist `g)!enlist `v;(enlist `v)!enlist (+;`v;1)]",
+    "group": "dictionary",
+    "op": "?",
+    "operand": "name",
+    "predicate": "none",
+    "returned": {
+      "qtype": 99,
+      "status": "ok",
+      "value": [
+        {
+          "g": 1,
+          "v": [
+            2
+          ]
+        },
+        {
+          "g": 2,
+          "v": [
+            3
+          ]
+        },
+        {
+          "g": 3,
+          "v": [
+            4
+          ]
+        }
+      ]
+    },
+    "runtime": "4.1 2026.05.01",
+    "spec": "value dictionary"
+  }
+]

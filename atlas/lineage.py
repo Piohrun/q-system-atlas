@@ -183,10 +183,54 @@ class QueryScan:
                 return
         self.note(row, "Unresolved functional " + role + " dictionary: " + self.text(node))
 
+    def empty_write_specification(self, group, projection):
+        """Recognize verified literal forms without resolving runtime argument types."""
+        def general_empty(node):
+            node = unparen(node)
+            return node is not None and node.tag == "list_definition" and self.text(node)[1:-1].strip() == ""
+
+        def symbol_keyed_empty_dict(node):
+            from .schema_literals import empty_type
+
+            node = unparen(node)
+            if self.text(field(node, "function")) != "!":
+                return False
+            keys, values = unparen(field(node, "parameter1")), unparen(field(node, "parameter2"))
+            return (empty_type(self.source, keys)[0] == "symbol"
+                    and (general_empty(values) or empty_type(self.source, values)[0] == "symbol"))
+
+        if general_empty(projection):
+            return "invalid-write-specification", 4, "The fourth argument is a literal empty general list. Row deletion requires an empty symbol vector."
+        if general_empty(group):
+            return "invalid-write-specification", 3, "The grouping argument is a literal empty general list. Functional update requires Boolean or dictionary grouping."
+        spec = unparen(projection)
+        if self.text(field(spec, "function")) == "!":
+            keys, values = field(spec, "parameter1"), field(spec, "parameter2")
+            if general_empty(keys) and general_empty(values):
+                return "invalid-write-specification", 4, "The update dictionary has a literal empty general list of keys. Update column names require symbol keys."
+            if symbol_keyed_empty_dict(spec):
+                return "empty-update-specification", 4, "The update dictionary contains zero column assignments."
+            if symbol_keyed_empty_dict(group):
+                return "unresolved-write-specification", 3, "An empty symbol-keyed grouping dictionary with an update dictionary can raise rank. The write is unverified."
+        return None
+
     def functional(self, node, name, args, dest):
         target, predicates, groups, projections = args[:4]
-        row = self.record(node, "functional " + name, [self.dataset(target)], dest, name == "!")
+        empty_spec = self.empty_write_specification(groups, projections) if name == "!" else None
+        operand = self.dataset(target)
+        if empty_spec and empty_spec[0] == "invalid-write-specification":
+            operand = {"kind": "invalid-write-operand", "name": operand["name"]}
+            dest = {"kind": "invalid-result", "name": "<invalid functional !>"}
+        elif empty_spec and empty_spec[0] == "empty-update-specification":
+            dest = {"kind": "unmodified-result", "name": "<empty update>"}
+        elif empty_spec:
+            dest = {"kind": "unresolved-result", "name": "<unverified functional !>"}
+        row = self.record(node, "functional " + name, [operand], dest, name == "!" and not empty_spec)
         row["selection_sha256"] = [syntax_encoding(self.source, arg)[0] for arg in (*args[:3], *args[4:])]
+        if empty_spec:
+            row["effect"], row["write_spec_argument"], reason = empty_spec
+            self.note(row, reason)
+            return
         if len(args) > 4:
             self.note(row, "Optional functional arguments can limit or order the result.")
         if self.text(predicates).strip() != "()":

@@ -1,0 +1,4708 @@
+[
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.literalUpdate",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalNamedUpdate",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argUpdate",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argUpdate",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalUpdate",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalUpdate",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.aliasUpdate",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds table"
+  },
+  {
+    "after": {
+      "alias": ".wm.other",
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 11
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 31
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": ".wm.other",
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.aliasUpdate",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.other"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.valueUpdate",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "inline table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.literalDelete",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalNamedDelete",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argDelete",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argDelete",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalDelete",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.functionalDelete",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.aliasDelete",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds table"
+  },
+  {
+    "after": {
+      "alias": ".wm.other",
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": ".wm.other",
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.aliasDelete",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.other"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.valueDelete",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "inline table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.bareTable",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 11
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 31
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": ".wm.other"
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": ".wm.other"
+    },
+    "function": ".wm.bareTable",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.other"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "global holds symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.relativeName",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": "rootbook"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "root invocation"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.neverCalled",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": "skipped"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "definition loaded only"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.guard",
+    "returned": {
+      "qtype": -7,
+      "status": "ok",
+      "value": 23
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "false guard"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.guard",
+    "returned": {
+      "qtype": -7,
+      "status": "ok",
+      "value": 23
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "true guard"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.namedInsert",
+    "returned": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        3
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argInsert",
+    "returned": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        3
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argInsert",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.namedUpsert",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "qualified literal"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argUpsert",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.target"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument symbol"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.argUpsert",
+    "returned": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        },
+        {
+          "v": 4
+        }
+      ]
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "argument table"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 3,
+          "v": 8
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.asofNamed",
+    "returned": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".wm.events"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "this q version"
+  },
+  {
+    "after": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "before": {
+      "alias": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "events": [
+        {
+          "sym": "A",
+          "time": 1
+        },
+        {
+          "sym": "A",
+          "time": 3
+        }
+      ],
+      "other": [
+        {
+          "v": 10
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 30
+        }
+      ],
+      "quotes": [
+        {
+          "sym": "A",
+          "time": 0,
+          "v": 7
+        },
+        {
+          "sym": "A",
+          "time": 2,
+          "v": 8
+        }
+      ],
+      "rootbook": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ],
+      "target": [
+        {
+          "v": 1
+        },
+        {
+          "v": 2
+        },
+        {
+          "v": 3
+        }
+      ]
+    },
+    "function": ".wm.invalidFunctionalDelete",
+    "returned": {
+      "qtype": null,
+      "status": "error",
+      "value": "type"
+    },
+    "runtime": "q 4.1 2026.05.01",
+    "trial": "invalid general-empty delete spec"
+  }
+]

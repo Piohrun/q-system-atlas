@@ -1,0 +1,18 @@
+{
+  "erroring_named_controls_reported_as_writes": [
+    "![`.wm.t;();0b;()!()]",
+    "![`.wm.t;();1b;()!()]",
+    "![`.wm.t;();();`symbol$()]",
+    "![`.wm.t;();();()!()]",
+    "![`.wm.t;();();(enlist `v)!enlist (+;`v;1)]",
+    "![`.wm.t;();(enlist `g)!enlist `v;()!()]",
+    "![`.wm.t;enlist (=;`v;2);0b;()!()]",
+    "![`.wm.t;enlist (=;`v;2);1b;()!()]",
+    "![`.wm.t;enlist (=;`v;2);();`symbol$()]",
+    "![`.wm.t;enlist (=;`v;2);();()!()]",
+    "![`.wm.t;enlist (=;`v;2);();(enlist `v)!enlist (+;`v;1)]",
+    "![`.wm.t;enlist (=;`v;2);(enlist `g)!enlist `v;()!()]"
+  ],
+  "native_cases": 72,
+  "stage": "after the fourth-argument general-list fix only"
+}

@@ -314,10 +314,17 @@ class FunctionScan:
 
         write = name == "!"
         table, _, _, columns = args[:4]
-        target = self.table_input(table, write)
         scan = QueryScan(self.source, self.namespace, "", self.bound)
         scan.functional(node, name, args, {"kind": "intermediate", "name": ""})
         row, = scan.records
+        if "write_spec_argument" in row:
+            issue = args[row["write_spec_argument"] - 1]
+            kind = {"invalid-write-specification": "invalid-functional-write",
+                    "empty-update-specification": "empty-functional-update",
+                    "unresolved-write-specification": "unresolved-functional-write"}[row["effect"]]
+            self.emit(issue, kind, self.text(issue))
+            return
+        target = self.table_input(table, write)
         kinds = {"value": "read-column-name", "filter": "filter-column-name", "group": "group-column-name"}
         for col in row["columns"]:
             if target and write and col["output"] and col["role"] in {"value", "drop"}:

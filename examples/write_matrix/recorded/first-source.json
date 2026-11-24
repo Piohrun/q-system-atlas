@@ -1,0 +1,338 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-dev",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "e44ea8c7fb6a922f45e27e0fafd14b17fa54ede81b3fa15ec984ea97d41de7e2"
+  },
+  "by_construct": {
+    "as-of join": {
+      "correct": 1,
+      "false_named_target_sites": 0,
+      "native_trials": 1,
+      "positive_target_sites": 0,
+      "q_errors": 0,
+      "source_sites": 1,
+      "state_changed": 1,
+      "uncertain_target_sites": 1
+    },
+    "control flow": {
+      "correct": 2,
+      "false_named_target_sites": 0,
+      "native_trials": 3,
+      "positive_target_sites": 2,
+      "q_errors": 0,
+      "source_sites": 2,
+      "state_changed": 1,
+      "uncertain_target_sites": 0
+    },
+    "functional delete": {
+      "correct": 2,
+      "false_named_target_sites": 1,
+      "native_trials": 4,
+      "positive_target_sites": 2,
+      "q_errors": 1,
+      "source_sites": 3,
+      "state_changed": 2,
+      "uncertain_target_sites": 1
+    },
+    "functional update": {
+      "correct": 2,
+      "false_named_target_sites": 0,
+      "native_trials": 3,
+      "positive_target_sites": 1,
+      "q_errors": 0,
+      "source_sites": 2,
+      "state_changed": 2,
+      "uncertain_target_sites": 1
+    },
+    "insert": {
+      "correct": 2,
+      "false_named_target_sites": 0,
+      "native_trials": 3,
+      "positive_target_sites": 1,
+      "q_errors": 1,
+      "source_sites": 2,
+      "state_changed": 2,
+      "uncertain_target_sites": 1
+    },
+    "template delete": {
+      "correct": 4,
+      "false_named_target_sites": 0,
+      "native_trials": 6,
+      "positive_target_sites": 1,
+      "q_errors": 0,
+      "source_sites": 4,
+      "state_changed": 3,
+      "uncertain_target_sites": 2
+    },
+    "template update": {
+      "correct": 6,
+      "false_named_target_sites": 0,
+      "native_trials": 9,
+      "positive_target_sites": 1,
+      "q_errors": 0,
+      "source_sites": 6,
+      "state_changed": 5,
+      "uncertain_target_sites": 4
+    },
+    "upsert": {
+      "correct": 2,
+      "false_named_target_sites": 0,
+      "native_trials": 3,
+      "positive_target_sites": 1,
+      "q_errors": 0,
+      "source_sites": 2,
+      "state_changed": 2,
+      "uncertain_target_sites": 1
+    }
+  },
+  "labels_sha256": "ba896ceed38c58c010deae05c1f4f92d44aebcfeb8744a9f69f6337cb0f70030",
+  "native_trials": 32,
+  "revision": "79c0fef261d0ff23ee435771b8004ba799b3ef93",
+  "runtime": [
+    "q 4.1 2026.05.01"
+  ],
+  "sites": [
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.aliasDelete",
+      "line": 11,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.aliasUpdate",
+      "line": 10,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.argDelete",
+      "line": 5,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.argInsert",
+      "line": 20,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.argUpdate",
+      "line": 4,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.argUpsert",
+      "line": 21,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "version-dependent target",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.asofNamed",
+      "line": 22,
+      "observed": "version-dependent target",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.bareTable",
+      "line": 12,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.functionalDelete",
+      "line": 7,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.functionalNamedDelete",
+      "line": 9,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.functionalNamedUpdate",
+      "line": 8,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "runtime binding",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.functionalUpdate",
+      "line": 6,
+      "observed": "runtime binding",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.guard",
+      "line": 17,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": false,
+      "expected": "invalid write specification",
+      "expected_target": null,
+      "false_named": [
+        ".wm.target"
+      ],
+      "function": ".wm.invalidFunctionalDelete",
+      "line": 24,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.literalDelete",
+      "line": 3,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.literalUpdate",
+      "line": 2,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.namedInsert",
+      "line": 18,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.namedUpsert",
+      "line": 19,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "qualified named target",
+      "expected_target": ".wm.target",
+      "false_named": [],
+      "function": ".wm.neverCalled",
+      "line": 16,
+      "observed": "qualified named target",
+      "positive_targets": [
+        ".wm.target"
+      ]
+    },
+    {
+      "correct": true,
+      "expected": "invocation namespace",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.relativeName",
+      "line": 15,
+      "observed": "invocation namespace",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "table value",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.valueDelete",
+      "line": 14,
+      "observed": "table value",
+      "positive_targets": []
+    },
+    {
+      "correct": true,
+      "expected": "table value",
+      "expected_target": null,
+      "false_named": [],
+      "function": ".wm.valueUpdate",
+      "line": 13,
+      "observed": "table value",
+      "positive_targets": []
+    }
+  ],
+  "source_sha256": "6e64d6e9151ed27ced301e7d898a6d935d3287cafa13a73bf04402b264b17492"
+}
