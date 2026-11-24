@@ -7,6 +7,7 @@ import json
 
 from .deployment import change_description
 from .startup import render_startup_html, render_startup_text
+from .guarded import change_lines as guarded_change_lines
 from .query_compare import render_queries_html, render_queries_text
 from .evidence import hit_match, revision_binding_kind
 from .profiles import profile_html, profile_lines
@@ -40,6 +41,8 @@ LABELS = {
     "unresolved-system-namespace-application": "q system namespace application with an unverified runtime binding",
     "unresolved-apply-or-index": "Function call or indexing",
     "unresolved-peer": "Unknown IPC peer",
+    "unresolved-qsql-operator": "Unqualified qSQL operator",
+    "unresolved-conditional-binding": "Conditional startup assignment",
     "unresolved-functional-columns": "Computed qSQL columns",
     "unresolved-update-target": "Update target depends on binding",
     "unresolved-table-input": "Table input depends on binding",
@@ -55,7 +58,9 @@ def fact_label(kind):
 def site_label(site):
     label = fact_label(site["kind"])
     if site.get("resolution") == "qsql-column-or-binding":
-        label += " if the qSQL operator resolves to this binding; a column may shadow it"
+        label += " (input columns, locals and the invocation namespace determine lookup)"
+    if site.get("guards"):
+        label += " when " + " and ".join(g["expression"] for g in site["guards"])
     if site.get("phase") == "projection-construction":
         label += " at projection construction"
     if site.get("other_definitions"):
@@ -550,6 +555,9 @@ def render_html(review: dict) -> str:
     if artifacts:
         pieces.append('<details><summary>Original evidence checksums</summary>' +
                       _list(_h(item) for item in artifacts) + '</details>')
+    if review.get("guarded_changes"):
+        pieces.append('<section><h2>Conditional startup assignments</h2>' +
+                      _list(_h(row) for row in guarded_change_lines(review)) + '</section>')
     pieces.append(_section_title("Analysis gaps", "gaps"))
     if gaps:
         pieces.append(_list(f'{_h(g["side"].title())} · {_where(index, g["side"], g["path"], g["line"])} '
@@ -574,7 +582,9 @@ def render_text(review: dict) -> str:
     if review.get("load_context_changes"):
         from .load_context import change_lines
         lines.extend(["", "Process startup changes", *change_lines(review["load_context_changes"])])
-    if not review["changes"]:
+    if review.get("guarded_changes"):
+        lines.extend(["", "Conditional startup assignments", *guarded_change_lines(review)])
+    if not review["changes"] and not review.get("guarded_changes"):
         lines.append("No changes to supported named functions were identified.")
     for f in review.get("changed_files", []):
         lines.append(f'  {f["status"].capitalize()} q file  {f["path"]}')

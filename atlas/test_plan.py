@@ -126,8 +126,8 @@ def side_plan(index, change, side, group, callers):
             unresolved.extend(dict(id=t, reason="No matching source definition at the reported file and name.") for t in location_hits)
     else:
         declared = index.declarations(definition)
-        if definition.get("reassigned_in_file"):
-            limits.append("This file both defines a lambda and assigns another value to the same name.")
+        if definition.get("reassigned_in_file") or definition.get("conditionally_reassigned"):
+            limits.append("Another assignment in this file can replace the same binding.")
             unresolved.extend(dict(id=t, reason="The reported file and name cannot select this body.") for t in location_hits)
         elif location_hits and not index.commit_bound:
             unresolved.extend(dict(id=t, reason="The recorded hit cannot be bound to this committed source.")
@@ -137,7 +137,7 @@ def side_plan(index, change, side, group, callers):
         state = "reported-hit" if direct else "ambiguous" if definition.get("ambiguous") else "no-attributed-hit"
         if not index.run and state == "no-attributed-hit":
             state = "no-run"
-        if definition.get("ambiguous") and not definition.get("reassigned_in_file"):
+        if definition.get("ambiguous") and not definition.get("reassigned_in_file") and not definition.get("conditionally_reassigned"):
             limits.append("Multiple definitions share this name. Only file-specific hits can select it.")
         if index.run and not index.run.get("tests") and not direct:
             limits.append("The attached run contains no reported tests.")

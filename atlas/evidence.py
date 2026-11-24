@@ -55,7 +55,8 @@ def revision_binding_kind(run):
 
 def hit_match(binding, definition, paths):
     """Match a reported hit to a body; old in-memory callers can supply only a symbol name."""
-    if definition.get("reassigned_in_file") or binding not in {"ci-commit", "resq-commit", "legacy"}:
+    if (definition.get("reassigned_in_file") or definition.get("conditionally_reassigned")
+            or binding not in {"ci-commit", "resq-commit", "legacy"}):
         return None
     if definition["path"] in paths:
         return "file"

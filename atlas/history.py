@@ -75,7 +75,13 @@ def function_sites(snap, target, path):
     for (file, name), records in snap.runtime_bindings.items():
         if name == target and (not path or file == path):
             for r in records:
-                sites.append(source_site(snap, file, r, target, "runtime binding", fingerprint(r["source"]), {}, r["source"]))
+                guards = r.get("guards", [])
+                context = {"guards": [g["syntax_sha256"] for g in guards]} if guards else {}
+                site = source_site(snap, file, r, target, "guarded binding" if guards else "runtime binding",
+                                   fingerprint(r["source"]), context, r["source"])
+                if guards:
+                    site["guards"] = guards
+                sites.append(site)
     return sites
 
 

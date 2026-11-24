@@ -88,6 +88,10 @@ def score(question, report, definitions):
     path, owner, n = question["path"], question["owner"], question["line"]
     probe, expected = question["probe"], question["answer"]
     function = definitions.get((path, owner))
+    if not function or not function["line"] <= n <= function["end_line"]:
+        function = next((row for row in report.get("guarded_bindings", []) if row["path"] == path and
+                         row["name"] == owner and row["kind"] == "function" and row["guards"] and
+                         row["line"] <= n <= row["end_line"]), function)
     if probe == "withheld":
         withheld = [d["message"] for d in report["diagnostics"] if d["path"] == path and "withheld" in d["message"].lower()]
         if function:

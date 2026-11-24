@@ -227,12 +227,18 @@ class FunctionScan:
                 else:
                     self.column_inputs(arg, kind, table)
 
-    def query_calls(self, node):
-        # qSQL has its own name resolution. A fully qualified application is useful
-        # for review even when the table or column schema has not been supplied.
+    def query_calls(self, node, *, template=True):
+        # In a template, an input column can shadow a local or global in
+        # operator position. A named source candidate needs that qualification.
         pending = list(node)
+        table = field(node, "table") if template else None
         while pending:
             item = pending.pop()
+            if item is table and item.tag in {"func_app", "parenthesis_exp", "sql_expression"}:
+                # The source table is evaluated before qSQL resolves the names
+                # in its result, grouping and filter expressions.
+                self.visit(item)
+                continue
             if item.tag == "sql_expression":
                 self.template(item)
                 continue
@@ -250,6 +256,22 @@ class FunctionScan:
                         self.emit(fn, "unresolved-" + name, self.text(arg))
                     elif name.startswith("."):
                         self.emit(fn, "application-candidate", name)
+                    elif (template and field(item, "parameters") is not None and identifier(name)
+                          and (name not in COMMON_PRIMITIVES or name in self.bound or qualify(self.namespace, name) in self.arities)):
+                        target = qualify(self.namespace, name)
+                        if name in self.bound:
+                            self.emit(fn, "unresolved-apply-or-index", name)
+                        elif target in self.arities:
+                            inputs = parts(field(item, "parameters"))
+                            rank = self.arities[target]
+                            partial = any(arg is None for arg in inputs) or (rank is not None and 0 < len(inputs) < rank)
+                            self.emit(fn, "projection-candidate" if partial else "application-candidate", target)
+                        else:
+                            self.emit(fn, "unresolved-qsql-operator", name)
+                        self.facts[-1]["resolution"] = "qsql-column-or-binding"
+                        if target in self.arities and name not in self.bound:
+                            self.emit(fn, "unresolved-qsql-operator", name)
+                            self.facts[-1]["resolution"] = "qsql-column-or-binding"
             pending.extend(item)
 
     def template(self, node):
@@ -350,7 +372,7 @@ class FunctionScan:
                     self.visit(arg)
             return
         if is_functional(name, args):
-            self.query_calls(node)
+            self.query_calls(node, template=False)
             self.functional(node, name, args)
             return
         if name in {"+::", ",::"} and left is not None:
@@ -571,6 +593,7 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
 
 def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
+    from .guarded import collect as collect_guarded
     from .schema_literals import literal_declaration
     from .lineage import QueryScan, position
 
@@ -619,6 +642,8 @@ def extract(data, root, *, initial_namespace="."):
                     pending.append((name, namespace, lhs, fn, rhs, projection))
                 else:
                     entry = {"line": line(expr), "text": source.text(expr)}
+                    if source.text(field(expr, "function")) == "if":
+                        conditional_inputs.append((entry, expr, namespace))
                     if assignment:
                         rebound_names.add(name)
                         if rhs.tag == "table_definition":
@@ -644,6 +669,14 @@ def extract(data, root, *, initial_namespace="."):
             arities[name] = None
         else:
             arities[name] = len(projection["remaining"]) if projection is not None else len(parts(params))
+    conditional_names = set()
+    for entry, expr, context in conditional_inputs:
+        rows = collect_guarded(source, expr, context, arities)
+        if rows:
+            entry["guarded"] = rows
+            conditional_names.update(r["name"] for r in rows)
+    for name in conditional_names & arities.keys():
+        arities[name] = None
     definitions = []
     for name, namespace, lhs, fn, rhs, projection in pending:
         body = field(fn, "body")
@@ -671,6 +704,8 @@ def extract(data, root, *, initial_namespace="."):
                             **fingerprints(source, rhs)})
         if name in rebound_names:
             definitions[-1]["reassigned_in_file"] = True
+        if name in conditional_names:
+            definitions[-1]["conditionally_reassigned"] = True
         if projection is not None:
             definitions[-1]["projection"] = projection
             formals = parts(field(fn, "parameters"))

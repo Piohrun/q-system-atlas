@@ -6,6 +6,7 @@
   const tests = new Map((db.evidence?.tests || []).map((t) => [t.id, t]));
   const tableIndex = new Map(db.tables.map((t, i) => [t.name, i]));
   const scriptIndex = new Map(db.scripts.map((file, i) => [file.path, i]));
+  const guarded = db.guarded_bindings || [];
   const capIndex = new Map(db.catalog.map((c, i) => [c.name, i]));
   const hasSourceBrowser = (db.related || []).some(r => r.href === "source.html");
   function fileLink(path, line) {
@@ -19,7 +20,7 @@
   }
   const totalUnresolved = db.functions.reduce(
     (s, f) => s + unresolvedFacts(f).length,
-    0,
+    guarded.reduce((count, row) => count + 1 + unresolvedFacts(row).length, 0),
   );
   const validIndex = (list, raw) => (/^\d+$/.test(raw ?? "") && Number(raw) < list.length ? Number(raw) : -1);
 
@@ -157,6 +158,8 @@
     }
     if (fn.reassigned_in_file)
       card.append(el("p", "This file also assigns a computed value or data to the same name. Its active binding depends on execution.", "stale"));
+    else if (fn.conditionally_reassigned)
+      card.append(el("p", "A conditional startup assignment can replace this body. Open the script to see its guards.", "stale"));
     else if (fn.ambiguous)
       card.append(
         el("p", "Multiple source definitions share this name. This view uses the displayed file.", "stale"),
@@ -433,6 +436,25 @@
     }
     screen.append(panel, a("All tables", "tables", "action"));
   }
+  function guardedDetail(parts) {
+    const i = validIndex(guarded, parts[1]);
+    if (i < 0) return scripts([]);
+    const record = guarded[i], card = el("article", undefined, "panel");
+    title(screen, record.name, "Conditional startup " + record.kind);
+    card.append(a(record.path, "script/" + scriptIndex.get(record.path)));
+    card.append(el("h2", "Conditions for assignment"));
+    for (const g of record.guards) {
+      card.append(el("p", g.expression + " · " + record.path + ":" + g.line, "mono"));
+      if (hasSourceBrowser) card.append(fileLink(record.path, g.line));
+    }
+    if (record.facts.length) {
+      card.append(el("h3", "Source findings if this body runs"));
+      list(card, record.facts.map(f => a(f.label + " · " + f.target,
+        "guarded/" + i + "/" + f.line)));
+    }
+    source(card, record, Number(parts[2]) || record.line, true, n => "guarded/" + i + "/" + n);
+    screen.append(card);
+  }
   function scripts(parts) {
     const index = validIndex(db.scripts, parts[1]);
     title(screen, "Scripts", "Source load sites and candidate files at this revision.");
@@ -457,6 +479,12 @@
     const card = el("article", undefined, "panel");
     if (hasSourceBrowser) card.append(fileLink(file.path, 1));
     card.append(el("h2", file.path, "fn-title mono"));
+    const guards = guarded.flatMap((r, i) => r.path === file.path
+      ? [a(r.name + " · line " + r.line, "guarded/" + i)] : []);
+    if (guards.length) {
+      card.append(el("h3", "Conditional startup assignments"));
+      list(card, guards);
+    }
     if (!file.indexed)
       card.append(
         el(
@@ -556,6 +584,7 @@
       "No source diagnostics.",
     );
     screen.append(el("h2", "Unresolved source sites"));
+    guarded.forEach((r, i) => row(screen, r.name, "Conditional assignment · " + r.path + ":" + r.line, "guarded/" + i));
     for (const fn of db.functions) {
       const unresolved = unresolvedFacts(fn);
       if (!unresolved.length) continue;
@@ -575,6 +604,8 @@
   function register(label, detail, route, tags) {
     searchRows.push({ label, detail, route, text: [label, detail, ...tags].join(" ").toLowerCase() });
   }
+  guarded.forEach((r, i) => register(r.name, "Conditional " + r.kind + " · " + r.path + ":" + r.line,
+    "guarded/" + i, [...r.guards.map(g => g.expression), ...r.facts.map(f => f.target)]));
   db.processes.forEach((p, i) =>
     register(
       p.name,
@@ -645,7 +676,7 @@
     const eventAnchor = /^at-event-\d+$/.test(parts[0]);
     const view = eventAnchor ? "runtime" : parts[0] || "architecture";
     const active =
-      { function: "architecture", capability: "catalog", tour: "tours", table: "tables", script: "scripts" }[
+      { function: "architecture", capability: "catalog", tour: "tours", table: "tables", script: "scripts", guarded: "scripts" }[
         view
       ] || view;
     for (const link of document.querySelectorAll(".rail nav a")) {
@@ -657,6 +688,9 @@
       return;
     }
     switch (view) {
+      case "guarded":
+        guardedDetail(parts);
+        break;
       case "architecture":
       case "function":
         architecture(parts, view === "function");

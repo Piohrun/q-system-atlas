@@ -79,7 +79,7 @@ A second agent-labelled batch used source from KX's previously unscored public s
 | Named-write negative controls | 2 | 0 | 0 | 0 |
 | Value lineage | 3 | 0 | 0 | 0 |
 
-K10 expected a timer installed under a top-level `if`. Atlas omitted its call to `value each` because the conditional definition was absent from its named-function inventory. K18 expected a call to `SMD` inside a nested qSQL filter. The application did not appear among the function's facts. Forty-three of 46 q files were indexed. The parser withheld `comb.q`, `e/c.q` and `tq.q`. None of the scored anchors were in those files. The scorer output from a second network-denied run matched the first byte for byte. [Timer source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/tick/chainedtick.q#L11) · [Nested filter source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/taq/adj.q#L32)
+K10 expected a timer installed under a top-level `if`. Atlas omitted its call to `value each` because the conditional definition was absent from its named-function inventory. K18 expected a call to `SMD` inside a nested qSQL filter. The application did not appear among the function's facts. Forty-three of 46 q files were indexed. Grammar recovery withheld `comb.q` at line 14, byte column 3, and `tq.q` at line 17, byte column 68. The source decoder rejected `e/c.q` under its UTF-8/no-NUL rule. None of the scored anchors were in those files. The scorer output from a second network-denied run matched the first byte for byte. [Timer source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/tick/chainedtick.q#L11) · [Nested filter source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/taq/adj.q#L32)
 
 ```sh
 git clone https://github.com/KxSystems/kdb.git /tmp/atlas-kx-samples
@@ -87,3 +87,5 @@ python3 examples/acceptance_static/check.py --kx-samples /tmp/atlas-kx-samples -
 ```
 
 The second label digest is `d4457df404705ac1223ab95a2ad85162d37b51528f21d96114a08ab979f575e5`. The recorded candidate was a development snapshot with the analyzer fingerprint recorded in both reports. Later revisions can have a different fingerprint. [Follow-up input manifest](../examples/acceptance_static/followup-freeze.json)
+
+After using K10 and K18 for development, the same 20 questions scored 20 correct. The new findings keep the callback's guard and the qSQL operator's scope uncertainty visible. The original independent result is still 18/20. Firefox opened the conditional timer's guard, selected the source line and found the same record through search and the analysis gaps view. Eight native assertions distinguish true/false guard paths, local operators, column shadowing and a change in the invocation namespace. [Regression fixture](../tests/fixtures/qsql_scope.q) · [Regression tests](../tests/test_guarded.py)
