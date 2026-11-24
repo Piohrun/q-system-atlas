@@ -1,0 +1,276 @@
+{
+  "baseline": "8d3ddc7",
+  "label_origin": "Agent-authored new cases, frozen after native synthetic controls and source inspection and before querying Atlas for these cases.",
+  "native_harness_sha256": "5961e9639bc5412388e1610ecbd1a970440fb3a99de5e6c8406d5486b7c8bd64",
+  "native_output": [
+    "version 4.1 2026.05.01",
+    "temporal +(,`minute)!,10:15 13:20",
+    "foreign +(,`desk)!,`bonds`fx",
+    "chain +(,`region)!,`east`west",
+    "group (`s#+(,`day)!,,2024.05.02)!+(,`total)!,,4",
+    "scalar +(,`v)!,6 12",
+    "call +(,`v)!,20 40",
+    "globalDict \"rate\"",
+    "local \"clock.minute\"",
+    "literal and base +(,`v)!,10:15 13:20",
+    "literal only \"ts.minute\"",
+    "functional +(,`part)!,10:15 13:20",
+    "functional literal \"rank\"",
+    "namespace collision +(,`v)!,6 12",
+    "local with matching table base +(,`v)!,10:15 13:20",
+    "dotted symbol filter +(,`qty)!,,2",
+    "local and global without matching column +(,`v)!,08:03 21:09"
+  ],
+  "public_revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+  "public_sources": {
+    "e/tpcd.q": {
+      "oid": "f6ef17c250ca8c89a23a2c9d1b6fea9bfef58fe9",
+      "sha256": "6ed7bd0c6773f1bb3e6f12814ff91ae5f15e987497dcbc38127479defd2afd28"
+    },
+    "taq/adj.q": {
+      "oid": "9fd57c772ad426e5841e8aaf63bc095f666c066e",
+      "sha256": "37c8caa4e4075d36b499ca85b8ea18a37ec3a4d38da825f48b7f93d281a0591c"
+    }
+  },
+  "questions": [
+    {
+      "corpus": "synthetic",
+      "criterion": "A temporal component can read the ts base column. The suffix is not a stored input field named ts.minute.",
+      "id": "D01",
+      "line": 8,
+      "owner": ".dz.temporal",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "ts.minute",
+          ".dz.rows",
+          "ts"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "The local side of this synthetic foreign-key dereference is trader. Keep desk as the traversal target. Naming a remote table requires source or runtime evidence of the foreign key.",
+      "id": "D02",
+      "line": 9,
+      "owner": ".dz.foreign",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "trader.desk",
+          ".dz.rows",
+          "trader"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "Retain the ordered hub, region traversal and the local trader base, without inventing a direct region column in the input.",
+      "id": "D03",
+      "line": 10,
+      "owner": ".dz.chain",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "trader.hub.region",
+          ".dz.rows",
+          "trader"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "Keep the two uses and their roles. Both depend on the timestamp when the displayed table shape is active.",
+      "id": "D04",
+      "line": 11,
+      "owner": ".dz.group",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "group",
+          "ts.date",
+          ".dz.rows",
+          "ts"
+        ],
+        [
+          "filter",
+          "ts.hh",
+          ".dz.rows",
+          "ts"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "An absolute namespace value in an expression is external to the table, even in the identically named column control. qty supplies a table value.",
+      "id": "D05",
+      "line": 12,
+      "owner": ".dz.scalar",
+      "path": "queries.q",
+      "probe": "namespace-value",
+      "targets": [
+        ".dz.rate",
+        "qty",
+        ".dz.rows"
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "An absolute namespace callable in operator position is external to the table. Retain qty as an argument candidate; the result depends on the callable body.",
+      "id": "D06",
+      "line": 13,
+      "owner": ".dz.call",
+      "path": "queries.q",
+      "probe": "namespace-call",
+      "targets": [
+        ".dz.scale",
+        "qty",
+        ".dz.rows"
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "A matching table base can supply the component. Without it q used a runtime global and ignored the tested function parameter, or failed when the global was missing. Keep the table-base edge conditional.",
+      "id": "D07",
+      "line": 15,
+      "owner": ".dz.local",
+      "path": "queries.q",
+      "probe": "scope-fallback",
+      "targets": [
+        [
+          "value",
+          "clock.minute",
+          ".dz.rows",
+          "clock"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "The base ts column wins even when an exact ts.minute physical column also exists. An exact dotted column alone did not evaluate this lookup.",
+      "id": "D08",
+      "line": 16,
+      "owner": ".dz.collision",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "ts.minute",
+          ".dz.raw",
+          "ts"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "The atom in this functional projection is a field selector. Its base can be ts and the field edge must not treat ts.minute as a single stored column.",
+      "id": "D09",
+      "line": 17,
+      "owner": ".dz.functional",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "ts.minute",
+          ".dz.rows",
+          "ts"
+        ]
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "This dotted symbol is a comparison literal. Use the label column and withhold a ts or ts.minute input claim.",
+      "id": "D10",
+      "line": 19,
+      "owner": ".dz.literalFilter",
+      "path": "queries.q",
+      "probe": "literal",
+      "targets": [
+        "label",
+        "ts.minute",
+        ".dz.rows"
+      ]
+    },
+    {
+      "corpus": "synthetic",
+      "criterion": "An unqualified dotted value can depend on runtime lookup and is allowed to fail. Never assert the whole token or an absent base as a definite stored column.",
+      "id": "D11",
+      "line": 14,
+      "owner": ".dz.globalDict",
+      "path": "queries.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "dzConfig.rate",
+          ".dz.rows",
+          "dzConfig"
+        ]
+      ]
+    },
+    {
+      "corpus": "kx",
+      "criterion": "Preserve source roles, base field candidates and ordered suffixes. Runtime column types, foreign-key metadata, external bindings and table availability are unverified.",
+      "id": "D12",
+      "line": 20,
+      "line_sha256": "d463f1de1f542a230bdf6c0c2a54bdbb437ed98a47a08dde12f0cbe00ac56757",
+      "owner": "<top level>",
+      "path": "taq/adj.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "group",
+          "time.minute",
+          "trade",
+          "time"
+        ]
+      ]
+    },
+    {
+      "corpus": "kx",
+      "criterion": "Preserve source roles, base field candidates and ordered suffixes. Runtime column types, foreign-key metadata, external bindings and table availability are unverified.",
+      "id": "D13",
+      "line": 10,
+      "line_sha256": "773627b715ccf256667e9ad125537a13f8cd70ea8006aad48330a07b9b8f0f55",
+      "owner": "<top level>",
+      "path": "e/tpcd.q",
+      "probe": "dotted",
+      "targets": [
+        [
+          "value",
+          "ps.x",
+          "l",
+          "ps"
+        ],
+        [
+          "group",
+          "s.n",
+          "l",
+          "s"
+        ],
+        [
+          "group",
+          "o.d.year",
+          "l",
+          "o"
+        ],
+        [
+          "filter",
+          "p.name",
+          "l",
+          "p"
+        ]
+      ]
+    }
+  ],
+  "synthetic_sha256": "764c3de750f13b753b689f2b0db1d2fb7da861ab6fc9effb6d321c65986d1024"
+}
