@@ -126,8 +126,8 @@ def render_html(rows):
     if not rows:
         return ""
     out = [f'<section id="timers"><h2>Timer configuration changes</h2><p>{LIMIT}</p>']
-    for row in rows:
-        out.append(f'<h3><code>{escape(safe_text(row["path"]))}</code></h3>')
+    for index,row in enumerate(rows):
+        out.append(f'<h3 id="timer-change-{index}"><code>{escape(safe_text(row["path"]))}</code></h3>')
         for side in ("base", "head"):
             out.append(f'<h4>{side.title()}</h4>')
             if not row[side]:

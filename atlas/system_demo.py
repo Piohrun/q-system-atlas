@@ -61,6 +61,8 @@ def build_bundle(args):
     docs = {}
     links = []
     sources = source_model(base, head)
+    from .change_inventory import inventory as change_inventory
+    project["change_inventory"] = change_inventory(review, indexed, sources)
 
     def report(title, stem, data, render):
         links.append(dict(title=title, href=stem + ".html"))
@@ -153,7 +155,8 @@ def build_bundle(args):
             project["tables"][table]["scopes"][scope].setdefault("review_changes", []).append(location)
     docs["data/system.json"] = canonical(project)
     with bundle_citations(sources):
-        docs["review.html"] = linked_page(render_html(review, investigations))
+        docs["review.html"] = linked_page(render_html(review, investigations)).replace(
+            "← System explorer</a>", "← System explorer</a> · <a href=\"index.html#changes\">Browse changes</a>", 1)
         docs["index.html"] = render_explorer(project)
     return docs
 

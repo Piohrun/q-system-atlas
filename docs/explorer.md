@@ -95,3 +95,7 @@ A capability can gain or lose indexed functions even when the guide is untouched
 An indexed walkthrough remains available through `qatlas evidence` by its exact title. Each step retains its instruction, zero-based manifest pointer and resolution status at the indexed revision. A resolved expression also carries its q source line, UTF-8 byte column, Git blob and source excerpt.
 
 A named function can return a dictionary whose keys are consumed elsewhere. Open **Returned dictionary keys and possible caller uses** to follow a key to its positional value expression, the possible caller’s assignment and its literal first-index lookup. Alternative returns and ambiguous bindings carry their own evidence. [Worked public and native q cases](../examples/return_keys/README.md)
+
+## Browse a large change by ownership
+
+In a two-revision bundle, open **Changes** to filter by q path, symbol, kind, status, process or capability. Both revisions contribute their own ownership labels. A removed function can be found by its old name or former team, and an unreadable or malformed counterpart remains explicitly uncertain. Timer edits, startup changes and comment-only files also appear. The source links open the corresponding old or new location, and Back restores the page and filters. The identical inventory is available in `data/system.json` under `change_inventory`. [Worked example and reproducible qualification](../examples/change_navigator/README.md)

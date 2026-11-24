@@ -42,6 +42,8 @@ def startup_changes(base, head, changed_files):
                 remaining[side] -= len(part)
                 entry[side] = part
                 entry[side + "_omitted"] = end - start - len(part)
+                if entry[side + "_omitted"]:
+                    entry[side + "_omitted_start_line"] = statements[start+len(part)]["line"]
             rows.append(entry)
     return rows
 
@@ -53,8 +55,8 @@ def render_startup_html(rows):
     from .source_browser import citation
     h = lambda text: escape(safe_text(text))
     out = ['<section id="startup"><h2>Top-level source changes</h2>']
-    for row in rows:
-        out.append(f'<details><summary><code>{h(row["path"])}</code></summary>')
+    for index,row in enumerate(rows):
+        out.append(f'<details id="startup-change-{index}"><summary><code>{h(row["path"])}</code></summary>')
         for side in ("base", "head"):
             for entry in row[side]:
                 site = citation(side, row["path"], entry["line"], f'line {entry["line"]}')

@@ -843,12 +843,22 @@
     if (!results.length)
       screen.append(el("p", "Try a symbol, business name, repository path, or table.", "hint"));
   }
+  for (const entry of db.change_inventory?.rows || []) {
+    const movedScope = entry.base && entry.head && (
+      JSON.stringify(entry.base.processes) !== JSON.stringify(entry.head.processes) ||
+      JSON.stringify(entry.base.capabilities) !== JSON.stringify(entry.head.capabilities));
+    if (entry.symbol && entry.head && !movedScope) continue;
+    const scopes = [entry.base,entry.head].filter(Boolean).flatMap(s => [...s.processes,...s.capabilities]);
+    register(entry.symbol || entry.path, "Change · " + entry.status + " · " + entry.path,
+      "changes?item=" + entry.id, [entry.kind,...scopes]);
+  }
   const runtimeAnchor = /^(?:at-(?:event|span|timer-window)-\d+|dispatch(?:-\d+)?|message-paths|timer-delivery)$/;
   function draw() {
     screen.replaceChildren();
     const parts = location.hash.slice(1).split("/");
     const replayAnchor = runtimeAnchor.test(parts[0]);
-    const view = replayAnchor ? "runtime" : parts[0] || "architecture";
+    const changes = db.change_inventory && (location.hash === "#changes" || location.hash.startsWith("#changes?"));
+    const view = changes ? "changes" : replayAnchor ? "runtime" : parts[0] || "architecture";
     const active =
       { function: "architecture", capability: "catalog", tour: "tours", table: "tables", script: "scripts", guarded: "scripts" }[
         view
@@ -862,6 +872,9 @@
       return;
     }
     switch (view) {
+      case "changes":
+        atlasChangeNavigator(screen, db.change_inventory, () => { displayedHash = location.hash; });
+        break;
       case "guarded":
         guardedDetail(parts);
         break;
