@@ -180,7 +180,15 @@ def first_edit(left, right):
         end = text.find("\n", offset)
         end = len(text) if end < 0 else end
         left_edge, right_edge = max(start, offset - 65), min(end, offset + 135)
+        excerpt_start_column = column - len(text[left_edge:offset].encode())
+        if offset == len(text):
+            focus = "end of source site"
+        elif offset == end:
+            focus = "line break"
+        else:
+            focus = "character"
         return dict(line=line, column=column, excerpt=text[left_edge:right_edge],
+                    excerpt_start_column=excerpt_start_column, focus=focus,
                     clipped_left=left_edge > start, clipped_right=right_edge < end)
     return dict(before=locate(left, a), after=locate(right, b))
 

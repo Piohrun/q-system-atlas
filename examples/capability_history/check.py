@@ -2,8 +2,8 @@
 from argparse import ArgumentParser
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
+import shutil
 import socket
 import subprocess
 import sys
@@ -54,6 +54,24 @@ def gitbytes(repo, revision, path, line):
     return subprocess.check_output(["git","-C",repo,"show",revision+":"+path]).decode().splitlines()[line-1]
 
 
+def intermediate_from_panel(web, selector, row, overlay_commit, original_line, focus):
+    """Follow the rendered before/after evidence link. Verify its revision, blob and exact character."""
+    expected = original_line.encode()[focus["column"] - 1:].decode()[0]
+    assert web.js("return document.querySelector(arguments[0] + ' mark').textContent", selector) == expected
+    relative = web.js("return document.querySelector(arguments[0] + ' a').getAttribute('href')", selector)
+    web.click(selector + " a")
+    web.wait("location.hash===arguments[0]", [relative])
+    excerpt = web.js("return document.querySelector(':target pre').textContent")
+    meta = web.js("return Array.from(document.querySelectorAll(':target .meta code'), n => n.textContent)")
+    assert meta == [overlay_commit, row["blob"]]
+    assert not row["truncated"] and excerpt == row["excerpt"] and excerpt in original_line
+    assert not web.js("return Boolean(document.querySelector(arguments[0]))", ':target a[href*="source.html"]')
+    web.command("Back")
+    web.wait("location.pathname.endsWith('history.html') && !location.hash")
+    return dict(line=focus["line"], column=focus["column"], character=expected,
+                rendered_excerpt_sha256=sha256(excerpt.encode()).hexdigest(), original_blob=row["blob"])
+
+
 def check(atlas, donor, browser):
     with TemporaryDirectory(prefix="qatlas-business-history-") as tmp:
         root = Path(tmp)
@@ -88,7 +106,16 @@ def check(atlas, donor, browser):
         project = json.loads((bundle/"data/system.json").read_bytes())
         idx, = [i for i,c in enumerate(project["catalog"]) if c["name"]==SUBSCRIBERS and c["history_href"]=="history.html"]
         destinations = []
+        reverted_site = None
         if browser:
+            synthetic_bundle = root / "reverted"
+            subprocess.run([sys.executable, atlas/"qatlas","bundle","--repo",repo,"--base",commits["base"],
+                            "--head",commits["removed"],"--history",LABEL,"--history-kind","capability",
+                            "--out",synthetic_bundle],check=True,stdout=subprocess.DEVNULL)
+            recorded_line = gitbytes(repo, commits["writer"], "close.q", 1)
+            assert all(gitbytes(repo, commits[k], "close.q", 1) != recorded_line for k in ("base","removed"))
+            shutil.rmtree(repo)
+            shutil.rmtree(app)
             assert [n for _,n in socket.if_nameindex()]==["lo"]
             with launch() as web:
                 web.command("Navigate",{"url":(bundle/"index.html").as_uri()+"#catalog"})
@@ -101,9 +128,11 @@ def check(atlas, donor, browser):
                     original = public["events"][0]["parent" if side=="before" else "revision"]
                     if original not in (start,end):
                         assert original==public["commits"][-2]["revision"]
-                        ref = "intermediate"
-                        destinations.append(dict(side=ref,public_revision=mapping[original],blob=edit[side][0]["blob"],
-                                                 own_excerpt=edit[side][0]["excerpt"]))
+                        pos = edit["first_edit"][side]
+                        verified = intermediate_from_panel(web, "article:first-of-type .panel:first-child",
+                                                           edit[side][0],original,
+                                                           gitbytes(donor,mapping[original],"tick/u.q",pos["line"]),pos)
+                        destinations.append(dict(side="intermediate",public_revision=mapping[original], **verified))
                         continue
                     web.click("a",f"Open the first edit in the {ref} source")
                     pos=edit["first_edit"][side]
@@ -113,7 +142,13 @@ def check(atlas, donor, browser):
                     destinations.append(dict(side=ref,public_revision=mapping[original],line=pos["line"],
                                              column=pos["column"],source_sha256=sha256(dom.encode()).hexdigest()))
                     web.command("Back")
-        return dict(synthetic=dict(commits=commits,transitions=full["transitions_examined"],events=len(full["events"]),
+                web.command("Navigate",{"url":(synthetic_bundle/"history.html").as_uri()})
+                web.wait("document.querySelector('h1')?.textContent===arguments[0]",[LABEL])
+                reverted_site = intermediate_from_panel(web, "article:first-of-type .panel:nth-child(2)",
+                                                        writer["after"][0],commits["writer"],recorded_line,
+                                                        writer["first_edit"]["after"])
+                assert reverted_site["character"] == "`"
+        return dict(reverted_intermediate=reverted_site, synthetic=dict(commits=commits,transitions=full["transitions_examined"],events=len(full["events"]),
                                    cache_equal=True, old_test_ids=declaration["before"]["value"]["catalog"]["tests"],
                                    new_test_ids=declaration["after"]["value"]["catalog"]["tests"]),
                     public=dict(overlay_to_upstream=mapping, target=SUBSCRIBERS, public_code_executed=False,

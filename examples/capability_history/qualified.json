@@ -1,9 +1,12 @@
 {
   "browser_destinations": [
     {
-      "blob": "2a2f6ab3c59620431ee2d0997e6def732b672761",
-      "own_excerpt": "add:{$[(count w x)>i:w[x;;0]?.z.w;.[`.u.w;(x;i;1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;0#v])}",
+      "character": "0",
+      "column": 113,
+      "line": 13,
+      "original_blob": "2a2f6ab3c59620431ee2d0997e6def732b672761",
       "public_revision": "0ef58b62a4f8a625265185e902f4122dc1ab72ff",
+      "rendered_excerpt_sha256": "4dd0b5dcaacadc47fc5da67001028eb90d52607f8e0f03178e462a226bb14e6b",
       "side": "intermediate"
     },
     {
@@ -22,6 +25,8 @@
         "clipped_right": false,
         "column": 113,
         "excerpt": "1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;@[0#v;`sym;`g#]])}",
+        "excerpt_start_column": 48,
+        "focus": "character",
         "line": 14
       },
       "before": {
@@ -29,6 +34,8 @@
         "clipped_right": false,
         "column": 113,
         "excerpt": "1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;0#v])}",
+        "excerpt_start_column": 48,
+        "focus": "character",
         "line": 13
       }
     },
@@ -43,6 +50,13 @@
     "source_bytes_verified_on_both_sides": true,
     "syntax_events": 1,
     "target": "Subscriber registration"
+  },
+  "reverted_intermediate": {
+    "character": "`",
+    "column": 37,
+    "line": 1,
+    "original_blob": "b1c6359d4f453772429bad7fa503aff96d238653",
+    "rendered_excerpt_sha256": "c2de055b0de50fc25d7b715114726fdf4f9cb766541a2ff23682bd22cc95eb28"
   },
   "synthetic": {
     "cache_equal": true,

@@ -56,6 +56,25 @@ def declaration_html(declaration):
     return "".join(f"<p>{_h(line)}</p>" for line in declaration_lines(declaration))
 
 
+def marked_excerpt(focus):
+    """Show the exact UTF-8 edit position inside a clipped source line."""
+    text = focus["excerpt"]
+    if "excerpt_start_column" in focus:
+        raw = text.encode()
+        offset = focus["column"] - focus["excerpt_start_column"]
+        before = raw[:offset].decode()
+        after = raw[offset:].decode()
+        if focus["focus"] == "character":
+            mark = f'<mark>{_h(after[0])}</mark>'
+            after = after[1:]
+        else:
+            mark = f'<mark class="boundary">{_h(focus["focus"])}</mark>'
+        body = _h(before) + mark + _h(after)
+    else:
+        body = _h(text)
+    return ("…" if focus["clipped_left"] else "") + body + ("…" if focus["clipped_right"] else "")
+
+
 def render_text(doc):
     out = [f'Q System Atlas · {doc["kind"].title()} history · {doc["target"]}',
            f'{doc["base"][:12]} → {doc["head"][:12]} · {doc["transitions_examined"]} first-parent comparisons',
@@ -90,6 +109,7 @@ STYLE = """
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
 main{max-width:1050px;margin:auto;padding:2rem clamp(1rem,4vw,3rem)}header{padding-bottom:1rem;border-bottom:2px solid var(--teal)}
 h1{font-size:clamp(1.55rem,4vw,2.5rem);margin:.2rem 0;overflow-wrap:anywhere}h2{font-size:1.3rem}h3{font-size:1.04rem;margin:.5rem 0}
+mark{background:#ffe29e;color:inherit}.boundary{font:italic .85em system-ui,sans-serif;padding:0 .25em}
 a{color:var(--teal)}small,.meta{color:var(--muted)}summary{cursor:pointer;overflow-wrap:anywhere}
 article{border-top:1px solid var(--line);padding:1rem 0}details{margin:.55rem 0}li{margin:.3rem 0;overflow-wrap:anywhere}
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.panel{min-width:0;border:1px solid var(--line);border-radius:.3rem;padding:.7rem}
@@ -131,9 +151,8 @@ def render_html(doc):
                 detail = declaration_html(ch["declarations"][side]) if "declarations" in ch else links(ch[side],rev)
                 parts.append(f'<div class="panel"><strong>{side.title()}</strong>{detail}')
                 if focus := ch.get("first_edit", {}).get(side):
-                    snippet = ("…" if focus["clipped_left"] else "") + focus["excerpt"] + ("…" if focus["clipped_right"] else "")
                     parts.append(f'<p class="meta">First source edit · line {focus["line"]}, byte column {focus["column"]}</p>'
-                                 f'<pre>{_h(snippet)}</pre>')
+                                 f'<pre>{marked_excerpt(focus)}</pre>')
                     if model:
                         for tree in ("base", "head"):
                             if rev == model[tree]:

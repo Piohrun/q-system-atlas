@@ -151,3 +151,25 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(edit["column"],len(' "é",t,"'.encode())+1)
         self.assertIn('t,"b"',edit["excerpt"])
         self.assertIn("first source edit",render_text(r))
+        self.assertIn("<mark>b</mark>", render_html(r))
+
+    def test_first_edit_highlight_handles_clipping_multibyte_and_line_boundaries(self):
+        from atlas.history import first_edit
+        from atlas.history_view import marked_excerpt
+
+        def marks(before, after):
+            rows = [dict(line=1, column=7, _source=item) for item in (before, after)]
+            return first_edit(*rows)
+
+        prefix = "界" * 80
+        edit = marks(prefix + "<α", prefix + "β")
+        for side in edit.values():
+            self.assertEqual(side["column"], 7 + 3 * 80)
+            self.assertEqual(side["excerpt_start_column"], 7 + 3 * 15)
+        self.assertIn("<mark>&lt;</mark>α", marked_excerpt(edit["before"]))
+        self.assertIn("<mark>β</mark>", marked_excerpt(edit["after"]))
+        edit = marks("abc", "abc\nnext")
+        self.assertEqual(edit["before"]["focus"], "end of source site")
+        self.assertEqual(edit["after"]["focus"], "line break")
+        for side in edit.values():
+            self.assertIn(f'<mark class="boundary">{side["focus"]}</mark>', marked_excerpt(side))
