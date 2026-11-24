@@ -89,6 +89,8 @@ The following commands use the synthetic Git repository created above.
 ./qatlas review --repo ./example-project --base HEAD~1 --head HEAD --json review.json
 ```
 
+The review also flags a walkthrough step when the q source it explains changes, and lists functions newly matched by a capability pattern. Expand **Capabilities and walkthroughs to review** to inspect the original instruction and the source at both revisions.
+
 In the change review, **Changed q queries** shows the source on each side. **Potential source impact** connects added, removed, rewritten or reordered writes with readers. Changing only the formula for a mark leads to readers of that mark. Changing a filter can affect every field written by the update. An unqualified symbol such as `trade` can refer to different tables as the invocation namespace changes. [Impact guide](docs/impact.md)
 
 To include a longer history in the same bundle, pass `--history .desk.reprice --history-base EARLIER_COMMIT`. For a field, use `--history-kind field --history .risk.trade.price`. Additional head captures can be supplied with repeated `--replay FILE` options. [Change history](docs/history.md) · [Test planning](docs/test-plan.md) · [Source browser](docs/source.md) · [Buffered q instrumentation](docs/instrumentation.md)

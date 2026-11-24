@@ -504,6 +504,8 @@ def render_html(review: dict, investigations=None) -> str:
     nav = [("changes", "Functions")]
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
+    if review.get("guide_changes"):
+        nav.append(("guide-changes", "Guides"))
     if review.get("deployment_changes"):
         nav.append(("deployment", "Deployment"))
     if review.get("startup_changes"):
@@ -540,6 +542,8 @@ def render_html(review: dict, investigations=None) -> str:
     if review.get("deployment_changes"):
         pieces.append('<section id="deployment"><h2>Deployment declaration changes</h2>' +
                       _list(_h(change_description(row)) for row in review["deployment_changes"]) + '</section>')
+    from .guide_changes import render_html as guide_html
+    pieces.append(guide_html(review.get("guide_changes", [])))
     pieces.append(render_startup_html(review.get("startup_changes", [])))
     if review.get("schema_changes"):
         from .schema_analysis import render_changes
@@ -649,6 +653,9 @@ def render_text(review: dict) -> str:
             lines.extend(_observation_lines(obs))
     if review.get("deployment_changes"):
         lines.extend(["", "Deployment declaration changes", *(change_description(row) for row in review["deployment_changes"])])
+    if review.get("guide_changes"):
+        from .guide_changes import summary as guide_summary
+        lines.extend(["", "Capabilities and walkthroughs to review", *(guide_summary(r) for r in review["guide_changes"])])
     lines.extend(render_startup_text(review.get("startup_changes", [])))
     lines.extend(render_queries_text(review.get("query_changes", [])))
     if review.get("test_plan"):

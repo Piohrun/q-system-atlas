@@ -3,6 +3,7 @@ from collections import Counter
 import json
 
 from .deployment import change_description
+from .guide_changes import summary as guide_summary
 from .render import safe_text
 
 
@@ -56,6 +57,7 @@ def render_brief(review, limit=8):
         f'{row["scenario"]} · {row["measurement"]} · {reading(row["base"], row["base_present"])} → '
         f'{reading(row["head"], row["head_present"])} · {row["name"]}'
         for row in review["measurement_changes"]))
+    section("Capabilities and walkthroughs to review", map(guide_summary, review.get("guide_changes", [])))
     section("Deployment declaration changes", (change_description(row) for row in review.get("deployment_changes", [])))
     section("Changed test outcomes", (f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}'
                                      for r in review["verdict_changes"]))
