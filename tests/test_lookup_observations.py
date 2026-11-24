@@ -51,6 +51,24 @@ class LookupObservationsTests(unittest.TestCase):
         with self.assertRaisesRegex(AtlasError, "duplicate"):
             reports([self.path,self.path], self.snap, None)
 
+    def test_disjoint_documents_for_one_process_must_agree_on_scope_and_sequence(self):
+        left, right = (deepcopy(self.data) for _ in range(2))
+        left["windows"] = left["windows"][:1]
+        right["windows"] = right["windows"][1:2]
+        paths = [self.work / name for name in ("left.json","right.json")]
+        for path, doc in zip(paths,(left,right)):
+            path.write_text(json.dumps(doc))
+        self.assertEqual(len(reports(paths,self.snap,None)),2)
+        collision = right["windows"][0]
+        collision["before"]["utc"] = left["windows"][0]["before"]["utc"]
+        paths[1].write_text(json.dumps(right))
+        with self.assertRaisesRegex(AtlasError,"overlapping windows across captures"):
+            reports(paths,self.snap,None)
+        right["workload_sha256"] = "a"*64
+        paths[1].write_text(json.dumps(right))
+        with self.assertRaisesRegex(AtlasError,"conflicting process, workload"):
+            reports(paths,self.snap,None)
+
     def test_no_cross_run_process_window_or_source_matching(self):
         for phase, field, value, reason in [
                 ("after","instance","different-process","mismatch"),

@@ -1,0 +1,416 @@
+{
+  "collector": {
+    "path": "support/probe.q",
+    "sha256": "0d32f8468d439b976b5274b01b80f3c222b6cfb3f808d497da6345a01eb072b7"
+  },
+  "format": "q-atlas-lookup-v1",
+  "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+  "process": "rdb",
+  "revision": "359b8d15e5e2f3840dd0ec5b6433faa79302c0f7",
+  "run_id": "synthetic-new-selector",
+  "runtime": "4.1 2026.05.01",
+  "schemas": {
+    "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287": [
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "trader",
+            "f": "fkPeopleA",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "ts",
+            "f": "",
+            "t": "p"
+          },
+          {
+            "a": "",
+            "c": "qty",
+            "f": "",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "trader": "fkPeopleA"
+        },
+        "keys": [],
+        "name": ".fk.rows"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "desk",
+            "f": "",
+            "t": "s"
+          },
+          {
+            "a": "",
+            "c": "area",
+            "f": "fkAreaEast",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "area": "fkAreaEast"
+        },
+        "keys": [
+          "id"
+        ],
+        "name": "fkPeopleA"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "desk",
+            "f": "",
+            "t": "s"
+          },
+          {
+            "a": "",
+            "c": "area",
+            "f": "fkAreaWest",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "area": "fkAreaWest"
+        },
+        "keys": [
+          "id"
+        ],
+        "name": "fkPeopleB"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "region",
+            "f": "",
+            "t": "s"
+          }
+        ],
+        "fkeys": {},
+        "keys": [
+          "id"
+        ],
+        "name": "fkAreaEast"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "region",
+            "f": "",
+            "t": "s"
+          }
+        ],
+        "fkeys": {},
+        "keys": [
+          "id"
+        ],
+        "name": "fkAreaWest"
+      }
+    ]
+  },
+  "windows": [
+    {
+      "after": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.desk",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.585973262",
+        "window": 1
+      },
+      "before": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.desk",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.585908507",
+        "window": 1
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "comparison": {
+          "actual_type": 11,
+          "comparison_type": 11,
+          "lookup": "matched keys",
+          "matching": 2,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 2,
+          "source_rows": 2
+        },
+        "fn": ".fk.desk",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "utc": "2026.11.24D17:19:02.585939074",
+        "window": 1
+      },
+      "selector": "trader.area.region",
+      "site": {
+        "column": 22,
+        "function": ".fk.desk",
+        "line": 7,
+        "path": "src/app.q",
+        "source_sha256": "46540416088e61a6c708d852c7c0a690b7dbfb024f6a679a0b5e7f72bd48b7aa"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.region",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586102598",
+        "window": 2
+      },
+      "before": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.region",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586048652",
+        "window": 2
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "comparison": {
+          "actual_type": 11,
+          "comparison_type": 11,
+          "lookup": "matched keys",
+          "matching": 2,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 2,
+          "source_rows": 2
+        },
+        "fn": ".fk.region",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "utc": "2026.11.24D17:19:02.586069892",
+        "window": 2
+      },
+      "selector": "trader.area.region",
+      "site": {
+        "column": 24,
+        "function": ".fk.region",
+        "line": 8,
+        "path": "src/app.q",
+        "source_sha256": "46540416088e61a6c708d852c7c0a690b7dbfb024f6a679a0b5e7f72bd48b7aa"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "fn": ".fk.minute",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586211649",
+        "window": 3
+      },
+      "before": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "fn": ".fk.minute",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586172104",
+        "window": 3
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "no foreign key",
+          "matching": 0,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.minute",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "utc": "2026.11.24D17:19:02.586179248",
+        "window": 3
+      },
+      "selector": "ts.minute",
+      "site": {
+        "column": 24,
+        "function": ".fk.minute",
+        "line": 9,
+        "path": "src/app.q",
+        "source_sha256": "46540416088e61a6c708d852c7c0a690b7dbfb024f6a679a0b5e7f72bd48b7aa"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "fn": ".fk.plain",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586317886",
+        "window": 4
+      },
+      "before": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "fn": ".fk.plain",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586279014",
+        "window": 4
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "ordinary field",
+          "matching": 0,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.plain",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "utc": "2026.11.24D17:19:02.586281950",
+        "window": 4
+      },
+      "selector": "qty",
+      "site": {
+        "column": 23,
+        "function": ".fk.plain",
+        "line": 10,
+        "path": "src/app.q",
+        "source_sha256": "46540416088e61a6c708d852c7c0a690b7dbfb024f6a679a0b5e7f72bd48b7aa"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "fn": ".fk.missing",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586430323",
+        "window": 5
+      },
+      "before": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "fn": ".fk.missing",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:19:02.586385216",
+        "window": 5
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "missing remote column",
+          "matching": 0,
+          "returned": "native q error",
+          "returned_rows": 0,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.missing",
+        "instance": "q-4107809-2026.11.24D17:19:02.585621181",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-new-selector",
+        "utc": "2026.11.24D17:19:02.586397786",
+        "window": 5
+      },
+      "selector": "trader.missing",
+      "site": {
+        "column": 25,
+        "function": ".fk.missing",
+        "line": 11,
+        "path": "src/app.q",
+        "source_sha256": "46540416088e61a6c708d852c7c0a690b7dbfb024f6a679a0b5e7f72bd48b7aa"
+      },
+      "table": ".fk.rows"
+    }
+  ],
+  "workload_sha256": "8f7c0cb64b3113f0897a3521421d28f372ab0ff6ddc541a75802f576b0469d69"
+}

@@ -40,6 +40,12 @@ def build_bundle(args):
         if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
             raise AtlasError("Use separate paths for native stack input, parse cache and output bundle.")
         stack_docs.append(read_stack_input(file, with_receipt=True))
+    lookup_files = {side: getattr(args, f"{side}_lookup_observation", None) or [] for side in ("base","head")}
+    for paths in lookup_files.values():
+        for path in paths:
+            src, dest = path.resolve(), args.out.resolve()
+            if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
+                raise AtlasError("Use separate paths for lookup captures, parse cache and output bundle.")
     review, indexed, trace = review_context(args)
     base, head = indexed
     from .runtime_activity import compare_writes
@@ -60,6 +66,13 @@ def build_bundle(args):
             docs[stem + ".html"] = linked_page(render(data))
         docs["data/" + stem + ".json"] = canonical(data)
 
+    lookup_model = None
+    if any(lookup_files.values()):
+        from .lookup_bundle import build as build_lookups
+        lookup_model = build_lookups(indexed, lookup_files)
+        for side, reports in lookup_model["captures"].items():
+            for index, observation in enumerate(reports, 1):
+                review["artifacts"][side][f"Lookup capture {index} · {observation['run_id']}"] = observation["receipt"]
     links.append(dict(title="Change review", href="review.html"))
     docs["data/review.json"] = canonical(review)
     capture_pages = []
@@ -119,6 +132,10 @@ def build_bundle(args):
     project["related"] = links
     from .investigation import build_investigations
     investigations = build_investigations(review, project, capture_pages)
+    if lookup_model:
+        from .lookup_bundle import connect, render as render_lookups
+        connect(lookup_model, project, investigations)
+        report("Observed q field lookups", "lookups", lookup_model, render_lookups)
     for row in investigations:
         location = dict(change=row["change"], name=row["name"], path=row["path"])
         if row["head_function"] is not None:
@@ -195,6 +212,8 @@ def add_commands(sub):
     real.add_argument("--history-kind", choices=["function", "table", "field"])
     real.add_argument("--history-limit", type=int, help="Maximum number of history transitions to allow.")
     for side in ("base", "head"):
+        real.add_argument(f"--{side}-lookup-observation", action="append", type=Path, metavar="FILE",
+                          help=f"Attach a process-local foreign-key observation to the {side} revision. Repeat for more captures.")
         real.add_argument(f"--{side}-run", nargs="+", action="extend", type=Path, metavar="FILE",
                           help=f"Workload-bound repeated profile captures at the {side} revision.")
     real.add_argument("--out", type=Path, required=True, help="Destination directory for this immutable review.")

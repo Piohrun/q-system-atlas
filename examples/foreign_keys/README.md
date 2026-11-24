@@ -37,3 +37,19 @@ python3 examples/foreign_keys/replay.py --repo /tmp/atlas-lookup-fresh \
 python3 examples/foreign_keys/check.py
 python3 -m unittest discover -s tests -p test_lookup_observations.py
 ```
+
+## Review observations on both revisions
+
+In the two-commit example, `.fk.desk` changes from selecting a desk to selecting a region. The separate `.fk.region` function keeps its existing expression. A third function is added without a capture. Create an ordinary offline bundle using the recorded base and head observations.
+
+```sh
+python3 examples/foreign_keys/compare.py --repo /tmp/atlas-lookup-pair
+./qatlas bundle --repo /tmp/atlas-lookup-pair --base HEAD~ --head HEAD \
+  --base-lookup-observation examples/foreign_keys/recorded/synthetic-intraday.json \
+  --head-lookup-observation examples/foreign_keys/recorded/synthetic-new-selector.json \
+  --out /tmp/atlas-lookup-review
+```
+
+Open `review.html`, expand the change to `.fk.desk`, and follow **Foreign-key lookup observations**. The base and head links open the corresponding selector on the report. Follow its source citation to highlight the first selector byte on that revision in `src/app.q`. The same link appears on unchanged functions in the explorer. The new `.fk.unmeasured` entry shows the absence of a matching capture. Providing evidence for only one revision leaves the other explicitly unmeasured. The report lists eligible direct projections across both snapshots and retains recorded negative windows.
+
+`data/lookups.json` includes the normalized windows, source occurrences and immutable capture receipts. Each receipt also appears in the original-evidence checksums in `review.html` and in `data/review.json`. Repeat either side’s option to attach distinct windows. The bundle rejects a capture for a different revision. Use `python3 examples/foreign_keys/check_bundle.py --firefox` to reproduce the actual browser checks with an installed Firefox. [Recorded head process](recorded/synthetic-new-selector.json)

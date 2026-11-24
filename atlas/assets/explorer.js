@@ -208,6 +208,11 @@
       review.href = "review.html#investigate-" + fn.review_change;
       card.append(review);
     }
+    if (fn.lookup_case) {
+      const link = el("a", "Foreign-key lookup observations · " + fn.lookup_case.status, "action");
+      link.href = "lookups.html#" + fn.lookup_case.id;
+      card.append(link);
+    }
     if (fn.projection) {
       card.append(el("p", "Projected function · remaining arguments: " + fn.projection.remaining.join(", "), "hint"));
       if (fn.projection.target) {

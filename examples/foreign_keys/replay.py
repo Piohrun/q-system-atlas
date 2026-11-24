@@ -1,5 +1,6 @@
 """Recreate the synthetic Git project and optional process-local q recordings."""
 import argparse
+from functools import partial
 from hashlib import sha256
 import json
 import os
@@ -22,8 +23,9 @@ REBIND = ".fk.rows:update trader:`fkPeopleB$value trader from .fk.rows;"
 RESTORE = ".fk.rows:update trader:`fkPeopleA$value trader from .fk.rows;"
 
 
-def project(repo):
-    git = fixture_git(repo)
+def project(repo, *, git=None):
+    if git is None:
+        git = fixture_git(repo)
     for target, name in ((SOURCE, "app.q"), (COLLECTOR,"probe.q")):
         dest = repo / target
         dest.parent.mkdir()
@@ -38,19 +40,20 @@ def hash_text(text):
     return sha256(text.encode()).hexdigest()
 
 
-def invoke(name, before="{[]}", after="{[]}"):
-    return f".fkp.observe[`.fk.{name};`.fk.rows;`{PROBES[name]};`v;{before};{after}];"
+def invoke(name, before="{[]}", after="{[]}", *, probes=PROBES):
+    return f".fkp.observe[`.fk.{name};`.fk.rows;`{probes[name]};`v;{before};{after}];"
 
 
-def run(q, repo, run_id, *, repeat):
+def run(q, repo, run_id, *, repeat, probes=PROBES):
     commands = [r"\l src/app.q", r"\l support/probe.q", '-1 .j.j `runtime`instance!(string[.z.K]," ",string .z.k;.fkp.instance);']
-    commands.extend(invoke(name) for name in PROBES)
+    measure = partial(invoke,probes=probes)
+    commands.extend(measure(name) for name in probes)
     if repeat:
-        commands.extend([REBIND, invoke("desk"), invoke("region"), invoke("desk",after="{[]" + RESTORE.rstrip(";") + "}")])
+        commands.extend([REBIND, measure("desk"), measure("region"), measure("desk",after="{[]" + RESTORE.rstrip(";") + "}")])
         commands.extend([
-            invoke("desk",before="{[]fkPeopleA::update desk:`other from fkPeopleA where id=9}"),
-            ".fkp.saved:.fk.rows;", ".fk.rows:0#.fk.rows;", invoke("desk"), ".fk.rows:.fkp.saved;",
-            ".fk.rows:update trader:`fkPeopleA$9 0N from .fk.rows;", invoke("desk")
+            measure("desk",before="{[]fkPeopleA::update desk:`other from fkPeopleA where id=9}"),
+            ".fkp.saved:.fk.rows;", ".fk.rows:0#.fk.rows;", measure("desk"), ".fk.rows:.fkp.saved;",
+            ".fk.rows:update trader:`fkPeopleA$9 0N from .fk.rows;", measure("desk")
         ])
     commands.append("exit 0")
     proc = subprocess.run([q, "-q"], input="\n".join(commands) + "\n", text=True, cwd=repo, capture_output=True,
@@ -58,13 +61,13 @@ def run(q, repo, run_id, *, repeat):
     if proc.returncode or proc.stderr:
         raise ValueError("Synthetic lookup capture failed: " + (proc.stderr or proc.stdout))
     records = [json.loads(line) for line in proc.stdout.splitlines() if line]
-    if len(records) != (12 if repeat else 6):
+    if len(records) != 1 + len(probes) + (6 if repeat else 0):
         raise ValueError("Unexpected number of native events.")
     return dict(records[0], workload_sha256=hash_text("\n".join(commands) + "\n")), records[1:]
 
 
-def capture(q, repo, revision, run_id, repeat):
-    runtime, records = run(q, repo, run_id, repeat=repeat)
+def capture(q, repo, revision, run_id, repeat, *, probes=PROBES):
+    runtime, records = run(q, repo, run_id, repeat=repeat, probes=probes)
     source = (repo/SOURCE).read_bytes()
     source_lines = source.splitlines()
     schemas = {}

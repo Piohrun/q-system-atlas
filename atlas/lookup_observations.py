@@ -93,6 +93,28 @@ def column_chain(schema, table, selector):
     return hops, dict(table=table, field=fields[-1], meta_type=terminal["t"])
 
 
+def direct_projection(definition):
+    from .analyze import COMPOUND_NAME
+    ops = definition["lineage"]
+    if len(ops) != 1:
+        return None
+    op, = ops
+    if op["operation"] != "select" or op["destination"]["kind"] != "return" or len(op["columns"]) != 1:
+        return None
+    col, = op["columns"]
+    operand, = op["inputs"]
+    table, selector, output = operand["name"], col["expression"], col["output"]
+    if (operand["kind"] != "binding" or not table.startswith(".") or not isinstance(output,str)
+            or not re.fullmatch(COMPOUND_NAME, selector)):
+        return None
+    # Comparing rows positionally requires a single unrestricted, direct projection.
+    literal = [re.escape(name) for name in (definition["name"], output, selector, table)]
+    direct = r"{}\s*:\s*\{{\s*\[\s*\]\s*select\s+{}\s*:\s*{}\s+from\s+{}\s*\}}".format(*literal)
+    if re.fullmatch(direct, definition["source"]) is None:
+        return None
+    return dict(table=table, selector=selector, output=output, line=col["line"], column=col["column"])
+
+
 def validate_source(snap, item, process):
     shape(item, "selector table output site before query after")
     site = item["site"]
@@ -105,23 +127,12 @@ def validate_source(snap, item, process):
     require(definition is not None and process in definition["processes"], "function outside the recorded process scope")
     issue = _binding_status(snap, path, fn, process)
     require(not issue, issue or "")
-    selector, table, output = item["selector"], item["table"], item["output"]
-    require(all(identifier(v) for v in (selector,table,output)) and table.startswith("."), "expected a qualified input table")
+    source = direct_projection(definition)
+    require(source is not None, "source is outside the direct select observation contract")
     require(integer(site["line"]) and integer(site["column"]), "invalid source selector position")
-    # The sample compares input and returned rows positionally. An unrestricted, single-field
-    # direct select is necessary. A filter, limit, update, sort, application or extra statement
-    # can invalidate this alignment even if one set of values happens to match.
-    literal = [re.escape(name) for name in (fn, output, selector, table)]
-    direct = r"{}\s*:\s*\{{\s*\[\s*\]\s*select\s+{}\s*:\s*{}\s+from\s+{}\s*\}}".format(*literal)
-    require(re.fullmatch(direct, definition["source"]) is not None, "source is outside the direct select observation contract")
-    ops = definition["lineage"]
-    require(len(ops) == 1 and len(ops[0]["columns"]) == 1, "expected a single source projection")
-    op, = ops
-    col, = op["columns"]
-    require(op["operation"] == "select" and op["inputs"] == [dict(kind="binding",name=table)] and op["destination"]["kind"] == "return"
-            and (col["line"], col["column"], col["output"], col["expression"]) == (site["line"], site["column"], output, selector),
-            "selector location or query does not match the committed source")
-    return definition, dict(site, blob=snap.blobs[path], body_sha256=definition["digest"], expression=col["expression"])
+    reported = dict(table=item["table"], selector=item["selector"], output=item["output"], line=site["line"], column=site["column"])
+    require(source == reported, "selector location or query does not match the committed source")
+    return definition, dict(site, blob=snap.blobs[path], body_sha256=definition["digest"], expression=source["selector"])
 
 
 def window(snap, doc, item, schemas, seen):
@@ -206,10 +217,16 @@ def read_capture(path, snap):
 def reports(paths, snap, target):
     results = []
     seen = set()
+    streams = {}
     for path in paths:
         report = read_capture(path, snap)
         kept = []
+        stream = report["instance"], report["run_id"]
+        identity = report["process"], report["runtime"], report["workload_sha256"], report["collector"]["sha256"]
+        existing, intervals = streams.setdefault(stream, (identity, []))
+        require(existing == identity, "conflicting process, workload or collector in one run")
         for row in report["windows"]:
+            intervals.append((row["window"],row["start"],row["end"]))
             key = report["instance"], report["run_id"], row["window"]
             require(key not in seen, "duplicate process/run/window across supplied captures")
             seen.add(key)
@@ -220,7 +237,25 @@ def reports(paths, snap, target):
             if target is None or target in names:
                 kept.append(row)
         results.append(dict(report,windows=kept))
+    for _, intervals in streams.values():
+        ordered = sorted(intervals)
+        require(all(left[2] <= right[1] for left,right in zip(ordered,ordered[1:])),
+                "overlapping windows across captures for one process")
     return results
+
+
+def detail(row):
+    comparison = row["comparison"]
+    if row["status"] == "observed agreement":
+        chain = " → ".join([h["table"]+"."+h["field"] for h in row["hops"]] + [row["terminal"]["table"]+"."+row["terminal"]["field"]])
+        keys = ", ".join(h["target"]+"."+h["key"] for h in row["hops"])
+        return f'{chain} · joined on {keys} · {comparison["matching"]}/{comparison["sampled"]} sampled rows agreed with the independent key lookup'
+    text = row["selector"] + " · " + row["status"] + " · " + row["reason"]
+    if comparison["sampled"]:
+        text += f' · {comparison["matching"]}/{comparison["sampled"]} sampled rows matched'
+    if row["reason"] == "independent keyed lookup was incomplete":
+        text += " (" + comparison["lookup"] + ")"
+    return text
 
 
 def lines(report):
@@ -230,18 +265,7 @@ def lines(report):
     for row in report["windows"]:
         site = row["site"]
         basis = f'{site["path"]}:{site["line"]}:{site["column"]} · window {row["window"]} · {row["start"]} to {row["end"]} UTC'
-        comparison = row["comparison"]
-        if row["status"] == "observed agreement":
-            chain = " → ".join([h["table"]+"."+h["field"] for h in row["hops"]] + [row["terminal"]["table"]+"."+row["terminal"]["field"]])
-            keys = ", ".join(h["target"]+"."+h["key"] for h in row["hops"])
-            detail = f'{chain} · joined on {keys} · {comparison["matching"]}/{comparison["sampled"]} sampled rows agreed with the independent key lookup'
-        else:
-            detail = row["selector"] + " · " + row["status"] + " · " + row["reason"]
-            if comparison["sampled"]:
-                detail += f' · {comparison["matching"]}/{comparison["sampled"]} sampled rows matched'
-            if row["reason"] == "independent keyed lookup was incomplete":
-                detail += " (" + comparison["lookup"] + ")"
-        yield basis + " · " + detail
+        yield basis + " · " + detail(row)
 
 
 def render(reports):
