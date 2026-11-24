@@ -1,0 +1,321 @@
+{
+  "atlas_commit": "8d3ddc7",
+  "classification": "First run, agent-graded using lineage, function facts and startup gaps",
+  "expectations_sha256": "6eeb84da234d60b688944588b9c0c73331a4b77ef32dcfae12658a6bfe1bfe92",
+  "rows": [
+    {
+      "id": "D01",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "ts.minute",
+              "inputs": [],
+              "output": "minute",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: ts.minute"
+          ]
+        }
+      ],
+      "reason": "Temporal base and suffix unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D02",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "trader.desk",
+              "inputs": [],
+              "output": "desk",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: trader.desk"
+          ]
+        }
+      ],
+      "reason": "Foreign-key base and suffix unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D03",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "trader.hub.region",
+              "inputs": [],
+              "output": "region",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: trader.hub.region"
+          ]
+        }
+      ],
+      "reason": "Ordered foreign-key chain unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D04",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "sum qty",
+              "inputs": [
+                ".dz.rows.qty"
+              ],
+              "output": "total",
+              "role": "value"
+            },
+            {
+              "expression": "ts.date",
+              "inputs": [],
+              "output": "day",
+              "role": "group"
+            },
+            {
+              "expression": "ts.hh>11",
+              "inputs": [],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: ts.date",
+            "Unresolved expression: ts.hh"
+          ]
+        }
+      ],
+      "reason": "Group and filter operands unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D05",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "qty*.dz.rate",
+              "inputs": [
+                ".dz.rows.qty"
+              ],
+              "output": "v",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: .dz.rate"
+          ]
+        }
+      ],
+      "reason": "The ordinary qty field is present. The absolute scalar is only listed as an unresolved expression.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D06",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": ".dz.scale qty",
+              "inputs": [],
+              "output": "v",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: .dz.scale qty"
+          ]
+        }
+      ],
+      "reason": "Function facts identify .dz.scale as an application candidate and qty as an input. Field lineage alone withholds the expression.",
+      "status": "correct"
+    },
+    {
+      "id": "D07",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "clock.minute",
+              "inputs": [],
+              "output": "v",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: clock.minute"
+          ]
+        }
+      ],
+      "reason": "The entire operand was marked unresolved with no distinction between component base, table scope or namespace lookup.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D08",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "ts.minute",
+              "inputs": [],
+              "output": "v",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: ts.minute"
+          ]
+        }
+      ],
+      "reason": "The entire dotted spelling was marked unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D09",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`ts.minute",
+              "inputs": [
+                ".dz.rows.ts.minute"
+              ],
+              "output": "part",
+              "role": "value"
+            }
+          ],
+          "operation": "functional ?",
+          "unknown": []
+        }
+      ],
+      "reason": "Atlas reports a stored .dz.rows.ts.minute field in both query lineage and function facts. The native input has only the ts base field.",
+      "status": "wrong"
+    },
+    {
+      "id": "D10",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "qty",
+              "inputs": [
+                ".dz.rows.qty"
+              ],
+              "output": "qty",
+              "role": "value"
+            },
+            {
+              "expression": "label=`ts.minute",
+              "inputs": [
+                ".dz.rows.label"
+              ],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "operation": "select",
+          "unknown": []
+        }
+      ],
+      "reason": "Only label is used by the filter. No field edge is invented for the dotted comparison literal.",
+      "status": "correct"
+    },
+    {
+      "id": "D11",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "qty*dzConfig.rate",
+              "inputs": [
+                ".dz.rows.qty"
+              ],
+              "output": "v",
+              "role": "value"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: dzConfig.rate"
+          ]
+        }
+      ],
+      "reason": "The entire unqualified spelling is left unresolved.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D12",
+      "operations": [],
+      "reason": "The KX timing statement has an unresolved-timed-expression marker and no query field inventory.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "id": "D13",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "sum rev-q*ps.x",
+              "inputs": [
+                "l.rev",
+                "l.q"
+              ],
+              "output": "rev",
+              "role": "value"
+            },
+            {
+              "expression": "s.n",
+              "inputs": [],
+              "output": "n",
+              "role": "group"
+            },
+            {
+              "expression": "o.d.year",
+              "inputs": [],
+              "output": "year",
+              "role": "group"
+            },
+            {
+              "expression": "p.name like\"*green*\"",
+              "inputs": [],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Unresolved expression: ps.x",
+            "Unresolved expression: s.n",
+            "Unresolved expression: o.d.year",
+            "Unresolved expression: p.name"
+          ]
+        }
+      ],
+      "reason": "The grouping, filter and value paths are all marked unresolved.",
+      "status": "explicitly_unresolved"
+    }
+  ],
+  "totals": {
+    "correct": 2,
+    "explicitly_unresolved": 10,
+    "wrong": 1
+  }
+}
