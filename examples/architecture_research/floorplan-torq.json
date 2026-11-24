@@ -1,0 +1,80 @@
+{
+  "architecture": "explicitly included other",
+  "floorplan_commit": "94f81b463b7617e06d873ac71323ce71644c8399",
+  "initial": {
+    "omitted_q_paths": [],
+    "q_files_classed_as_other": 214,
+    "q_files_in_git": 214,
+    "q_files_listed": 214,
+    "q_files_with_fingerprints": 0,
+    "q_files_with_symbols": 0
+  },
+  "network_interfaces": [
+    "lo"
+  ],
+  "public_q_code_executed": false,
+  "source_change": {
+    "path": "code/common/dbwriteutils.q",
+    "revision": "7e77714a62fb49dc42b11500a96bcfa535ce9a19",
+    "sha256": "0bea59a19fbd90f80f28869059ebc002477ca61bed76721a71e18b2dc65533ee"
+  },
+  "transitions": [
+    {
+      "base": "d6e83d8a55eb3c8aaa997e792bf92fdbf1a780c4",
+      "floorplan_edited_q": [],
+      "floorplan_new_q": [],
+      "git_changes": {
+        "code/common/dbwriteutils.q": "M"
+      },
+      "head": "7e77714a62fb49dc42b11500a96bcfa535ce9a19",
+      "scan": {
+        "omitted_q_paths": [],
+        "q_files_classed_as_other": 214,
+        "q_files_in_git": 214,
+        "q_files_listed": 214,
+        "q_files_with_fingerprints": 0,
+        "q_files_with_symbols": 0
+      }
+    },
+    {
+      "base": "7e77714a62fb49dc42b11500a96bcfa535ce9a19",
+      "floorplan_edited_q": [],
+      "floorplan_new_q": [],
+      "git_changes": {},
+      "head": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3",
+      "scan": {
+        "omitted_q_paths": [],
+        "q_files_classed_as_other": 214,
+        "q_files_in_git": 214,
+        "q_files_listed": 214,
+        "q_files_with_fingerprints": 0,
+        "q_files_with_symbols": 0
+      }
+    },
+    {
+      "base": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3",
+      "floorplan_edited_q": [],
+      "floorplan_new_q": [
+        "code/common/anymaputils.q",
+        "code/common/getter.q",
+        "code/processes/setter.q",
+        "tests/setter/settings.q"
+      ],
+      "git_changes": {
+        "code/common/anymaputils.q": "A",
+        "code/common/getter.q": "A",
+        "code/processes/setter.q": "A",
+        "tests/setter/settings.q": "A"
+      },
+      "head": "6097ce59849b786252738fa032e439e17879009f",
+      "scan": {
+        "omitted_q_paths": [],
+        "q_files_classed_as_other": 218,
+        "q_files_in_git": 218,
+        "q_files_listed": 218,
+        "q_files_with_fingerprints": 0,
+        "q_files_with_symbols": 0
+      }
+    }
+  ]
+}

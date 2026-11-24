@@ -16,6 +16,10 @@ We ran Floorplan 0.11.0 and Atlas 0.5.0-rc.2 against two synthetic Git revisions
 
 Two independent runs returned byte-identical **measurement summaries**. Upstream scan and graph files contain build times and local context. Atlas's frozen Git reports remain the reproducible record. Both projects' code was read at the pins in the results. The experiment demonstrates navigation and q coverage on this fixture. Its effect on an engineer’s time to answer is still unmeasured.
 
+## What happened on TorQ
+
+On a real public deployment framework, the distinction was between seeing a file and understanding a change. With the `other` category explicitly included, Floorplan listed **all 218 q files** at the Anycache revision and detected all four newly added q file paths. It extracted zero q symbols or q content fingerprints. At an earlier revision Git recorded a change inside `code/common/dbwriteutils.q` that altered how `.save.postreplay` is bound. Floorplan’s refresh reported zero edited q files. The intervening documentation-only change correctly produced no q edits. We ran the three transitions twice against clean checkouts with external networking disabled. All q source remained data. [Raw per-revision results](floorplan-torq.json) · [Reproduction](floorplan_public.py) · [Public rebinding change](https://github.com/AquaQAnalytics/TorQ/commit/7e77714a62fb49dc42b11500a96bcfa535ce9a19) · [Public Anycache change](https://github.com/AquaQAnalytics/TorQ/commit/6097ce59849b786252738fa032e439e17879009f)
+
 ## What to adopt
 
 - **A route between two selected things.** Floorplan’s query uses a directed breadth-first search, so a reviewer can start at a familiar component and ask how it reaches another. For Atlas, keep an actual q source citation and process scope on every candidate hop. Preserve any unresolved boundary. A subscriber’s runtime receipt requires its own evidence. [Directed query implementation](https://github.com/haydenschmitty/floorplan/blob/94f81b463b7617e06d873ac71323ce71644c8399/skills/floorplan/assets/graph-query.js#L136)
