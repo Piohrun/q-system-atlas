@@ -1,0 +1,10 @@
+{
+  "question": "When a bounded q recorder outlives one buffer or its process exits between checkpoints, can a reviewer reconstruct the committed prefix, inspect its exact raw file receipts, and distinguish known loss and completion from missing evidence?",
+  "wire": "Version-2 raw manifest. Each process uses either one log or an ordered nonempty segments list. A segment entry names a log and declares its raw byte count and SHA-256. Each segment ends with checkpoint-v2 or finish-v2, its one-based segment ordinal, run_id, process, first_seq, last_seq and local dropped count. The first segment starts at 1; the next begins at the prior last_seq plus one. Only the final segment may declare finish-v2. The last_seq of an empty interval equals first_seq minus one. Original q business data is outside these records.",
+  "controls": [
+    "Match events, observed deliveries, spans, counters and source sites from an equivalent one-file v2 trace. Retain each original segment receipt and the raw manifest receipt through import, ordinary trace rendering, bundle and SQLite reattachment.",
+    "Test zero events, a dropped-only interval and an outstanding span across segments, a last checkpoint with no final trailer beyond it, and a real native process terminating after closing a checkpoint. Never extrapolate new attempts after the last closed segment.",
+    "Reject payload corruption, wrong byte counts, reordering, repeated or skipped segments, another run or process, incorrect local loss claims and a trailing record after a segment trailer. A lost final segment can yield only an explicitly incomplete verified prefix if the operator supplies an intentionally shortened manifest.",
+    "Protect a reporter from overwriting the manifest or raw logs by path alias. A failed check leaves a pre-existing normalized output intact. Genuine single-log v1/v2 input must retain prior output and behavior."
+  ]
+}
