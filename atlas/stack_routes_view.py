@@ -30,17 +30,22 @@ def connect(model, investigations):
                                                   total=len(possible), empty=None))
 
 
-def render(model, html=False):
+def render(model, html=False, *, bundled=True):
     def h(value):
         return escape(safe_text(str(value)), quote=True)
     heading = "Sampled calls across revisions"
     intro = "Share of observed snapshots with these adjacent caller and callee frames. Each independent run has equal weight."
     omitted = model["omitted_routes"]
     notes = list(model["limitations"])
+    selection = model.get("store_selection")
+    if selection:
+        for side in SIDES:
+            for reason, count in sorted(selection["excluded"][side].items()):
+                notes.append(f"{side.title()} · {count} captures outside the selected cohort ({reason}).")
     if omitted:
         notes.append(f"{omitted} additional routes omitted. Selection favors pairs present in more captured snapshots.")
     if not model["routes"]:
-        notes.append("No adjacent source-matched named frames in these captures.")
+        notes.append("No adjacent source-matched named frames are available for this comparison.")
     revision = " → ".join(model["revisions"][s][:12] for s in SIDES)
     if html:
         out = ['<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -62,13 +67,18 @@ def render(model, html=False):
                 if site:
                     path = row[name]["path"]
                     loc = f'{path}:{site["line"]}:{site["column"]}'
-                    sources.append(citation(side, path, site["line"], loc, column=site["column"]) if html else loc)
+                    if html and bundled:
+                        loc = citation(side, path, site["line"], loc, column=site["column"])
+                    elif html:
+                        loc = h(loc)
+                    sources.append(loc)
             out.append((f'<p>{side.title()} · ' + ' → '.join(sources) + '</p>') if html else side.title() + " · " + " → ".join(sources))
             median = row["median_share"][side]
             streak = f'{len(row["readings"][side])} runs' + (f' · median {median:g}%' if median is not None else '')
             out.append(f'<details><summary>{h(streak)}</summary><ul>' if html else streak)
             for r in row["readings"][side]:
-                data = f'{r["run_id"]} · {r["process"]} · {r["adjacent"]}/{r["observed"]} snapshots'
+                count = "unknown" if r["adjacent"] is None else r["adjacent"]
+                data = f'{r["run_id"]} · {r["process"]} · {count}/{r["observed"]} snapshots'
                 if not r["both_endpoints_verified"]:
                     data += " · source matching incomplete for this pair"
                 out.append(f'<li>{h(data)}</li>' if html else data)
@@ -79,7 +89,7 @@ def render(model, html=False):
     out.append('<h2>Capture coverage</h2>' if html else "\nCapture coverage")
     for side in SIDES:
         for r in model["runs"][side]:
-            summary = (f'{side.title()} · {r["run_id"]} · {r["process"]} ({r["label"]}) · {r["observed"]}/{r["requested"]} observed · '
+            summary = (f'{side.title()} · {r["run_id"]} · {r["process"]} ({r["label"] or "role unknown"}) · {r["observed"]}/{r["requested"]} observed · '
                        f'{r["empty"]} empty · {r["failed"]} failed · {r["missing"]} missing · {r["interval_ns"]:,} ns requested')
             out.append(f'<p>{h(summary)}<br><small>SHA-256 <code>{h(r["artifact"]["sha256"])}</code></small></p>' if html else summary)
     return "".join(out) + '</main></html>\n' if html else safe_text("\n".join(out)) + "\n"

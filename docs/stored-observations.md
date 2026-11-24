@@ -33,3 +33,13 @@ A field query includes only observation windows whose sampled values agreed with
 A trace containing timed q callbacks also keeps its observation windows. Query `.z.ts` to include disabled windows, or query the recorded handler name to inspect a particular callback. Use `--process` with a captured instance identifier to compare like workloads. A window records the requested milliseconds, observed entries, adjacent entry gaps, measured handler durations and their separate denominators. Entries retain their registration and body-source checks. A missing scheduler tick count stays unobserved. [Native light and busy callback comparison](../examples/timer_delivery/README.md)
 
 A native stack attachment also records each source-matched adjacent caller and callee observed in that process. Search either function name to find its pairs and the number of snapshots containing each pair. The details retain both endpoint source locations, the requested and observed denominators, workload role, failed and missing attempts and original capture receipt. In the routing fixture, a reviewer queried the transferred store with only Python available after deleting both the build checkout and original database. Each of five base runs showed `.route.left` calling `.route.a` in five of ten observed snapshots. Five head runs showed `.route.b` in the same position. [Detached query check](../examples/stack_routes/check_store.py) · [Recorded results](../examples/stack_routes/detached.json)
+
+To compare both revisions directly on a workstation that has the SQLite copy and Atlas, supply the project, both full commit IDs and the digest of the shared workload. The role is the collector’s declared process role. An indexed database may contain multiple independent process instances for that role.
+
+```sh
+python3 qatlas stack-routes --store desk.sqlite --project desk \
+  --base "$BASE_COMMIT" --head "$HEAD_COMMIT" \
+  --workload-sha256 "$WORKLOAD_SHA256" --role "route worker"
+```
+
+Each pair shows its share of observed snapshots in every matched run. Five comparable, distinct runs per revision are required for a difference. Captures with uncertain workload or role and mixed analyzer rules can withhold a comparison. If a revision has indexes from multiple analyzer versions, supply the full fingerprints with `--base-rules` and `--head-rules`. The query reads both revisions in one read-only SQLite transaction. RC1 stores retained individual frame counts. RC2 added positive adjacent pairs. For an RC2 capture without any positive pair the reader cannot establish that adjacency was recorded. New captures explicitly record their role and whether the writer examined the stacks for adjacent pairs.

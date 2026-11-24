@@ -141,6 +141,7 @@ def timer_rows(snap, trace):
 
 
 def stack_rows(snap, report):
+    mappings = {s["file"]:s["path"] for s in report["sources"]}
     for frame in report["frames"]:
         name = frame.get("function") or frame["name"] or "(unnamed frame)"
         site = None
@@ -148,6 +149,7 @@ def stack_rows(snap, report):
             site = source_anchor(snap, snap.definitions[frame["path"], name])
         common = dict(process=report["process"], terms=(report["run_id"],))
         detail = {k: frame[k] for k in ("file", "line", "col", "text_sha256", "self", "inclusive", "status")}
+        detail["mapped_path"] = mappings.get(frame["file"])
         yield row("sampled frame", name, frame["status"], detail, site=site, **common)
         for caret in frame["positions"]:
             anchor = None
@@ -213,6 +215,7 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
         rows = list(stack_rows(snap, capture))
         summary = {k: capture[k] for k in ("producer", "runtime", "run_id", "scenario", "process", "interval_ns",
                                            "requested", "observed", "empty", "failed", "missing", "workload_sha256") if k in capture}
+        summary.update(stack_routes_version=1, label=capture["label"])
         receipts = {"stack_samples": capture["artifact"]}
         category = "stack samples"
     else:
