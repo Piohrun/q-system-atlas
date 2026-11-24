@@ -5,11 +5,29 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from atlas.demo import fixture_git
-from examples.distribution.qualify import verify_sources
+from examples.distribution.qualify import verify_demo, verify_sources
 from tools import offline_release
 
 
 class OfflineReleaseTests(unittest.TestCase):
+    def test_standalone_demo_carries_selected_notice_and_preserves_legacy_checks(self):
+        with TemporaryDirectory() as td:
+            source, generated, packaged = [Path(td) / name for name in ("source", "generated", "packaged")]
+            for path in (source, generated, packaged):
+                path.mkdir()
+            for path in (generated, packaged):
+                (path / "index.html").write_text("demo")
+            (source / "LICENSE").write_text("notice from selected revision")
+            verify_demo(generated, packaged, source, {})
+            manifest = {"demo_license": "LICENSE"}
+            for contents in (None, "unrelated notice"):
+                if contents is not None:
+                    (packaged / "LICENSE").write_text(contents)
+                with self.assertRaisesRegex(ValueError, "source license"):
+                    verify_demo(generated, packaged, source, manifest)
+            (packaged / "LICENSE").write_bytes((source / "LICENSE").read_bytes())
+            verify_demo(generated, packaged, source, manifest)
+
     def test_archive_comes_from_committed_bytes_and_preserves_modes(self):
         with TemporaryDirectory() as td:
             work = Path(td)

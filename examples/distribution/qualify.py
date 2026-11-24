@@ -29,6 +29,15 @@ def files_at(root):
     return {p.relative_to(root).as_posix(): file_hash(p) for p in root.rglob("*") if p.is_file()}
 
 
+def verify_demo(generated, packaged, source, manifest):
+    expected = files_at(generated)
+    # Older standalone demos had no license entry or manifest field.
+    if "demo_license" in manifest:
+        require(manifest["demo_license"] == "LICENSE", "Unexpected demo license path")
+        expected["LICENSE"] = file_hash(source / "LICENSE")
+    require(expected == files_at(packaged), "Packaged demo differs from selected source license or compiler-free rebuild")
+
+
 def verify_sources(archive, repo, revision):
     env = {k:v for k,v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
@@ -111,7 +120,7 @@ def verify_rollout(previous, first, rebuilt, repo):
             fresh = work / f"rebuilt-demo-{number}"
             keep = ["--keep-repo",app] if number == 0 else []
             invoke(install,local,"system-demo","--out",fresh,*keep)
-            require(files_at(fresh) == files_at(install/"example"), "Packaged demo differs from compiler-free rebuild")
+            verify_demo(fresh, install/"example", source, manifest)
             sample = json.loads((fresh/"data/review.json").read_bytes())
             require(sample["analyzer"] == manifest["analyzer"], "Packaged analyzer provenance differs")
             if number == 0:
@@ -139,7 +148,8 @@ def verify_rollout(previous, first, rebuilt, repo):
                 keys = sorted(row[0] for row in db.execute("SELECT DISTINCT rules FROM qatlas_parse"))
             require(manifest["analyzer"]["rules_sha256"] in keys, "Expected rules namespace missing from cache")
             entry = dict(revision=manifest["revision"], analyzer=review["analyzer"], version=version, cache_rules=keys,
-                         review_sha256=sha256(uncached).hexdigest(), verified_git_entries=nfiles, demo_file_count=len(files_at(fresh)))
+                         review_sha256=sha256(uncached).hexdigest(), verified_git_entries=nfiles, demo_file_count=len(files_at(fresh)),
+                         standalone_demo_license=manifest.get("demo_license"))
             reports.append(entry)
             if (source/"atlas/store_observed.py").exists():
                 fixed = ["--project","desk","--store",store]

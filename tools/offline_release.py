@@ -74,10 +74,12 @@ def package(ref, destination):
         env["QATLAS_PARSER_DIR"] = str(parser)
         subprocess.run([sys.executable, "-B", "-m", "atlas", "system-demo", "--out", demo],
                        cwd=stage, env=env, check=True, stdout=subprocess.DEVNULL)
-        archive(out / "demo.zip", [(p.relative_to(demo).as_posix(), p, 0o644) for p in demo.rglob("*") if p.is_file()])
+        demo_entries = [(p.relative_to(demo).as_posix(), p, 0o644) for p in demo.rglob("*") if p.is_file()]
+        demo_entries.append(("LICENSE", stage / "LICENSE", 0o644))
+        archive(out / "demo.zip", demo_entries)
         report = json.loads((demo / "data/review.json").read_bytes())
         manifest = dict(kind="qatlas-distribution", schema_version=1, revision=revision, analyzer=report["analyzer"],
-                        source_entries=len(entries), parser_platform=prepared["platform"],
+                        source_entries=len(entries), demo_license="LICENSE", parser_platform=prepared["platform"],
                         python=platform.python_version(), compiler=prepared["compiler"],
                         artifacts={p.name: file_digest(p) for p in sorted(out.iterdir())})
         (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
