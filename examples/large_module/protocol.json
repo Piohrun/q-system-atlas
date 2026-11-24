@@ -1,0 +1,15 @@
+{
+  "base": "4ef582667363416cc2f9b86f231b4df042122829",
+  "head": "3010dd5a46afe5255add409ceba64b8d95c911fa",
+  "head_bytes": 179503,
+  "lines": 4805,
+  "functions": 769,
+  "changed_functions": [".policy.bucket0767", ".policy.total"],
+  "edits_at_lines": [4606, 4778],
+  "base_results": [12, 12, 192],
+  "head_results": [12, 22, 193],
+  "minimum_pairs": 3,
+  "cold_bundle_median_seconds": 30,
+  "warm_bundle_median_seconds": 8,
+  "peak_rss_mib": 512
+}
