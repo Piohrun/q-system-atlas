@@ -189,6 +189,24 @@
       ]
     }
   },
+  "fresh_timed_reader": {
+    "get `:daily": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 7
+        },
+        {
+          "v": 7
+        }
+      ]
+    },
+    "get `:unused": {
+      "error": "unused. OS reports: No such file or directory",
+      "status": "error"
+    }
+  },
   "other_working_directory": {
     "fresh_reader": {
       "get `:book": {
@@ -258,6 +276,7 @@
   },
   "schema_version": 1,
   "source_sha256": "69a54e16dab2c1d9218aa232aa2054aec007590856c4316f013e2935042008d3",
+  "timed_source_sha256": "08230fae16214054f7f203b6d79082766221c588121bed7aaff0d0212c7f4a7c",
   "writer": {
     ".disk.appendTree[]": {
       "qtype": -11,

@@ -35,3 +35,7 @@ cmp capture.json examples/disk_storage/observed.json
 ```
 
 The analyzer records a supplied table literal and the directory form of a write when visible in source. It leaves persisted type, existing layout, runtime errors and physical identity open. A computed `hsym` operand remains unresolved. An ordinary argument to `upsert` can hold a table value, a named binding or a file handle. Compressed file specifications, partition helpers, symlinks, mount mappings and concurrent writers need separate evidence. [KX get and set](https://code.kx.com/q/ref/get/) · [KX upsert](https://code.kx.com/q/ref/upsert/) · [KX insert](https://code.kx.com/q/ref/insert/)
+
+## A public timed write
+
+The pinned KX samples tree contains a timed upsert at `taq/daily.q:9:4`. An offline lineage query for the literal q operand reported the source blob `57dbeb4ffdc82a50287f67449a6a257d17153717`, a relative directory-form handle and the timed-expression phase. It could not establish which directory the application used or whether a particular run succeeded. In the separate synthetic native fixture a repeat variable of 2 produced two persisted rows, and a literal zero repetitions produced no file. The underlying startup diagnostic still flags execution count and side effects for review. [KX samples source, line 9](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/taq/daily.q#L9) · [Native timing fixture](timed.q)

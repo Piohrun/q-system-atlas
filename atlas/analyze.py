@@ -639,7 +639,10 @@ def extract(data, root, *, initial_namespace="."):
             top_level.append(entry)
             command = source.text(field(statement, "command"))
             if command in {r"\t", r"\ts"} and not re.fullmatch(r"\\t(?:\s+[0-9]+i?)?\s*", text):
+                from .disk_storage import timed_file_facts
                 entry["startup_gaps"] = [dict(kind="unresolved-timed-expression", target=command, **position(statement))]
+                if file_facts := timed_file_facts(source, namespace, statement):
+                    entry["timed_file_facts"] = file_facts
                 # The timing command may evaluate its body repeatedly, including zero times.
                 # A later path-and-name-only function hit cannot identify a timed replacement.
                 for child in statement:

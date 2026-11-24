@@ -22,6 +22,7 @@ class DiskStorageTests(unittest.TestCase):
         repo = Path(scratch.name)/'repo'
         git = fixture_git(repo)
         (repo/'writer.q').write_bytes(FIXTURE.read_bytes())
+        (repo/'timed.q').write_bytes(FIXTURE.with_name('timed.q').read_bytes())
         (repo/'reader.q').write_text('diskRead:{[] get `:book};\nboot:get `:startup;\nfuture::get `:lazy\nif[0b;get `:never];\nabsRead:{[] get `:/mounted/book};\n')
         (repo/'.qatlas.json').write_text(json.dumps(dict(schema_version=1, processes={'writer':['writer.q'],'reader':['reader.q']},
              deployment={'tables':{'reader':{'book':{'storage':'book'}},'writer':{'book':{'storage':'a different volume'}}}})))
@@ -50,7 +51,11 @@ class DiskStorageTests(unittest.TestCase):
         self.assertFalse({'.disk.named','.disk.byValue','.disk.viaArgument','.disk.projection'} & sites.keys())
         self.assertFalse(any(s['literal_path'] in {'never','skipped'} for s in sites.values()))
         self.assertEqual(sites['future']['phase'],'view evaluation')
-        self.assertEqual(sites['<top level>']['phase'],'script load')
+        self.assertEqual({s['phase'] for s in result['file_sites'] if s['function']=='<top level>'},
+                         {'script load','timed script expression'})
+        timed, = [s for s in result['file_sites'] if s['path']=='timed.q']
+        self.assertEqual((timed['operation'],timed['literal_path'],timed['line'],timed['timing']['repetition_expression']),
+                         ('upsert','daily/',3,'n'))
         rows = {row['function']:row for row in result['operations']}
         self.assertEqual(rows['.disk.insert']['destination'],{'kind':'file-handle','name':'`:book'})
         self.assertEqual(rows['.disk.insert']['effect'],'file-write-candidate')

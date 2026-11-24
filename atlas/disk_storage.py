@@ -1,5 +1,6 @@
 """Cite q file operands without assigning a filesystem, table layout or shared dataset identity."""
 from html import escape
+import re
 
 from .analyze import field, literal_file_path
 
@@ -61,7 +62,7 @@ def file_sites(snapshot, target=None):
                         function=owner, processes=processes, phase=phase,
                         line=line, column=fact['column'], end_line=fact['end_line'], end_column=fact['end_column'],
                         source=src[:600], truncated=len(src)>600)
-            for key in ('guards','iterator_path'):
+            for key in ('guards','iterator_path','timing'):
                 if key in fact:
                     site[key] = fact[key]
             sites.append(site)
@@ -74,9 +75,23 @@ def file_sites(snapshot, target=None):
         scopes = labels(path, snapshot.config['processes'])
         for stmt in statements:
             append(path, '<top level>', scopes, stmt.get('startup_facts', ()), 'script load')
+            append(path, '<top level>', scopes, stmt.get('timed_file_facts', ()), 'timed script expression')
             if 'lazy_view' in stmt:
                 append(path, stmt['lazy_view'], scopes, stmt.get('view_facts', ()), 'view evaluation')
     return sorted(sites, key=lambda x:(x['path'],x['line'],x['column'],x['function'],x['phase']))
+
+
+def timed_file_facts(source, namespace, statement):
+    from .startup_facts import collect
+
+    text = source.text(statement)
+    match = re.match(r'\\(?:ts|t):([0-9]+i?|[A-Za-z][A-Za-z0-9_]*)\s', text)
+    repeat = match[1] if match else None
+    if repeat is not None and re.fullmatch(r'0+i?', repeat):
+        return []
+    timing = dict(command=source.text(field(statement, 'command')), repetition_expression=repeat)
+    return [dict(fact, timing=timing) for child in statement if child.tag in {'func_app','sql_expression','parenthesis_exp'}
+            for fact in collect(source, namespace, child) if 'file_operand' in fact]
 
 
 def summary(s):
@@ -86,7 +101,8 @@ def summary(s):
     if s['access'] == 'unverified query write':
         kind += ', persistence unverified'
     scope = ', '.join(s['processes']) or 'process undeclared'
-    return f"{s['path']}:{s['line']}:{s['column']}  {s['function']} · {s['operation']} {s['expression']} · {kind} · {s['address']} · {scope}"
+    phase = ' · timed expression, executions unobserved' if s.get('timing') else ''
+    return f"{s['path']}:{s['line']}:{s['column']}  {s['function']} · {s['operation']} {s['expression']} · {kind} · {s['address']} · {scope}{phase}"
 
 
 SCOPE = ('Each row cites a possible access. A relative file handle depends on the executing process’s working directory. '

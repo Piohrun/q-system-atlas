@@ -9,12 +9,13 @@ from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE / 'sites.q'
+TIMED = HERE / 'timed.q'
 MARK = 'ATLAS-STORAGE '
 RUN = '.probe.run:{[s] @[ {v:value x;`status`qtype`value!(`ok;type v;v)};s;{`status`error!(`error;x)}]};'
 
 
-def invoke(binary, cwd, expressions, *, definitions=False):
-    code = [SOURCE.read_text() if definitions else '', RUN]
+def invoke(binary, cwd, expressions, *, definitions=False, timed=False):
+    code = [SOURCE.read_text() if definitions else '', TIMED.read_text() if timed else '', RUN]
     for expr in expressions:
         code.append('-1 "' + MARK + '",.j.j .probe.run[' + json.dumps(expr) + '];')
     code.append('exit 0')
@@ -97,8 +98,16 @@ def capture(binary):
         expect(other_read['get `:book'],-7,123)
         if other_write['get `:book']['status']!='error' or files(primary)!=after:
             raise ValueError('Relative file names did not isolate the two current directories')
+        timed_dir = home/'timed'
+        timed_dir.mkdir()
+        invoke(binary,timed_dir,['n'],timed=True)
+        timed_reader = invoke(binary,timed_dir,['get `:daily','get `:unused'])
+        expect(timed_reader['get `:daily'],98,table([7,7]))
+        if set(files(timed_dir)) != {'daily/.d','daily/v'} or timed_reader['get `:unused']['status'] != 'error':
+            raise ValueError('Timed-expression repeat count disagrees with persisted state')
         version = invoke(binary,other,['.z.K','string .z.k','.z.o'])
     return dict(schema_version=1, source_sha256=sha256(SOURCE.read_bytes()).hexdigest(),
+                timed_source_sha256=sha256(TIMED.read_bytes()).hexdigest(), fresh_timed_reader=timed_reader,
                 runtime={name:version[exp]['value'] for name,exp in [('version','.z.K'),('release','string .z.k'),('platform','.z.o')]},
                 writer=writer, fresh_reader=reader, fresh_query_reader=queries, rejected=rejected, persisted_file_sha256=after,
                 rejected_writes_preserved_all_bytes=True, other_working_directory=dict(writer=other_write,fresh_reader=other_read))
