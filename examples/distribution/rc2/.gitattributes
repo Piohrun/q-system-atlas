@@ -1,0 +1,2 @@
+# Preserve exact checker stdout, including its second final newline.
+semantics/mutations.json whitespace=-blank-at-eof

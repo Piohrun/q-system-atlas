@@ -1,0 +1,271 @@
+{
+  "expectations_sha256": "d4457df404705ac1223ab95a2ad85162d37b51528f21d96114a08ab979f575e5",
+  "freeze_sha256": "d6dfad646f5b465f1671ddf3b3db950a38444674b3eb26c572e6f2510db4792f",
+  "native_oracle": "not requested",
+  "results": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "answers": [
+        {
+          "evidence": [
+            [
+              "unresolved-system",
+              "$[WIN;\"copy /v /z \";\"cp \"],pth[x],\" \",pth y"
+            ]
+          ],
+          "id": "K01",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              ".os.pth"
+            ],
+            [
+              "application-candidate",
+              ".os.pth"
+            ]
+          ],
+          "id": "K02",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-get",
+              "tabledir,`.d"
+            ]
+          ],
+          "id": "K03",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-apply-or-index",
+              "fn"
+            ]
+          ],
+          "id": "K04",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-indirect-operation",
+              "tabledir"
+            ]
+          ],
+          "id": "K05",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "K06",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              ".os.cpy"
+            ]
+          ],
+          "id": "K07",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-indirect-operation",
+              "`."
+            ]
+          ],
+          "id": "K08",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "K09",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-value",
+              ".u.t"
+            ]
+          ],
+          "id": "K10",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "u is defined repeatedly here. Its active definition depends on execution order."
+          ],
+          "id": "K11",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "q is defined repeatedly here. Its active definition depends on execution order."
+          ],
+          "id": "K12",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "trade.price"
+            ]
+          ],
+          "id": "K13",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "trade.price",
+              "trade.size"
+            ]
+          ],
+          "id": "K14",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "call-candidate",
+              "g"
+            ]
+          ],
+          "id": "K15",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            ".u.upd"
+          ],
+          "id": "K16",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-peer",
+              "h"
+            ]
+          ],
+          "id": "K17",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              "SMD"
+            ]
+          ],
+          "id": "K18",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [],
+            [
+              "trade.price"
+            ]
+          ],
+          "id": "K19",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "q",
+            "t"
+          ],
+          "id": "K20",
+          "status": "correct"
+        }
+      ],
+      "by_construct": {
+        "Calls and indexing": {
+          "correct": 4,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Competing definitions": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Dynamic dispatch": {
+          "correct": 3,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "File I/O": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "IPC": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Mutation target": {
+          "correct": 3,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Named-write negatives": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Value lineage": {
+          "correct": 3,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "corpus": "kx-samples",
+      "excluded_files": [],
+      "expected_uncertainty": {
+        "correct": 7,
+        "explicitly_unresolved": 0,
+        "missed": 0,
+        "wrong": 0
+      },
+      "false_named_writes": [],
+      "q_files": 46,
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "source_coverage": {
+        "fully_indexed": 45,
+        "prefix_indexed": 1,
+        "tracked": 46,
+        "withheld": 0
+      },
+      "totals": {
+        "correct": 20,
+        "explicitly_unresolved": 0,
+        "missed": 0,
+        "wrong": 0
+      }
+    }
+  ]
+}

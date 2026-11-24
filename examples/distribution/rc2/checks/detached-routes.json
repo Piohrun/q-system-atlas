@@ -1,0 +1,22 @@
+{
+  "checkout_removed": true,
+  "executable_path": "empty",
+  "raw_capture_receipts": 10,
+  "routes": {
+    "base": {
+      "callee": ".route.a",
+      "distinct_processes": 5,
+      "numerator_per_run": 5,
+      "observed_per_run": 10,
+      "revision": "0f89b08aca4c4ac1748488cefbad3908e85219b1"
+    },
+    "head": {
+      "callee": ".route.b",
+      "distinct_processes": 5,
+      "numerator_per_run": 5,
+      "observed_per_run": 10,
+      "revision": "c83eab16582a4157e209f7b967271d643912d8eb"
+    }
+  },
+  "store_unchanged": true
+}

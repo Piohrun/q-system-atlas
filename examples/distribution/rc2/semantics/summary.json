@@ -1,0 +1,132 @@
+{
+  "checks": [
+    {
+      "driver": "acceptance_static/check.py",
+      "exit_code": 0,
+      "name": "static-finance",
+      "passed": true,
+      "result": {
+        "false_named_writes": 0,
+        "totals": {
+          "correct": 48,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "stdout_sha256": "8f7d2763b06750d90e964c390f7fb42ce9e90f163e01d2b01accbbf9946074ce"
+    },
+    {
+      "driver": "acceptance_static/check.py",
+      "exit_code": 0,
+      "name": "static-kx",
+      "passed": true,
+      "result": {
+        "false_named_writes": 0,
+        "totals": {
+          "correct": 20,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "stdout_sha256": "2f302208e40a1f31c1dbe802fef9384c0bf2dbd6ede7f55e12e510239de52212"
+    },
+    {
+      "driver": "acceptance_static/check_schema.py",
+      "exit_code": 0,
+      "name": "schema",
+      "passed": true,
+      "result": {
+        "totals": {
+          "correct": 14,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "stdout_sha256": "d40610ea699dbe43f8d6e4986e7e513e95e7022579cdf9ffb02d900f3e40d9ab"
+    },
+    {
+      "driver": "write_matrix/check.py",
+      "exit_code": 0,
+      "name": "mutations",
+      "passed": true,
+      "result": {
+        "frozen_sites": {
+          "correct": 22,
+          "false_named_target_sites": 0,
+          "native_trials": 32,
+          "positive_target_sites": 8,
+          "q_errors": 2,
+          "source_sites": 22,
+          "state_changed": 18,
+          "uncertain_target_sites": 11
+        },
+        "supplementary_controls": {
+          "empty_symbol_keyed_update_successes": 8,
+          "invalid_write_controls": 40,
+          "select_successes": 8,
+          "trials": 88,
+          "unverified_write_controls": 4,
+          "valid_write_controls": 28
+        }
+      },
+      "stdout_sha256": "0b154b9ffb13f18ace0714d96f674c203ef1d66eca55281db380e6149743b8b2"
+    },
+    {
+      "driver": "qsql_outputs/check.py",
+      "exit_code": 0,
+      "name": "qsql-output",
+      "passed": true,
+      "result": {
+        "mismatches": 0,
+        "queries": 566
+      },
+      "stdout_sha256": "9916eb630f86a0e083c3f992f7c796e0cacb0d89fe78863b559326b09105cb9e"
+    },
+    {
+      "driver": "acceptance_joins/check.py",
+      "exit_code": 0,
+      "name": "join-fields",
+      "passed": true,
+      "result": {
+        "totals": {
+          "correct": 18
+        }
+      },
+      "stdout_sha256": "dd07c358ae0f9df851543513ced9b11fd0b60a0ab5439d6ae1b8761d237d07a9"
+    },
+    {
+      "driver": "acceptance_dotted/check.py",
+      "exit_code": 0,
+      "name": "dotted-fields",
+      "passed": true,
+      "result": {
+        "totals": {
+          "correct": 13
+        }
+      },
+      "stdout_sha256": "20bb0fed2ae80e4af3b4e86e39cebf11efc33a97b18c6adf0a0564b1a3cf8600"
+    },
+    {
+      "driver": "amend_sites/public.py",
+      "exit_code": 0,
+      "name": "amendments",
+      "passed": true,
+      "result": {
+        "protocol_sha256": "df68b5e0007097f1cec74b21ea2cf9bfa7f04d8f7edf876b121e519937c205bb",
+        "public_cases": 8
+      },
+      "stdout_sha256": "bc66929b6f6617b9a77e0cc13dcad77ddffebb9cfb9c3463fd224358a86a0aa5"
+    }
+  ],
+  "coverage": "Regression checks using staged public Git objects and previously recorded native labels.",
+  "kind": "atlas-offline-semantic-regression",
+  "passed": true,
+  "python": "3.15.2",
+  "rules_sha256": [
+    "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  ],
+  "schema_version": 1
+}

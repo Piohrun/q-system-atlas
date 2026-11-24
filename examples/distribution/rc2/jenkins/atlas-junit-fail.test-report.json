@@ -1,0 +1,48 @@
+{
+  "_class": "hudson.tasks.junit.TestResult",
+  "testActions": [],
+  "duration": 0.0,
+  "empty": false,
+  "failCount": 1,
+  "passCount": 0,
+  "skipCount": 0,
+  "suites": [
+    {
+      "cases": [
+        {
+          "testActions": [],
+          "age": 1,
+          "className": "Exposure",
+          "duration": 0.0,
+          "errorDetails": "Synthetic failure",
+          "errorStackTrace": "Expected limit exceeded",
+          "failedSince": 1,
+          "flakyFailures": [],
+          "name": "limit",
+          "properties": {},
+          "rerunFailures": [],
+          "skipped": false,
+          "skippedMessage": null,
+          "skippedSince": 0,
+          "status": "FAILED",
+          "stderr": null,
+          "stdout": null
+        }
+      ],
+      "duration": 0.0,
+      "enclosingBlockNames": [
+        "Head test outcome"
+      ],
+      "enclosingBlocks": [
+        "12"
+      ],
+      "id": null,
+      "name": "Risk_replay",
+      "nodeId": "14",
+      "properties": {},
+      "stderr": null,
+      "stdout": null,
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "artifact_sha256": [
+    "1f9d85c794ccff5ab81ed6afae0981e532c66c8af614df744eb36b7371950a18",
+    "ddd275b2c435993b5e51c3b7ee37ad5c704e47d78868d1047232ca278a65a228"
+  ],
+  "concurrent_attempts": 4,
+  "conflicting_update_rejected": true,
+  "detached_positive_queries": 4,
+  "detached_wrong_instance_queries": 1,
+  "executable_path_during_queries": "empty",
+  "revision": "859ba65b7b49cde613a6ba14b4c24ed2184f6ae4",
+  "store_hash_unchanged": true,
+  "unique_attachments": 2
+}

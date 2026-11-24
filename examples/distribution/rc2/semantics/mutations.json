@@ -1,0 +1,21 @@
+{
+  "frozen_sites": {
+    "correct": 22,
+    "false_named_target_sites": 0,
+    "native_trials": 32,
+    "positive_target_sites": 8,
+    "q_errors": 2,
+    "source_sites": 22,
+    "state_changed": 18,
+    "uncertain_target_sites": 11
+  },
+  "supplementary_controls": {
+    "empty_symbol_keyed_update_successes": 8,
+    "invalid_write_controls": 40,
+    "select_successes": 8,
+    "trials": 88,
+    "unverified_write_controls": 4,
+    "valid_write_controls": 28
+  }
+}
+

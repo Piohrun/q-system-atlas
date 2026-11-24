@@ -98,6 +98,12 @@ The isolated source at `29e5b24` passed 280 tests on both Python 3.10.20 and 3.1
 
 Two independent offline builds produced identical source, prepared parser, demo, manifest and checksum files. Installing both the previous package and this candidate exercised fresh and cached review, retention of indexed evidence under both analyzers, and rollback. The pinned TorQ and 1,024-file synthetic workloads met their cold/warm budgets. [Upgrade and rollback](../examples/distribution/rc1/offline-upgrade.json) · [TorQ time and memory](../examples/distribution/rc1/torq-thresholds.json) · [Many-module timings](../examples/distribution/rc1/many-modules-thresholds.json) · [One large q module](../examples/large_module/README.md)
 
+## Internal 0.5.0-rc.2 qualification
+
+The frozen candidate at `8b5627a` passed the same 354 tests on four Python versions, including the EL9 system Python 3.9. Two independent offline builds matched across all five package files. The upgrade and rollback checks preserved earlier indexed evidence. An actual Jenkins controller and worker reproduced the expected outcomes from two passing jobs and a deliberately failing JUnit case, with all nine archived reviews verified. Eight semantic regression groups passed, and the licensed native q runtime passed 88 synthetic assertions. [Release qualification and original receipts](../examples/distribution/rc2/README.md)
+
+All three fixed workloads stayed within their original time and memory limits. The cold/warm bundle medians were 5.203/0.622 seconds on TorQ, 5.300/0.695 seconds on 1,024 synthetic modules and 2.930/0.431 seconds on one 4,805-line module. Each bundle median exceeded its archived RC1 counterpart. The human pilot, maintenance and clone-triage outcomes remain unmeasured. [Per-workload comparison](../examples/distribution/rc2/rc1-comparison.json) · [Human acceptance](acceptance.md)
+
 ## Run the q semantic regressions on a staged installation
 
 Use the checker from the Atlas version under evaluation. Supply local Git repositories for TorQ, its Finance Starter Pack, KX's public kdb samples, kdb+tick and the public order-book simulator. Include the historical branches and blobs pinned in the cases. All public application code is read from Git objects. The qSQL and mutation comparisons use the bundled native labels, so this command can run without a q license.

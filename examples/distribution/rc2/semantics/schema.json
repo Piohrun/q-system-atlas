@@ -1,0 +1,407 @@
+{
+  "answers": [
+    {
+      "after": {
+        "code": 16,
+        "ordinal": 1,
+        "role": "value",
+        "type": "timespan"
+      },
+      "before": {
+        "code": 19,
+        "ordinal": 1,
+        "role": "value",
+        "type": "time"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "type changed"
+      ],
+      "id": "H01",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 16,
+        "ordinal": 1,
+        "role": "value",
+        "type": "timespan"
+      },
+      "before": {
+        "code": 19,
+        "ordinal": 1,
+        "role": "value",
+        "type": "time"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "type changed"
+      ],
+      "id": "H02",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 9,
+        "ordinal": 3,
+        "role": "value",
+        "type": "float"
+      },
+      "before": {
+        "code": 9,
+        "ordinal": 3,
+        "role": "value",
+        "type": "float"
+      },
+      "change": "correct",
+      "diff_evidence": [],
+      "id": "H03",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 11,
+        "ordinal": 8,
+        "role": "value",
+        "type": "symbol"
+      },
+      "before": {
+        "function": "<top level>",
+        "line": 2,
+        "scope": "named binding",
+        "table": "trade"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "declared field added"
+      ],
+      "id": "H04",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 6,
+        "ordinal": 4,
+        "role": "value",
+        "type": "int"
+      },
+      "before": {
+        "code": 6,
+        "ordinal": 4,
+        "role": "value",
+        "type": "int"
+      },
+      "change": "correct",
+      "diff_evidence": [],
+      "id": "H05",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "function": "<top level>",
+        "line": 85,
+        "scope": "named binding",
+        "table": ".tst.Cases"
+      },
+      "before": {
+        "code": 0,
+        "ordinal": 3,
+        "role": "value",
+        "type": "general list"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "declared field removed"
+      ],
+      "id": "H06",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 0,
+        "ordinal": 3,
+        "role": "value",
+        "type": "general list"
+      },
+      "before": {
+        "function": "<top level>",
+        "line": 85,
+        "scope": "named binding",
+        "table": ".tst.Cases"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "declared field added"
+      ],
+      "id": "H07",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 11,
+        "ordinal": 1,
+        "role": "key",
+        "type": "symbol"
+      },
+      "before": {
+        "code": 11,
+        "ordinal": 1,
+        "role": "key",
+        "type": "symbol"
+      },
+      "change": "correct",
+      "diff_evidence": [],
+      "id": "H08",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 7,
+        "ordinal": 2,
+        "role": "value",
+        "type": "long"
+      },
+      "before": {
+        "code": 12,
+        "ordinal": 2,
+        "role": "value",
+        "type": "timestamp"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "type changed"
+      ],
+      "id": "H09",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": 7,
+        "ordinal": 3,
+        "role": "value",
+        "type": "long"
+      },
+      "before": {
+        "code": 7,
+        "ordinal": 3,
+        "role": "value",
+        "type": "long"
+      },
+      "change": "correct",
+      "diff_evidence": [],
+      "id": "H10",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": null,
+        "ordinal": 1,
+        "role": "key",
+        "type": null
+      },
+      "before": {
+        "code": null,
+        "ordinal": 1,
+        "role": "value",
+        "type": null
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "role changed"
+      ],
+      "id": "H11",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": {
+        "code": null,
+        "ordinal": 4,
+        "role": "value",
+        "type": null
+      },
+      "before": {
+        "code": null,
+        "ordinal": 4,
+        "role": "value",
+        "type": null
+      },
+      "change": "correct",
+      "diff_evidence": [],
+      "id": "H12",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": null,
+      "before": {
+        "code": 12,
+        "ordinal": 1,
+        "role": "value",
+        "type": "timestamp"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "literal absent at head"
+      ],
+      "id": "H13",
+      "inventory": "correct",
+      "status": "correct"
+    },
+    {
+      "after": null,
+      "before": {
+        "code": 12,
+        "ordinal": 1,
+        "role": "value",
+        "type": "timestamp"
+      },
+      "change": "correct",
+      "diff_evidence": [
+        "literal absent at head"
+      ],
+      "id": "H14",
+      "inventory": "correct",
+      "status": "correct"
+    }
+  ],
+  "expectations_sha256": "87b732e242af946b915be18bcafa4d77b4bc6080abe45e72b33fa989683f6d5b",
+  "snapshots": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 35,
+        "q_files": 44,
+        "revision": "b127a087dd59dd4cb54da3b4ab49dbdb700c93bd",
+        "withheld": []
+      },
+      "corpus": "kx-samples",
+      "head": {
+        "declarations": 35,
+        "q_files": 44,
+        "revision": "a1ce075c2fce66e2fbef4365b7326150062b1a9c",
+        "withheld": []
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 12,
+        "q_files": 22,
+        "revision": "b16cbf2d0a773ce60ef478049302d0f04cbe885d",
+        "withheld": []
+      },
+      "corpus": "finance",
+      "head": {
+        "declarations": 12,
+        "q_files": 22,
+        "revision": "2de4977da9c347445e77cdd216a4ff3666e177e5",
+        "withheld": []
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 95,
+        "q_files": 183,
+        "revision": "1ade3ec9e63226957bdce1616468e98ec789e300",
+        "withheld": []
+      },
+      "corpus": "torq",
+      "head": {
+        "declarations": 95,
+        "q_files": 183,
+        "revision": "8761a60edc938111625dbbb888aa07d1ae271b6c",
+        "withheld": []
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 105,
+        "q_files": 199,
+        "revision": "c746347be95877c7efd92a3e08ced9a5c9bce58b",
+        "withheld": []
+      },
+      "corpus": "torq",
+      "head": {
+        "declarations": 105,
+        "q_files": 199,
+        "revision": "ed6c9b8c43d3d09997d0df7f6e22d935f9c4a743",
+        "withheld": []
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 112,
+        "q_files": 200,
+        "revision": "1420a7fc527b6cc33e165a907bd808b0d10496f3",
+        "withheld": []
+      },
+      "corpus": "torq",
+      "head": {
+        "declarations": 112,
+        "q_files": 200,
+        "revision": "028fa9610c800627ee46c9b5e212b1c223c44745",
+        "withheld": []
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "base": {
+        "declarations": 13,
+        "q_files": 24,
+        "revision": "7ec099bc82e5362303851160312229770b31ba5e",
+        "withheld": []
+      },
+      "corpus": "finance",
+      "head": {
+        "declarations": 11,
+        "q_files": 24,
+        "revision": "0e221ba73302ba850aabd11d48bce99d73ff087c",
+        "withheld": []
+      }
+    }
+  ],
+  "totals": {
+    "correct": 14,
+    "explicitly_unresolved": 0,
+    "missed": 0,
+    "wrong": 0
+  }
+}

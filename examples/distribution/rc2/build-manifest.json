@@ -1,0 +1,34 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-rc.2",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  },
+  "artifacts": {
+    "demo.zip": {
+      "bytes": 76407,
+      "sha256": "804cff0d7397b1a067a0c0be4b085fe558353dce746fb958b4915d994d56e387"
+    },
+    "parser.zip": {
+      "bytes": 60927,
+      "sha256": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69"
+    },
+    "source.zip": {
+      "bytes": 1488180,
+      "sha256": "9bd7005702434fe0b26a7b59691c3137dd6f580e2ea7d624aac69879d640e910"
+    }
+  },
+  "compiler": "cc (GCC) 16.2.1 20261029 (Red Hat 16.2.1-3)",
+  "demo_license": "LICENSE",
+  "kind": "qatlas-distribution",
+  "parser_platform": {
+    "byteorder": "little",
+    "machine": "x86_64",
+    "pointer_bits": 64,
+    "system": "linux"
+  },
+  "python": "3.15.2",
+  "revision": "8b5627a199e74aa9acb4ff172221be7389799d51",
+  "schema_version": 1,
+  "source_entries": 702
+}

@@ -1,0 +1,104 @@
+{
+  "runs": [
+    {
+      "cases": [
+        {
+          "checks": 4,
+          "exit_code": 0,
+          "expected_final_line": "4 synthetic grouped-attribute checks passed",
+          "fixture": "tests/fixtures/attributes.q",
+          "passed": true,
+          "source_sha256": "d720af06a6018b71ac392f371864d6255840da71643f06d037b38060069fa80f"
+        },
+        {
+          "checks": 14,
+          "exit_code": 0,
+          "expected_final_line": "14 iterator lineage and startup checks passed",
+          "fixture": "tests/fixtures/iterator_lineage.q",
+          "passed": true,
+          "source_sha256": "6b0e359371a5c31a2cf047e46416973390b41c848b141920b316620eb4d9f4ef"
+        },
+        {
+          "checks": 9,
+          "exit_code": 0,
+          "expected_final_line": "9 q lineage and grammar checks passed",
+          "fixture": "tests/fixtures/lineage.q",
+          "passed": true,
+          "source_sha256": "1157be012f19ddae548630457aef087e37fafabf4f94a42f16ea38bc1ea70103"
+        },
+        {
+          "checks": 6,
+          "exit_code": 0,
+          "expected_final_line": "6 native local SELECT checks passed",
+          "fixture": "tests/fixtures/local_lineage.q",
+          "passed": true,
+          "source_sha256": "862e5d0071a6074f0d24aede4889d84eb5feac1eb2f1dc744e254a6cefd0405a"
+        },
+        {
+          "checks": 4,
+          "exit_code": 0,
+          "expected_final_line": "4 native named-projection checks passed",
+          "fixture": "tests/fixtures/named_projection.q",
+          "passed": true,
+          "source_sha256": "f50e9a121724d1e8fbaac49971ad8374d95964463a455bf8aeaf18613fbfca17"
+        },
+        {
+          "checks": 6,
+          "exit_code": 0,
+          "expected_final_line": "6 projection and iterator checks passed",
+          "fixture": "tests/fixtures/projections.q",
+          "passed": true,
+          "source_sha256": "e9ce9994a9da3c5c4921ce0601db11b14beec5181c7b8224d717ba1773023ccb"
+        },
+        {
+          "checks": 6,
+          "exit_code": 0,
+          "expected_final_line": "6 native identifier, join and scope checks passed",
+          "fixture": "tests/fixtures/q_names.q",
+          "passed": true,
+          "source_sha256": "347ea56a92f04755b1e34d70ae8fed39b721ac4b055ea458383d87a6247b415a"
+        },
+        {
+          "checks": 3,
+          "exit_code": 0,
+          "expected_final_line": "3 native timing-command checks passed",
+          "fixture": "tests/fixtures/q_timing.q",
+          "passed": true,
+          "source_sha256": "887535216d126802a02008a4c4b12e9ff40ad35fdff04c978b0a4819025b6f7e"
+        },
+        {
+          "checks": 13,
+          "exit_code": 0,
+          "expected_final_line": "13 native qSQL output label checks passed",
+          "fixture": "tests/fixtures/qsql_labels.q",
+          "passed": true,
+          "source_sha256": "18b31d364db8a0748954618cba5ab07b462296b19101fe8bf27331b6f1ff7c9b"
+        },
+        {
+          "checks": 8,
+          "exit_code": 0,
+          "expected_final_line": "8 native scope and guard checks passed",
+          "fixture": "tests/fixtures/qsql_scope.q",
+          "passed": true,
+          "source_sha256": "877c184a72c05ef61447e55b949aa0081e1fc7642ea5ea538c5f33da9d569504"
+        },
+        {
+          "checks": 15,
+          "exit_code": 0,
+          "expected_final_line": "15 native startup, trap, table-value, projection and view checks passed",
+          "fixture": "tests/fixtures/startup_sites.q",
+          "passed": true,
+          "source_sha256": "e1986e55bb3efc55c8341c34cf05bea18215cd647b159a60987f5e5de4b50e3c"
+        }
+      ],
+      "passed": true,
+      "runtime": {
+        "os": "l64",
+        "release": "2026.05.01",
+        "version": "4.1"
+      },
+      "verified_checks": 88
+    }
+  ],
+  "schema_version": 1
+}

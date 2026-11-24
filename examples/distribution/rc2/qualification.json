@@ -1,0 +1,86 @@
+{
+  "build_hashes": {
+    "SHA256SUMS": "afbf0ec04941b935fe4d27408338e2bd685f3014d878ea27f54dd41481ed88bf",
+    "demo.zip": "804cff0d7397b1a067a0c0be4b085fe558353dce746fb958b4915d994d56e387",
+    "manifest.json": "bc5e3e7ef8295238ce899a5a0339713b429cec735400a5bbb31173cbd408612d",
+    "parser.zip": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69",
+    "source.zip": "9bd7005702434fe0b26a7b59691c3137dd6f580e2ea7d624aac69879d640e910"
+  },
+  "demo_files_including_license": 19,
+  "exact_release_independent_rereads": [
+    "native",
+    "reconnect",
+    "stack-routes",
+    "detached-routes",
+    "detached-foreign",
+    "writer-check"
+  ],
+  "independent_build_files_identical": 5,
+  "initial_python39": {
+    "error_count": 1,
+    "reason": "One native amendment test used zip(strict=True), unsupported on Python 3.9. The corrected test asserts equal lengths before pairing all cases.",
+    "revision": "ebbbe62e7714f2fe2b003df62d5788cb745c0d03",
+    "tests": 354
+  },
+  "jenkins": {
+    "archived_review_files": 9,
+    "controller_and_worker": true,
+    "core": "2.580.2",
+    "plugins": 39
+  },
+  "limitations": [
+    "No participating engineers supplied a study result. Comprehension, upkeep and clone-triage outcomes are open.",
+    "Prepared grammar and recorded timings target the qualified x86-64 Linux environments. Source and demo are separate artifacts.",
+    "Fresh synthetic q checks used the locally licensed Linux 4.1 release; the public q applications were analyzed as source.",
+    "Checksums detect corruption and compare known bytes. This local tag and package have no independent publisher signature."
+  ],
+  "local_candidate": true,
+  "native_synthetic": {
+    "assertions": 88,
+    "fixtures": 11,
+    "runtime": {
+      "os": "l64",
+      "release": "2026.05.01",
+      "version": "4.1"
+    }
+  },
+  "revision": "8b5627a199e74aa9acb4ff172221be7389799d51",
+  "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307",
+  "semantic_suites": 8,
+  "source_entries": 702,
+  "suites": {
+    "310": {
+      "distinct_test_names_sha256": "5d6e42645306a39cf993f81daa8cf34d348b0f2c814651bb7a738fe8d26c7f87",
+      "environment": "Fedora host, staged Python",
+      "log_sha256": "1cc44f1ab34f56b9658f94132de07752f841f31b8704bdfda81213dababa17d7",
+      "python": "3.10.20",
+      "tests": 354,
+      "wall_seconds": 34.253
+    },
+    "311": {
+      "distinct_test_names_sha256": "5d6e42645306a39cf993f81daa8cf34d348b0f2c814651bb7a738fe8d26c7f87",
+      "environment": "EL9 image, alternate Python",
+      "log_sha256": "80f8d38694d52c77e43e5b7add2173c04a6be6b835beab9c890be260b6f6b31c",
+      "python": "3.11.13",
+      "tests": 354,
+      "wall_seconds": 45.039
+    },
+    "315": {
+      "distinct_test_names_sha256": "5d6e42645306a39cf993f81daa8cf34d348b0f2c814651bb7a738fe8d26c7f87",
+      "environment": "Fedora host, system Python",
+      "log_sha256": "82c951a32d5b83e3b134ae6ff45f23d93f2c86945fdc314f5cb6788b50550fe7",
+      "python": "3.15.2",
+      "tests": 354,
+      "wall_seconds": 34.473
+    },
+    "39": {
+      "distinct_test_names_sha256": "5d6e42645306a39cf993f81daa8cf34d348b0f2c814651bb7a738fe8d26c7f87",
+      "environment": "EL9 image, system Python",
+      "log_sha256": "9fdcd115465dae92fb12d1232bcbd892589369bbb39149b6b18692ac09da9033",
+      "python": "3.9.25",
+      "tests": 354,
+      "wall_seconds": 52.68
+    }
+  },
+  "version": "0.5.0-rc.2"
+}

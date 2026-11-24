@@ -1,0 +1,203 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-rc.2",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  },
+  "cases": [
+    {
+      "blob": "97a997fb50e4cd7382b170cef1078c04b4451cc8",
+      "id": "P1",
+      "line": 30,
+      "line_sha256": "eb638b8355fd45f03edcc0aca229f0bdd3e2f04bdd4c11b54761b17f51cb0b95",
+      "path": "code/common/dbwriteutils.q",
+      "repository": "AquaQAnalytics/TorQ",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sites": [
+        {
+          "binding": ".sort",
+          "column": 2,
+          "end_column": 28,
+          "end_line": 30,
+          "form": "dyadic amend",
+          "function": ".sort.getsortcsv",
+          "line": 30,
+          "operand_kind": "qualified symbol handle",
+          "operator": "@"
+        }
+      ]
+    },
+    {
+      "blob": "97a997fb50e4cd7382b170cef1078c04b4451cc8",
+      "id": "P2",
+      "line": 19,
+      "line_sha256": "eb0dd21f91f75b15fc3b3e9b7785087145377321aff8fbe9369ea9bef6258b4c",
+      "path": "code/common/dbwriteutils.q",
+      "repository": "AquaQAnalytics/TorQ",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sites": [
+        {
+          "column": 9,
+          "end_column": 10,
+          "end_line": 23,
+          "form": "protected application",
+          "function": ".sort.getsortcsv",
+          "line": 19,
+          "operand_kind": "literal function",
+          "operator": "@"
+        }
+      ]
+    },
+    {
+      "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+      "id": "P3",
+      "line": 14,
+      "line_sha256": "8ae3d715e1996168645c1c84ce5faa70232e620e1c97e5d5568f966caf3e7c3f",
+      "path": "tick/u.q",
+      "repository": "KxSystems/kdb-tick",
+      "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+      "sites": [
+        {
+          "binding": ".u.w",
+          "column": 35,
+          "end_column": 59,
+          "end_line": 14,
+          "form": "dyadic amend",
+          "function": ".u.add",
+          "guard_forms": [
+            "$"
+          ],
+          "line": 14,
+          "operand_kind": "qualified symbol handle",
+          "operator": "."
+        },
+        {
+          "column": 60,
+          "end_column": 80,
+          "end_line": 14,
+          "form": "indexed assignment",
+          "function": ".u.add",
+          "guard_forms": [
+            "$"
+          ],
+          "line": 14,
+          "operand_kind": "unqualified indexed binding",
+          "operator": ",:"
+        },
+        {
+          "column": 113,
+          "end_column": 128,
+          "end_line": 14,
+          "form": "unary amend",
+          "function": ".u.add",
+          "guard_forms": [
+            "$"
+          ],
+          "line": 14,
+          "operand_kind": "fresh value",
+          "operator": "@"
+        }
+      ]
+    },
+    {
+      "blob": "f38e57c5e440fe1f7e7a990235f312ee59a292f5",
+      "id": "P4",
+      "line": 41,
+      "line_sha256": "bba715d19af3347bebaa1a5b6957d22008c305291aa2521f7faccb6e69b79bf0",
+      "path": "refactor-claude-2026-05/ob_replay.q",
+      "repository": "submartingle/orderbook-sim-q",
+      "revision": "fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41",
+      "sites": [
+        {
+          "column": 37,
+          "end_column": 56,
+          "end_line": 41,
+          "form": "indexed assignment",
+          "function": ".replay.evtNewLimitOrder",
+          "guard_forms": [
+            "if"
+          ],
+          "line": 41,
+          "operand_kind": "local binding",
+          "operator": "+:"
+        }
+      ]
+    },
+    {
+      "blob": "b9cc2c480224019fdd5201fc203e3ae0c9463c10",
+      "id": "P5",
+      "line": 105,
+      "line_sha256": "268edd7c5476be47f3a3457dbe7c78dc87de06cb40405313cd2f8eea60f67a93",
+      "path": "code/processes/dqc.q",
+      "repository": "AquaQAnalytics/TorQ",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sites": [
+        {
+          "binding": ".dqe.tosavedown",
+          "column": 5,
+          "end_column": 38,
+          "end_line": 105,
+          "form": "indexed assignment",
+          "function": ".dqe.updresultstab",
+          "line": 105,
+          "operand_kind": "qualified binding",
+          "operator": ",:"
+        }
+      ]
+    },
+    {
+      "blob": "4cb91f40b389d579980ca355bce9824697947bc2",
+      "id": "P6",
+      "line": 18,
+      "line_sha256": "3a17f736bdb0bd72a4350b14739eb25f5a2ea023d4700a6a1aababc6b57179ec",
+      "path": "e/d1.q",
+      "repository": "KxSystems/kdb",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "sites": [],
+      "terminator_line": 16
+    },
+    {
+      "blob": "d9e36dd1a5199ca14b8a6c8e0558fdfd24c393f9",
+      "id": "P7",
+      "line": 47,
+      "line_sha256": "156d6f9c0535c02e8dea54a7b04f6402c39ddf27c33b0f1c38443505b7d02d82",
+      "path": "code/processes/rdb.q",
+      "repository": "AquaQAnalytics/TorQ",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sites": [
+        {
+          "binding": ".",
+          "column": 62,
+          "end_column": 72,
+          "end_line": 47,
+          "form": "unary amend",
+          "function": ".rdb.cleartable",
+          "line": 47,
+          "operand_kind": "root namespace",
+          "operator": "@"
+        }
+      ]
+    },
+    {
+      "blob": "fda2115d3d77442bd09fc6b10c24b77927e9e3ae",
+      "id": "P8",
+      "line": 202,
+      "line_sha256": "eef26c5fbdff26ec6fc3a6faeae8b5feb016c6ca440ac812d8ee7aa9100370b4",
+      "path": "code/handlers/trackservers.q",
+      "repository": "AquaQAnalytics/TorQ",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sites": [
+        {
+          "column": 5,
+          "end_column": 18,
+          "end_line": 202,
+          "form": "projection",
+          "function": ".servers.removerows",
+          "line": 202,
+          "operator": "@"
+        }
+      ]
+    }
+  ],
+  "protocol_sha256": "df68b5e0007097f1cec74b21ea2cf9bfa7f04d8f7edf876b121e519937c205bb"
+}

@@ -1,0 +1,141 @@
+{
+  "scope": "Separate archived serial runs on fixed inputs. The comparison does not identify a causal feature or estimate human reading time.",
+  "workloads": {
+    "large": {
+      "measurements": [
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 116312,
+          "rc1_seconds": 2.0493,
+          "rc2_max_rss_kib": 120744,
+          "rc2_seconds": 2.9303,
+          "task": "bundle"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 74948,
+          "rc1_seconds": 0.3087,
+          "rc2_max_rss_kib": 78552,
+          "rc2_seconds": 0.4305,
+          "task": "bundle"
+        }
+      ],
+      "rc1_sha256": "7ba83197fdb5012a90ca630a88891016e0acd36af450e6ebddc8592c88fe858a",
+      "rc1_source": "examples/large_module/rc1.json",
+      "rc2_sha256": "73ad3b8cfa9d6ca5bfcec880016894653ce2f0a7a8b697570e507d5f7cd136e0",
+      "rc2_source": "large/measurements.json"
+    },
+    "many": {
+      "measurements": [
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 64520,
+          "rc1_seconds": 4.8149,
+          "rc2_max_rss_kib": 65832,
+          "rc2_seconds": 4.7515,
+          "task": "index"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 64520,
+          "rc1_seconds": 0.1635,
+          "rc2_max_rss_kib": 65832,
+          "rc2_seconds": 0.1933,
+          "task": "index"
+        },
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 64520,
+          "rc1_seconds": 5.044,
+          "rc2_max_rss_kib": 65832,
+          "rc2_seconds": 5.1487,
+          "task": "review"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 64520,
+          "rc1_seconds": 0.3483,
+          "rc2_max_rss_kib": 65832,
+          "rc2_seconds": 0.494,
+          "task": "review"
+        },
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 87484,
+          "rc1_seconds": 5.2062,
+          "rc2_max_rss_kib": 97096,
+          "rc2_seconds": 5.3001,
+          "task": "bundle"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 82740,
+          "rc1_seconds": 0.4854,
+          "rc2_max_rss_kib": 94988,
+          "rc2_seconds": 0.6953,
+          "task": "bundle"
+        }
+      ],
+      "rc1_sha256": "5dbfa9752823299eec45a98571ab52db5d80281d2c7713aa4be0ae7306b4bb96",
+      "rc1_source": "examples/distribution/rc1/many-modules-thresholds.json",
+      "rc2_sha256": "36c0a4afff1352866bcd060038c9c7d046898e6262dc27d83b273f20988b43b6",
+      "rc2_source": "many/assessment.json"
+    },
+    "torq": {
+      "measurements": [
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 62264,
+          "rc1_seconds": 3.6135,
+          "rc2_max_rss_kib": 70984,
+          "rc2_seconds": 4.7617,
+          "task": "index"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 62264,
+          "rc1_seconds": 0.1162,
+          "rc2_max_rss_kib": 70984,
+          "rc2_seconds": 0.1844,
+          "task": "index"
+        },
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 62916,
+          "rc1_seconds": 3.7599,
+          "rc2_max_rss_kib": 70984,
+          "rc2_seconds": 4.9432,
+          "task": "review"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 62440,
+          "rc1_seconds": 0.2965,
+          "rc2_max_rss_kib": 70984,
+          "rc2_seconds": 0.406,
+          "task": "review"
+        },
+        {
+          "cache": "cold",
+          "rc1_max_rss_kib": 93520,
+          "rc1_seconds": 3.9108,
+          "rc2_max_rss_kib": 114136,
+          "rc2_seconds": 5.2027,
+          "task": "bundle"
+        },
+        {
+          "cache": "warm",
+          "rc1_max_rss_kib": 88788,
+          "rc1_seconds": 0.4494,
+          "rc2_max_rss_kib": 109128,
+          "rc2_seconds": 0.6219,
+          "task": "bundle"
+        }
+      ],
+      "rc1_sha256": "51aee4519b39b7b2ee6912f29dadddbcd6a7f5b2bece93c61da31d8de4097cfe",
+      "rc1_source": "examples/distribution/rc1/torq-thresholds.json",
+      "rc2_sha256": "a0d8d9338348881d7aeb9d1105f868822d3b6b4e018830ff629de0f1dba44cb4",
+      "rc2_source": "torq/assessment.json"
+    }
+  }
+}

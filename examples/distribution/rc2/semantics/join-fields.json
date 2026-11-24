@@ -1,0 +1,133 @@
+{
+  "expectations_sha256": "86bb19f82052afdecb1e0d3c0e4379dba2c8e4b410bb8d5b67c92a604cfce8d7",
+  "native_edge_checks": [],
+  "native_output": null,
+  "runs": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "corpus": "synthetic",
+      "revision": "37a356dd04a349225867ab986987b6d5c007188b",
+      "rows": [
+        {
+          "id": "J01",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J02",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J03",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J04",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J05",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J06",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J07",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J08",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J09",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J10",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J11",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J12",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J13",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J14",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J15",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "corpus": "torq",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "rows": [
+        {
+          "id": "J16",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J17",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "corpus": "kx",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "rows": [
+        {
+          "id": "J18",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "correct": 18
+  }
+}

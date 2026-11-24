@@ -1,0 +1,106 @@
+{
+  "analyst_tools": [
+    "git",
+    "python3",
+    "tree-sitter"
+  ],
+  "base": "e1f22efea4f431851cf82a894753d91c10687fce",
+  "build_files": {
+    "SHA256SUMS": "afbf0ec04941b935fe4d27408338e2bd685f3014d878ea27f54dd41481ed88bf",
+    "demo.zip": "804cff0d7397b1a067a0c0be4b085fe558353dce746fb958b4915d994d56e387",
+    "manifest.json": "bc5e3e7ef8295238ce899a5a0339713b429cec735400a5bbb31173cbd408612d",
+    "parser.zip": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69",
+    "source.zip": "9bd7005702434fe0b26a7b59691c3137dd6f580e2ea7d624aac69879d640e910"
+  },
+  "compiler_on_path": false,
+  "head": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+  "input_sha256": {
+    "base/coverage.json": "c2cdffe6cb47de2ae0bbabfd511737d8db12332292e1e7218728e83092cd9c64",
+    "base/state.json": "992a6ffc6dc22f2b86ee5bb47403b9e104a5b8a7585073f21c9cec7b7a6a44c0",
+    "base/test-results.json": "ba1d61b61ed751fd06277694f1b54888c30c209f6b1238635ef4499c3325d4dd",
+    "base/trace.json": "b98dea891af5041705fe5a36bbd9850e209ad7ac7405e69fa1e5a629ea7d2b28",
+    "head/coverage.json": "5fbb79b0644ad50d56e7b87a388cd2ba7050b6c047834b10f9d2c31262612f9b",
+    "head/state.json": "dc3ec3aba8c87022272d101f8f5e05a84d086240c1ca7928d64173b17263a253",
+    "head/test-results.json": "b39b665957f62c9231d35386440103672c45bdfd1ef6db26faa8ff3300cae814",
+    "head/trace.json": "66bcc694b68fa8500c0127ac82f09f668288aed9184790629eebd6db776c90ec"
+  },
+  "kind": "atlas-distribution-qualification",
+  "network_interfaces": [
+    "lo"
+  ],
+  "old_parser_against_new": "accepted matching grammar",
+  "prior_report_and_inputs_preserved": true,
+  "releases": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.1",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3"
+      },
+      "attachment_id": "f75c301b5a72151f1cf60cd9ef1ddb868a52053d5af7dc10bfa237e76e3a4db6",
+      "cache_rules": [
+        "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3"
+      ],
+      "demo_file_count": 18,
+      "observations": 1,
+      "receipts": {
+        "resq_coverage": {
+          "bytes": 2196,
+          "sha256": "5fbb79b0644ad50d56e7b87a388cd2ba7050b6c047834b10f9d2c31262612f9b"
+        },
+        "resq_report": {
+          "bytes": 996,
+          "sha256": "b39b665957f62c9231d35386440103672c45bdfd1ef6db26faa8ff3300cae814"
+        }
+      },
+      "review_sha256": "dcb53ae304b02b05aa03efd34387c83d22621e996aab2d6511ac0b3b7dd951e8",
+      "revision": "29e5b244a88a3b8eb024c696fad53d5d9ab02afa",
+      "standalone_demo_license": "LICENSE",
+      "verified_git_entries": 458,
+      "version": "Q System Atlas 0.5.0-rc.1"
+    },
+    {
+      "ambiguous_rules_rejected": true,
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "attachment_id": "f75c301b5a72151f1cf60cd9ef1ddb868a52053d5af7dc10bfa237e76e3a4db6",
+      "cache_rules": [
+        "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307",
+        "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3"
+      ],
+      "demo_file_count": 18,
+      "new_only_state_attachment": "d1ea921564b673870835a8f041bd0b2a7c89abe1b4de8783c2e25ab3370dd9da",
+      "new_only_state_receipts": {
+        "state": {
+          "bytes": 382,
+          "sha256": "dc3ec3aba8c87022272d101f8f5e05a84d086240c1ca7928d64173b17263a253"
+        }
+      },
+      "observations": 1,
+      "observations_after_state": 2,
+      "prior_observations_preserved": true,
+      "receipts": {
+        "resq_coverage": {
+          "bytes": 2196,
+          "sha256": "5fbb79b0644ad50d56e7b87a388cd2ba7050b6c047834b10f9d2c31262612f9b"
+        },
+        "resq_report": {
+          "bytes": 996,
+          "sha256": "b39b665957f62c9231d35386440103672c45bdfd1ef6db26faa8ff3300cae814"
+        }
+      },
+      "review_sha256": "d6a97ec56853173eea060da65c2d4be284aeb896155fd39b71f06b24a8b7c065",
+      "revision": "8b5627a199e74aa9acb4ff172221be7389799d51",
+      "standalone_demo_license": "LICENSE",
+      "unknown_rules_rejected": true,
+      "verified_git_entries": 702,
+      "version": "Q System Atlas 0.5.0-rc.2",
+      "wrong_writer_rules_rejected": true
+    }
+  ],
+  "rollback_review_byte_identical": true,
+  "schema_version": 1
+}

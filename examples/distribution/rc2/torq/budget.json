@@ -1,0 +1,12 @@
+{
+  "description": "Atlas engineering envelope on the pinned TorQ Anycache change, Linux, prepared parser, external networking disabled",
+  "base": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3",
+  "head": "6097ce59849b786252738fa032e439e17879009f",
+  "minimum_pairs": 3,
+  "peak_rss_kib": 262144,
+  "median_seconds": {
+    "index": {"cold": 10, "warm": 2},
+    "review": {"cold": 12, "warm": 3},
+    "bundle": {"cold": 15, "warm": 4}
+  }
+}

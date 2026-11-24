@@ -1,0 +1,269 @@
+{
+  "current_protected": {
+    "attachment_receipt": {
+      "bytes": 9663,
+      "sha256": "aa52faebc13f17c0fa4312fe6d19d0861f26d2c37b9eb49bff557a9c1319e8b5"
+    },
+    "bundle": [
+      [
+        "epoch-1",
+        "repeat",
+        1,
+        1
+      ],
+      [
+        "epoch-2",
+        "repeat",
+        2,
+        4
+      ],
+      [
+        "epoch-3",
+        "repeat",
+        6,
+        12
+      ],
+      [
+        "epoch-3",
+        "single",
+        8,
+        16
+      ]
+    ],
+    "orphan_rows": [
+      "event insert",
+      "event insert",
+      "event receive",
+      "event send"
+    ],
+    "rules": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307",
+    "schema_version": 2,
+    "trace": [
+      [
+        "epoch-1",
+        "repeat",
+        1,
+        1
+      ],
+      [
+        "epoch-2",
+        "repeat",
+        2,
+        4
+      ],
+      [
+        "epoch-3",
+        "repeat",
+        6,
+        12
+      ],
+      [
+        "epoch-3",
+        "single",
+        8,
+        16
+      ]
+    ]
+  },
+  "current_rejects_v1_generation": {
+    "downgraded_manifest": {
+      "exit": 1,
+      "reason": "requires raw event records"
+    },
+    "normalized": {
+      "exit": 1,
+      "reason": "requires atlas-trace schema_version 2"
+    },
+    "raw": {
+      "exit": 1,
+      "reason": "requires a v2 manifest"
+    }
+  },
+  "genuine_legacy_v1": {
+    "deliveries": [
+      [
+        null,
+        "message-2",
+        3,
+        1
+      ]
+    ],
+    "identical_raw_import": true,
+    "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+  },
+  "native_v2": {
+    "current": [
+      [
+        "epoch-1",
+        "repeat",
+        1,
+        1
+      ],
+      [
+        "epoch-2",
+        "repeat",
+        2,
+        4
+      ],
+      [
+        "epoch-3",
+        "repeat",
+        6,
+        12
+      ],
+      [
+        "epoch-3",
+        "single",
+        8,
+        16
+      ]
+    ],
+    "original_control_identical": true,
+    "rc1_normalized": {
+      "exit": 1,
+      "reason": "schema_version 1"
+    },
+    "rc1_raw": {
+      "exit": 1,
+      "reason": "schema_version 1"
+    },
+    "revision": "b16cffc3380b16db24deb048eec64f04868cbc9e",
+    "trace_sha256": "73de4a764a1e12e405589877672d92b4baa459bec9ea63b6a2d9aabcaebcad61"
+  },
+  "original": {
+    "bytes": 9663,
+    "sha256": "ffd85cf4c1a16bcb976072100a2e6a0fe98be128e24b5208f497811bb814b5e8"
+  },
+  "protected": {
+    "bytes": 9663,
+    "sha256": "aa52faebc13f17c0fa4312fe6d19d0861f26d2c37b9eb49bff557a9c1319e8b5"
+  },
+  "raw_upgrade": {
+    "manifest": {
+      "bytes": 2010,
+      "sha256": "c7e3159656ec0a3136a4a1ec4164e4da817a0874370acf4ad69010faa6b2f362"
+    },
+    "original": {
+      "bytes": 2007,
+      "sha256": "11c6b7893eae49a1180f7366dc9680d60385966f01f029811984f0d663deaed8"
+    },
+    "revision": "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8",
+    "streams": [
+      {
+        "original": {
+          "bytes": 1273,
+          "sha256": "a64fc0aff7eb8a498b3df9b76f0954d37daf93fb3e0bc6c19a9bf90e8d8fde42"
+        },
+        "process": "publisher@1",
+        "protected": {
+          "bytes": 1297,
+          "sha256": "18722b378efc15c60f085db0148ad9a2eef2f3b04871934b55745af982d88424"
+        }
+      },
+      {
+        "original": {
+          "bytes": 2817,
+          "sha256": "d073b4e0fefe565f7ce9917a22f4116666863492765cf46c4e5a17bb9ede515a"
+        },
+        "process": "subscriber@1",
+        "protected": {
+          "bytes": 2868,
+          "sha256": "3578b40097a39a24ef81dad9057d38ea01ea18ef3b0bf8599aa44107a4770ec7"
+        }
+      }
+    ],
+    "trace": {
+      "bytes": 9663,
+      "sha256": "aa52faebc13f17c0fa4312fe6d19d0861f26d2c37b9eb49bff557a9c1319e8b5"
+    }
+  },
+  "rc1_commit": "29e5b244a88a3b8eb024c696fad53d5d9ab02afa",
+  "rc1_entrypoint_sha256": "7e7b5f95d827683e42a8ac4ec4180b4073483cbb8fc891b924a9b6dc43a66cfd",
+  "rc1_old_input": {
+    "attachment_receipt": {
+      "bytes": 9663,
+      "sha256": "ffd85cf4c1a16bcb976072100a2e6a0fe98be128e24b5208f497811bb814b5e8"
+    },
+    "bundle": [
+      [
+        null,
+        "gap",
+        7,
+        14
+      ],
+      [
+        null,
+        "orphan",
+        3,
+        7
+      ],
+      [
+        null,
+        "single",
+        8,
+        16
+      ]
+    ],
+    "original_generations": 24,
+    "orphan_rows": [
+      "IPC delivery",
+      "event insert",
+      "event insert",
+      "event receive",
+      "event send"
+    ],
+    "raw_import_generations": 0,
+    "rules": "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3",
+    "trace": [
+      [
+        null,
+        "gap",
+        7,
+        14
+      ],
+      [
+        null,
+        "orphan",
+        3,
+        7
+      ],
+      [
+        null,
+        "single",
+        8,
+        16
+      ]
+    ]
+  },
+  "rc1_protected": {
+    "bundle_written": false,
+    "rejections": {
+      "bundle_head-trace": {
+        "exit": 1,
+        "reason": "schema_version 1"
+      },
+      "bundle_replay": {
+        "exit": 1,
+        "reason": "schema_version 1"
+      },
+      "manifest": {
+        "exit": 1,
+        "reason": "schema_version 1"
+      },
+      "manifest_v1_over_v2_raw": {
+        "exit": 1,
+        "reason": "Unrecognized probe record 'event-v2'"
+      },
+      "normalized_trace": {
+        "exit": 1,
+        "reason": "schema_version 1"
+      },
+      "sqlite_attach": {
+        "exit": 1,
+        "reason": "schema_version 1"
+      }
+    },
+    "sqlite_orphan_rows": 0,
+    "trace_written": false
+  }
+}

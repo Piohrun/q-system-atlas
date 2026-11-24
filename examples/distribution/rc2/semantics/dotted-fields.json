@@ -1,0 +1,84 @@
+{
+  "expectations_sha256": "6eeb84da234d60b688944588b9c0c73331a4b77ef32dcfae12658a6bfe1bfe92",
+  "native_edge_controls": null,
+  "native_output": null,
+  "runs": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "corpus": "synthetic",
+      "revision": "02910165da15c9f6c01eadf8713a8eeee67dc369",
+      "rows": [
+        {
+          "id": "D01",
+          "status": "correct"
+        },
+        {
+          "id": "D02",
+          "status": "correct"
+        },
+        {
+          "id": "D03",
+          "status": "correct"
+        },
+        {
+          "id": "D04",
+          "status": "correct"
+        },
+        {
+          "id": "D05",
+          "status": "correct"
+        },
+        {
+          "id": "D06",
+          "status": "correct"
+        },
+        {
+          "id": "D07",
+          "status": "correct"
+        },
+        {
+          "id": "D08",
+          "status": "correct"
+        },
+        {
+          "id": "D09",
+          "status": "correct"
+        },
+        {
+          "id": "D10",
+          "status": "correct"
+        },
+        {
+          "id": "D11",
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.2",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+      },
+      "corpus": "kx",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "rows": [
+        {
+          "id": "D12",
+          "status": "correct"
+        },
+        {
+          "id": "D13",
+          "status": "correct"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "correct": 13
+  }
+}

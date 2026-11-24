@@ -1,0 +1,114 @@
+{
+  "atlas-junit-pass": {
+    "checked_case_source": {},
+    "analyzer": {
+      "atlas_version": "0.5.0-rc.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+    },
+    "result": "SUCCESS",
+    "agent": "fixture-worker",
+    "junit_failures": 0,
+    "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+    "archives": {
+      "review.html": "89e56e4669e48830e60dd99757cac4679474b8d135be9845a03d8772fe116b8b",
+      "review.json": "f98a8c33c6c5c98567f211e29e3dda6643906c03ba335eb52777c792aea3f64a",
+      "review.txt": "08962edca68c47e4d8a4c24a57b03ea62ac8a45a33f751e0fbaeb92de924cef3"
+    }
+  },
+  "atlas-junit-fail": {
+    "checked_case_source": {},
+    "analyzer": {
+      "atlas_version": "0.5.0-rc.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+    },
+    "result": "FAILURE",
+    "agent": "fixture-worker",
+    "junit_failures": 1,
+    "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+    "archives": {
+      "review.html": "685be2c83c0e7edd91d358e651a69c517f47d0273d01e0b0aee1743467bd3fce",
+      "review.json": "52c8aaf6797c452a1eaed15c5ff84061b8c817a04c43e20b47c827a5723aaa60",
+      "review.txt": "864bc699b8d15e745a3cd61a64460f6e3357efca1c919d6924c67e5a8e3b7581"
+    }
+  },
+  "atlas-resq-pass": {
+    "checked_case_source": {
+      "base": {
+        "assertions": [
+          {
+            "column": 7,
+            "context": [],
+            "end_column": 13,
+            "end_line": 7,
+            "excerpt_truncated": false,
+            "expression": "n musteq 2",
+            "line": 7,
+            "name": "musteq"
+          }
+        ],
+        "assertions_truncated": false,
+        "basis": "reported declaration line and literal identity",
+        "blob": "e3b012db74d78ee7f3fcc2aeec6c3113147cd282",
+        "declaration": {
+          "column": 3,
+          "constructor": "should",
+          "end_column": 9,
+          "end_line": 4,
+          "line": 4,
+          "suite": "Repricing",
+          "title": "preserve the row count"
+        },
+        "reported_assertions": 1,
+        "reported_line": 4,
+        "sha256": "b68e20e33fdc31aaa3b759dce311c7ebd3e6da42187a76cec1bbad34cb70b669",
+        "state": "candidate"
+      },
+      "head": {
+        "assertions": [
+          {
+            "column": 7,
+            "context": [],
+            "end_column": 13,
+            "end_line": 7,
+            "excerpt_truncated": false,
+            "expression": "n musteq 2",
+            "line": 7,
+            "name": "musteq"
+          }
+        ],
+        "assertions_truncated": false,
+        "basis": "reported declaration line and literal identity",
+        "blob": "e3b012db74d78ee7f3fcc2aeec6c3113147cd282",
+        "declaration": {
+          "column": 3,
+          "constructor": "should",
+          "end_column": 9,
+          "end_line": 4,
+          "line": 4,
+          "suite": "Repricing",
+          "title": "preserve the row count"
+        },
+        "reported_assertions": 1,
+        "reported_line": 4,
+        "sha256": "b68e20e33fdc31aaa3b759dce311c7ebd3e6da42187a76cec1bbad34cb70b669",
+        "state": "candidate"
+      }
+    },
+    "analyzer": {
+      "atlas_version": "0.5.0-rc.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+    },
+    "result": "SUCCESS",
+    "agent": "fixture-worker",
+    "junit_failures": null,
+    "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+    "archives": {
+      "review.html": "b2144cad4a1e815183bcf2bba284f4f961f20943dee69a6f197e3043bf830001",
+      "review.json": "0384cba4a1d9dae3b8bfb8f92a90dca14efacb08472d44ce5190f0c061791123",
+      "review.txt": "c2e011bb63ad77da2ee991a5805e68536f83e05349258449666c39bcda4fc11b"
+    }
+  }
+}

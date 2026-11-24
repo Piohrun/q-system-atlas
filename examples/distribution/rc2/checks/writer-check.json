@@ -1,0 +1,36 @@
+{
+  "blank_forms": true,
+  "cases": {
+    "pricing": {
+      "git_bundle": {
+        "bytes": 1829,
+        "sha256": "75c3eb2fd120a54e15fd233d48ea98b1632ba2432c90f486d5880e86cd6ddd0c"
+      },
+      "packets": {
+        "atlas": 2,
+        "source": 2
+      },
+      "revisions": {
+        "base": "8f4c4b70a670d6d61dbfce3740d6e67a148617ed",
+        "head": "736c4526391e0a06493eb458f59e88d838472d25"
+      }
+    },
+    "stock": {
+      "git_bundle": {
+        "bytes": 1688,
+        "sha256": "733aec5d49589aed3fecc672e1f092adeb532c878f6ef3a74576f0de73447aaa"
+      },
+      "packets": {
+        "atlas": 2,
+        "source": 2
+      },
+      "revisions": {
+        "base": "b3b4f9fe02fce04412f718f64bbf624b34b5842f",
+        "head": "f03132ec623e5ac9cd52917e15cf2d353fcf5453"
+      }
+    }
+  },
+  "identical_raw_exhibits": true,
+  "study": "6d9b238339f1f13a00899289cff937b2bbd4631f360f7703add06e22ca761b44",
+  "verified_packets": 8
+}

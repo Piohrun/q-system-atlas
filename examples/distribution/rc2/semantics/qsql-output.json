@@ -1,0 +1,42 @@
+{
+  "actual_sha256": "021da6a4b44f6a3ae200dac0049373dc44de746dda16188bb6b81750ef378714",
+  "analyzer": {
+    "atlas_version": "0.5.0-rc.2",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  },
+  "cases_sha256": "ed188341780f0f403d95d67acdc598651017e41631842a3fa1ac95bf55e239b6",
+  "counts": {
+    "additional": {
+      "exec": {
+        "matched": 13
+      },
+      "select": {
+        "matched": 97
+      },
+      "update": {
+        "matched": 13
+      }
+    },
+    "initial": {
+      "exec": {
+        "matched": 146
+      },
+      "select": {
+        "matched": 151
+      },
+      "update": {
+        "matched": 146
+      }
+    }
+  },
+  "mismatch_count": 0,
+  "mismatch_examples": [],
+  "native": {
+    "os": "l64",
+    "release": "2026.05.01",
+    "version": "4.1"
+  },
+  "queries": 566,
+  "revision": "9d2037ed5a85ec63db477a25002206a078030a62"
+}

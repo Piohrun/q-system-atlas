@@ -1,0 +1,48 @@
+{
+  "_class": "hudson.tasks.junit.TestResult",
+  "testActions": [],
+  "duration": 0.001317155,
+  "empty": false,
+  "failCount": 0,
+  "passCount": 1,
+  "skipCount": 0,
+  "suites": [
+    {
+      "cases": [
+        {
+          "testActions": [],
+          "age": 0,
+          "className": "Repricing",
+          "duration": 0.001317155,
+          "errorDetails": null,
+          "errorStackTrace": null,
+          "failedSince": 0,
+          "flakyFailures": [],
+          "name": "preserve the row count",
+          "properties": {},
+          "rerunFailures": [],
+          "skipped": false,
+          "skippedMessage": null,
+          "skippedSince": 0,
+          "status": "PASSED",
+          "stderr": null,
+          "stdout": null
+        }
+      ],
+      "duration": 0.001317155,
+      "enclosingBlockNames": [
+        "Head test outcome"
+      ],
+      "enclosingBlocks": [
+        "12"
+      ],
+      "id": null,
+      "name": "Repricing",
+      "nodeId": "14",
+      "properties": {},
+      "stderr": null,
+      "stdout": null,
+      "timestamp": "2026-11-24T15:55:26.589840187Z"
+    }
+  ]
+}
