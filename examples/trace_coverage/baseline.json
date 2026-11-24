@@ -1,0 +1,38 @@
+{
+  "evidence": {
+    "bounded-crash": {
+      "attachments": 0,
+      "marker_positions": [],
+      "total": 0
+    },
+    "empty-checkpoint": {
+      "attachments": 0,
+      "marker_positions": [],
+      "total": 0
+    },
+    "lost-markers": {
+      "attachments": 0,
+      "marker_positions": [],
+      "total": 0
+    },
+    "orders": {
+      "attachments": 2,
+      "marker_positions": [
+        [
+          "book@1",
+          2
+        ],
+        [
+          "book@1",
+          2
+        ],
+        [
+          "book@2",
+          2
+        ]
+      ],
+      "total": 3
+    }
+  },
+  "revision": "e001000fb8e664989a8fbc94a5655e94067747dd"
+}
