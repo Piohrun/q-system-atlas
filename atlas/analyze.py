@@ -385,6 +385,32 @@ class FunctionScan:
         else:
             self.visit(operand)
 
+    def complete_projection(self, inner, supplied, first_fact):
+        """Fill the remaining slots of one directly applied, named bracket projection."""
+        if first_fact == len(self.facts) or not supplied or any(arg is None for arg in supplied):
+            return False
+        fact = self.facts[first_fact]
+        if fact["kind"] != "projection-candidate":
+            return False
+        from .lineage import unparen
+        operator = unparen(field(inner, "function"))
+        bracket = field(inner, "parameters")
+        if operator is None or operator.tag != "variable" or bracket is None:
+            return False
+        if (fact["line"], fact["column"]) != (line(operator), int(operator.get("scol")) + 1):
+            return False
+        rank = self.arities.get(fact["target"])
+        slots = parts(bracket)
+        # An empty [] has a q-specific implicit argument. Oversupplied slots
+        # can signal rank errors. Neither is evidence that this body executes.
+        if not slots or rank is None or len(slots) > rank:
+            return False
+        if sum(arg is not None for arg in slots) + len(supplied) != rank:
+            return False
+        fact.update(kind="call-candidate", basis="immediately supplied projection",
+                    end_line=int(operator.get("erow")) + 1, end_column=int(operator.get("ecol")) + 1)
+        return True
+
     def application(self, node):
         from .lineage import unparen
         from .join_fields import ASOF, STANDARD_TERNARY
@@ -514,9 +540,13 @@ class FunctionScan:
                 self.emit(fn, "unresolved-peer", self.text(handles[0]))
                 if handles[0].tag == "variable" and self.text(handles[0]) not in self.bound:
                     self.facts[-1]["peer_binding"] = qualify(self.namespace, self.text(handles[0]))
+                self.visit(fn)
             else:
-                self.emit(fn, "unresolved-computed-application", self.text(fn))
-            self.visit(fn)
+                start = len(self.facts)
+                self.visit(fn)
+                supplied = args if params is not None else [left] if right is None else []
+                if not self.complete_projection(fn, supplied, start):
+                    self.emit(fn, "unresolved-computed-application", self.text(fn))
         for child in node:
             if child is not operator:
                 self.visit(child)
