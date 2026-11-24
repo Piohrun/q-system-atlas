@@ -1,0 +1,61 @@
+{
+  "firefox": "Mozilla Firefox 160.0",
+  "public": {
+    "analyzer": {
+      "atlas_version": "0.5.0-rc.1",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "9f3d0c87a7ecd3589c5a0f2a44f43a3d48d8b2a1c7427fc58cb03e1e82a78616"
+    },
+    "base": "11a99eb4575ca1fc52407fcd6110c239edc2f1d1",
+    "executable": {
+      "base_context": {
+        "column": 10,
+        "end_column": 32,
+        "end_line": 54,
+        "line": 54,
+        "relation": "next token"
+      },
+      "head": {
+        "column": 10,
+        "end_column": 12,
+        "end_line": 58,
+        "line": 58,
+        "tokens": 2
+      },
+      "operation": "insert",
+      "status": "changed"
+    },
+    "file": "refactor-claude-2026-05/ob_mosim.q",
+    "firefox_destinations": [
+      {
+        "blob": "6b41ba5c791648d36153067730f43220bc16421e",
+        "byte_column": 10,
+        "line": 54,
+        "marked": ".",
+        "side": "base"
+      },
+      {
+        "blob": "5cb23f0cc0cb98581df61dff1668fcb73b04781f",
+        "byte_column": 10,
+        "line": 58,
+        "marked": "1",
+        "side": "head"
+      }
+    ],
+    "head": "fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41"
+  },
+  "synthetic": {
+    "large": {
+      "decision_ns": 96350,
+      "parser_calls": 0,
+      "source_bytes": 267296,
+      "status": "limited"
+    },
+    "layout": {
+      "decision_ns": 2339,
+      "parser_calls": 0,
+      "source_bytes": 26,
+      "status": "same-syntax"
+    }
+  }
+}

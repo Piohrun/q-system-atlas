@@ -10,3 +10,14 @@ unshare --user --map-root-user --net -- env QATLAS_PARSER_DIR=/staged/parser \
   python examples/large_module/measure.py --repo /tmp/atlas-policy --atlas /staged/clean-atlas
 python examples/large_module/measure.py --repo /tmp/atlas-policy --native-q /opt/approved-q/q
 ```
+
+## Check an executable edit surrounded by comments
+
+At Atlas commit `1bb1e6f`, the public order-book fixture checked the first inserted q token in a change that also added four lines of comments. It builds the normal bundle, opens the head edit and base context links in a fresh Firefox profile, and compares the rendered highlights with the committed bytes. A second generated repository exercises two fast paths. The 267,296-byte changed function exceeded the source budget. The other function changed only its explanation. Both retained the textual review and triggered zero additional parser calls. The receipt includes a single decision time per synthetic case. These times exclude initial indexing, browser startup and bundle rendering. [Retained observations](token-navigation.json) · [How to read edit links](../../docs/source.md#jump-to-the-first-changed-q-token)
+
+Stage the [public Git repository](https://github.com/submartingle/orderbook-sim-q), the normal offline Atlas indexing tools, Firefox and an available prepared parser. Both revisions are hard-coded in the driver. The browser runs locally using only a private loopback interface.
+
+```sh
+unshare -Urn sh -c 'ip link set lo up && exec python3 examples/large_module/check_token_navigation.py --repo "$1"' \
+  sh /staged/orderbook-sim-q.git
+```
