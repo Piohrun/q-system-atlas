@@ -53,6 +53,9 @@ def source_model(base, head):
             terminated = len(raw) > 1 and raw[-1] == ""
             lines = raw[:-1] if terminated else raw
             blobs[oid] = dict(lines=[] if lines == [""] and not terminated else lines, final_lf=terminated)
+            if path in snap.partial_sources:
+                # The displayed prefix's trailing LF says nothing about the raw footer's last byte.
+                blobs[oid].update(partial_source=snap.partial_sources[path], prefix_final_lf=terminated, final_lf=None)
     for row in paths.values():
         a, b = row.get("base"), row.get("head")
         row["change"] = ("added" if not a else "removed" if not b else

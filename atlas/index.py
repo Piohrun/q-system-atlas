@@ -135,7 +135,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
         if parsed.get("unreadable"):
             snap.unreadable[path] = parsed["unreadable"]
         if parsed.get("partial_source"):
-            snap.partial_sources[path] = parsed["partial_source"]
+            snap.partial_sources[path] = dict(parsed["partial_source"], oid=entry.oid)
         snap.source_lines[path] = lines
         for diagnostic in parsed["diagnostics"]:
             snap.note(path, diagnostic["line"], diagnostic["message"])

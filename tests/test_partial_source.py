@@ -73,7 +73,7 @@ class PrefixIndexTests(unittest.TestCase):
     def test_git_text_and_byte_ranges_preserve_utf8_crlf_and_raw_object(self):
         snap = self.head
         info = snap.partial_sources['script.q']
-        self.assertEqual(info, dict(kind='terminated-script-prefix', parsed_bytes=len(self.prefix), raw_bytes=len(self.raw),
+        self.assertEqual(info, dict(kind='terminated-script-prefix', oid=snap.blobs['script.q'], parsed_bytes=len(self.prefix), raw_bytes=len(self.raw),
             omitted_bytes=len(self.raw)-len(self.prefix), terminator_line=6, first_omitted_line=7,
             raw_sha256=digest(self.raw), parsed_sha256=digest(self.prefix)))
         self.assertEqual(snap.hashes['script.q'], digest(self.raw))
@@ -95,6 +95,10 @@ class PrefixIndexTests(unittest.TestCase):
         self.assertEqual(search(self.repo, 'HEAD', 'FOOTER_NEEDLE')['matching_lines'], 0)
         record = self.model['paths']['script.q']
         self.assertEqual(record['edits'], [])
+        displayed = self.model['blobs'][record['head']['oid']]
+        self.assertIsNone(displayed['final_lf'])
+        self.assertTrue(displayed['prefix_final_lf'])
+        self.assertEqual(displayed['partial_source'], self.head.partial_sources['script.q'])
         self.assertIn('differ in the omitted footer', record['diff_note'])
         self.assertEqual(self.model['paths']['cleanup.q']['edits'], [])
         self.assertIn('comparison is unavailable', self.model['paths']['cleanup.q']['diff_note'])

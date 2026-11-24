@@ -65,7 +65,8 @@ def _source_map(doc, revision, repo):
                 from .script_text import read_q_text
                 _, partial = read_q_text(data)
                 if partial:
-                    result["partial_source"] = partial
+                    oid = git(repo, "rev-parse", "--verify", f"{revision}:{path}").decode().strip()
+                    result["partial_source"] = dict(partial, oid=oid)
                     result["lines"] = partial["terminator_line"]
         sources[key] = result
     return sources
