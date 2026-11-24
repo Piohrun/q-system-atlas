@@ -85,10 +85,18 @@ def build_explorer(snap, evidence=None, runtime=None):
                         sites.append(target)
                     facts.append(dict(fact, label=site_label(dict(fact, phase=arg["phase"])), function_ids=sites))
                 caller["construction_inputs"].append(dict(arg, facts=facts))
+    from .startup_facts import sites as startup_sites
+    startup, deferred = defaultdict(list), defaultdict(list)
+    for path, fact in startup_sites(snap):
+        (deferred if fact.get("phase") == "view-evaluation" else startup)[path].append(fact)
     scripts = script_dependencies(snap)
     test_paths = {t.get("file") for t in tests.values()}
     for script in scripts:
         path = script["path"]
+        if path in startup:
+            script["startup_facts"] = startup[path]
+        if path in deferred:
+            script["deferred_view_sites"] = deferred[path]
         if path in test_paths and path in snap.source_lines:
             lines = snap.source_lines[path]
             if lines and any(lines) and not any("\x00" in text for text in lines):

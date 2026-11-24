@@ -4,9 +4,10 @@ from html import escape
 from pathlib import Path
 import re
 
-from .analyze import field, parts, qualify, syntax_encoding
+from .analyze import COMPOUND_NAME, field, parts, qualify, syntax_encoding
 from .lineage import position
 from .schema_literals import literal_declaration
+from .startup_facts import guard as source_guard, view_clauses, view_expression
 
 
 def _guard(source, node):
@@ -21,9 +22,26 @@ def extract_shapes(source, root, initial_namespace="."):
     namespace = initial_namespace
     for statement in root:
         if statement.tag == "system_command":
-            match = re.fullmatch(r"\\d\s+(\.|\.[A-Za-z][\w.]*)\s*", source.text(statement))
+            match = re.fullmatch(rf"\\d\s+(\.|\.{COMPOUND_NAME})\s*", source.text(statement))
             if match:
                 namespace = match[1]
+            continue
+        lhs = view_expression(source, statement)
+        if lhs is not None:
+            name = source.text(lhs)
+            cond = source_guard(source, lhs, "view", "forced after first read or invalidation")
+            for expression, yields_result in view_clauses(statement):
+                pending = [expression]
+                while pending:
+                    node = pending.pop()
+                    if node.tag == "table_definition":
+                        direct = yields_result and node is expression
+                        table = name if direct else None
+                        scope = "deferred view result" if direct else "table expression in deferred view"
+                        shapes.append(dict(literal_declaration(source, table, node), table=table,
+                                           function=name, scope=scope, guards=[cond]))
+                    elif node.tag != "func_definition":
+                        pending.extend(reversed(node))
             continue
         # The context records only syntactically attributable destinations. A table
         # fed to another expression is not by itself a named table write.

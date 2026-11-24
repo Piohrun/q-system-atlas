@@ -144,7 +144,7 @@ def build_export(lineage, namespace, event_time, *, path=None, max_events=10000)
             evidence = dict(basis="q static analysis", revision=revision, analyzer=lineage["analyzer"],
                             scope_kind=kind, scope=name, effect=op["effect"],
                             **{k: op[k] for k in ("path", "function", "operation", "line", "column", "end_line", "end_column")})
-            for optional in ("phase", "construction_of", "iterator_path"):
+            for optional in ("phase", "construction_of", "iterator_path", "view", "guards"):
                 if optional in op:
                     evidence[optional] = op[optional]
             event, evidence = _event(op, scope, evidence, event_time)

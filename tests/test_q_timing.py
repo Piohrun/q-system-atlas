@@ -23,7 +23,7 @@ class QTiming(unittest.TestCase):
             r"\t:n once[];more[]", r"\ts:n once[];more[];", r"\t:n a:90;b:91;"])
         snap = Snapshot("a" * 40)
         snap.top_level["run.q"] = r["top_level"]
-        gaps = unresolved_sites(snap, "head")
+        gaps = [g for g in unresolved_sites(snap, "head") if g["kind"] == "unresolved-timed-expression"]
         self.assertEqual([(g["name"], g["phase"], g["kind"], g["line"], g["column"]) for g in gaps],
                          [("<top level>", "startup", "unresolved-timed-expression", s["line"], 1) for s in commands])
         self.assertFalse(set(d["name"] for d in r["definitions"]) & {"a", "b"})

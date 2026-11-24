@@ -17,7 +17,8 @@ def identity(op):
     inputs = tuple((i["kind"], i["name"], i.get("resolution"), i.get("role")) for i in op["inputs"])
     columns = tuple((c["role"], c["output"], tuple(c["inputs"])) for c in op["columns"])
     return (op["syntax_sha256"], inputs, columns, op["effect"], tuple(op["processes"]),
-            op.get("phase"), tuple(op.get("iterator_path", ())))
+            op.get("phase"), tuple(op.get("iterator_path", ())),
+            tuple((g["form"], g["branch"], g["syntax_sha256"]) for g in op.get("guards", ())))
 
 
 def unpaired(left, right):
@@ -113,6 +114,8 @@ def query_changes(base, head):
 
 
 def readout(op):
+    if op.get("phase") == "view-evaluation":
+        yield f'When q evaluates the view {op["view"]}'
     inputs = ", ".join(f'{i["name"]} ({i["kind"]})' for i in op["inputs"])
     yield f'{op["path"]}:{op["line"]}:{op["column"]} · {inputs} → {op["destination"]["name"]} · {op["effect"]}'
     if op.get("iterator_path"):

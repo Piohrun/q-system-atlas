@@ -493,7 +493,7 @@ class FunctionScan:
 # source definition or a local binding above always takes precedence.
 COMMON_PRIMITIVES = frozenset("""
 if do while abs all any asc attr avg avgs ceiling cols count cut deltas desc dev differ distinct enlist
-exec exit fills first flip floor group hopen hclose key keys last lower max maxs med meta
+exec exit fills first flip floor getenv group hopen hclose hsym key keys last lower max maxs md5 med meta
 min mins neg not null parse prev prd rank ratios raze read0 read1 reverse rsum show sqrt
 ssr string sum sums tables til type upper var where xbar
 """.split())
@@ -599,6 +599,7 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
 def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
     from .guarded import collect as collect_guarded
+    from .startup_facts import collect as collect_startup, view_expression, view_record
     from .schema_literals import literal_declaration
     from .lineage import QueryScan, position
 
@@ -636,6 +637,13 @@ def extract(data, root, *, initial_namespace="."):
             else:
                 known_lambdas.clear()
         elif statement.tag == "progn":
+            lhs = view_expression(source, statement)
+            if lhs is not None:
+                name = source.text(lhs)  # Script views use the root namespace, including after \d.
+                top_level.append(view_record(source, statement, lhs))
+                known_lambdas.clear()
+                rebound_names.add(name)
+                continue
             for expr in statement:
                 if expr.tag in {"semicolon", "comment", "comment_block", "newline_extra"}:
                     continue
@@ -667,6 +675,10 @@ def extract(data, root, *, initial_namespace="."):
                             table_literals[name] = position(lhs)
                         if rhs.tag not in PASSIVE_LITERALS and rhs.tag != "table_definition":
                             entry.update(runtime_binding=name, **position(expr))
+                    if not assignment or rhs.tag not in PASSIVE_LITERALS:
+                        startup = collect_startup(source, namespace, expr)
+                        if startup:
+                            entry["startup_facts"] = startup
                     queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
                     if queries:
                         entry["lineage"] = queries

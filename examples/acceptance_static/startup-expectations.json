@@ -1,0 +1,69 @@
+{
+  "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+  "cases": [
+    {
+      "id": "U01",
+      "path": "code/rdb/rdbstandard.q",
+      "line": 15,
+      "target": ".rdb.upd",
+      "check": "assign-result-binding",
+      "sha256": "ed03c59c9cfd27d28f593dfab3ccaae4c7d42cec8c4c76804969bd2e2e49c77e"
+    },
+    {
+      "id": "U02",
+      "path": "code/rdb/rdbstandard.q",
+      "line": 15,
+      "target": "{insert}",
+      "check": "unresolved-trap-handler",
+      "sha256": "ed03c59c9cfd27d28f593dfab3ccaae4c7d42cec8c4c76804969bd2e2e49c77e"
+    },
+    {
+      "id": "U03",
+      "path": "code/rdb/rdbstandard.q",
+      "line": 15,
+      "target": "any",
+      "check": "no named table write",
+      "sha256": "ed03c59c9cfd27d28f593dfab3ccaae4c7d42cec8c4c76804969bd2e2e49c77e"
+    },
+    {
+      "id": "U04",
+      "path": "code/processes/segmentedtickerplant.q",
+      "line": 14,
+      "target": ".proc.loadf",
+      "check": "possible application",
+      "sha256": "e4214655512d343539fbac40385603d8cc7d9f003547754fab635c9185387063"
+    },
+    {
+      "id": "U05",
+      "path": "code/processes/segmentedtickerplant.q",
+      "line": 19,
+      "target": ".stplg.multilogperiod",
+      "check": "guarded assignment",
+      "sha256": "e4214655512d343539fbac40385603d8cc7d9f003547754fab635c9185387063"
+    },
+    {
+      "id": "U06",
+      "path": "code/handlers/trackclients.q",
+      "line": 17,
+      "target": ".clients.clients",
+      "check": "assign-result-binding",
+      "sha256": "c8a05eee35b5d7c51a05db24bdab684755b51060fe5d200da1fb64a639d36b3a"
+    },
+    {
+      "id": "U07",
+      "path": "code/handlers/trackclients.q",
+      "line": 17,
+      "target": "any",
+      "check": "no named table write",
+      "sha256": "c8a05eee35b5d7c51a05db24bdab684755b51060fe5d200da1fb64a639d36b3a"
+    },
+    {
+      "id": "U08",
+      "path": "code/handlers/trackclients.q",
+      "line": 19,
+      "target": ".z.W",
+      "check": "not a startup read",
+      "sha256": "c8a05eee35b5d7c51a05db24bdab684755b51060fe5d200da1fb64a639d36b3a"
+    }
+  ]
+}

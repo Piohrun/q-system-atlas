@@ -476,7 +476,7 @@
   }
   function scripts(parts) {
     const index = validIndex(db.scripts, parts[1]);
-    title(screen, "Scripts", "Source load sites and candidate files at this revision.");
+    title(screen, "Scripts", "Inspect startup expressions, deferred views and script load sites at this revision.");
     if (index < 0) {
       const box = el("div", undefined, "stack");
       db.scripts.forEach((file, i) =>
@@ -503,6 +503,22 @@
     if (guards.length) {
       card.append(el("h3", "Conditional startup assignments"));
       list(card, guards);
+    }
+    for (const [label, facts] of [["Startup expressions", file.startup_facts], ["When a view is evaluated", file.deferred_view_sites]]) {
+      if (!facts?.length) continue;
+      const block = el("details", undefined, "load-site");
+      block.append(el("summary", label + " · " + facts.length + " source sites"));
+      for (const fact of facts) {
+        const entry = el("p");
+        if (hasSourceBrowser) entry.append(fileLink(file.path, fact.line), document.createTextNode(" · "));
+        else entry.append(document.createTextNode("line " + fact.line + ":" + fact.column + " · "));
+        entry.append(document.createTextNode((fact.view ? fact.view + " · " : "") + fact.kind + " · " + fact.target));
+        for (const g of fact.guards || []) {
+          entry.append(document.createTextNode(" · " + g.form + " " + g.expression + " (" + g.branch + ")"));
+        }
+        block.append(entry);
+      }
+      card.append(block);
     }
     if (!file.indexed)
       card.append(

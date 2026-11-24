@@ -260,6 +260,21 @@ class QueryScan:
             param = field(node, "parameters")
             left, right = field(node, "parameter1"), field(node, "parameter2")
             args = parts(param) if param is not None else [i for i in (left, right) if i is not None]
+            if self.top_scope and name in {"if", "while", "do", "$"} and param is not None:
+                from .startup_facts import conditional_paths, inactive
+                paths = conditional_paths(self.source, name, args)
+                if paths is not None:
+                    for expression, guards, yields_result in paths:
+                        if inactive(guards):
+                            continue
+                        start = len(self.records)
+                        self.walk(expression, dest if yields_result else {"kind": "intermediate", "name": self.owner})
+                        if guards:
+                            for row in self.records[start:]:
+                                row["guards"] = [*guards, *row.get("guards", [])]
+                                for g in guards:
+                                    self.note(row, f'Source guard at line {g["line"]} · {g["expression"]} ({g["branch"]}).')
+                    return
             iteration = iterator_application(self.source, node, self.bound)
             if iteration:
                 operator, operand, arguments, projected = iteration
@@ -323,6 +338,9 @@ def collect_lineage(snapshot, target=None, direction=None):
                                               for op in item["lineage"]]))
     for path, statements in snapshot.top_level.items():
         for stmt in statements:
+            if stmt.get("view_lineage"):
+                contexts.append(dict(name=stmt["lazy_view"], path=path, processes=labels(path, snapshot.config["processes"]),
+                                     lineage=stmt["view_lineage"]))
             if "lineage" in stmt:
                 contexts.append(dict(name="<top level>", path=path, processes=labels(path, snapshot.config["processes"]),
                                      lineage=stmt["lineage"]))
@@ -373,6 +391,8 @@ def render_lineage(data):
         dest = op["destination"]
         rows.append(f'<details><summary><code>{e(op["function"])}</code> · {e(op["operation"])} · {e(op["path"])}:{op["line"]}</summary>')
         rows.append(f'<p>{e(datasets)} → {e(dest["kind"])} <code>{e(dest["name"])}</code> · {e(op["effect"])}</p>')
+        if op.get("phase") == "view-evaluation":
+            rows.append("<p>When q evaluates the view <code>" + e(op["view"]) + "</code>.</p>")
         if op.get("construction_of"):
             rows.append("<p>While constructing <code>" + e(op["construction_of"]) + "</code> at startup.</p>")
         if op.get("iterator_path"):
@@ -433,6 +453,8 @@ def run(args):
             inputs = ", ".join(i["name"] for i in op["inputs"])
             dest = op["destination"]
             print(safe_text(f'{op["path"]}:{op["line"]}  {op["function"]}  {op["operation"]}  {inputs} → {dest["kind"]} {dest["name"]} ({op["effect"]})'))
+            if op.get("phase") == "view-evaluation":
+                print(safe_text("  When q evaluates the view " + op["view"]))
             if op.get("construction_of"):
                 print(safe_text("  While constructing " + op["construction_of"] + " at startup"))
             if op.get("iterator_path"):

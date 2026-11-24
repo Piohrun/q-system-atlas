@@ -15,6 +15,8 @@ def endpoints(op):
         dest_kind = "dataset"
     elif dest["kind"] == "return":
         dest_kind = "function-return"
+    elif dest["kind"] == "view-result":
+        dest_kind = "view-result"
     else:
         # A local variable or an intermediate value has no stable cross-site identity.
         return
@@ -75,6 +77,10 @@ def walk(operations, seed, direction):
             hop = dict(depth=depth, input=endpoint_name(a), output=endpoint_name(b), output_kind=b[0],
                        role=role, scope_kind=scope[0], scope=scope[1], path=op["path"], function=op["function"],
                        line=op["line"], column=op["column"], multiple_producers=ambiguous)
+            if op.get("guards"):
+                hop["guards"] = op["guards"]
+            if op.get("view"):
+                hop.update(view=op["view"], phase="view-evaluation")
             hops.append(hop)
             for_lookup.add(i)
             if not ambiguous and (scope, end) not in expanded:

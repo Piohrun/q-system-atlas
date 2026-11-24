@@ -275,6 +275,28 @@ class _IndexWriter:
                                     self.relate(owner,conditional,"possible guarded application","source",site)
 
 
+    def startup_source(self):
+        from .index import labels
+        from .startup_facts import sites
+
+        for path, fact in sites(self.snap):
+            detail = {key: value for key, value in fact.items()
+                      if key not in {"kind", "target", "line", "column", "end_line", "end_column"}}
+            detail.setdefault("phase", "startup")
+            for scope in labels(path, self.snap.config["processes"]) or [None]:
+                view = fact.get("view") or (fact["target"] if fact["kind"] == "unresolved-view-evaluation" else None)
+                owner = self.entity("q view", view, path, scope) if view else self.files[path]
+                site = self.site(owner, path, scope, "source", fact["kind"], fact["target"], fact, detail)
+                if fact["kind"] == "unresolved-view-evaluation":
+                    self.relate(self.files[path], owner, "declares view", "source", site)
+                for candidate in fact.get("candidates", []):
+                    d = self.snap.definitions.get((candidate["path"], candidate["name"]))
+                    if d:
+                        for target_scope in d["processes"] or [None]:
+                            if scope is None or target_scope is None or target_scope == scope:
+                                role = "possible view application" if "view" in fact else "possible startup application"
+                                self.relate(owner, self.function(d, target_scope), role, "source", site)
+
     def table(self, name, scope, path):
         return self.entity("table binding", name, path if scope is None else None, scope)
 
@@ -284,8 +306,10 @@ class _IndexWriter:
             for scope in op["processes"] or [None]:
                 path, fn = op["path"], op["function"]
                 owner = self.files[path] if (path, fn) not in self.snap.definitions else self.entity("function", fn, path, scope)
+                if op.get("view"):
+                    owner = self.entity("q view", op["view"], path, scope)
                 site = self.site(owner,path,scope,"source","q query",op["operation"],op,
-                                 {k:op[k] for k in ("inputs","destination","columns","unknown","effect")})
+                                 {k:op[k] for k in ("inputs","destination","columns","unknown","effect","phase","view","guards") if k in op})
                 for item in op["inputs"]:
                     if item["kind"] in {"binding","named-table"} and item.get("role") != "records" and item.get("resolution") != "invocation-namespace":
                         self.relate(owner,self.table(item["name"],scope,path),"query input binding","source",site)
@@ -362,6 +386,7 @@ def store_snapshots(conn, project, snapshots):
                 writer = _IndexWriter(conn,sid,project,snap)
                 writer.setup()
                 writer.functions()
+                writer.startup_source()
                 writer.sql()
                 writer.metadata()
                 writer.declarations_and_loads()

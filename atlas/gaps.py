@@ -26,6 +26,12 @@ RULES = {
     "unresolved-functional-columns": "Inspect the projection or update dictionary passed to the functional query, including field names and expressions.",
     "unresolved-indirect-operation": "Identify the operator and arguments at this application site in a recorded scenario.",
     "unresolved-nested-scope": "Trace the nested function's bindings and inspect which body executed for the reviewed input.",
+    "unresolved-view-evaluation": "Identify the first read or dependency invalidation that forced the q view and inspect its source expression.",
+    "unresolved-indexed-assignment": "Inspect the indexed binding, index and value to establish whether a table, dictionary or list changed.",
+    "unresolved-environment-key": "Identify the environment key requested by this expression in the process configuration.",
+    "unresolved-handle-resource": "Inspect the argument to hopen and the opened handle to establish whether it refers to a file, pipe or IPC endpoint.",
+    "unresolved-trap-handler": "Check whether the protected operation raised an error and which handler ran for this scenario.",
+    "unresolved-literal-application": "Check the rank and arguments of this literal function and whether its body ran during startup.",
     "unresolved-timed-expression": "Check the repetition count and record the effects of the full timed expression in this startup process.",
     "unresolved-qsql": "Capture the query inputs, predicates and output expressions for the scenario under review.",
 }
@@ -51,10 +57,12 @@ def _with_source(snap, site):
                 processes=labels(path, snap.config["processes"]), capabilities=labels(site["name"], snap.config["capabilities"]))
 
 
-def inventory(snap, *, side="head", path=None, process=None, kind=None):
+def inventory(snap, *, side="head", path=None, process=None, kind=None, phase=None):
     from .review import unresolved_sites
     sites = []
     for row in unresolved_sites(snap, side):
+        if phase is not None and row.get("phase", "body") != phase:
+            continue
         if (path is None or path == row["path"]) and (kind is None or kind == row["kind"]):
             resolved = _with_source(snap, row)
             if process is None or process in resolved["processes"]:
@@ -95,7 +103,7 @@ def command(args):
     from .workspace import iter_snapshots
     revisions = [resolve(args.repo, ref) for ref in ([args.base, args.ref] if args.base else [args.ref])]
     sides = ("base", "head") if args.base else ("head",)
-    reports = [inventory(snap, side=side, path=args.path, process=args.process, kind=args.kind)
+    reports = [inventory(snap, side=side, path=args.path, process=args.process, kind=args.kind, phase=args.phase)
                for side, snap in zip(sides, iter_snapshots(args.repo, revisions, args.cache))]
     head = reports[-1]
     output = dict(schema_version=1, head=head)
@@ -124,5 +132,6 @@ def add_commands(sub):
     parser.add_argument("--path", help="Exact repository-relative q file")
     parser.add_argument("--process", help="Exact declared process name")
     parser.add_argument("--kind", help="Exact source rule, for example unresolved-peer")
+    parser.add_argument("--phase", help="Evaluation phase, for example startup or view-evaluation")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.set_defaults(action=command)

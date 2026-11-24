@@ -137,3 +137,19 @@ python3 -m unittest discover -s tests -p test_q_timing.py
 ./qatlas gaps --repo /path/to/kdb --ref 1daebf73349199b1318649fc2c5656cab2b4a7f2 \
   --kind unresolved-timed-expression
 ```
+
+## Public startup sites and deferred effects
+
+Eight agent-labelled questions were frozen from three TorQ scripts before inspecting this startup implementation's output. They cover the RDB's fallback updater, the segmented tickerplant's deployment-dependent load and conditional setting, and client tracking. The first run answered all eight correctly. Both negative named-write controls required the analyzer to recognize the containing assignment and trap. Another control required a binding read to appear inside the named function while remaining absent from eager startup. All 218 q files indexed at the pinned revision. Eight selected sites cannot establish a project-wide accuracy rate. [Frozen cases](../examples/acceptance_static/startup-expectations.json) · [First run](../examples/acceptance_static/startup-first.json) · [RDB source](https://github.com/DataIntellectTech/TorQ/blob/e901a32e044f14b7d3b3a6a117119ed8c6b36f99/code/rdb/rdbstandard.q#L15)
+
+Firefox opened the segmented tickerplant script and displayed its possible startup call and the condition on its log-period assignment. The same public run exposed ordinary `getenv`, `hsym` and `md5` calls among the unresolved candidates. A native q check confirmed that all three spellings are reserved. The analyzer now recognizes them. A literal `getenv` key remains visible without reading its value. [Tickerplant source](https://github.com/DataIntellectTech/TorQ/blob/e901a32e044f14b7d3b3a6a117119ed8c6b36f99/code/processes/segmentedtickerplant.q#L14)
+
+The native synthetic oracle makes 15 assertions about named and by-value writes, skipped and executed handlers, projections, inactive conditions, lazy view invalidation, and return values from views. The Python tests also check eager-versus-deferred phases through the CLI's underlying gaps, query comparison, explorer and persistent evidence store. [Native fixture](../tests/fixtures/startup_sites.q) · [Tests](../tests/test_startup_facts.py)
+
+```sh
+q tests/fixtures/startup_sites.q -q </dev/null
+./qatlas explore --repo /path/to/TorQ --ref e901a32e044f14b7d3b3a6a117119ed8c6b36f99 \
+  --json /tmp/torq-startup.json
+python3 examples/acceptance_static/check_startup.py --torq /path/to/TorQ \
+  --explorer /tmp/torq-startup.json
+```
