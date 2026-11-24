@@ -34,6 +34,15 @@ A returned expression and identical file bytes admit multiple explanations, incl
 
 Create the version 1 packet using the complete, small [head capture](../examples/eod/recorded/head/close.json) as a template. Obtain the exact immutable site fields with `qatlas lineage --format json`. Select a fresh writer instance identifier for each process lifetime. Give each run/window and each independently selected logical root an identifying name. Record the resolved directory operand and the basis for mapping it to the checkpoint root.
 
+On a stable local copy, the read-only checkpoint command prints a ready-to-attach `before` or `after` object. Run it on both sides of the measured operation and save stdout outside the watched tree. Select each root enumeration file explicitly.
+
+```sh
+./qatlas eod-checkpoint --root /archive/desk-hdb --table 2025.02.03/trade \
+  --domain sym --domain deskdomain > /capture/before.json
+```
+
+The command hashes regular files in just the selected trees and domains. It rejects symbolic links and special files under the watch, detects changes during reading and rechecks metadata for the watched entries. The default total read budget is 256 MiB, configurable with `--max-bytes`. Writers can change live files between reads, so a filesystem snapshot provides a stronger point-in-time boundary. With no independent q metadata, it labels existing table directories unavailable for cold readback. An optional `--readback metadata.json` supplies a JSON list of independently observed table rows with the fields below.
+
 List watched `partition` and `table` pairs and any root enumeration files, including alternate domains. Capture each selected file’s byte count and full SHA-256 before and after the operation. For every watched table at each boundary, supply `absent` with the observed absence, `unavailable` with a reason, or `readable` with physical columns in `.d` order, virtual field names and row count. Read the physical partition in a fresh q process for a logical schema claim. For an enum vector, record the domain from the actual vector. Samples are optional and can expose row values. An operational capture can omit samples entirely. The sample reader in this repository runs only on its own synthetic fixture.
 
 Each packet covers a single revision, writer role, writer instance, run and declared root. Each source anchor requires a matching Git blob, full source SHA-256, helper name, one-based line and byte column. Captures are limited to 16 MiB each, 128 windows, 128 watched tables and 8,192 file receipts per checkpoint. A bundle accepts up to 64 captures per side. HTML lists the first 80 paths in each file-change class, with all paths available in JSON.

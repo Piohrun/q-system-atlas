@@ -172,18 +172,22 @@ def declared_target(site, watched):
         raise ValueError("No watched EOD table agrees with the literal source table and partition operands.")
 
 
-def read_capture(path, snapshot, source):
-    with Path(path).open("rb") as f:
-        raw=f.read(MAX_BYTES+1)
-    if len(raw)>MAX_BYTES:
-        raise ValueError("EOD observation exceeds 16 MiB.")
+def parse_json(raw):
     def unique(pairs):
         if len({k for k,_ in pairs})!=len(pairs):
             raise ValueError("EOD observation contains duplicate JSON keys.")
         return dict(pairs)
     def non_json(_):
         raise ValueError("EOD observation contains a non-JSON number.")
-    doc=obj(json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_constant=non_json),"capture")
+    return json.loads(raw.decode("utf-8"),object_pairs_hook=unique,parse_constant=non_json)
+
+
+def read_capture(path, snapshot, source):
+    with Path(path).open("rb") as f:
+        raw=f.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:
+        raise ValueError("EOD observation exceeds 16 MiB.")
+    doc=obj(parse_json(raw),"capture")
     if type(doc.get("schema_version")) is not int or doc["schema_version"]!=1 or doc.get("kind")!="qatlas-eod-observation":
         raise ValueError("Unsupported EOD observation kind or schema version.")
     if doc.get("revision")!=snapshot.revision:
