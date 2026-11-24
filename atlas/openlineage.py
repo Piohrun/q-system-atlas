@@ -1,4 +1,5 @@
 """Export revision-scoped q source relationships as offline OpenLineage JobEvents."""
+from base64 import urlsafe_b64encode
 from collections import defaultdict
 from datetime import datetime
 from hashlib import sha256
@@ -118,10 +119,15 @@ def _event(op, scope, evidence, event_time):
     return event, evidence
 
 
-def build_export(lineage, namespace, event_time, *, path=None, max_events=10000):
+def build_export(lineage, namespace, event_time, *, path=None, max_events=10000, scope_encoding="percent"):
     """Return JobEvents and a separate coverage record for a collect_lineage result."""
     if not isinstance(namespace, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9+.\-]*:(?:[A-Za-z0-9._~:/\[\]@!$&'()*+,;=\-]|%[A-Fa-f0-9]{2})+", namespace):
         raise AtlasError("Supply a project namespace URI without whitespace, query or fragment. Percent-encode other characters.")
+    if scope_encoding not in ("percent", "base64url"):
+        raise AtlasError("Unknown scope encoding. Choose percent or base64url.")
+    if scope_encoding == "base64url" and not re.fullmatch(r"[A-Za-z0-9:/@+._-]+", namespace):
+        raise AtlasError("The project URI for base64url scopes must use ASCII letters, digits, colon, slash, @, +, dot, _ or -. "
+                         "Choose a stable prefix that Marquez preserves.")
     if not isinstance(event_time, str) or not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)", event_time):
         raise AtlasError("Supply a design-time RFC 3339 timestamp with a time zone.")
     try:
@@ -142,10 +148,25 @@ def build_export(lineage, namespace, event_time, *, path=None, max_events=10000)
             scopes_seen += 1
             if scopes_seen > max_events:
                 raise AtlasError(f"Export exceeds {max_events} scoped query sites. Choose --path or increase --max-events.")
-            scope = f"{namespace}/git/{revision}/{kind}/{quote(name, safe='')}"
+            prefix = f"{namespace}/git/{revision}/{kind}/"
+            if scope_encoding == "base64url":
+                # The extra segment distinguishes this identity scheme from the historical single percent-encoded segment.
+                try:
+                    scope_bytes = name.encode("utf-8")
+                except UnicodeEncodeError as exc:
+                    raise AtlasError("A base64url scope must contain valid Unicode text.") from exc
+                token = urlsafe_b64encode(scope_bytes).rstrip(b"=").decode("ascii")
+                scope = prefix + "base64url/" + token
+                if len(scope) > 1024:
+                    raise AtlasError("Encoded namespace exceeds the Marquez 1024-character limit. "
+                                     "Use a shorter project URI or a shorter declared process scope.")
+            else:
+                scope = prefix + quote(name, safe="")
             evidence = dict(basis="q static analysis", revision=revision, analyzer=lineage["analyzer"],
                             scope_kind=kind, scope=name, effect=op["effect"],
                             **{k: op[k] for k in ("path", "function", "operation", "line", "column", "end_line", "end_column")})
+            if scope_encoding == "base64url":
+                evidence["scope_encoding"] = scope_encoding
             for optional in ("phase", "construction_of", "iterator_path", "view", "guards"):
                 if optional in op:
                     evidence[optional] = op[optional]
@@ -161,6 +182,8 @@ def build_export(lineage, namespace, event_time, *, path=None, max_events=10000)
                     events=len(events), omitted_sites=scopes_seen - len(events),
                     jsonl_sha256=sha256(stream.encode()).hexdigest(), issues=issues,
                     diagnostics=[d for d in lineage["diagnostics"] if path is None or d["path"] == path])
+    if scope_encoding == "base64url":
+        coverage["scope_encoding"] = scope_encoding
     return dict(events=events, coverage=coverage)
 
 
@@ -177,7 +200,8 @@ def command(args):
     snap = snapshot(args.repo, args.ref, args.cache)
     if args.path is not None and args.path not in snap.blobs:
         raise AtlasError(f"No tracked q file at {args.path!r} in {snap.revision[:12]}.")
-    result = build_export(collect_lineage(snap), args.namespace, args.event_time, path=args.path, max_events=args.max_events)
+    result = build_export(collect_lineage(snap), args.namespace, args.event_time, path=args.path,
+                          max_events=args.max_events, scope_encoding=getattr(args, "scope_encoding", "percent"))
     stream, coverage = events_jsonl(result["events"]), result["coverage"]
     if args.output:
         write_file(args.output, stream)
@@ -195,6 +219,8 @@ def add_commands(sub):
     cmd.add_argument("--repo", type=Path, default=Path("."))
     cmd.add_argument("--ref", default="HEAD")
     cmd.add_argument("--namespace", required=True, help="Stable, caller-assigned logical URI for this project.")
+    cmd.add_argument("--scope-encoding", choices=("percent", "base64url"), default="percent",
+                     help="Encode source scopes as URI segments. Use base64url for Marquez-safe dataset namespaces.")
     cmd.add_argument("--event-time", required=True, help="Explicit design-time timestamp with time zone.")
     cmd.add_argument("--path", help="Restrict to one exact repository-relative q file.")
     cmd.add_argument("--max-events", type=int, default=10000, help="Maximum examined query sites across process/file scopes.")

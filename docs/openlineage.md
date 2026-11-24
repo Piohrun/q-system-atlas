@@ -1,6 +1,6 @@
 # Export q source lineage to OpenLineage
 
-A data engineer can use an existing lineage viewer to look up which q expressions contribute to a named table. Atlas reads a committed Git tree and emits one design-time OpenLineage JobEvent for each eligible statement in each declared process. The job's documentation facet records the revision, source range, q function, operation, analyzer fingerprint and unresolved details. A collector or q runtime is optional. The CLI writes files or stdout and never submits events.
+An engineer can trace a named output field to its q inputs and open the exact source statement. For example, the export identifies the two fields that contribute to `.risk.exposures.gross`. Atlas reads a committed Git tree and emits one design-time OpenLineage JobEvent for each eligible statement in each declared process. The job's documentation facet records the revision, source range, q function, operation, analyzer fingerprint and unresolved details. A collector or q runtime is optional. The CLI writes files or stdout and never submits events.
 
 From a Git checkout of Atlas, try the bundled [synthetic example](../examples/openlineage/flows.q).
 
@@ -22,6 +22,12 @@ For an application checkout, change `--repo`, `--ref` and the project namespace.
 | Dynamic query | The supplied table and projection have no stable dataset names. The coverage report records the omitted site. |
 
 The resulting stream has three jobs, three column-lineage facets and three named output-field mappings. Running the synthetic file in q confirmed gross values of 20 and 120 for the two retained desks, three equi-join rows, and gross values of 20, 60 and 120 after invoking the update function. These runtime checks verify this fixture only. No runtime observation is encoded in a JobEvent.
+
+## Read field relationships from Marquez
+
+With Marquez 0.51.1, use the dataset **versions list** at `GET /api/v1/namespaces/{namespace}/datasets/{dataset}/versions`. URL-encode the namespace and dataset path parameters. Inspect `facets.columnLineage.fields` on the returned versions for named dependencies and `facets.columnLineage.dataset` for membership effects. In two fresh installations the ordinary three-job stream returned the complete field facets for all three outputs, including the `px` and `size` inputs to `gross`. The job detail retained the source citation. The dataset graph showed the three jobs and four datasets. The stock field graph had zero edges, including in a separate trial that registered seven schema fields measured in q. [Reproduction and API responses](../examples/openlineage/marquez/README.md)
+
+Use a project URI such as `https://atlas.example.invalid/market` and add `--scope-encoding base64url` for this backend. It keeps file paths such as `src/flows.q` and `src_2Fflows.q` distinct after ingestion. The default percent encoding retains existing Atlas IDs. Selecting base64url assigns new job and dataset namespaces to **every** scope in that collection. Raw scope text, Git revision and coordinates remain in job documentation. The complete encoded namespace must fit 1,024 characters. The caller-supplied URI may contain ASCII letters, digits, colon, slash, at sign, plus, dot, underscore and hyphen. The multi-colon URN in the CLI example also worked for the versions list with base64url. Marquez’s dataset graph lookup returned HTTP 404 for that URN. [Measured scope identities and routes](../examples/openlineage/marquez/observed.json)
 
 ## Scope and omissions
 

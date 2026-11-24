@@ -1,0 +1,39 @@
+{
+  "input_sha256": "0971d36cfbb6a1a1c6c6c0ae340b2e2ab6b3c22e3704e30b31630ff2d8609f9a",
+  "probe_sha256": "5a6456f1149d9ae90ce748abb1707e91cbcc785e210988ec3fb6673fe78dc099",
+  "runtime": "q 4.1 2026.05.01",
+  "tables": {
+    ".feed.trade": [
+      {
+        "field": "desk",
+        "qtype": "s"
+      },
+      {
+        "field": "sym",
+        "qtype": "s"
+      },
+      {
+        "field": "px",
+        "qtype": "j"
+      },
+      {
+        "field": "size",
+        "qtype": "j"
+      },
+      {
+        "field": "active",
+        "qtype": "b"
+      }
+    ],
+    ".risk.exposures": [
+      {
+        "field": "desk",
+        "qtype": "s"
+      },
+      {
+        "field": "gross",
+        "qtype": "j"
+      }
+    ]
+  }
+}

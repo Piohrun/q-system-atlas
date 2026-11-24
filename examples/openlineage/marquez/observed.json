@@ -1,0 +1,372 @@
+{
+  "observations": {
+    "base64url": {
+      "http": {
+        "encoding": "base64url",
+        "listed_scopes": [
+          "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjL2Zsb3dzLnE",
+          "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjXzJGZmxvd3MucQ"
+        ],
+        "namespace_list_status": 200,
+        "observations": [
+          {
+            "dataset_graph_nodes": 0,
+            "dataset_graph_status": 404,
+            "datasets": 2,
+            "datasets_status": 200,
+            "exact_facet_readbacks": 1,
+            "jobs": 1,
+            "jobs_status": 200,
+            "path": "src/flows.q",
+            "requested_input": "price",
+            "submitted_namespace": "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjL2Zsb3dzLnE",
+            "versions_status": 200
+          },
+          {
+            "dataset_graph_nodes": 0,
+            "dataset_graph_status": 404,
+            "datasets": 2,
+            "datasets_status": 200,
+            "exact_facet_readbacks": 1,
+            "jobs": 1,
+            "jobs_status": 200,
+            "path": "src_2Fflows.q",
+            "requested_input": "size",
+            "submitted_namespace": "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjXzJGZmxvd3MucQ",
+            "versions_status": 200
+          }
+        ],
+        "stored_job_scopes": [
+          "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjL2Zsb3dzLnE",
+          "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/base64url/c3JjXzJGZmxvd3MucQ"
+        ],
+        "submit_statuses": [
+          201,
+          201
+        ],
+        "submitted_sha256": [
+          "3d570a3ce4b8e7cc81e0d44314565134a27269bfbdefb43326d941072d17df45",
+          "b097570ef67563ebf720bf8e4acf29a7795d9dfd562f323fb66e3bbfef3938cd"
+        ]
+      },
+      "postgres": {
+        "column_lineage_rows": 0,
+        "dataset_facets_with_columns": 2,
+        "datasets": 4,
+        "fields": 0,
+        "job_events_with_field_facet": 2,
+        "jobs": 2,
+        "runs": 0
+      }
+    },
+    "ordinary": {
+      "http": {
+        "column_graphs": {
+          "dataset": {
+            "in_edges": 0,
+            "message": "Could not find node",
+            "nodes": 0,
+            "status": 404
+          },
+          "field": {
+            "in_edges": 0,
+            "message": "Could not find node",
+            "nodes": 0,
+            "status": 404
+          }
+        },
+        "dataset_graph_nodes": [
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.feed.trade",
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.ref.limits",
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.risk.exposures",
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.risk.joined",
+          "job:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:flows.q/%3Ctop%20level%3E/4.17/select",
+          "job:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:flows.q/%3Ctop%20level%3E/5.14/ej",
+          "job:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:flows.q/.risk.mark/6.16/functional%20%21"
+        ],
+        "datasets": 4,
+        "event_list": {
+          "rows": 0,
+          "total": 3
+        },
+        "job_readback": {
+          "flows.q/%3Ctop%20level%3E/4.17/select": {
+            "input_names": [
+              ".feed.trade"
+            ],
+            "latest_run": null,
+            "matched_citations": true,
+            "output_names": [
+              ".risk.exposures"
+            ],
+            "status": 200
+          },
+          "flows.q/%3Ctop%20level%3E/5.14/ej": {
+            "input_names": [
+              ".feed.trade",
+              ".ref.limits"
+            ],
+            "latest_run": null,
+            "matched_citations": true,
+            "output_names": [
+              ".risk.joined"
+            ],
+            "status": 200
+          },
+          "flows.q/.risk.mark/6.16/functional%20%21": {
+            "input_names": [
+              ".feed.trade"
+            ],
+            "latest_run": null,
+            "matched_citations": true,
+            "output_names": [
+              ".feed.trade"
+            ],
+            "status": 200
+          }
+        },
+        "jobs": 3,
+        "mode": "ordinary Atlas JobEvents",
+        "namespace": "https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q",
+        "output_datasets": {
+          ".feed.trade": {
+            "current_facet_matches": false,
+            "current_fields": [],
+            "current_status": 200,
+            "matching_listed_facets": 1,
+            "named_field_mappings": 1,
+            "version_detail_facet_matches": false,
+            "version_detail_status": 200,
+            "version_list_status": 200
+          },
+          ".risk.exposures": {
+            "current_facet_matches": false,
+            "current_fields": [],
+            "current_status": 200,
+            "matching_listed_facets": 1,
+            "named_field_mappings": 2,
+            "version_detail_facet_matches": false,
+            "version_detail_status": 200,
+            "version_list_status": 200
+          },
+          ".risk.joined": {
+            "current_facet_matches": false,
+            "current_fields": [],
+            "current_status": 200,
+            "matching_listed_facets": 1,
+            "named_field_mappings": 0,
+            "version_detail_facet_matches": false,
+            "version_detail_status": 200,
+            "version_list_status": 200
+          }
+        },
+        "submit_statuses": [
+          201,
+          201,
+          201
+        ],
+        "submitted_sha256": [
+          "d68e3f18523a6235784ee1c7c3d935ad79c12a8c1908a23d411de43fb995d8e5",
+          "46c184b39d9cc84b212e52224d0384ab751eebefc9e1c6dd90a9eddf5e5cc4b4",
+          "4795879747d3c44cd5b25615844fc929fcc7b99bd5b9ef1c8b86033293d85dad"
+        ]
+      },
+      "postgres": {
+        "column_lineage_rows": 0,
+        "dataset_facets_with_columns": 3,
+        "datasets": 4,
+        "fields": 0,
+        "job_events_with_field_facet": 3,
+        "jobs": 3,
+        "runs": 0
+      }
+    },
+    "percent": {
+      "http": {
+        "encoding": "percent",
+        "listed_scopes": [],
+        "namespace_list_status": 500,
+        "observations": [
+          {
+            "dataset_graph_nodes": 0,
+            "dataset_graph_status": 404,
+            "datasets": null,
+            "datasets_status": 404,
+            "exact_facet_readbacks": 0,
+            "jobs": null,
+            "jobs_status": 404,
+            "path": "src/flows.q",
+            "requested_input": "price",
+            "submitted_namespace": "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/src%2Fflows.q",
+            "versions_status": 404
+          },
+          {
+            "dataset_graph_nodes": 0,
+            "dataset_graph_status": 404,
+            "datasets": 0,
+            "datasets_status": 200,
+            "exact_facet_readbacks": 0,
+            "jobs": 2,
+            "jobs_status": 200,
+            "path": "src_2Fflows.q",
+            "requested_input": "size",
+            "submitted_namespace": "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/src_2Fflows.q",
+            "versions_status": 404
+          }
+        ],
+        "stored_job_scopes": [
+          "urn:example:q-atlas:risk/git/d44914407e2b0f817936dddd867f78ae4fbdaa57/file/src_2Fflows.q"
+        ],
+        "submit_statuses": [
+          400,
+          500
+        ],
+        "submitted_sha256": [
+          "57968d5a816d758c460c82b2e71502c740a243e738e1132055512dbdd026a9d4",
+          "175a255edf397817640fbb44b797f75d5fe49b6f7f277cf3aa66f36fa0766b72"
+        ]
+      },
+      "postgres": {
+        "column_lineage_rows": 0,
+        "dataset_facets_with_columns": 1,
+        "datasets": 2,
+        "fields": 0,
+        "job_events_with_field_facet": 2,
+        "jobs": 2,
+        "runs": 0
+      }
+    },
+    "schema": {
+      "http": {
+        "column_graphs": {
+          "dataset": {
+            "in_edges": 0,
+            "message": null,
+            "nodes": 0,
+            "status": 200
+          },
+          "field": {
+            "in_edges": 0,
+            "message": null,
+            "nodes": 0,
+            "status": 200
+          }
+        },
+        "dataset_graph_nodes": [
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.feed.trade",
+          "dataset:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:.risk.exposures",
+          "job:https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q:flows.q/%3Ctop%20level%3E/4.17/select"
+        ],
+        "datasets": 2,
+        "event_list": {
+          "rows": 0,
+          "total": 1
+        },
+        "job_readback": {
+          "flows.q/%3Ctop%20level%3E/4.17/select": {
+            "input_names": [
+              ".feed.trade"
+            ],
+            "latest_run": null,
+            "matched_citations": true,
+            "output_names": [
+              ".risk.exposures"
+            ],
+            "status": 200
+          }
+        },
+        "jobs": 1,
+        "mode": "native schema control",
+        "namespace": "https://atlas.example.invalid/market/git/60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1/file/flows.q",
+        "output_datasets": {
+          ".risk.exposures": {
+            "current_facet_matches": false,
+            "current_fields": [],
+            "current_status": 200,
+            "matching_listed_facets": 1,
+            "named_field_mappings": 2,
+            "version_detail_facet_matches": false,
+            "version_detail_status": 200,
+            "version_list_status": 200
+          }
+        },
+        "submit_statuses": [
+          201
+        ],
+        "submitted_sha256": [
+          "80bf0da3e23b06f9402b2d92e3cde6150d985dfa94b9452e66af2a4301a221dc"
+        ]
+      },
+      "postgres": {
+        "column_lineage_rows": 0,
+        "dataset_facets_with_columns": 1,
+        "datasets": 2,
+        "fields": 7,
+        "job_events_with_field_facet": 1,
+        "jobs": 1,
+        "runs": 0
+      }
+    }
+  },
+  "receipt": {
+    "events_sha256": "4478624e16b091274016eea58bd3f31501a69b35b57f3664fa6eeda0dd6be572",
+    "fixture_commit": "60be6e0a79fe4e9d6e0a1624641b7dba4a5755f1",
+    "marquez_jar_sha256": "984daa308ab4a71686838b2d9b5b896124e119bbefcd45c4dc3bdf871465863b",
+    "marquez_manifest": "0721c976cff17d8b14f7949d85d6dac9c7ea37cb9fe857caa19833730fcb1a50",
+    "marquez_release": "0.51.1",
+    "marquez_source": "27a4a1357d9078bc4e6738524dfe5ba9d77aa2df",
+    "postgres_manifest": "33aaef7032af664d3570377b9f73877a55caca56661da7297516287f238b6354",
+    "postgres_version": "postgres (PostgreSQL) 14.25",
+    "scope_fixture_commit": "d44914407e2b0f817936dddd867f78ae4fbdaa57",
+    "trials": {
+      "base64url-1": {
+        "http.json": "eb68c6b879e469a3dee3b04ee8612010c8eda643a5a6bed43b419a198bcf36e0",
+        "postgres.json": "5ab199aed990ae846412fecd7097205cd45ec1d9d46f66f190130b682de76d17",
+        "readback.json": "a2289d562c96ad3d53c2cda98edeee09efa776fb6afdf02d4ec7257efe6bd72d",
+        "submitted.jsonl": "64433a59f917d76f866044fcb7b48241c3b31da81475cab8450b6a228db3f56c"
+      },
+      "base64url-2": {
+        "http.json": "b5f33f748ea567ed95009570dd8d0780e23ae1b5c274ced7d864e5efe0aadc75",
+        "postgres.json": "5ab199aed990ae846412fecd7097205cd45ec1d9d46f66f190130b682de76d17",
+        "readback.json": "a2289d562c96ad3d53c2cda98edeee09efa776fb6afdf02d4ec7257efe6bd72d",
+        "submitted.jsonl": "64433a59f917d76f866044fcb7b48241c3b31da81475cab8450b6a228db3f56c"
+      },
+      "ordinary-1": {
+        "http.json": "b5bad39e8cbe80bf2b7da8f77c477123c555d422bf4ad50d9c1960bc846ce62f",
+        "postgres.json": "5be3aab655dedd2651841366e88fbf42f552668ed98626a31d8a82178c2c4dc4",
+        "readback.json": "6ad935292a742bd3d425e9e5be1dcc7019dfb0869118900c1253c8200c1fde25",
+        "submitted.jsonl": "4478624e16b091274016eea58bd3f31501a69b35b57f3664fa6eeda0dd6be572"
+      },
+      "ordinary-2": {
+        "http.json": "f29ea77f11477369cc9c7b34d69bbde27b45c5af8253fa0159f68d35c712925f",
+        "postgres.json": "5be3aab655dedd2651841366e88fbf42f552668ed98626a31d8a82178c2c4dc4",
+        "readback.json": "6ad935292a742bd3d425e9e5be1dcc7019dfb0869118900c1253c8200c1fde25",
+        "submitted.jsonl": "4478624e16b091274016eea58bd3f31501a69b35b57f3664fa6eeda0dd6be572"
+      },
+      "percent-1": {
+        "http.json": "ab9015945aa900894235c7df2ea311eba5f4fe03d315597fd7ea7dd374cc85c5",
+        "postgres.json": "f73b36c5ff955635737b137f149f7a2176e64de1d531cb575ba00d5d30b30031",
+        "readback.json": "6d91fc36accc7417b37da78a130d86abf6c155dd5f8de313086b07108a067b93",
+        "submitted.jsonl": "933981e100fedb30e9afc1c90b2c5ea6127fc8cbeeb94a536cdef10f61ddf813"
+      },
+      "percent-2": {
+        "http.json": "6da659363500e45f0c77ea23cbb652a8ec6d6293da87943854965d36248dcae9",
+        "postgres.json": "f73b36c5ff955635737b137f149f7a2176e64de1d531cb575ba00d5d30b30031",
+        "readback.json": "6d91fc36accc7417b37da78a130d86abf6c155dd5f8de313086b07108a067b93",
+        "submitted.jsonl": "933981e100fedb30e9afc1c90b2c5ea6127fc8cbeeb94a536cdef10f61ddf813"
+      },
+      "schema-1": {
+        "http.json": "ccab2c229cc1077171975216b5dde8bef251d8f64fa12fe13c3b037e6d82dd8d",
+        "postgres.json": "f0d4facb283ece0223ddd0b81bf1c168b7ae1445709dd4cc4e7b28c20245908e",
+        "readback.json": "32729135b9980c8ff68f583901ded814ded8c415ace9ece07c866b4db03ab4ec",
+        "submitted.jsonl": "3c2de81717ad2674bbc1409372f3965311386265e6a04a998d02cba803bbb8a1"
+      },
+      "schema-2": {
+        "http.json": "edb5cea22434b795e8c74202350165b57ce393ed564fe34d6849be63f88215ae",
+        "postgres.json": "f0d4facb283ece0223ddd0b81bf1c168b7ae1445709dd4cc4e7b28c20245908e",
+        "readback.json": "32729135b9980c8ff68f583901ded814ded8c415ace9ece07c866b4db03ab4ec",
+        "submitted.jsonl": "3c2de81717ad2674bbc1409372f3965311386265e6a04a998d02cba803bbb8a1"
+      }
+    }
+  }
+}

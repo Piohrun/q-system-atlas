@@ -1,5 +1,6 @@
 """Exercise the export with actual q source, including its deliberate omissions."""
 from argparse import ArgumentParser
+from base64 import urlsafe_b64decode
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
 from hashlib import sha256
@@ -120,6 +121,66 @@ class OpenLineageTests(unittest.TestCase):
         data["diagnostics"] = [{"path": "q/flow.q", "line": 1, "message": "example"}]
         self.assertEqual(build_export(data, NAMESPACE, STAMP, path="q/flow.q")["coverage"]["diagnostics"], data["diagnostics"])
         self.assertEqual(build_export(data, NAMESPACE, STAMP, path="other.q")["coverage"]["diagnostics"], [])
+
+    def test_base64url_scopes_are_reversible_and_preserve_citations(self):
+        labels = [
+            "src/flows.q",
+            "src_2Fflows.q",
+            "src%2Fflows.q",
+            "e\u0301",
+            "é",
+            "desk london",
+            "捌/α#1",
+            "x:y@+;=",
+            "x/../y",
+        ]
+        data = self.collect(".out:select px from .feed.trade", labels)
+        previous = build_export(data, NAMESPACE, STAMP)
+        current = build_export(data, NAMESPACE, STAMP, scope_encoding="base64url")
+        restored = []
+        for e in current["events"]:
+            namespace = e["job"]["namespace"]
+            token = namespace.split("/base64url/")[1]
+            self.assertRegex(token, r"^[a-zA-Z0-9_-]+$")
+            original = urlsafe_b64decode(token + "=" * (-len(token) % 4)).decode("utf-8")
+            restored.append(original)
+            docs = json.loads(e["job"]["facets"]["documentation"]["description"])
+            self.assertEqual(
+                (docs["scope"], docs["path"], docs["line"], docs["scope_encoding"]),
+                (original, "q/flow.q", 1, "base64url"),
+            )
+            facet = e["outputs"][0]["facets"]["columnLineage"]["fields"]["px"]["inputFields"][0]
+            self.assertEqual({d["namespace"] for d in [*e["inputs"], *e["outputs"], facet]}, {namespace})
+        self.assertEqual(sorted(restored), sorted(labels))
+        self.assertFalse(
+            {e["job"]["namespace"] for e in previous["events"]}
+            & {e["job"]["namespace"] for e in current["events"]}
+        )
+        self.assertEqual(current, build_export(data, NAMESPACE, STAMP, scope_encoding="base64url"))
+        for prefix in ("urn:project%2Fname", "https://example.invalid/a;=", "urn:too" + "x" * 1000):
+            with self.subTest(prefix=prefix), self.assertRaises(AtlasError):
+                build_export(data, prefix, STAMP, scope_encoding="base64url")
+        with self.assertRaisesRegex(AtlasError, "1024"):
+            build_export(
+                self.collect(".out:select px from .feed.trade", ["界" * 300]),
+                NAMESPACE,
+                STAMP,
+                scope_encoding="base64url",
+            )
+
+    def test_base64url_namespace_length_boundary(self):
+        data = self.collect(".out:select px from .feed.trade", ["é"])
+        scope = build_export(data, NAMESPACE, STAMP, scope_encoding="base64url")["events"][0]["job"][
+            "namespace"
+        ]
+        prefix = NAMESPACE + "p" * (1024 - len(scope))
+        result = build_export(data, prefix, STAMP, scope_encoding="base64url")
+        self.assertEqual(len(result["events"][0]["job"]["namespace"]), 1024)
+        with self.assertRaisesRegex(AtlasError, "1024"):
+            build_export(data, prefix + "p", STAMP, scope_encoding="base64url")
+        data["operations"][0]["processes"] = ["bad" + chr(0xD800)]
+        with self.assertRaisesRegex(AtlasError, "Unicode"):
+            build_export(data, NAMESPACE, STAMP, scope_encoding="base64url")
 
     def test_bounds_and_event_metadata(self):
         data = self.collect(".out:select px from .feed.trade", ["a", "b"])
