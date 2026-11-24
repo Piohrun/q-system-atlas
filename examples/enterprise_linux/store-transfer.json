@@ -1,0 +1,38 @@
+{
+  "controls": [
+    "Two initial attachments at different immutable revisions.",
+    "SQLite database copied after the writer exits. Reconstruct the original two-commit Git fixture on the second platform only to attach a third original artifact.",
+    "Replay the third input twice. Require one new attachment and two original revisions.",
+    "Use a separate read-only copy, an empty executable PATH and no application Git checkout. Compare the per-function answers and raw artifact receipts byte-for-byte on both platforms. Verify database hash before and after each read.",
+    "Repeat with the first and second platforms reversed. Different SQLite versions may write different database bytes; compare the returned evidence within and across transfers."
+  ],
+  "expected_adjacent_per_run": 5,
+  "expected_observed_per_run": 10,
+  "question": "Can one platform index and attach native observations, a second platform add a distinct capture to the transferred database, and a compiler-free reader recover the same acquisition and source identities on both?",
+  "staged_runs": {
+    "route-base-1": {
+      "callee": ".route.a",
+      "git_blob": "b15939bc68f0094f4376966df49ae4ee4855aae4",
+      "process": "worker@130270",
+      "revision": "0f89b08aca4c4ac1748488cefbad3908e85219b1",
+      "role": "route worker",
+      "sha256": "5f1295b9e047511055b78677fb12ca8600963405556426505f407c3ccd3d0323"
+    },
+    "route-head-1": {
+      "callee": ".route.b",
+      "git_blob": "66ec885fed9c25d746bc2b85191715f09b1d6eed",
+      "process": "worker@130343",
+      "revision": "c83eab16582a4157e209f7b967271d643912d8eb",
+      "role": "route worker",
+      "sha256": "ec1f725783313a08ce31dacee1544cad39d7cd6182189b3defb771d36cc729b8"
+    },
+    "route-head-2": {
+      "callee": ".route.b",
+      "git_blob": "66ec885fed9c25d746bc2b85191715f09b1d6eed",
+      "process": "worker@130447",
+      "revision": "c83eab16582a4157e209f7b967271d643912d8eb",
+      "role": "route worker",
+      "sha256": "b2ea1df354cc32f8983d953abbe4a2472cd62b76cf30d05e96546fbd342e6afb"
+    }
+  }
+}
