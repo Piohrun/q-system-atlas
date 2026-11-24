@@ -51,6 +51,9 @@ def endpoints(op):
             target = out
         else:
             continue
+        from .dotted_columns import query_candidates
+        for table, field in query_candidates(col, omit_declared_absences=True):
+            yield ("dataset", table, field), target, role + " via dotted selector, conditional on live input schema"
         for field in col.get("join_field_candidates", []):
             for origin in field["origins"]:
                 yield (("dataset", origin["table"], origin["field"]), target,

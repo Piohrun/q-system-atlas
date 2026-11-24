@@ -299,6 +299,8 @@ class FunctionScan:
             return
         self.query_calls(node)
         name = self.table_input(table, verb in {"update", "delete"}, node, verb)
+        from .dotted_columns import reference_facts
+        self.facts.extend(reference_facts(projection, name))
         if name is None:
             return
         columns = field(node, "columns")
@@ -340,6 +342,8 @@ class FunctionScan:
             self.emit(issue, kind, self.text(issue))
             return
         target = self.table_input(table, write, node, "functional " + name)
+        from .dotted_columns import reference_facts
+        self.facts.extend(reference_facts(row, target))
         kinds = {"value": "read-column-name", "filter": "filter-column-name", "group": "group-column-name"}
         for col in row["columns"]:
             if target and write and col["output"] and col["role"] in {"value", "drop"}:
@@ -656,6 +660,9 @@ def extract(data, root, *, initial_namespace="."):
             if command in {r"\t", r"\ts"} and not re.fullmatch(r"\\t(?:\s+[0-9]+i?)?\s*", text):
                 from .disk_storage import timed_file_facts
                 entry["startup_gaps"] = [dict(kind="unresolved-timed-expression", target=command, **position(statement))]
+                from .lineage import timed_read_queries
+                if reads := timed_read_queries(source, namespace, statement):
+                    entry["timed_lineage"] = reads
                 if file_facts := timed_file_facts(source, namespace, statement):
                     entry["timed_file_facts"] = file_facts
                 # The timing command may evaluate its body repeatedly, including zero times.
@@ -789,6 +796,8 @@ def extract(data, root, *, initial_namespace="."):
     from .join_fields import attach_join_shapes
     shapes = extract_shapes(source, root, initial_namespace)
     attach_join_shapes(definitions, top_level, shapes)
+    from .dotted_columns import annotate_declarations
+    annotate_declarations(definitions, top_level, shapes)
     return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
             "table_shapes": shapes,
             "load_sites": scan_loads(source, root), "withheld": False}

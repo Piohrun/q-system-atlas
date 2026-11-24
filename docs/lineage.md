@@ -105,3 +105,21 @@ python3 examples/acceptance_joins/check.py --torq /staged/TorQ.git \
 ```
 
 Pass `--atlas /path/to/other/qatlas` to grade a different build. Pass `--native-q /path/to/q` to rerun the synthetic oracle. Both public repositories are inspected only as Git objects.
+
+### Dotted selectors and namespace operands
+
+In `select minute:ts.minute from .dz.rows`, the value can come from the timestamp column `ts`. A table with both `ts` and a physical column named `ts.minute` still returns the minute of `ts` on the tested q. With only the physical dotted column, the same projection raises an error. Column removal uses different q semantics. In `delete ts.minute from t`, q removes the physical column with that exact name. [Native controls](../examples/acceptance_dotted/native_edges.q) · [KX qSQL templates](https://code.kx.com/q/basics/qsql/)
+
+Atlas reports the lexical base and the ordered suffix. For `trader.hub.region`, the first input can be `trader`; the remaining lookup is `hub.region`. The fixture reaches a region by traversing two keyed tables. A suffix alone cannot identify a remote table. A same-file table literal can show where the source declares the base. The live column type and foreign-key or linked-table metadata determine the traversal. If the base is absent, lookup can resolve outside the table or fail. A function-local `clock` by itself failed to resolve `clock.minute` in the native fixture. Adding a global timestamp vector resolved the same expression. [Synthetic source](../examples/acceptance_dotted/queries.q) · [KX linking columns](https://code.kx.com/q/kb/linking-columns/)
+
+An absolute name such as `.dz.rate` identifies a namespace operand. Applying `.dz.scale qty` also records the argument field candidate and links a unique same-file function declaration when available. Runtime bindings can be functions or indexable values. Use `qatlas lineage .dz.rows.ts` to find uses of a candidate base field and `qatlas lineage .dz.rate` to find the namespace operand. JSON preserves the original selector and byte span. A directional field hop states its dependence on the live schema. The OpenLineage export omits this conditional field mapping.
+
+A timed template select or exec, such as the pinned KX sample’s `6 xbar time.minute`, retains its timing command, source and candidate reads. A literal zero repetition count suppresses those reads. For other counts Atlas reports potential evaluation. The timing expression alone cannot establish an execution count or stored query result. [KX source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/taq/adj.q#L20)
+
+Thirteen new agent-authored questions were frozen before checking Atlas. Eleven target native-verified synthetic cases and two inspect pinned public source. The first run at `8d3ddc7` answered two, explicitly left ten unresolved and incorrectly reported `.dz.rows.ts.minute` as a physical value input to functional qSQL. The original questions and before-fix answers are preserved. [Frozen questions and 16 native observations](../examples/acceptance_dotted/expected.json) · [First answers](../examples/acceptance_dotted/first-run.json)
+
+```sh
+python3 examples/acceptance_dotted/check.py --kx-samples /staged/kdb --require-correct
+```
+
+Pass `--atlas /path/to/build/qatlas` to score another build. Pass `--native-q /path/to/q` to rerun the synthetic data controls. The public code is inspected as Git blobs.

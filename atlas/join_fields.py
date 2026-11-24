@@ -7,13 +7,17 @@ DECLARED = STANDARD_TERNARY | {"lj", "ljf"}
 MAX_FIELDS = 128
 
 
-def attach_join_shapes(definitions, statements, shapes):
+def declared_shapes(shapes):
     by_name = defaultdict(list)
     for shape in shapes:
         if shape["table"] and shape["scope"] == "named binding":
             by_name[shape["table"]].append(shape)
-    available = {name: rows[0] for name, rows in by_name.items() if len(rows) == 1
-                 and rows[0]["complete_columns"] and not rows[0]["guards"]}
+    return {name: rows[0] for name, rows in by_name.items() if len(rows) == 1
+            and rows[0]["complete_columns"] and not rows[0]["guards"]}
+
+
+def attach_join_shapes(definitions, statements, shapes):
+    available = declared_shapes(shapes)
     if not available:
         return
     for d in definitions:

@@ -103,7 +103,7 @@
       ? a(label + " · " + test.file, "script/" + file + "/source/1")
       : el("span", label);
   }
-  function operations(parent, fn) {
+  function operations(parent, fn, label = "Column lineage") {
     if (!fn.lineage.length) return;
     const body = el("div");
     for (const op of fn.lineage) {
@@ -119,10 +119,11 @@
           const local = (c.local_inputs || []).map((name) => op.inputs[0].name + "." + name + " (function-local)");
           const fields = [...c.inputs, ...local].join(", ") || "no resolved input columns";
           const result = c.output || [c.result_kind, c.projection_label].filter(Boolean).join(" · ");
-          return a(
-            c.role + (result ? " · " + result : "") + " ← " + fields,
-            "function/" + fn.id + "/" + c.line,
-          );
+          const text = c.role + (result ? " · " + result : "") + " ← " + fields;
+          if (fn.id !== undefined) return a(text, "function/" + fn.id + "/" + c.line);
+          const site = el("span", text + " · ");
+          site.append(hasSourceBrowser ? fileLink(fn.path, c.line, c.column) : el("span", "line " + c.line));
+          return site;
         }),
       );
       const joinedField = (f) => f.field + " ← " + f.origins.map((o) => o.table + "." + o.field + " (" + o.when + ")").join(", ");
@@ -153,11 +154,33 @@
         if (c.comparison === "equality") body.append(el("p", c.field + " · equality key on both inputs"));
         if (c.comparison === "as-of") body.append(el("p", c.field + " · as-of key · " + c.result_time));
         for (const f of c.join_field_candidates || []) body.append(el("p", c.role + " · " + joinedField(f)));
+        for (const ref of c.qsql_references || []) {
+          if (ref.kind === "dotted-selector") {
+            body.append(el("p", c.role + " · " + ref.name + " · possible base " + ref.operand + "." + ref.base +
+              " · lookup " + ref.suffix.join(".") + " · live input type and linked-table metadata needed. An absent base can resolve outside the table or fail." +
+              (ref.same_named_local ? " A local has the same spelling." : "")));
+            if (ref.declaration) {
+              const decl = ref.declaration, line = decl.field_line || decl.line;
+              const label = decl.base_present ? "Declared base field" : "Table literal lacks this base field";
+              const text = el("p", label + (decl.declared_type ? " · " + decl.declared_type : "") + " · ");
+              text.append(hasSourceBrowser ? fileLink(fn.path, line, decl.field_column || decl.column) : el("span", "line " + line));
+              body.append(text);
+            }
+          } else {
+            body.append(el("p", ref.name + (ref.kind === "namespace-application" ? " · namespace application or index" : " · namespace value") +
+              (ref.argument_fields?.length ? " · argument fields " + ref.argument_fields.join(", ") : "")));
+            if (ref.function_candidate) {
+              const target = ref.function_candidate, text = el("p", "Possible source function · ");
+              text.append(hasSourceBrowser ? fileLink(fn.path, target.line, target.column) : el("span", "line " + target.line));
+              body.append(text);
+            }
+          }
+        }
       }
       if (op.iterator_path) body.append(el("p", "Inside iterator " + op.iterator_path.join(" → "), "hint"));
       for (const note of op.unknown || []) body.append(el("p", note, "hint"));
     }
-    disclosure(parent, "Column lineage · " + fn.lineage.length + " operations", body);
+    disclosure(parent, label + " · " + fn.lineage.length + " operations", body);
   }
   function relation(parent, heading, sites, incoming) {
     const group = el("div");
@@ -575,6 +598,8 @@
     const card = el("article", undefined, "panel");
     if (hasSourceBrowser) card.append(fileLink(file.path, 1));
     card.append(el("h2", file.path, "fn-title mono"));
+    if (file.timed_queries?.length)
+      operations(card, {path: file.path, lineage: file.timed_queries}, "Queries inside timing commands");
     const prefix = file.partial_source;
     if (prefix) card.append(el("p", "Partial source · " + prefix.parsed_bytes + " of " + prefix.raw_bytes +
       " bytes available through the script terminator on line " + prefix.terminator_line + ". " +

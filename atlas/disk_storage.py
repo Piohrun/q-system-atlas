@@ -81,15 +81,21 @@ def file_sites(snapshot, target=None):
     return sorted(sites, key=lambda x:(x['path'],x['line'],x['column'],x['function'],x['phase']))
 
 
-def timed_file_facts(source, namespace, statement):
-    from .startup_facts import collect
+def timing_spec(source, statement):
 
     text = source.text(statement)
     match = re.match(r'\\(?:ts|t):([0-9]+i?|[A-Za-z][A-Za-z0-9_]*)\s', text)
     repeat = match[1] if match else None
     if repeat is not None and re.fullmatch(r'0+i?', repeat):
+        return None
+    return dict(command=source.text(field(statement, 'command')), repetition_expression=repeat)
+
+
+def timed_file_facts(source, namespace, statement):
+    from .startup_facts import collect
+    timing = timing_spec(source, statement)
+    if timing is None:
         return []
-    timing = dict(command=source.text(field(statement, 'command')), repetition_expression=repeat)
     return [dict(fact, timing=timing) for child in statement if child.tag in {'func_app','sql_expression','parenthesis_exp'}
             for fact in collect(source, namespace, child) if 'file_operand' in fact]
 

@@ -1,11 +1,13 @@
 """Source-derived qSQL dependencies. Each claim keeps its operation and expression span."""
 from html import escape
 import json
+import re
 from pathlib import Path
 
 from .join_fields import ASOF, STANDARD_TERNARY, candidate_lines
+from .dotted_columns import lines as dotted_lines, query_candidates
 from .qsql_names import output_label, template_fields
-from .analyze import field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
+from .analyze import COMPOUND_NAME, field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
 
 OPERATORS = frozenset("+ - * % & | < > = <= >= <> ~ ! div mod in within like wavg wsum xbar xprev".split())
 UNARY = frozenset("abs avg count dev distinct first last max min neg null prd sqrt sum sums".split())
@@ -93,12 +95,19 @@ class QueryScan:
         if text not in row["unknown"]:
             row["unknown"].append(text)
 
-    def read_expression(self, node, functional, table, row):
+    def read_expression(self, node, functional, table, row, references):
         """A bounded vocabulary prevents literal symbols and computed names becoming column claims."""
         node = unparen(node)
         tag, raw = node.tag, self.text(node)
-        if functional and regular_symbol(node):
-            return [regular_symbol(node)]
+        from .dotted_columns import reference
+        name = regular_symbol(node) if functional else raw if tag == "variable" else None
+        if name and "." in name and (ref := reference(name, table, position(node), self.bound)):
+            references.append(ref)
+            if ref["kind"] == "dotted-selector":
+                self.note(row, f'Unresolved runtime lookup for {name}. Check the live input schema, type and linked-table metadata.')
+            return []
+        if functional and name:
+            return [name]
         if functional and self.text(field(node, "function")) == "enlist":
             literal = field(node, "parameter1")
             if literal is not None and literal.tag in {"symbol", "symbol_list"}:
@@ -115,23 +124,48 @@ class QueryScan:
             return []
         if functional and tag == "list_definition":
             items = children(node)
-            if len(items) >= 2 and self.text(items[0]) in OPERATORS | UNARY:
-                return [col for arg in items[1:] for col in self.read_expression(arg, True, table, row)]
+            if len(items) >= 2:
+                head = regular_symbol(items[0]) or self.text(items[0])
+                known = self.text(items[0]) in OPERATORS | UNARY
+                absolute = head.startswith(".") and re.fullmatch(COMPOUND_NAME, head[1:])
+                if known or absolute:
+                    args = [col for arg in items[1:] for col in self.read_expression(arg, True, table, row, references)]
+                    if absolute:
+                        ref = reference(head, table, position(items[0]), self.bound, operator=True)
+                        self.namespace_application(ref, args, row, references)
+                        return []
+                    return args
         if not functional and tag == "func_app":
             name = self.text(field(node, "function"))
-            if name in OPERATORS | UNARY:
+            if name in OPERATORS | UNARY or (name.startswith(".") and re.fullmatch(COMPOUND_NAME, name[1:])):
                 inputs = [arg for arg in (field(node, "parameter1"), field(node, "parameter2")) if arg is not None]
                 params = field(node, "parameters")
                 if params is not None:
                     inputs.extend(arg for arg in parts(params) if arg is not None)
-                return [col for arg in inputs for col in self.read_expression(arg, False, table, row)]
+                args = [col for arg in inputs for col in self.read_expression(arg, False, table, row, references)]
+                if name.startswith("."):
+                    ref = reference(name, table, position(field(node,"function")), self.bound, operator=True)
+                    if params is not None and any(x is None for x in parts(params)):
+                        ref["omitted_arguments"] = True
+                    self.namespace_application(ref, args, row, references)
+                    return []
+                return args
         self.note(row, f"Unresolved {'functional ' if functional else ''}expression: {raw}")
         return []
 
+    def namespace_application(self, ref, args, row, references):
+        ref["argument_fields"] = list(dict.fromkeys(args))
+        references.append(ref)
+        self.note(row, "The returned field depends on the runtime namespace binding and its application or index semantics.")
+
     def column(self, row, node, output, role, functional=False, input_names=None):
         dataset = row["inputs"][0]
+        references = []
+        if role == "drop" and output is not None:
+            # q removes the literal field name, including a dot, without a traversal.
+            input_names = [output]
         if input_names is None:
-            input_names = self.read_expression(node, functional, dataset, row)
+            input_names = self.read_expression(node, functional, dataset, row, references)
         input_names = list(dict.fromkeys(input_names))
         # An expression result or supplied table is identifiable only in its local scope.
         if dataset["kind"] in {"binding", "named-table"}:
@@ -145,6 +179,8 @@ class QueryScan:
                    expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node))
         if (dataset["kind"] in {"argument-or-local", "file-handle"} or "expression_site" in dataset) and input_names:
             col["candidate_fields"] = list(dict.fromkeys(input_names))
+        if references:
+            col["qsql_references"] = references
         row["columns"].append(col)
 
     def template(self, node, dest):
@@ -401,6 +437,24 @@ class QueryScan:
         return self.records
 
 
+def timed_read_queries(source, namespace, statement):
+    from .disk_storage import timing_spec
+    timing = timing_spec(source, statement)
+    if timing is None or statement.find(".//sql_expression") is None:
+        return []
+    scan = QueryScan(source, namespace, "<top level>", set(), top_scope=True)
+    for expression in statement:
+        if expression.tag in {"func_app", "sql_expression", "parenthesis_exp"}:
+            scan.walk(expression, dict(kind="intermediate", name="<timed expression>"))
+    reads = []
+    for op in scan.records:
+        if op["operation"] in {"select", "exec"}:
+            op.update(phase="timed-expression", timing=timing, destination=dict(kind="timed-expression", name="<timed query>"))
+            scan.note(op, "Read expression inside a q timing command. Its execution count and stored result are unobserved.")
+            reads.append(op)
+    return reads
+
+
 def collect_lineage(snapshot, target=None, direction=None):
     from .disk_storage import file_sites
     from .index import labels
@@ -419,6 +473,9 @@ def collect_lineage(snapshot, target=None, direction=None):
             if stmt.get("view_lineage"):
                 contexts.append(dict(name=stmt["lazy_view"], path=path, processes=labels(path, snapshot.config["processes"]),
                                      lineage=stmt["view_lineage"]))
+            if stmt.get("timed_lineage"):
+                contexts.append(dict(name="<top level>", path=path, processes=labels(path, snapshot.config["processes"]),
+                                     lineage=stmt["timed_lineage"]))
             if "lineage" in stmt:
                 contexts.append(dict(name="<top level>", path=path, processes=labels(path, snapshot.config["processes"]),
                                      lineage=stmt["lineage"]))
@@ -431,6 +488,8 @@ def collect_lineage(snapshot, target=None, direction=None):
             for group in row.get("declared_join_fields", {}).get("fields", []):
                 keys.update(o["table"] + "." + o["field"] for o in group["origins"])
             for col in row["columns"]:
+                keys.update(table + "." + name for table, name in query_candidates(col))
+                keys.update(r["name"] for r in col.get("qsql_references", ()) if r["kind"].startswith("namespace"))
                 keys.update(col["inputs"])
                 for group in col.get("join_field_candidates", []):
                     keys.update(o["table"] + "." + o["field"] for o in group["origins"])
@@ -496,7 +555,7 @@ def render_lineage(data):
             for c in op["columns"]:
                 rows.append(f'<tr><td>{e(output_label(c) or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
             rows.append("</tbody></table>")
-        for description in candidate_lines(op):
+        for description in [*candidate_lines(op), *dotted_lines(op)]:
             rows.append(f'<p>{e(description)}</p>')
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
@@ -558,7 +617,7 @@ def run(args):
                 print(safe_text("  Inside iterator " + " → ".join(op["iterator_path"])))
             for c in op["columns"]:
                 print(safe_text(f'  {c["role"]}  {output_label(c) or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
-            for description in candidate_lines(op):
+            for description in [*candidate_lines(op), *dotted_lines(op)]:
                 print(safe_text("  " + description))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))

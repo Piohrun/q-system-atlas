@@ -104,6 +104,8 @@ def build_explorer(snap, evidence=None, runtime=None):
     test_paths = {t.get("file") for t in tests.values()}
     for script in scripts:
         path = script["path"]
+        if timed := [op for stmt in snap.top_level.get(path, ()) for op in stmt.get("timed_lineage", ())]:
+            script["timed_queries"] = timed
         if path in startup:
             script["startup_facts"] = startup[path]
         if path in deferred:
