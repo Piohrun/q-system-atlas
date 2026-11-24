@@ -1,0 +1,45 @@
+{
+  "data_sha256": "d8faf77dfb5e0756b8c139fe86812aea0312657ea42163ec1926083f5964f011",
+  "display_limit": 10,
+  "functions": [
+    {
+      "file": "lexical.q",
+      "line": 1,
+      "name": ".pv.literalraw",
+      "text_sha256": "0e8406a26bd70a99fd39f0e48951af183ba9d75697a64c36375c2e37861b5fd5"
+    },
+    {
+      "file": "lexical.q",
+      "line": 2,
+      "name": ".pv.escaped",
+      "text_sha256": "b1d006a75863be722cfae5ba610404a95a1ab4badb1dfddf2f6c0963e3b93b41"
+    },
+    {
+      "file": "lexical.q",
+      "line": 3,
+      "name": ".pv.spaces",
+      "text_sha256": "ceff6e6c607f3158de91f528dcb1a22313bd5eaf8b49e45f4bf41d02c7c4029c"
+    },
+    {
+      "file": "lexical.q",
+      "line": 4,
+      "name": ".pv.wrapped",
+      "text_sha256": "16d8d97350e5d0bd6b5bedfc54b195326f8db9cbc4d376b01bbe2bf7599f5a32"
+    }
+  ],
+  "kind": "atlas-qprof",
+  "process": "quote-reader",
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "revision": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be",
+  "run_id": "lexical-crlf",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "literal and escaped whitespace",
+  "schema_version": 1,
+  "sources": [
+    {
+      "file": "lexical.q",
+      "path": "lexical.q",
+      "sha256": "4f0b455486c5536ad652ec9ef3a564d5eaf968d699df7adb5cecc662576700de"
+    }
+  ]
+}

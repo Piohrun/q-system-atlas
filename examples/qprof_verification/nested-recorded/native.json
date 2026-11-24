@@ -1,0 +1,1 @@
+{"before":[0,3,5],"during":[0,3,5],"after":[0,3,5],"file":"nested.q","line":1,"original":"{[price]\n amount:0;\n if[price>10;\n   if[price>20;\n     amount:amount+2]];\n if[price>11;\n   amount:amount+3];\n amount}","restored":true,"q":4.1,"build":"2026.05.01"}

@@ -1,0 +1,27 @@
+{
+  "data_sha256": "7290668c16d15c3e48e154fa321c26eed9029b9bc08b0d4ef33194916f3541a0",
+  "display_limit": 8,
+  "functions": [
+    {
+      "file": "nested.q",
+      "line": 1,
+      "name": ".pv.twice",
+      "text_sha256": "90c93a77a6b4d282caecb50530bd7279817054426d5cdce6c070b3d464d6db0d"
+    }
+  ],
+  "kind": "atlas-qprof",
+  "process": "branch-worker",
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "revision": "709f4baa2680b55b5ab82aaf8367e518ec99f35a",
+  "run_id": "nested-prefix",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "three signed threshold cases",
+  "schema_version": 1,
+  "sources": [
+    {
+      "file": "nested.q",
+      "path": "nested.q",
+      "sha256": "73edf704afdf3637ee65059c4429f97a9dfdbcf207a0016ed0ad6ab6da15ce3f"
+    }
+  ]
+}

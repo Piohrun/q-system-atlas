@@ -1,0 +1,45 @@
+{
+  "data_sha256": "cf85f0672abeb01b585fcc9d7a8126ab2d30ec4d777fd77901b3e25b2e8826c6",
+  "display_limit": 10,
+  "functions": [
+    {
+      "file": "worker.q",
+      "line": 1,
+      "name": ".pv.inner",
+      "text_sha256": "3cc5eb06fb59194f83dfee17f6cbf44fd82bc704f6ff734c6c0fcd37036a3f79"
+    },
+    {
+      "file": "worker.q",
+      "line": 2,
+      "name": ".pv.quote",
+      "text_sha256": "aec4895b784d3198bbc2189f53eb8c5444682cb87f2c53a264584ceb07031555"
+    },
+    {
+      "file": "worker.q",
+      "line": 13,
+      "name": ".pv.routed",
+      "text_sha256": "f84f562d89b20580a541c54a226fe51b1019c81a3bba1b6d25c21a479b9d8ab1"
+    },
+    {
+      "file": "worker.q",
+      "line": 14,
+      "name": ".pv.never",
+      "text_sha256": "4d1632b00a44a71e6c24cfdf855eaa8b5c5b06696c95b1a50392191f23b36dcf"
+    }
+  ],
+  "kind": "atlas-qprof",
+  "process": "quote-reader",
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "revision": "ee446ecd571e80cb245a93a57a4b431e4fedfe2c",
+  "run_id": "lf",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "three signed prices and two fixed routing checks",
+  "schema_version": 1,
+  "sources": [
+    {
+      "file": "worker.q",
+      "path": "worker.q",
+      "sha256": "a8fabb40effecb59a4ae4708446aa011b8470f70987bd3426d96816e3141e2f3"
+    }
+  ]
+}

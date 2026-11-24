@@ -1,0 +1,33 @@
+{
+  "browser": "Firefox/160.0",
+  "checked": [
+    "bundle home to change review",
+    "head qprof group",
+    "exact count/total ns/own ns",
+    "head source byte",
+    "Back",
+    "reload",
+    "unlinked same-prefix hot replacement",
+    "double-expression and conditional groups",
+    "raw-tab semantic warning",
+    "bundle home to profile report"
+  ],
+  "checked_run": "crlf",
+  "function": ".pv.routed",
+  "network_interfaces": [
+    "lo"
+  ],
+  "original_raw_sha256": "ed414a10b8cd4bad2d71217b0e3460f95ae5de0a97ec6371712fea5a2170350b",
+  "rendered_measurement": [
+    "0 \u00b7 price+5",
+    "2",
+    "1,460",
+    "1,460"
+  ],
+  "source": {
+    "blob": "cb6be89c74dc67acf5e89df683712ffb48624c56",
+    "column": 21,
+    "line": 13,
+    "path": "worker.q"
+  }
+}

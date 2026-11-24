@@ -1,0 +1,230 @@
+{
+  "profiler_blob": "a25a2c7076f543e98c3d0b8295770f429a7ce575",
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "profiler_sha256": "4a4b38ad628f40c00a754eb615d71b1d3e709d6e97ab86807bb56aa97210b52d",
+  "protocol_sha256": "e5a1aa21d78093ed57adda29e86036f99f55a431a6d8ba9f8720ab3db7b72c4c",
+  "runs": {
+    "clipped-spaces": {
+      "after": [
+        [
+          7,
+          6,
+          34
+        ],
+        [
+          6,
+          7
+        ],
+        7
+      ],
+      "before": [
+        [
+          7,
+          6,
+          34
+        ],
+        [
+          6,
+          7
+        ],
+        7
+      ],
+      "during": [
+        [
+          7,
+          6,
+          34
+        ],
+        [
+          6,
+          7
+        ],
+        7
+      ],
+      "raw_sha256": "b0febfb9444a0f8fec86a75f160c5b7e5306026025a1bc52f871fb8e59029878",
+      "restored": true,
+      "revision": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be",
+      "rows": 9,
+      "source_sha256": "67f403312a52581e7c7b84517dafd2c5c7fafc4c9cded960e47ba9d4119577aa"
+    },
+    "crlf": {
+      "after": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          6,
+          7
+        ],
+        8
+      ],
+      "before": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          6,
+          7
+        ],
+        8
+      ],
+      "during": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          6,
+          7
+        ],
+        8
+      ],
+      "raw_sha256": "ed414a10b8cd4bad2d71217b0e3460f95ae5de0a97ec6371712fea5a2170350b",
+      "restored": true,
+      "revision": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be",
+      "rows": 9,
+      "source_sha256": "67f403312a52581e7c7b84517dafd2c5c7fafc4c9cded960e47ba9d4119577aa"
+    },
+    "lexical-crlf": {
+      "after": [
+        "a\tb",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "before": [
+        "a\tb",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "during": [
+        "a b",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "raw_sha256": "d8faf77dfb5e0756b8c139fe86812aea0312657ea42163ec1926083f5964f011",
+      "restored": true,
+      "revision": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be",
+      "rows": 4,
+      "source_sha256": "4f0b455486c5536ad652ec9ef3a564d5eaf968d699df7adb5cecc662576700de"
+    },
+    "lexical-lf": {
+      "after": [
+        "a\tb",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "before": [
+        "a\tb",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "during": [
+        "a b",
+        "a\tb",
+        "a  b",
+        3
+      ],
+      "raw_sha256": "751f8784d55485aa861f219c346850116d2996b5681912affe47fcb4efcf57ab",
+      "restored": true,
+      "revision": "ee446ecd571e80cb245a93a57a4b431e4fedfe2c",
+      "rows": 4,
+      "source_sha256": "a742ae1d698477de97f1b685aa21413b6191c908ba37eeb00dea7a6d83e8c8f3"
+    },
+    "lf": {
+      "after": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          5,
+          6
+        ],
+        8
+      ],
+      "before": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          5,
+          6
+        ],
+        8
+      ],
+      "during": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          5,
+          6
+        ],
+        8
+      ],
+      "raw_sha256": "cf85f0672abeb01b585fcc9d7a8126ab2d30ec4d777fd77901b3e25b2e8826c6",
+      "restored": true,
+      "revision": "ee446ecd571e80cb245a93a57a4b431e4fedfe2c",
+      "rows": 9,
+      "source_sha256": "a8fabb40effecb59a4ae4708446aa011b8470f70987bd3426d96816e3141e2f3"
+    },
+    "replaced": {
+      "after": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          501,
+          502
+        ],
+        8
+      ],
+      "before": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          501,
+          502
+        ],
+        8
+      ],
+      "during": [
+        [
+          8,
+          8,
+          36
+        ],
+        [
+          501,
+          502
+        ],
+        8
+      ],
+      "raw_sha256": "a9a74b265e479a1dd74e5b72572cae2576685b353144a9a4086c532d1b1b00bb",
+      "restored": true,
+      "revision": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be",
+      "rows": 9,
+      "source_sha256": "67f403312a52581e7c7b84517dafd2c5c7fafc4c9cded960e47ba9d4119577aa"
+    }
+  }
+}

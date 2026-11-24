@@ -1,0 +1,50 @@
+{
+  "matched": [
+    "input revision and bytes",
+    "native pre-instrumentation identities",
+    "before/during/after outputs",
+    "restored definitions",
+    "raw group identities, display and counts",
+    "native q column types"
+  ],
+  "profiler_sha256": "4a4b38ad628f40c00a754eb615d71b1d3e709d6e97ab86807bb56aa97210b52d",
+  "protocol_sha256": "e5a1aa21d78093ed57adda29e86036f99f55a431a6d8ba9f8720ab3db7b72c4c",
+  "runs": {
+    "clipped-spaces": {
+      "changed_elapsed_pairs": 9,
+      "first_raw_sha256": "b0febfb9444a0f8fec86a75f160c5b7e5306026025a1bc52f871fb8e59029878",
+      "groups": 9,
+      "second_raw_sha256": "3ec473e0bfdb69afb2ee07bb7f7be90c2924899b90f1534b8e08ce6900a778e6"
+    },
+    "crlf": {
+      "changed_elapsed_pairs": 9,
+      "first_raw_sha256": "ed414a10b8cd4bad2d71217b0e3460f95ae5de0a97ec6371712fea5a2170350b",
+      "groups": 9,
+      "second_raw_sha256": "c633b3d41c5caa0cc7bd5cf01f602e7ce78205c2d1b97b2342b181d1fefcf1a7"
+    },
+    "lexical-crlf": {
+      "changed_elapsed_pairs": 4,
+      "first_raw_sha256": "d8faf77dfb5e0756b8c139fe86812aea0312657ea42163ec1926083f5964f011",
+      "groups": 4,
+      "second_raw_sha256": "282fd975ef65664db6e4fe0739ed90f1b932200c5a34b8c31437a26042b85b27"
+    },
+    "lexical-lf": {
+      "changed_elapsed_pairs": 4,
+      "first_raw_sha256": "751f8784d55485aa861f219c346850116d2996b5681912affe47fcb4efcf57ab",
+      "groups": 4,
+      "second_raw_sha256": "55e4569ab366933859f4a8ecdf716d633ed1718c7d22e9b65785fb9a5a7b5b0f"
+    },
+    "lf": {
+      "changed_elapsed_pairs": 9,
+      "first_raw_sha256": "cf85f0672abeb01b585fcc9d7a8126ab2d30ec4d777fd77901b3e25b2e8826c6",
+      "groups": 9,
+      "second_raw_sha256": "80f15eec3c1ba6f5e034263df0006590bd346c1703bc39c1a648ba4d49f35601"
+    },
+    "replaced": {
+      "changed_elapsed_pairs": 9,
+      "first_raw_sha256": "a9a74b265e479a1dd74e5b72572cae2576685b353144a9a4086c532d1b1b00bb",
+      "groups": 9,
+      "second_raw_sha256": "c99f54a6ca25880eeb3ae6bf14900f7058bbe981ddc29d55bef6d806ebb24e21"
+    }
+  }
+}

@@ -1,0 +1,482 @@
+{
+  "executable_checkout": "b68593a209808a266d1ef62cccf41e9cc0193ded",
+  "native_receipt_sha256": "633bb1cfc76e04f5fa7d05dd6992dd576d8d94d8daf011da24770e729776601c",
+  "negative_controls": {
+    "declared-shorter-export": {
+      "diagnostic": "",
+      "exit_code": 0
+    },
+    "dropped-existing-row": {
+      "diagnostic": "qatlas: qprof raw data digest differs from its metadata.",
+      "exit_code": 1
+    },
+    "duplicate": {
+      "diagnostic": "qatlas: Repeated qprof function/closed-line index.",
+      "exit_code": 1
+    },
+    "json-null": {
+      "diagnostic": "qatlas: qprof Total and Own require q timespans including nine fractional digits.",
+      "exit_code": 1
+    },
+    "malformed": {
+      "diagnostic": "qatlas: qprof Total and Own require q timespans including nine fractional digits.",
+      "exit_code": 1
+    },
+    "minus-one": {
+      "diagnostic": "",
+      "exit_code": 0
+    },
+    "native-null": {
+      "diagnostic": "qatlas: qprof Total and Own require q timespans including nine fractional digits.",
+      "exit_code": 1
+    },
+    "wrong-body": {
+      "diagnostic": "",
+      "exit_code": 0
+    },
+    "wrong-revision": {
+      "diagnostic": "qatlas: qprof metadata revision differs from the selected Git commit.",
+      "exit_code": 1
+    },
+    "wrong-source": {
+      "diagnostic": "",
+      "exit_code": 0
+    }
+  },
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "protocol_sha256": "e5a1aa21d78093ed57adda29e86036f99f55a431a6d8ba9f8720ab3db7b72c4c",
+  "questions": {
+    "QP1": {
+      "artifact_receipts_retained": true,
+      "passed": true,
+      "profiler_blob": "a25a2c7076f543e98c3d0b8295770f429a7ce575",
+      "profiler_sha256": "4a4b38ad628f40c00a754eb615d71b1d3e709d6e97ab86807bb56aa97210b52d",
+      "raw_q_types": {
+        "Count": "i",
+        "Line": "j",
+        "Name": "s",
+        "Own": "n",
+        "Pct": "f",
+        "Stmt": "s",
+        "Total": "n"
+      },
+      "restored_business_controls": [
+        "lf",
+        "crlf",
+        "replaced",
+        "clipped-spaces"
+      ]
+    },
+    "QP2": {
+      "declaration_status": {
+        "crlf": "matched original lambda",
+        "lf": "matched original lambda"
+      },
+      "lexical_controls": {
+        "lexical-crlf": {
+          "after": [
+            "a\tb",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "before": [
+            "a\tb",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "during": [
+            "a b",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "function_notes": [
+            "qprof replaces physical tabs inside quoted strings with spaces during instrumentation. Measured code can return different values."
+          ],
+          "source_status": "source located"
+        },
+        "lexical-lf": {
+          "after": [
+            "a\tb",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "before": [
+            "a\tb",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "during": [
+            "a b",
+            "a\tb",
+            "a  b",
+            3
+          ],
+          "function_notes": [
+            "qprof replaces physical tabs inside quoted strings with spaces during instrumentation. Measured code can return different values."
+          ],
+          "source_status": "source located"
+        }
+      },
+      "mapped_native_groups": {
+        "crlf": {
+          "0": {
+            "count": 3,
+            "expected": [
+              3,
+              2
+            ],
+            "located": [
+              3,
+              2
+            ],
+            "status": "source located"
+          },
+          "10": {
+            "count": 2,
+            "expected": [
+              12,
+              2
+            ],
+            "located": [
+              12,
+              2
+            ],
+            "status": "source located"
+          },
+          "2": {
+            "count": 3,
+            "expected": [
+              4,
+              2
+            ],
+            "located": [
+              4,
+              2
+            ],
+            "status": "source located"
+          },
+          "4": {
+            "count": 2,
+            "expected": [
+              6,
+              2
+            ],
+            "located": [
+              6,
+              2
+            ],
+            "status": "source located"
+          },
+          "5": {
+            "count": 2,
+            "expected": [
+              7,
+              2
+            ],
+            "located": [
+              7,
+              2
+            ],
+            "status": "source located"
+          },
+          "6": {
+            "count": 2,
+            "expected": [
+              8,
+              2
+            ],
+            "located": [
+              8,
+              2
+            ],
+            "status": "source located"
+          },
+          "9": {
+            "count": 2,
+            "expected": [
+              11,
+              2
+            ],
+            "located": [
+              11,
+              2
+            ],
+            "status": "source located"
+          }
+        },
+        "lf": {
+          "0": {
+            "count": 3,
+            "expected": [
+              3,
+              2
+            ],
+            "located": [
+              3,
+              2
+            ],
+            "status": "source located"
+          },
+          "10": {
+            "count": 2,
+            "expected": [
+              12,
+              2
+            ],
+            "located": [
+              12,
+              2
+            ],
+            "status": "source located"
+          },
+          "2": {
+            "count": 3,
+            "expected": [
+              4,
+              2
+            ],
+            "located": [
+              4,
+              2
+            ],
+            "status": "source located"
+          },
+          "4": {
+            "count": 2,
+            "expected": [
+              6,
+              2
+            ],
+            "located": [
+              6,
+              2
+            ],
+            "status": "source located"
+          },
+          "5": {
+            "count": 2,
+            "expected": [
+              7,
+              2
+            ],
+            "located": [
+              7,
+              2
+            ],
+            "status": "source located"
+          },
+          "6": {
+            "count": 2,
+            "expected": [
+              8,
+              2
+            ],
+            "located": [
+              8,
+              2
+            ],
+            "status": "source located"
+          },
+          "9": {
+            "count": 2,
+            "expected": [
+              11,
+              2
+            ],
+            "located": [
+              11,
+              2
+            ],
+            "status": "source located"
+          }
+        }
+      },
+      "passed": true
+    },
+    "QP3": {
+      "passed": true,
+      "source_groups": {
+        "crlf": {
+          "conditional_span": [
+            8,
+            10
+          ],
+          "equal_prefix": "repeated:p",
+          "prefix_origins": [
+            6,
+            7
+          ],
+          "same_line_statement_starts": [
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              25
+            ]
+          ]
+        },
+        "lf": {
+          "conditional_span": [
+            8,
+            10
+          ],
+          "equal_prefix": "repeated:p",
+          "prefix_origins": [
+            6,
+            7
+          ],
+          "same_line_statement_starts": [
+            [
+              11,
+              2
+            ],
+            [
+              11,
+              25
+            ]
+          ]
+        }
+      },
+      "three_matching_nested_prefixes": {
+        "interior_has_separate_row": false,
+        "native_outputs": [
+          0,
+          3,
+          5
+        ],
+        "original_rows_sha256": "7290668c16d15c3e48e154fa321c26eed9029b9bc08b0d4ef33194916f3541a0",
+        "reported_indexes_count_and_spans": [
+          [
+            2,
+            3,
+            3,
+            5
+          ],
+          [
+            5,
+            3,
+            6,
+            7
+          ]
+        ],
+        "source_lines": [
+          3,
+          4,
+          6
+        ],
+        "source_revision": "709f4baa2680b55b5ab82aaf8367e518ec99f35a"
+      }
+    },
+    "QP4": {
+      "declared_unused_groups": 0,
+      "missing_row_stays_absent": true,
+      "passed": true,
+      "previous_digest_rejected": true,
+      "scope": "Counts record completions of a qprof closed-line group. Total is elapsed time including subcalls. Own subtracts instrumented subcall time. A count can cover several expressions or a whole control statement. qprof omits rows with zero recorded completions. A missing row alone cannot establish execution of a branch."
+    },
+    "QP5": {
+      "live_replacements": {
+        "clipped-spaces": {
+          "new_display": "(price*pri",
+          "old_display": "(price*pri",
+          "origin_line": 1,
+          "original_literal_sha256": "3cc5eb06fb59194f83dfee17f6cbf44fd82bc704f6ff734c6c0fcd37036a3f79",
+          "replaced_status": "original lambda digest differs or its bytes are unavailable",
+          "replacement_literal_sha256": "6c8e6916e6a70040668c248d59e781ad23fcfc94bd2953501824d9d128a0c6a3",
+          "same_file_digest": "67f403312a52581e7c7b84517dafd2c5c7fafc4c9cded960e47ba9d4119577aa",
+          "source_attached": false,
+          "unchanged_quote_mapped": true
+        },
+        "replaced": {
+          "new_display": "price+500",
+          "old_display": "price+5",
+          "origin_line": 13,
+          "original_literal_sha256": "68160423090d24211abe7b8c38e8c7e90068668b98fb303e840d35153d0d5d2b",
+          "replaced_status": "original lambda digest differs or its bytes are unavailable",
+          "replacement_literal_sha256": "118e1ae9b7e84186036050cc0581ed378b3548494a0652b05a2ea10c8c868725",
+          "same_file_digest": "67f403312a52581e7c7b84517dafd2c5c7fafc4c9cded960e47ba9d4119577aa",
+          "source_attached": false,
+          "unchanged_quote_mapped": true
+        }
+      },
+      "passed": true,
+      "withheld_or_rejected": {
+        "body": true,
+        "revision": true,
+        "source": true
+      }
+    },
+    "QP6": {
+      "checked_rows": 44,
+      "duration_controls": {
+        "duplicate": {
+          "rejected": true
+        },
+        "json-null": {
+          "rejected": true
+        },
+        "malformed": {
+          "rejected": true
+        },
+        "minus-one": {
+          "rejected": false,
+          "reported": -1,
+          "status": "signed or internally inconsistent timing"
+        },
+        "native-null": {
+          "rejected": true
+        }
+      },
+      "lossless_raw_measurements": true,
+      "passed": true
+    },
+    "QP7": {
+      "browser": "See separate navigation receipt for browser-level checks.",
+      "bundle_error": "",
+      "formats": {
+        "html": true,
+        "text": true
+      },
+      "ordinary_bundle": true,
+      "passed": true
+    },
+    "QP8": {
+      "inspected": {
+        "AquaQAnalytics/TorQ": {
+          "blob": "fe26586806e06a1211347155d8d5d491025d58dc",
+          "column": 4,
+          "line": 216,
+          "line_sha256": "669bb737fb6ac1bea4fc849b4e9a3721a93fbb2b63418b9801cb7a01a4d53942",
+          "locatable": true,
+          "mismatched_application_rejected": true,
+          "path": "code/processes/tickerlogreplay.q",
+          "raw_groups_with_source": 0,
+          "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99"
+        },
+        "KxSystems/kdb-tick": {
+          "blob": "6da4c4bfaf64fb2521e985c01588bcd9d074253c",
+          "column": 51,
+          "line": 12,
+          "line_sha256": "9ea2f79ed0c82c224adbe09706bbf95567075ba9e5788df26a4b7a79bb70a21d",
+          "locatable": true,
+          "mismatched_application_rejected": true,
+          "path": "tick/r.q",
+          "raw_groups_with_source": 0,
+          "revision": "85c08ff192b0a103b323246c7300a37919be6159"
+        }
+      },
+      "passed": true
+    }
+  },
+  "source_revisions": {
+    "base": "ee446ecd571e80cb245a93a57a4b431e4fedfe2c",
+    "head": "c1796823d75de613c1e2ad9e5facbdd4c97bd7be"
+  }
+}
