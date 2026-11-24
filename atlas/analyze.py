@@ -571,7 +571,6 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
 
 def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
-    from .guarded import collect as collect_guarded
     from .schema_literals import literal_declaration
     from .lineage import QueryScan, position
 
