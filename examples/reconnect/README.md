@@ -30,4 +30,22 @@ python3 examples/reconnect/qualify.py --inputs /tmp/atlas-reconnect-one --requir
 
 The control and instrumented run each use one publisher and one subscriber. The listener is bound to an ephemeral port on IPv4 loopback. The synthetic capture retains neither addresses nor ports. Two fresh native q 4.1 2026.05.01 runs produced byte-identical archives on this host. File descriptor values are OS-dependent. The harness requires actual numeric reuse at both endpoints for a new run to qualify. A producer that supplies incorrect generations, or a legacy producer that reuses an ID across connections without reporting generations, can still produce indistinguishable records.
 
-The recorded correction used detached Atlas commit `1d5a4730e99814284326326fe19255648b550e43`. Both public CLI workflows in this comparison (baseline and correction) used processes with networking disabled. The corrected attachment checksum is the SHA-256 of the actual imported trace bytes. Forty-two related tests, including all-legacy replay, same-generation duplicates, mismatched topics, peer separation, missing generation and cross-generation postmarks, passed on the detached source. [Baseline results](baseline.json) · [Qualified results](qualified.json)
+The recorded correction used detached Atlas commit `1d5a4730e99814284326326fe19255648b550e43`. Both ordinary CLI workflows in this comparison (baseline and correction) used processes with networking disabled. The corrected attachment checksum is the SHA-256 of the actual imported trace bytes. Forty-two related tests, including all-legacy replay, same-generation duplicates, mismatched topics, peer separation, missing generation and cross-generation postmarks, passed on the detached source. [Baseline results](baseline.json) · [Qualified results](qualified.json)
+
+
+## Mixed-version readers
+
+The current native fixture emits schema 2. `recorded-v2/` contains the new producer logs, manifest and probe-free/instrumented application state. `recorded/` and `legacy/unprotected-v1-trace.json.gz` preserve the original experiment. The latter is a deliberately unprotected historical input for the downgrade regression. The default qualifier uses the new records.
+
+Atlas 0.5.0-rc.1 accepted the historical normalized v1 capture containing 24 explicit generations and joined publisher #3 to the wrong subscriber #7. Its generic raw importer also removed all 24 labels. Current readers reject that v1 shape. RC1 rejects the protected v2 marker, manifest and normalized capture. The new readers still import the genuine older replay without changing its result.
+
+The following command re-envelopes the historical synthetic manifest and its original producer logs. For normalized input, pass the original JSON capture instead of the manifest. The offline tool verifies the revision and source receipts, requires actual recorded transport generations, and writes a new directory containing `trace.json` and `upgrade-receipt.json`. For a manifest it also preserves each input log's digest and writes protected JSONL copies. The source files remain unchanged.
+
+```sh
+python3 examples/reconnect/native.py --historical-fixture-only --out /tmp/reconnect-historic
+python3 examples/reconnect/upgrade.py examples/reconnect/recorded/manifest.json \
+  --repo /tmp/reconnect-historic/repo --out /tmp/reconnect-protected
+./qatlas trace /tmp/reconnect-protected/trace.json --repo /tmp/reconnect-historic/repo --compare-writes
+```
+
+Re-run the executable comparison against a clean local checkout of `v0.5.0-rc.1` with `python3 examples/reconnect/mixed_readers.py --rc1 /staged/rc1/qatlas`. It verifies refusal through generic import, trace, both bundle inputs and SQLite attach, including an old manifest interposed over protected raw logs. It also compares the normalized migrated bytes from both historical inputs and checks the unmodified v1 import on both readers. None of these commands needs native q.

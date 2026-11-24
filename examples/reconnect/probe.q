@@ -6,7 +6,7 @@
 .rcprobe.mark:{[kind;id;epoch;site]
  .rcprobe.seq+:1;
  if[.rcprobe.seq>.rcprobe.limit;.rcprobe.dropped+:1;:()];
- r:`record`seq`kind`topic`peer`correlation`site!(`event;.rcprobe.seq;kind;`trade;.rcprobe.peer;id;site);
+ r:`record`seq`kind`topic`peer`correlation`site!(`$"event-v2";.rcprobe.seq;kind;`trade;.rcprobe.peer;id;site);
  if[not null epoch;r[`connection]:epoch];
  if[kind=`insert;r[`rows]:1j];
  .rcprobe.buf,:enlist r;};

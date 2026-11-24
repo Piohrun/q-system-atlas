@@ -220,6 +220,8 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
         capture = load_trace(trace, snap.revision, repo=repo, receipts=receipts)
         rows = list(trace_rows(snap, capture))
         summary = {k: capture[k] for k in ("producer", "runtime", "run_id", "scenario", "limitations", "processes")}
+        if "trace_schema_version" in capture:
+            summary["trace_schema_version"] = capture["trace_schema_version"]
         if "workload_sha256" in capture:
             summary["workload_sha256"] = capture["workload_sha256"]
         category = "trace"

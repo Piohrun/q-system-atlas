@@ -25,7 +25,8 @@ def capture(messages):
         if connection:
             e["connection"] = connection[0]
         events.append(e)
-    sample.update(events=events,profiles=[],processes=[dict(id=a,label=a,last_seq=n,dropped=0,complete=True) for a,n in seq.items()])
+    sample.update(schema_version=2 if any("connection" in e for e in events) else 1,
+                  events=events,profiles=[],processes=[dict(id=a,label=a,last_seq=n,dropped=0,complete=True) for a,n in seq.items()])
     return sample
 
 

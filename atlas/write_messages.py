@@ -6,8 +6,7 @@ GROUP_FIELDS = {"send": "sends", "receive": "receives", "filter": "filters", "re
 
 def message_paths(trace, comparison):
     """Group markers by directed peers, propagated message ID and any reported connection generation."""
-    from .runtime import connection_pairs
-    scoped = connection_pairs(trace["events"])
+    require_connection = trace.get("trace_schema_version") == 2
     processes = {p["id"] for p in trace["processes"]}
     verified = {(d["sender"], d["recipient"], d["correlation"], d.get("connection", "")): d for d in trace["deliveries"]}
     markers = {(w["process"], w["seq"]): w for w in comparison["markers"]}
@@ -41,7 +40,7 @@ def message_paths(trace, comparison):
         send, receive, filters = group["sends"], group["receives"], group["filters"]
         if key[4]:
             transport = "unknown peer instance or missing propagated ID"
-        elif not key[3] and key[:2] in scoped:
+        elif not key[3] and require_connection:
             transport = "missing connection generation on this peer pair"
         elif len(send) > 1 or len(receive) > 1:
             transport = "reused ID with multiple endpoints on this peer pair"

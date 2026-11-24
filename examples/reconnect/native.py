@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 from atlas.demo import fixture_git
 
 PROTOCOL = HERE / "protocol.json"
+LEGACY_REVISION = "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8"
 ID = {"publisher": "publisher@1", "subscriber": "subscriber@1"}
 MODES = {"paired":"paired", "suppress-send-defer-receive":"late",
          "suppress-receive":"quiet", "omit-receive-epoch":"partial"}
@@ -24,10 +25,11 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
-def fixture(repo):
+def fixture(repo, *, legacy=False):
     git = fixture_git(repo)
     for file in sorted(HERE.glob("*.q")):
-        shutil.copyfile(file, repo / file.name)
+        source = HERE / "legacy" / file.name if legacy and file.name == "probe.q" else file
+        shutil.copyfile(source, repo / file.name)
     git("add", ".")
     git("commit", "-qm", "Three loopback TCP connections between two long-lived q processes")
     return git("rev-parse", "HEAD")
@@ -130,7 +132,7 @@ def manifest(repo, revision, runtime):
     line = (repo / "subscriber.q").read_text().splitlines()[statement["line"]-1]
     statement["column"] = line.index("`.rx.book") + 1
     sites["written"]["write"] = dict(phase="after-success",statement=statement)
-    return dict(schema_version=1,revision=revision,run_id="three-connections-1",scenario="Same q processes reconnect twice",
+    return dict(schema_version=2,revision=revision,run_id="three-connections-1",scenario="Same q processes reconnect twice",
                 producer="Synthetic negotiated q connection protocol",runtime=runtime,sources=sources,sites=sites,
                 workload_sha256=sha256(PROTOCOL.read_bytes()).hexdigest(),
                 streams=[dict(id=pid,label=role,log=role+".jsonl") for role,pid in ID.items()])
@@ -141,11 +143,12 @@ def main():
     opts.add_argument("--q",default="q")
     opts.add_argument("--out",type=Path,required=True)
     opts.add_argument("--fixture-only",action="store_true")
+    opts.add_argument("--historical-fixture-only",action="store_true",help="Rebuild the original v1 synthetic Git revision.")
     args=opts.parse_args()
     args.out.mkdir(parents=True,exist_ok=False)
     repo=args.out/"repo"
-    revision=fixture(repo)
-    if args.fixture_only:
+    revision=fixture(repo,legacy=args.historical_fixture_only)
+    if args.fixture_only or args.historical_fixture_only:
         print(revision)
         return
     runtime=subprocess.check_output([args.q,"-q"],cwd=repo,

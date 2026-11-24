@@ -99,6 +99,8 @@ def _streams(doc, sources, limitations):
                      peer=_text(row, "peer", optional=True),
                      correlation=_text(row, "correlation", optional=True), **_location(row, sources))
         if "connection" in row:
+            if doc["schema_version"] != 2:
+                raise AtlasError("A connection generation requires atlas-trace schema_version 2.")
             if kind not in {"send", "receive", "filter", "reject", "insert", "update"}:
                 raise AtlasError("A connection generation belongs to a message or subscriber outcome marker.")
             event["connection"] = _text(row, "connection")
@@ -164,17 +166,7 @@ def _streams(doc, sources, limitations):
     return streams, sorted(events, key=lambda r: (r["process"], r["seq"]))
 
 
-def connection_pairs(events):
-    """Directed peer pairs whose producers supplied at least one connection generation."""
-    pairs = set()
-    for event in events:
-        if event.get("connection") and event.get("peer"):
-            a, b = event["process"], event["peer"]
-            pairs.add((a, b) if event["kind"] in {"send", "filter"} else (b, a))
-    return pairs
-
-
-def _deliveries(events, streams, limitations):
+def _deliveries(events, streams, limitations, *, require_connection):
     groups = defaultdict(lambda: {"send": [], "receive": []})
     for event in events:
         k = event["kind"]
@@ -186,8 +178,7 @@ def _deliveries(events, streams, limitations):
             continue
         sender, recipient = (p, peer) if k == "send" else (peer, p)
         groups[(sender, recipient, token, event.get("connection", ""))][k].append(event)
-    scoped = connection_pairs(events)
-    missing = {(s, r, t) for s, r, t, c in groups if not c and (s, r) in scoped}
+    missing = {(s, r, t) for s, r, t, c in groups if not c and require_connection}
     rows = []
     for (sender, recipient, token, connection), group in sorted(groups.items()):
         sent, received = group["send"], group["receive"]
@@ -286,14 +277,15 @@ def load_trace(path: Path, revision: str, *, repo: Optional[Path] = None, receip
 
 def validate_trace(document, revision, *, repo=None):
     doc = _object(document, "capture")
-    if doc.get("kind") != "atlas-trace" or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1:
-        raise AtlasError("Expected an atlas-trace capture with schema_version 1")
+    version = doc.get("schema_version")
+    if doc.get("kind") != "atlas-trace" or type(version) is not int or version not in (1, 2):
+        raise AtlasError("Expected an atlas-trace capture with schema_version 1 or 2.")
     if not SHA.fullmatch(revision) or _text(doc, "revision") != revision:
         raise AtlasError("Trace revision differs from the selected full Git revision")
     sources = _source_map(doc, revision, repo)
     limitations = {f'{s["path"]} · {s["verification_note"]}' for s in sources.values() if "verification_note" in s}
     streams, events = _streams(doc, sources, limitations)
-    deliveries = _deliveries(events, streams, limitations)
+    deliveries = _deliveries(events, streams, limitations, require_connection=version == 2)
     spans = reconcile_spans(events, streams, limitations)
     applications = {(s["process"], s["id"]) for s in spans if "dispatch_site" in s}
     for event in events:
@@ -309,6 +301,7 @@ def validate_trace(document, revision, *, repo=None):
                 producer=_text(doc, "producer"), runtime=_text(doc, "runtime"), run_id=_text(doc, "run_id"),
                 sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
                 events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
+                **({"trace_schema_version": 2} if version == 2 else {}),
                 **({"spans": spans} if spans else {}),
                 **({"timer_delivery": timer_observations} if timer_observations is not None else {}),
                 **({"workload_sha256": doc["workload_sha256"]} if "workload_sha256" in doc else {}),

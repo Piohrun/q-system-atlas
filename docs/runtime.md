@@ -13,7 +13,7 @@ Run from the Atlas repository. Creating the system demo uses the [offline parser
 
 Open `trace.html`. In the tickerplant lane, follow the send for `message-2` to the RDB receive. The next recorded local events are the insertion and the pricing call. The quote has a filter observation. A reader can follow the same evidence programmatically with `--format json`. The revision must match the trace. The standalone command also checks the SHA-256 and line bounds for every referenced project source.
 
-The process lanes show local sequence numbers. Atlas connects one send and one receive when both report the same propagated ID, topic, sender instance and intended recipient instance. For a peer pair reporting connection generations, both endpoints must also agree on the generation. Timestamps play no role. The capture remains useful when one stream ends early or a topic is filtered. Incomplete streams, reused IDs, unknown peers, unmatched sends or receives, conflicting topics and causal contradictions are disclosed. A fan-out publication can carry one ID across individually addressed recipients. Reconnecting processes need fresh instance identities if they reset their counters.
+The process lanes show local sequence numbers. Atlas connects one send and one receive when both report the same propagated ID, topic, sender instance and intended recipient instance. In a schema 2 capture both endpoints must also report the same negotiated connection generation. Timestamps play no role. The capture remains useful when one stream ends early or a topic is filtered. Incomplete streams, reused IDs, unknown peers, unmatched sends or receives, conflicting topics and causal contradictions are disclosed. A fan-out publication can carry one ID across individually addressed recipients. Reconnecting processes need fresh instance identities if they reset their counters.
 
 ## Capture a new synthetic replay
 
@@ -53,17 +53,17 @@ Load `examples/replay/probe.q` explicitly in the participating test processes. C
 
 The probe emits JSON lines to stdout, advances its local sequence even after its configured cap, and reports the count dropped at the producer. It uses synchronous output and can perturb a hot path. The producer owns protocol compatibility, handler composition, source-site mapping and process identity. The two example handlers show the required ordering around a send, successful receive and completed table insert. A collector can also produce the same capture schema directly from existing application telemetry.
 
-## Capture contract v1
+## Capture contract
 
 Inspect the [measured base trace](../examples/replay/base-trace.json) and [measured head trace](../examples/replay/trace.json). One JSON file describes one run and one checked Git revision. Atlas treats capture labels as supplied metadata.
 
 | Field | Content |
 | --- | --- |
-| `schema_version`, `kind` | Integer `1` and `atlas-trace` |
+| `schema_version`, `kind` | Integer `1` for legacy process-pair correlation, or `2` for connection-scoped correlation, and `atlas-trace` |
 | `revision`, `run_id`, `scenario`, `runtime`, `producer` | Full Git commit, a run identifier within the producer's workflow, workload label, runtime version and collector identity |
 | `sources[]` | Unique ID, POSIX relative path, scope `revision` or `harness`, and 64-character lowercase SHA-256 of the exact bytes. Revision-scoped sources are verified against the Git tree in the CLI. Harness paths and digests identify external probe code supplied by the producer. |
 | `processes[]` | Unique instance `id`, display `label`, final or last-known attempted local sequence `last_seq`, known local `dropped` count, and boolean `complete` indicating receipt of finalization. Use `false` for interrupted streams. |
-| `events[]` | `process`, unique positive `seq`, `kind` (subscribe, unsubscribe, filter, send, receive, reject, insert, update or call), `topic`, optional explicit `peer` and `correlation` strings, `source` ID, one-based `line` and optional nonnegative `rows`. Missing coverage and drops are counted separately. |
+| `events[]` | `process`, unique positive `seq`, `kind` (subscribe, unsubscribe, filter, send, receive, reject, insert, update or call), `topic`, optional explicit `peer` and `correlation` strings, `connection` generation for v2 delivery matching, `source` ID, one-based `line` and optional nonnegative `rows`. Missing coverage and drops are counted separately. |
 | `profiles[]` | Per-process, per-function summaries at a source and line. Each has a nonnegative integer `count`. For `timed-calls` include `duration_ns` (total across those calls) and the `clock`. For `call-count` supply observed calls. For `stack-samples` supply `samples_taken` and `interval_ns`; count each frame at most once per snapshot. An empty list represents a trace with no profile. |
 
 The example's timed interval brackets one real invocation in the RDB using the q wall clock. For a profiling comparison use repeated comparable workloads, fresh runs, matching collector methods and a separately measured uninstrumented baseline. Missing probes, samples and events limit what this run can establish about the rest of the system.
@@ -112,6 +112,18 @@ The report groups by process and setting boundary. Gap denominators count compar
 
 ### Reconnect the same two processes
 
-A native q socket handle can be reused immediately. Propagate a fresh stable connection-generation identifier at handshake, retain it with the original request, and pass the same optional printable string as `connection` on its send, receive and outcome markers. Atlas stores it alongside the original peer and message ID. A bare marker from a peer pair reporting generations leaves that message identity unresolved, including when another scoped candidate exists. Multiple sends or receives sharing one generation and ID remain ambiguous. An untagged postmark cannot establish a write for a tagged delivery. Legacy captures without any reported generation require message IDs to be unique across the entire directed process pair for the capture.
+A native q socket handle can be reused immediately. Propagate a fresh stable connection-generation identifier at handshake, retain it with the original request, and pass the same nonempty printable string as `connection` on its send, receive and outcome markers. Atlas stores it alongside the original peer and message ID. In a v2 capture, a send or receive missing its generation leaves that peer-pair/message identity unresolved, including when another scoped candidate exists or the entire pair has missing labels. Multiple sends or receives sharing one generation and ID remain ambiguous. An untagged postmark cannot establish a write for a tagged delivery. Legacy captures without any reported generation require message IDs to be unique across the entire directed process pair for the capture.
 
 A frozen three-connection native control demonstrates reused q handles, two requests sharing an ID on different sessions and an old receipt emitted after a newer connection opened. Use `qatlas evidence GENERATION` to retrieve matching observed markers and deliveries from the immutable SQLite attachment. [Native controls and ordinary CLI verification](../examples/reconnect/README.md)
+
+
+### Exchange reconnect evidence across Atlas versions
+
+Use normalized `atlas-trace` schema 2 for negotiated connection generations. A version 2 raw probe manifest requires `record: "event-v2"` on every event, including events with missing generation labels. Profile records and the finish trailer retain their own record kinds. The raw importer derives the normalized schema from the manifest. Current readers reject a v1 event carrying the reserved `connection` key and reject inconsistent manifest and raw-record versions.
+
+1. Upgrade every reader that imports, previews, bundles or attaches the capture. The tagged 0.5 RC1 ignores generation metadata in unprotected v1 files and can persist a false delivery. It rejects protected v2 normalized captures, manifests and raw event records.
+2. Upgrade the publisher and subscriber instrumentation together. Negotiate the identifier at connection creation, keep it with delayed markers, set the manifest to 2, and emit `event-v2`. A v2 reader withholds unlabelled deliveries throughout that capture.
+3. Preserve the original artifact and its checksum. If pre-release v1 input already contains the labels, the offline migration tool writes a fresh protected copy and a receipt. If an old importer already removed the labels, return to the original producer records. A migration cannot recreate them from a socket number or a timestamp.
+4. Re-index and attach the protected capture under the new analyzer rules. Select the new digest with `qatlas evidence --rules` when historic and current snapshots coexist. Previously attached observations remain reproducible under their own rules.
+
+Genuine v1 captures without connection labels continue to use the earlier process-pair/message-ID contract. [Migration and mixed-reader verification](../examples/reconnect/README.md#mixed-version-readers)

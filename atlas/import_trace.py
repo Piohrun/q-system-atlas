@@ -20,7 +20,7 @@ def _source_site(row, sites):
     return {k: _required(location, k, "Source site") for k in ("source", "line")}
 
 
-def _read_stream(path, pid, sites):
+def _read_stream(path, pid, sites, *, version=1):
     events, profiles = [], []
     last, finish = 0, None
     with path.open(encoding="utf-8") as stream:
@@ -34,7 +34,12 @@ def _read_stream(path, pid, sites):
                 kind = _required(row, "record", "Probe record")
                 if kind == "finish":
                     finish = {k: _required(row, k, "Finish") for k in ("last_seq", "dropped")}
-                elif kind == "event":
+                elif kind in ("event", "event-v2"):
+                    expected = "event-v2" if version == 2 else "event"
+                    if kind != expected:
+                        raise AtlasError(f"Manifest schema_version {version} requires raw {expected} records.")
+                    if version == 1 and "connection" in row:
+                        raise AtlasError("A raw connection generation requires a v2 manifest and event-v2 records.")
                     event = {k: _required(row, k, "Event") for k in ("kind", "seq", "topic")}
                     if type(event["seq"]) is not int or event["seq"] <= last:
                         raise AtlasError("Expected increasing positive process-local sequence numbers")
@@ -75,10 +80,11 @@ def _read_stream(path, pid, sites):
 def build_capture(spec_path, repo, revision, *, output=None):
     spec_path = Path(spec_path).resolve()
     spec = json.loads(spec_path.read_bytes())
-    if not isinstance(spec, dict) or type(spec.get("schema_version")) is not int or spec["schema_version"] != 1:
-        raise AtlasError("The probe manifest requires schema_version 1")
+    version = spec.get("schema_version") if isinstance(spec, dict) else None
+    if type(version) is not int or version not in (1, 2):
+        raise AtlasError("The probe manifest requires schema_version 1 or 2.")
     capture = {k: _required(spec, k, "Probe manifest") for k in ("revision", "scenario", "runtime", "producer", "run_id", "sources")}
-    capture.update(schema_version=1, kind="atlas-trace", processes=[], events=[], profiles=[])
+    capture.update(schema_version=version, kind="atlas-trace", processes=[], events=[], profiles=[])
     if "workload_sha256" in spec:
         capture["workload_sha256"] = spec["workload_sha256"]
     sites = _required(spec, "sites", "Probe manifest")
@@ -96,7 +102,7 @@ def build_capture(spec_path, repo, revision, *, output=None):
         if path in seen or output and Path(output).resolve() == path:
             raise AtlasError("Use distinct paths for each process log and the capture output")
         seen.add(path)
-        status, events, profiles = _read_stream(path, pid, sites)
+        status, events, profiles = _read_stream(path, pid, sites, version=version)
         capture["processes"].append(dict(status, id=pid, label=label))
         capture["events"].extend(events)
         capture["profiles"].extend(profiles)

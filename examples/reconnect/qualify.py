@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from native import HERE, fixture, prove
+from native import HERE, LEGACY_REVISION, fixture, prove
 
 PLAN = json.loads((HERE / "protocol.json").read_bytes())
 
@@ -15,7 +15,7 @@ def score(atlas, inputs):
     raw = {}
     for role in ("publisher","subscriber"):
         rows = [json.loads(line) for line in (inputs / (role+".jsonl")).read_text().splitlines()]
-        raw[role] = {r["seq"]:r for r in rows if r["record"] == "event"}
+        raw[role] = {r["seq"]:r for r in rows if r["record"] in ("event", "event-v2")}
         assert rows[-1] == dict(record="finish",last_seq=len(raw[role]),dropped=0)
     app = json.loads((inputs/"application.json").read_bytes())
     for state in app.values():
@@ -24,8 +24,9 @@ def score(atlas, inputs):
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         repo = work / "repo"
-        revision = fixture(repo)
-        assert revision == json.loads(spec.read_bytes())["revision"]
+        declared = json.loads(spec.read_bytes())
+        revision = fixture(repo,legacy=declared["revision"] == LEGACY_REVISION)
+        assert revision == declared["revision"]
         store = work/"evidence.sqlite"
         capture = work/"capture.json"
         cache = work/"cache.sqlite"
@@ -83,7 +84,7 @@ def score(atlas, inputs):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--atlas",type=Path,default=HERE.parents[1]/"qatlas")
-    parser.add_argument("--inputs",type=Path,default=HERE/"recorded")
+    parser.add_argument("--inputs",type=Path,default=HERE/"recorded-v2")
     parser.add_argument("--require-correct",action="store_true")
     args=parser.parse_args()
     result=score(args.atlas.resolve(),args.inputs.resolve())
