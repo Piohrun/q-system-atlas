@@ -1,0 +1,158 @@
+{
+  "capture_sha256": "ffd85cf4c1a16bcb976072100a2e6a0fe98be128e24b5208f497811bb814b5e8",
+  "checks": {
+    "all_producer_markers": true,
+    "orphan_lookup": true,
+    "searchable_generations": true,
+    "source_matched_writes": true,
+    "sqlite": true,
+    "sqlite_write_deliveries": true,
+    "trace": true,
+    "write_deliveries": true
+  },
+  "fixture_revision": "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8",
+  "limits": [
+    "publisher@1 \u2192 subscriber@1, ID dup, connection epoch-2 has a reused message identity; its endpoints are ambiguous.",
+    "publisher@1 \u2192 subscriber@1, ID gap has a missing connection generation on this peer pair. Its endpoints are ambiguous.",
+    "publisher@1 \u2192 subscriber@1, ID orphan, connection epoch-1 has an unmatched receive.",
+    "publisher@1 \u2192 subscriber@1, ID orphan, connection epoch-2 has an unmatched send."
+  ],
+  "linked_writes": [
+    {
+      "correlation": "repeat",
+      "generation": "epoch-1",
+      "seq": 2
+    },
+    {
+      "correlation": "repeat",
+      "generation": "epoch-2",
+      "seq": 5
+    },
+    {
+      "correlation": "repeat",
+      "generation": "epoch-3",
+      "seq": 13
+    },
+    {
+      "correlation": "single",
+      "generation": "epoch-3",
+      "seq": 17
+    }
+  ],
+  "orphan_lookup_kinds": [
+    "event insert",
+    "event insert",
+    "event receive",
+    "event send"
+  ],
+  "rules_sha256": "c398099d247180bb4ce2127e2d4d93bdd6a5c90d1e608bc0992f1515dda159b3",
+  "source_statuses": [
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source",
+    "declared statement matches source"
+  ],
+  "sqlite_attachment_id": "451927213be4bb5b565e6d2ac233fc0b1c8c54e4f17dc2cd998cb9c05fc5825e",
+  "sqlite_linked_writes": [
+    {
+      "correlation": "repeat",
+      "generation": "epoch-1",
+      "seq": 2
+    },
+    {
+      "correlation": "repeat",
+      "generation": "epoch-2",
+      "seq": 5
+    },
+    {
+      "correlation": "repeat",
+      "generation": "epoch-3",
+      "seq": 13
+    },
+    {
+      "correlation": "single",
+      "generation": "epoch-3",
+      "seq": 17
+    }
+  ],
+  "sqlite_marker_count": 25,
+  "sqlite_matches_per_generation": {
+    "epoch-1": 7,
+    "epoch-2": 13,
+    "epoch-3": 12
+  },
+  "stored": [
+    {
+      "correlation": "repeat",
+      "declared": "epoch-1",
+      "receive_seq": 1,
+      "receiver_generation": "epoch-1",
+      "send_seq": 1,
+      "sender_generation": "epoch-1"
+    },
+    {
+      "correlation": "repeat",
+      "declared": "epoch-2",
+      "receive_seq": 4,
+      "receiver_generation": "epoch-2",
+      "send_seq": 2,
+      "sender_generation": "epoch-2"
+    },
+    {
+      "correlation": "repeat",
+      "declared": "epoch-3",
+      "receive_seq": 12,
+      "receiver_generation": "epoch-3",
+      "send_seq": 6,
+      "sender_generation": "epoch-3"
+    },
+    {
+      "correlation": "single",
+      "declared": "epoch-3",
+      "receive_seq": 16,
+      "receiver_generation": "epoch-3",
+      "send_seq": 8,
+      "sender_generation": "epoch-3"
+    }
+  ],
+  "trace": [
+    {
+      "correlation": "repeat",
+      "declared": "epoch-1",
+      "receive_seq": 1,
+      "receiver_generation": "epoch-1",
+      "send_seq": 1,
+      "sender_generation": "epoch-1"
+    },
+    {
+      "correlation": "repeat",
+      "declared": "epoch-2",
+      "receive_seq": 4,
+      "receiver_generation": "epoch-2",
+      "send_seq": 2,
+      "sender_generation": "epoch-2"
+    },
+    {
+      "correlation": "repeat",
+      "declared": "epoch-3",
+      "receive_seq": 12,
+      "receiver_generation": "epoch-3",
+      "send_seq": 6,
+      "sender_generation": "epoch-3"
+    },
+    {
+      "correlation": "single",
+      "declared": "epoch-3",
+      "receive_seq": 16,
+      "receiver_generation": "epoch-3",
+      "send_seq": 8,
+      "sender_generation": "epoch-3"
+    }
+  ],
+  "workload_sha256": "334b929abe7d0e799a9fc43c321104121da16ee9e76cfe83b1e7e1f429f380bd"
+}
