@@ -1,11 +1,12 @@
 """Standalone, local execution lanes and profiling readouts."""
 from html import escape
 
+from .evidence_svg import STYLE as DIAGRAM_STYLE, sequence_diagram
 from .source_browser import citation
 from .write_messages import event_links, text_summary
 
 
-RUNTIME_STYLE = """
+RUNTIME_STYLE = DIAGRAM_STYLE + """
 .at-runtime{color:#18352e;overflow-wrap:anywhere}.at-runtime h2,.at-runtime h3,.at-runtime p{margin:.75rem 0}
 .at-runtime .at-meta,.at-runtime small{color:#53655e}.at-runtime .at-lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:1rem;align-items:start}
 .at-runtime .at-lane{border:1px solid #baccc0;background:#f8faf6;padding:0 1rem .7rem;border-radius:6px}
@@ -187,6 +188,7 @@ def render_runtime(data):
     out = ['<section class="at-runtime" id="runtime"><h2>Runtime replay</h2>',
            f'<p><strong>{h(data["scenario"])}</strong></p>',
            f'<p class="at-meta">{h(data["runtime"])} · {h(data["producer"])} · run <code>{h(data["run_id"])}</code></p>',
+           sequence_diagram(data, anchors),
            '<h3>Process lanes</h3><p>Read each lane from top to bottom. Linked endpoints share a '
            'propagated message ID and explicit sender and recipient. Vertical position across lanes has no timing meaning.</p>',
            '<div class="at-lanes">']

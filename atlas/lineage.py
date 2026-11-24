@@ -525,6 +525,8 @@ def display_inputs(col, op):
 
 
 def render_lineage(data):
+    from .evidence_svg import lineage_diagrams
+    from .source_browser import citation
     from .disk_storage import render_sites
     from .render import safe_text
 
@@ -543,11 +545,14 @@ def render_lineage(data):
             rows.append('</ol>')
         else:
             rows.append('<p>No supported continuation from this target.</p>')
-    for op in data["operations"]:
+    rows.append(lineage_diagrams(data))
+    for index, op in enumerate(data["operations"]):
         datasets = ", ".join(i["name"] + " (" + i["kind"] + ")" for i in op["inputs"])
         dest = op["destination"]
-        rows.append(f'<details><summary><code>{e(op["function"])}</code> · {e(op["operation"])} · {e(op["path"])}:{op["line"]}</summary>')
+        rows.append(f'<details id="lineage-op-{index}"><summary><code>{e(op["function"])}</code> · {e(op["operation"])} · {e(op["path"])}:{op["line"]}</summary>')
         rows.append(f'<p>{e(datasets)} → {e(dest["kind"])} <code>{e(dest["name"])}</code> · {e(op["effect"])}</p>')
+        rows.append('<p>Source · ' + citation("head", op["path"], op["line"],
+                    f'{op["path"]}:{op["line"]}:{op["column"]}', column=op["column"]) + '</p>')
         if op.get("phase") == "view-evaluation":
             rows.append("<p>When q evaluates the view <code>" + e(op["view"]) + "</code>.</p>")
         if op.get("construction_of"):
@@ -556,8 +561,9 @@ def render_lineage(data):
             rows.append('<p>Inside iterator <code>' + e(" → ".join(op["iterator_path"])) + '</code></p>')
         if op["columns"]:
             rows.append('<table><thead><tr><th>Output</th><th>Role</th><th>Source candidates</th><th>Expression</th></tr></thead><tbody>')
-            for c in op["columns"]:
-                rows.append(f'<tr><td>{e(output_label(c) or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
+            for pos, c in enumerate(op["columns"]):
+                expression = citation("head", op["path"], c["line"], c["expression"], column=c["column"])
+                rows.append(f'<tr id="lineage-op-{index}-col-{pos}"><td>{e(output_label(c) or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{expression}</code></td></tr>')
             rows.append("</tbody></table>")
         for description in [*candidate_lines(op), *dotted_lines(op)]:
             rows.append(f'<p>{e(description)}</p>')
@@ -575,6 +581,7 @@ def render_lineage(data):
 
 
 def render_lineage_document(data):
+    from .evidence_svg import STYLE
     from .render import safe_text
 
     revision = escape(safe_text(data["revision"]))
@@ -583,7 +590,7 @@ def render_lineage_document(data):
     return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             '<title>q data lineage</title><style>body{font:1rem/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem}'
             'details{border-top:1px solid #aaa;padding:.6rem 0}summary{cursor:pointer}code{overflow-wrap:anywhere}td,th{padding:.35rem;text-align:left}'
-            'table{border-collapse:collapse}th{border-bottom:1px solid #666}</style><main><h1>q data lineage</h1>'
+            'table{border-collapse:collapse}th{border-bottom:1px solid #666}details:target,tr:target{outline:2px solid #82712d}' + STYLE + '</style><main><h1>q data lineage</h1>'
             f'<p>Revision <code>{revision}</code> · {len(data["operations"])} matching query operations · {len(data.get("amend_sites", []))} amend or indexed assignment sites</p>'
             + render_lineage(data) + (f'<h2>Source diagnostics</h2><ul>{diagnostics}</ul>' if diagnostics else '') + '</main></html>')
 
