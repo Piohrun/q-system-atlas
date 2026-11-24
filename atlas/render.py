@@ -86,6 +86,8 @@ def site_label(site):
 def safe_text(value):
     """Keep terminal escapes and text direction controls visible in review data."""
     value = str(value)
+    if value.isprintable() or value.replace("\t", "").replace("\n", "").isprintable():
+        return value
     return "".join(
         char if char.isprintable() or char in "\t\n" else ascii(char)[1:-1]
         for char in value
