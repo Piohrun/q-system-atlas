@@ -1,0 +1,155 @@
+{
+  "archive_sha256": {
+    "SHA256SUMS": "bd81c23b99dab13abb4aba3813f59b33d714eb34d9e1bb780801bc772d8167a7",
+    "demo.zip": "1846129c21c404e64485c89a8e30049142e83b8c0dfc96daba580032c35bb8ab",
+    "manifest.json": "4abe212755fc6d998a94f96732dfb3adc0df083039296ce571003a7170a6e2d7",
+    "parser.zip": "3e7c3a363dd095fa16f9535a710897e07b803393341eda40f0167129678ea5d0",
+    "source.zip": "6b6e11b4d89539c73ac4a1bb45c6e836557610ca0345f20a6120a668ebaec938"
+  },
+  "atlas": "e6ac980df48e058cd286ba3bb39005c5924be7f4",
+  "base_image_manifest": "sha256:7b6cb58d3ff034df7b300800bd89a469d9bd2f739d43250d76b9c9e805307ab5",
+  "first_runs": [
+    {
+      "atlas": "460d7cd",
+      "driver": "3.11 with 3.9 in executable shebangs",
+      "errors": 19,
+      "tests": 307
+    },
+    {
+      "atlas": "1b02d65",
+      "driver": "3.9",
+      "errors": 1,
+      "reason": "fixture required an existing Git author identity",
+      "tests": 313
+    }
+  ],
+  "offline_suites": [
+    {
+      "log_sha256": "3404ee4e978ca00c5b20e15615ed1622ae5c6a68e703730dc688f3bf2aee5855",
+      "passed": 324,
+      "python": "3.9.25",
+      "wall_seconds": 30.288
+    },
+    {
+      "log_sha256": "ea1f458a753532565d165a8e7a347593c008571d8023f990244dbe66aca8bd4c",
+      "passed": 324,
+      "python": "3.11.13",
+      "wall_seconds": 28.85
+    }
+  ],
+  "shared_bundle_products": {
+    "orderbook": {
+      "data/duplicates.json": "2dd96a0b26176f56a379583e4d8eee48183770c971cbe482ec2db122a48e2837",
+      "data/lineage.json": "4197090154ea90da527fbdebf0bac915b0bc9fe41e765870718cc38fe4987b76",
+      "data/review.json": "f79a605093e3bce13651c8f681d83979b32c3eac0c8ce0827f6bd08387f29448",
+      "data/system.json": "a6fd25604907bafecb51a858eb2fb45b3ef208089fad7dff83f2534586b375db",
+      "duplicates.html": "d05c3462befff4a7bb8f295abd5173bfe6d099eeb6872faf336f20670fda694b",
+      "index.html": "b5e1462f1fd4458619a974734b6ddfac2270807ca9f17d531649d6f80f45be00",
+      "lineage.html": "62ebffb254195b219655d13c30d6e92d41b03b931ac36f2e69d603ed88836388",
+      "review.html": "4789a73bebc5158b7bd6f4d3e1506a2c233030c0fec7a2c339050d5fd60149e0",
+      "source.html": "0c495f48f62cff4369daaccf783e2effb40c45180c444628f9999d2ed054c695"
+    },
+    "syntax": {
+      "data/duplicates.json": "63ca38a24c8d73776cf833039d8c9ca2776b8f80ddadbfa563641cd7c5cfa06a",
+      "data/lineage.json": "af0911179ce90d9337d00bc76b67991017278bf96cca0836a8dcc47f1e875351",
+      "data/review.json": "0882f1ff335f5ad747d2a3fb787a995e4b4d8d5b887f0ab31a075c617571583a",
+      "data/system.json": "bafff2b1524b44e2d82e68481bf4f09027d9a8d2a64786a2d7fe49dccdddc0d9",
+      "duplicates.html": "0890e26380445339aac6bf213051549aae7501d5f12636d6976fd52b29976453",
+      "index.html": "5321b1eb14beac35c7066958facac14944db6590c4e8892beb665cf7e6754c87",
+      "lineage.html": "52f4fc962f1293deb0b4d0c1227f1cca6c098f3dee93b9c0d9ef9ec2a69a7db0",
+      "review.html": "d4c0af6ceaa551ba47931b6a033d99d8c427ef3dd6f2f20c24c05afb0cbfb28e",
+      "source.html": "83614179ae3bfe12ba14b9a0317c4689f2e45f6fc99c96bd38de99910fe1c622"
+    },
+    "timer": {
+      "data/duplicates.json": "cbaed78ef10acb3513e6e633d8280ba9e7da549e52e845b23f606f40fbbd6c96",
+      "data/lineage.json": "86c1eb3445c7d0956aae7f3ce1ddf85ee8112bfe7477401c06220ab17431c0eb",
+      "data/review.json": "3db76cbd677ead8c82daf0370af244eb8d5a9f91e08f19bc2f9e67a86bb0c273",
+      "data/system.json": "add02c3e4da333f9a922cedc894c247e99961cc7a4c5e6863c45ef98f0f52833",
+      "duplicates.html": "656b16014cc01be18250cec9f2cff163ec5b868342e31e0e0c8e10ed0935efaa",
+      "index.html": "60625d6d399729465f73cacc5a4214b7894d10d6f955aa947f6af50f7d1cf17d",
+      "lineage.html": "5aded97fb475aed1f17068e1f908c94a54feb020d9b53510802f5120852cd7e2",
+      "review.html": "28ed74811493610e936a716be64a949deafa3bc0271e98c613bcbaca986c9b47",
+      "source.html": "237c7a3cf497def212a08aac08c44e11face60d592ac19c4f7899cb5f3422680"
+    }
+  },
+  "system_python_archive_rebuilds": 2,
+  "system_python_sqlite": "3.34.1",
+  "three_bundle_platforms": [
+    {
+      "build_tools_on_path": {
+        "cargo": false,
+        "cc": false,
+        "gcc": false,
+        "rustc": false
+      },
+      "cli": "tree-sitter 0.26.11",
+      "git": "git version 2.52.0",
+      "libc": [
+        "glibc",
+        "2.34"
+      ],
+      "network_devices": [
+        "lo"
+      ],
+      "python": "3.9.25"
+    },
+    {
+      "build_tools_on_path": {
+        "cargo": false,
+        "cc": false,
+        "gcc": false,
+        "rustc": false
+      },
+      "cli": "tree-sitter 0.26.11",
+      "git": "git version 2.52.0",
+      "libc": [
+        "glibc",
+        "2.34"
+      ],
+      "network_devices": [
+        "lo"
+      ],
+      "python": "3.11.13"
+    },
+    {
+      "build_tools_on_path": {
+        "cargo": true,
+        "cc": true,
+        "gcc": true,
+        "rustc": true
+      },
+      "cli": "tree-sitter 0.26.11",
+      "git": "git version 2.56.1",
+      "libc": [
+        "glibc",
+        "2.44"
+      ],
+      "network_devices": [
+        "lo"
+      ],
+      "python": "3.15.2"
+    }
+  ],
+  "transferred_jenkins_agent_shell": {
+    "cases": [
+      {
+        "gate_exit": 0,
+        "verdict": "pass"
+      },
+      {
+        "gate_exit": 1,
+        "verdict": "fail"
+      }
+    ],
+    "controller": false,
+    "files_per_case": [
+      "review.html",
+      "review.json",
+      "review.txt",
+      "junit.xml"
+    ],
+    "fixture_revision": "2a21eeb766a53a8f2cd686cab1d0f768a7d941cb",
+    "interpreter": "3.9.25",
+    "log_sha256": "33aebd579916aae225bcbe43f9ec147af922706d3798b2de6bafe927bdc9efce"
+  }
+}

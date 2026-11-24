@@ -42,3 +42,9 @@ Use a clean checkout of the Atlas analysis commit `1bb1e6f` to reproduce the rec
 python3 examples/enterprise_linux/check.py --atlas "$ATLAS" --timer "$TIMER" \
   --orderbook "$ORDERBOOK" --out "$STAGE/analyst-run"
 ```
+
+## Use the EL9 system Python
+
+At Atlas commit `e6ac980`, the full offline suite passed all 324 tests on each of UBI 9.8's system Python 3.9.25 and its Python 3.11.13. System Python used SQLite 3.34.1. Before the compatibility change, the command-line scripts launched by the suite failed when their shebang selected 3.9. The follow-up also fixed a test that assumed the machine had a personal Git identity. For a rerun, put the selected interpreter first on PATH as `python3` so subprocesses use it too. [Versions, checksums and first-run results](python39.json)
+
+The same three review bundles reproduced all 27 Fedora reference files under both EL9 interpreters. Two offline builds with system Python and GCC 11.5 reproduced the entire five-file distribution. Using its unpacked source and prepared parser, the Jenkins agent shell recipe collected a three-format review and the original JUnit XML for a passing case and a failing case. Its head gate returned 0 and 1 respectively. These two runs exercised the shell stages. The separate Jenkins controller trial records archive and build behavior. [Controller trial](../../docs/jenkins.md)

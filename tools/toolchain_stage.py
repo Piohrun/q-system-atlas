@@ -83,7 +83,7 @@ def stage(inputs, destination):
 
 
 def platform_zstd(payload, expected):
-    """Python 3.10–3.13 can use the Fedora platform compression library without a Python package."""
+    """Python versions without compression.zstd can use the Fedora platform compression library without a Python package."""
     lib = ctypes.CDLL('libzstd.so.1')
     decompress = lib.ZSTD_decompress
     decompress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t]

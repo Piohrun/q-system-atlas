@@ -1,6 +1,6 @@
 # Distribute Atlas to compiler-free Linux machines
 
-An administrator can build the pinned q grammar on a Linux preparation host. Analysts then need Python 3.10+, Git, the same Tree-sitter CLI version, the Atlas source distribution and the prepared directory. Browsing an already generated HTML report requires only a browser.
+An administrator can build the pinned q grammar on a Linux preparation host. Analysts then need Python 3.9+, Git, the same Tree-sitter CLI version, the Atlas source distribution and the prepared directory. Browsing an already generated HTML report requires only a browser.
 
 ## Prepare once
 

@@ -103,7 +103,7 @@ The duplicate finder groups whole functions by their concrete syntax, ignoring l
 
 ## Offline operation
 
-On Linux, provide Python 3.10+, Git (2.29+ for reconstructing the example), `cc` with C11 support and the Tree-sitter CLI. The tested CLI is **0.26.11** with `parse --lib-path --lang-name q --xml` support. Copy this source and pre-stage those system tools using your normal software distribution. Run `./qatlas --help` for all commands. Python uses only its standard library. The pinned grammar and C headers are included. Static analysis, replay and rendering use no network, models, embeddings or API keys.
+On Linux, provide Python 3.9+, Git (2.29+ for reconstructing the example), `cc` with C11 support and the Tree-sitter CLI. The tested CLI is **0.26.11** with `parse --lib-path --lang-name q --xml` support. Copy this source and pre-stage those system tools using your normal software distribution. Run `./qatlas --help` for all commands. Python uses only its standard library. The pinned grammar and C headers are included. Static analysis, replay and rendering use no network, models, embeddings or API keys.
 
 By default Atlas compiles its grammar in a temporary directory once per indexing invocation. For compiler-free analyst machines, an administrator runs `./qatlas prepare-parser --out ./parser` once on a compatible host and distributes that directory. Set `QATLAS_PARSER_DIR` to its absolute path. Git, Python and the matching Tree-sitter CLI remain prerequisites for analysis. [Offline deployment guide](docs/offline-parser.md) · [Stage the CLI and parser for an analyst host with Python and Git](docs/toolchain.md)
 
