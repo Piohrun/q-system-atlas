@@ -1,0 +1,162 @@
+{
+  "browser": [
+    {
+      "blob": "cfaf1716975911612bcb37b94f7799e5b5a85f0b",
+      "case": "eod-base-1",
+      "column": 15,
+      "entry": "review",
+      "function": ".eod.close",
+      "line": 1,
+      "side": "base"
+    },
+    {
+      "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+      "case": "eod-head-1",
+      "column": 15,
+      "entry": "review",
+      "function": ".eod.close",
+      "line": 1,
+      "side": "head"
+    },
+    {
+      "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+      "case": "eod-head-2",
+      "column": 17,
+      "entry": "function",
+      "function": ".eod.replace",
+      "line": 2,
+      "side": "head"
+    },
+    {
+      "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+      "case": "eod-head-3",
+      "column": 24,
+      "entry": "function",
+      "function": ".eod.partialFailure",
+      "line": 3,
+      "side": "head"
+    },
+    {
+      "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+      "case": "eod-head-5",
+      "column": 17,
+      "entry": "function",
+      "function": ".eod.project",
+      "line": 5,
+      "side": "head"
+    }
+  ],
+  "cases": 12,
+  "collector_commit": "856ff8faadc7825ecb72ec19dbe2ea3cdcbbab44",
+  "feature_commit": "b4c9834845baac8860d9852902eea14c366ff409",
+  "protocols": {
+    "extended-protocol.json": "925cdd3547e7857a2e97f7b92cbed37450a485a39bd14076bbc51b69ca935697",
+    "protocol.json": "c2c77bc7bc62ac4431d61e673013b0da597e0e6b2d5c76b8431225c36fabfb49"
+  },
+  "public": [
+    {
+      "blob": "6da4c4bfaf64fb2521e985c01588bcd9d074253c",
+      "column": 51,
+      "function": ".u.end",
+      "guards": [],
+      "helper": ".Q.hdpf",
+      "line": 12,
+      "path": "tick/r.q",
+      "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+      "source_sha256": "c492dffbc5dfdc65955db4ff763b5b38dce6987745858e6827324af6893a30b0"
+    },
+    {
+      "blob": "fe26586806e06a1211347155d8d5d491025d58dc",
+      "column": 4,
+      "function": ".replay.replaylog",
+      "guards": [
+        {
+          "branch": "true",
+          "column": 4,
+          "end_column": 13,
+          "end_line": 214,
+          "expression": "basicmode",
+          "form": "$",
+          "line": 214,
+          "syntax_sha256": "315e269c5756275417924b9fec523cc87006acebb41392de3f2068710278ca58",
+          "truncated": false
+        }
+      ],
+      "helper": ".Q.hdpf",
+      "line": 216,
+      "path": "code/processes/tickerlogreplay.q",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "source_sha256": "18ea3fdd133f64d8c26a11c75986052d1b99af3b064abede5d7d7f4d85b86319"
+    }
+  ],
+  "qualification": {
+    "clean_source_no_network_tests": [
+      {
+        "commit": "b4c9834845baac8860d9852902eea14c366ff409",
+        "passed": 364
+      },
+      {
+        "commit": "856ff8faadc7825ecb72ec19dbe2ea3cdcbbab44",
+        "passed": 368
+      }
+    ],
+    "collector_native_paths_rehashed": [
+      {
+        "file_receipts": 6,
+        "scenario": "close",
+        "side": "base"
+      },
+      {
+        "file_receipts": 9,
+        "scenario": "all",
+        "side": "head"
+      },
+      {
+        "file_receipts": 6,
+        "scenario": "close",
+        "side": "head"
+      },
+      {
+        "file_receipts": 4,
+        "scenario": "partialFailure",
+        "side": "head"
+      },
+      {
+        "file_receipts": 6,
+        "scenario": "replace",
+        "side": "head"
+      }
+    ],
+    "fresh_runs_with_identical_packet_bytes": 2,
+    "independent_acceptance_commit": "d0674a0",
+    "native_fixture_packets": 5,
+    "native_version": "q 4.1 2026.05.01"
+  },
+  "reader": "Mozilla Firefox 160.0",
+  "receipts": {
+    "synthetic-base-close": {
+      "bytes": 3704,
+      "sha256": "a0340a91e7492f6a2850210944211230491ca552ac8759e8702fb9fb6232f6b0"
+    },
+    "synthetic-head-all": {
+      "bytes": 5282,
+      "sha256": "021b202c5f26b41a6cfd521dd786a36e6163a92a13dfcc36967b6fad3e1049b8"
+    },
+    "synthetic-head-close": {
+      "bytes": 3739,
+      "sha256": "908b86135644bc8a1018d666ea9ef111f9089485b74165927912322f5daa4976"
+    },
+    "synthetic-head-partialFailure": {
+      "bytes": 2433,
+      "sha256": "fd699d79bd491097e4e58eb78268371e7dc2ef4e7cdbfb010427a359473d193d"
+    },
+    "synthetic-head-replace": {
+      "bytes": 5302,
+      "sha256": "43a5a2fbc0485b8abbbf51ebcedbe98b89bb4e160a1fca883fd4c54323b80e6f"
+    }
+  },
+  "revisions": {
+    "base": "f863795686eee36cc27a535c8f8941b5ef3215fe",
+    "head": "be667df15acd6a6abe0e5fe3035634efa83ff602"
+  }
+}
