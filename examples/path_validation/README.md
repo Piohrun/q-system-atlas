@@ -16,3 +16,12 @@ unshare -Urn python3 examples/path_validation/check.py \
 unshare -Urn sh -c 'ip link set lo up && python3 examples/path_validation/browser.py \
   --atlas /path/to/atlas/qatlas --project /tmp/atlas-dyads/project --bundle /tmp/atlas-dyads/reader'
 ```
+
+
+The combined scorer evaluates 13 caller/destination questions across both groups and independently rechecks the original public route. At the pinned baseline it scored 10/13. The three misses were the immediate completions `combine[left] right`, `combine[a;] b` and `combine[;][a;b]`. All six negative caller/destination controls had the expected outcome. [Combined as-run baseline](recorded/baseline-followup.json)
+
+```sh
+unshare -Urn python3 examples/path_validation/verify_candidate.py \
+  --atlas /path/to/candidate/qatlas --work /tmp/atlas-dyads-candidate \
+  --tick /path/to/kdb-tick --require-correct
+```

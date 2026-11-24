@@ -1,0 +1,196 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-dev.3",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+  },
+  "checks": {
+    "afterTwo->combine": {
+      "correct": false,
+      "expected": true,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site",
+        "unresolved-computed-application"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "bare": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "unresolved-apply-or-index",
+        "projection constructed at this site"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "brackets": {
+      "correct": true,
+      "expected": true,
+      "found": true,
+      "gaps": [],
+      "kind": "call-candidate",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 23,
+        "end_column": 30,
+        "end_line": 4,
+        "line": 4,
+        "path": "worker.q"
+      }
+    },
+    "constructed": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "curried": {
+      "correct": false,
+      "expected": true,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site",
+        "unresolved-computed-application"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "eachBoth": {
+      "correct": true,
+      "expected": true,
+      "found": true,
+      "gaps": [],
+      "kind": "iterator-application-candidate",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 28,
+        "end_column": 35,
+        "end_line": 7,
+        "line": 7,
+        "path": "worker.q"
+      }
+    },
+    "eachBrackets": {
+      "correct": true,
+      "expected": true,
+      "found": true,
+      "gaps": [],
+      "kind": "iterator-application-candidate",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 27,
+        "end_column": 34,
+        "end_line": 8,
+        "line": 8,
+        "path": "worker.q"
+      }
+    },
+    "returnedFunction->combine": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "unresolved-computed-application",
+        "unresolved-nested-scope"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "returnedFunction->maker": {
+      "correct": true,
+      "expected": true,
+      "found": true,
+      "gaps": [
+        "unresolved-computed-application"
+      ],
+      "kind": "call-candidate",
+      "site": {
+        "blob": "d70f305f130dbd3ffe76b4f77a2f50bcddbe32e6",
+        "column": 24,
+        "end_column": 29,
+        "end_line": 7,
+        "line": 7,
+        "path": "boundaries.q"
+      }
+    },
+    "shadowEach": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "unresolved-apply-or-index"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "stillShort->combine": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site",
+        "unresolved-computed-application"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "storedOnly->combine": {
+      "correct": true,
+      "expected": false,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site"
+      ],
+      "kind": null,
+      "site": null
+    },
+    "unfilled->combine": {
+      "correct": false,
+      "expected": true,
+      "found": false,
+      "gaps": [
+        "projection constructed at this site",
+        "unresolved-computed-application"
+      ],
+      "kind": null,
+      "site": null
+    }
+  },
+  "correct": 10,
+  "followup_revision": "9d4ee3985dd85a957c4c8c414fc17f42611bddd4",
+  "original_conditions_sha256": "4f1f618323db43276033c002b6872907492c58a27efa53ad4417c960e1e1c17b",
+  "primary_revision": "7af4ddc008fbc512b685b446074801a2f74262b8",
+  "public_route": [
+    {
+      "callee": ".u.add",
+      "site": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 58,
+        "end_column": 61,
+        "end_line": 16,
+        "line": 16,
+        "path": "tick/u.q"
+      }
+    },
+    {
+      "callee": ".u.sel",
+      "site": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 105,
+        "end_column": 108,
+        "end_line": 14,
+        "line": 14,
+        "path": "tick/u.q"
+      }
+    }
+  ],
+  "total": 13
+}
