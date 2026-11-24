@@ -1,0 +1,14 @@
+{
+  "purpose": "Qualify a disconnected x86-64 Enterprise Linux 9 userland for the existing Atlas workflow. Keep analysis on the same upstream parser and its ordinary CLI entry points.",
+  "reference_atlas": "1bb1e6f",
+  "tree_sitter_revision": "64402de2857cc197ecc4ca3bc144ea91fda7e72e",
+  "ubi9_python311_x86_64_manifest": "sha256:7b6cb58d3ff034df7b300800bd89a469d9bd2f739d43250d76b9c9e805307ab5",
+  "upstream_linux_zip_sha256": "ff1b7f9863f2faafd78dc0e66d902ee85b37f709b314b22c009f51caf233eebd",
+  "controls": [
+    "Record the platform, Python and Git versions, and actual failure or success of the official 0.26.11 Linux executable. The observed ELF dependency is GLIBC_2.39. EPEL 9's 0.25.10 CLI does not expose --lib-path.",
+    "Build the pinned upstream CLI from locked, locally acquired source on the target userland with networking disabled. Restrict optional features to those needed for native q parsing. Retain upstream license information, build identity and a source input receipt.",
+    "Run an ordinary bundle under a fresh unprivileged user with networking disabled and no compiler or Rust available on PATH. Analyze the two public Git timer revisions and two public order-book revisions using the already verified q grammar.",
+    "Compare the generated review, explorer, source page and every other bundle file against the same clean Atlas build with a matching Fedora reference CLI. Check canonical bytes and source anchor assertions, including a source-located syntax error control.",
+    "Repeat from a second empty destination. Record any per-platform output or diagnostics differences and withhold broad RHEL certification claims."
+  ]
+}
