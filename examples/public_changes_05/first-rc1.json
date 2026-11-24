@@ -1,0 +1,67 @@
+{
+  "question_sha256": "c609830b879fe679ab49b9b625a32a2119edff0314fd9b1944c437df31d252fb",
+  "cases": [
+    {
+      "name": "timer-interval",
+      "owner": "BonucciAndrea/kdb-hft-tickerplant",
+      "base": "d34eb648cdff598d9e3198b75b5165965ecc78ad",
+      "head": "57d50c983ac625d6e8fbc6251f63cbefb2ae539d",
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.1",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3"
+      },
+      "source_coverage": {
+        "base": {
+          "fully_indexed": 8,
+          "prefix_indexed": 0,
+          "tracked": 8,
+          "withheld": 0
+        },
+        "head": {
+          "fully_indexed": 8,
+          "prefix_indexed": 0,
+          "tracked": 8,
+          "withheld": 0
+        }
+      },
+      "answers": {
+        "T1": "source-assisted",
+        "T2": "source-assisted",
+        "T3": "indexed",
+        "T4": "indexed"
+      }
+    },
+    {
+      "name": "orderbook-recovery",
+      "owner": "submartingle/orderbook-sim-q",
+      "base": "11a99eb4575ca1fc52407fcd6110c239edc2f1d1",
+      "head": "fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41",
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.1",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3"
+      },
+      "source_coverage": {
+        "base": {
+          "fully_indexed": 8,
+          "prefix_indexed": 0,
+          "tracked": 8,
+          "withheld": 0
+        },
+        "head": {
+          "fully_indexed": 8,
+          "prefix_indexed": 0,
+          "tracked": 8,
+          "withheld": 0
+        }
+      },
+      "answers": {
+        "O1": "source-assisted",
+        "O2": "indexed",
+        "O3": "source-assisted",
+        "O4": "unobserved"
+      }
+    }
+  ]
+}
