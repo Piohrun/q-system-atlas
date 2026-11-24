@@ -51,7 +51,7 @@ def _collect_run(file, snap, repo, workload_hash, side, buckets):
         reasons = []
         if not src["verified"] or not fn or p["line"] != fn["line"]:
             reasons.append("The reported site does not match a revision-verified named function entry.")
-        if fn and fn.get("reassigned_in_file"):
+        if fn and (fn.get("reassigned_in_file") or fn.get("conditionally_reassigned")):
             reasons.append("Another assignment in the same file makes the profiled binding uncertain.")
         if not proc["complete"] or proc["missing"] or proc["dropped"]:
             reasons.append("The profiled process has an incomplete event stream.")

@@ -353,7 +353,7 @@ def _change_html(change, i, index, investigation=None):
     if matches:
         details.append('<details class="context" open><summary>Tests with attributed function hits</summary>' +
                        _list(matches) + '</details>')
-    if any(change.get(s) and change[s].get("reassigned_in_file") for s in SIDES):
+    if any(change.get(s) and (change[s].get("reassigned_in_file") or change[s].get("conditionally_reassigned")) for s in SIDES):
         details.append('<p class="hint">The same file also assigns another value to this name. Path-level test hits cannot select this body.</p>')
     elif any(change.get(s) and change[s].get("ambiguous") for s in SIDES):
         details.append('<p class="hint">Multiple definitions share this name. Only file-specific hits can be attributed here.</p>')
@@ -634,7 +634,7 @@ def render_text(review: dict) -> str:
                 lines.append(f'           … {_count(len(changed_lines) - 6, "more changed line")}')
             for test in _matched(index, change, side):
                 lines.append(f'    Test  {test["status"]}  {test["label"]} [{test["id"]}]')
-            if d.get("reassigned_in_file"):
+            if d.get("reassigned_in_file") or d.get("conditionally_reassigned"):
                 lines.append("    Another assignment in the same file makes the active binding uncertain.")
             elif d.get("ambiguous"):
                 lines.append("    Multiple definitions share this name. Only file-specific hits can be attributed here.")
