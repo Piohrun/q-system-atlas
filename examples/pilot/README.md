@@ -114,3 +114,17 @@ python3 examples/pilot/pilot.py prepare --materials team-pilot.json --participan
 The importer checks declared commit identity across artifacts, distinct changes, related Atlas pages, matched state evidence, ordinary files and common accidental answer-key leaks. The organizer should inspect each packet before distribution, including archives and any externally referenced files. These checks cannot detect a hint written in ordinary prose or establish that two different changes are equally difficult.
 
 Generated cohorts contain `facilitator/START.md` and a standalone Python grading script. The facilitator can collect and score responses after transferring the prepared study to a machine without Atlas.
+
+## Preregistered comprehension decision
+
+New cohorts use protocol v2. The coordinator's plan records enrollment, the four case/tool sequences, time limit and decision rules before responses are collected. The plan has a digest that the scorer checks. Previously prepared v1 cohorts retain descriptive scoring. A later target applied to an old cohort cannot supply a preregistered decision.
+
+The primary outcome is time to finish a **correct, fully cited review**. A reviewer contributes timing only if both periods were completed, scored 8/8 and contained zero overclaims. On this same set of reviewers the scorer compares the Atlas median against the source median. The local threshold is at least a **25% reduction**, calculated as `100 × (source median − Atlas median) / source median`. It also reports the median of the individual percentage reductions. These two quantities can differ.
+
+For a local decision, at least four reviewers must enroll in complete, balanced blocks. Every assigned period must finish and be returned. At least 75% of enrolled reviewers must qualify for the paired timing calculation, and all four case/tool sequences must contribute equal positive numbers of eligible pairs. Across **all enrolled people**, both the number of substantively correct answers and the number of correct answers with citations must be at least as high with Atlas. The target describes this cohort. Establishing population noninferiority would require a larger study with an appropriate statistical design.
+
+`registered_assessment` includes missing periods, timeouts, eligible pairs by sequence and one-sided successes excluded from the timing analysis. A sensitivity calculation assigns the case time limit to missing, incorrect or timed-out periods and reports the resulting medians for the enrolled cohort. Those assigned durations model the impact of selection. They are hypothetical. If a condition has no returns the corresponding estimate is null. Check individual answers and disagreements before interpreting a favorable median.
+
+Reviewers may now record low, medium or high confidence for each answer. The masked grading sheet withholds these ratings. The report counts an answer as false high confidence if the reviewer selected high and the grader found the answer wrong or flagged an unsupported claim. Use the number of confidence-rated answers and the number marked high as denominators. Overclaims are also counted directly, including for previously prepared responses without confidence ratings.
+
+The [manifest and walkthrough upkeep exercise](upkeep.md) collects the editing cost separately from reading and explaining a change.

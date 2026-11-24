@@ -27,3 +27,5 @@ python3 facilitator/grading.py score --study . --grades marks.json > results.jso
 ```
 
 Each case offers eight points. The median calculations first subtract the source outcome from the Atlas outcome for each reviewer. Positive points mean more correct, cited answers. Negative seconds mean less time in the Atlas condition. Inspect the eligible pair counts, completion status, unaudited assumptions, case and order. The more selective timing measure includes only pairs with full credit and zero overclaims in both periods. Unobserved comparison groups produce JSON null.
+
+The v2 plan also preregisters a 25% reduction in median fully correct and cited review time, with no decrease in the cohort's correct answers or correct citations. Inspect `registered_assessment` for enrollment, selection, sequence balance, time-limit sensitivity and self-rated confidence coverage. It reports a local decision only for balanced, sufficiently complete paired data. The grader does not see confidence ratings. The separate upkeep task has its own timer, returned files and score.

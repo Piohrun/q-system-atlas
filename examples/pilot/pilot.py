@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from fixtures import CASES, HERE, materials, verify_native
-from grading import PROTOCOL, add_commands as add_grading_commands, digest, encode
+from grading import DECISION_RULES, PROTOCOL, add_commands as add_grading_commands, digest, encode
 from local_materials import load_local
 
 QUESTIONS = {
@@ -55,7 +55,7 @@ Read `MATERIALS.md` for this case's source and evidence locations. The selected 
 
 {questions}
 
-Write your answers in `{response_file}`. Cite each underlying file and line, or the exact side and key of a recorded observation. A supported statement of uncertainty is a valid answer. Leave unanswered items blank at the time limit.
+Write your answers in `{response_file}`. Cite each underlying file and line, or the exact side and key of a recorded observation. A supported statement of uncertainty is a valid answer. For each answer, optionally record confidence as `low`, `medium` or `high` before receiving feedback. Leave unanswered items blank at the time limit.
 
 Record your active elapsed seconds, including writing and citing answers. Set status to `completed` or `time_limit`. At the limit record {seconds} seconds. Return only that JSON file to the facilitator. Use the assigned anonymous ID and omit identifying details.
 """
@@ -92,7 +92,8 @@ def prepare(args):
         # Rerunning the same protocol against a newer Atlas build yields a separate study.
         content = {case: {name: hashlib.sha256(data).hexdigest() for name, data in sorted({**raw, **atlas}.items())}
                    for case, (raw, atlas) in assets.items()}
-        study_id = digest([PROTOCOL, args.cohort, args.seconds, SEQUENCES, list(assets), questions, content, rubrics])
+        study_id = digest([PROTOCOL, args.cohort, args.participants, args.seconds, SEQUENCES, list(assets),
+                           questions, content, rubrics, DECISION_RULES])
         roster = []
         for seat in range(1, args.participants + 1):
             for row in assignment(seat, list(assets)):
@@ -101,7 +102,7 @@ def prepare(args):
                 roster.append(row)
                 raw, atlas = assets[row["case"]]
                 form = {"study": study_id, "id": token, "status": None, "elapsed_seconds": None,
-                        "answers": {q: {"answer": "", "evidence": ""} for q in questions}}
+                        "answers": {q: {"answer": "", "evidence": "", "confidence": None} for q in questions}}
                 response_name = f"response-{token}.json"
                 files = {**raw, response_name: encode(form), "START.md": instructions(row, args.seconds, response_name, questions).encode()}
                 if row["condition"] == "atlas":
@@ -109,7 +110,9 @@ def prepare(args):
                 seat_dir = packets / row["participant"]
                 seat_dir.mkdir(exist_ok=True)
                 zip_packet(seat_dir / f"period-{row['period']}.zip", files)
-        plan = {"protocol": PROTOCOL, "study": study_id, "cohort": args.cohort, "time_limit_seconds": args.seconds, "roster": roster, "questions": questions}
+        plan = {"protocol": PROTOCOL, "study": study_id, "cohort": args.cohort, "time_limit_seconds": args.seconds,
+                "roster": roster, "questions": questions, "decision_rules": DECISION_RULES, "rubric_sha256": digest(rubrics)}
+        plan["plan_sha256"] = digest(plan)
         (private / "plan.json").write_bytes(encode(plan))
         (private / "rubric.json").write_bytes(encode(rubrics))
         shutil.copyfile(HERE / "grading.py", private / "grading.py")

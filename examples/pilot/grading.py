@@ -6,7 +6,12 @@ import json
 from pathlib import Path
 from statistics import median
 
-PROTOCOL = "q-atlas-comprehension-v1"
+LEGACY_PROTOCOL = "q-atlas-comprehension-v1"
+PROTOCOL = "q-atlas-comprehension-v2"
+DECISION_RULES = dict(minimum_enrolled=4, minimum_timing_coverage_percent=75,
+                      reduction_in_median_correct_seconds_percent=25, minimum_paired_correct_answer_gain=0,
+                      minimum_paired_cited_answer_gain=0, require_balanced_timing_sequences=True,
+                      require_all_periods_returned_and_completed=True)
 
 
 def encode(obj):
@@ -19,8 +24,13 @@ def digest(value):
 
 def read_responses(study, directory):
     plan = json.loads((study / "facilitator/plan.json").read_bytes())
-    if plan["protocol"] != PROTOCOL:
+    if plan["protocol"] not in (PROTOCOL, LEGACY_PROTOCOL):
         raise ValueError("Unrecognized pilot protocol.")
+    if plan["protocol"] == PROTOCOL and (plan.get("decision_rules") != DECISION_RULES or
+            digest({k: v for k, v in plan.items() if k != "plan_sha256"}) != plan.get("plan_sha256")):
+        raise ValueError("The preregistered plan or decision rules differ from the prepared cohort.")
+    if plan["protocol"] == PROTOCOL and hashlib.sha256((study / "facilitator/rubric.json").read_bytes()).hexdigest() != plan.get("rubric_sha256"):
+        raise ValueError("The grading rubric differs from the preregistered cohort.")
     roster = {r["id"]: r for r in plan["roster"]}
     found = {}
     if not directory.is_dir():
@@ -43,14 +53,20 @@ def read_responses(study, directory):
         if not isinstance(answers, dict) or answers.keys() != plan["questions"].keys():
             raise ValueError(f"{path.name}: keep all four answer fields.")
         for item in answers.values():
-            if not isinstance(item, dict) or set(item) != {"answer", "evidence"} or not all(isinstance(v, str) for v in item.values()):
+            if (not isinstance(item, dict) or set(item) not in ({"answer", "evidence"}, {"answer", "evidence", "confidence"})
+                    or not all(isinstance(item[k], str) for k in ("answer", "evidence"))):
                 raise ValueError(f"{path.name}: each item requires answer and evidence text.")
+            if item.get("confidence") not in (None, "low", "medium", "high") or (item.get("confidence") and not item["answer"].strip()):
+                raise ValueError(f"{path.name}: use low, medium or high confidence for an answer, or leave it null.")
         found[token] = doc
     return plan, roster, found
 
 
 def grade_id(study_id, token, answers):
     return digest([study_id, token, answers])[:24]
+
+def masked_answers(answers):
+    return {q: {k: a[k] for k in ("answer", "evidence")} for q, a in answers.items()}
 
 
 def blind(args):
@@ -60,7 +76,7 @@ def blind(args):
     rows = []
     for token, doc in responses.items():
         rows.append({"id": grade_id(plan["study"], token, doc["answers"]), "case": roster[token]["case"],
-                     "answers": doc["answers"], "marks": {
+                     "answers": masked_answers(doc["answers"]), "marks": {
                          q: {"correct": None, "cited": None, "overclaim": None} for q in plan["questions"]}})
     rows.sort(key=lambda r: r["id"])
     # Exclusive creation protects marks already entered by the grader.
@@ -69,9 +85,11 @@ def blind(args):
     print(f"{len(rows)} masked responses ready. Give the grader the generated file and the facilitator rubric.")
 
 
-def score(study, directory, grade_path):
+def score(study, directory, grade_path=None):
     plan, roster, responses = read_responses(study, directory)
-    document = json.loads(grade_path.read_bytes())
+    if grade_path is None and responses:
+        raise ValueError("Provide the completed masked grades for the returned responses.")
+    document = json.loads(grade_path.read_bytes()) if grade_path else {"study": plan["study"], "rows": []}
     if not isinstance(document, dict) or document.get("study") != plan["study"] or not isinstance(document.get("rows"), list):
         raise ValueError("Grades belong to another study or have an invalid format.")
     grades = {}
@@ -91,12 +109,12 @@ def score(study, directory, grade_path):
         answers = doc["answers"]
         gid = grade_id(plan["study"], token, answers)
         g = grades.pop(gid, None)
-        if g is None or g.get("answers") != answers or g.get("case") != case:
+        if g is None or g.get("answers") != masked_answers(answers) or g.get("case") != case:
             raise ValueError("Response or case differs from the masked grading file. Regenerate grades for the current responses.")
         marks = g.get("marks")
         if not isinstance(marks, dict) or marks.keys() != plan["questions"].keys():
             raise ValueError("All four questions need marks.")
-        points = overclaims = 0
+        points = overclaims = correct = cited = rated = high = false_confidence = 0
         for q, mark in marks.items():
             if (not isinstance(mark, dict) or set(mark) != {"correct", "cited", "overclaim"} or
                     any(type(v) is not bool for v in mark.values())):
@@ -107,8 +125,16 @@ def score(study, directory, grade_path):
                 raise ValueError("A citation point requires a correct answer and an evidence reference.")
             points += int(mark["correct"]) + int(mark["cited"])
             overclaims += int(mark["overclaim"])
+            correct += int(mark["correct"])
+            cited += int(mark["cited"])
+            confidence = answers[q].get("confidence")
+            rated += int(confidence is not None)
+            high += int(confidence == "high")
+            false_confidence += int(confidence == "high" and (not mark["correct"] or mark["overclaim"]))
         person[mode] = {"case": case, "period": row["period"], "status": doc["status"],
-                        "points": points, "overclaims": overclaims, "seconds": doc["elapsed_seconds"]}
+                        "points": points, "overclaims": overclaims, "seconds": doc["elapsed_seconds"],
+                        "correct": correct, "cited": cited, "confidence_rated": rated, "high_confidence": high,
+                        "false_high_confidence": false_confidence}
         statuses[mode][doc["status"]] += 1
     if grades:
         raise ValueError("Grading file contains a review absent from the current responses.")
@@ -119,14 +145,59 @@ def score(study, directory, grade_path):
     def delta(rows, field):
         return median([p["atlas"][field] - p["source"][field] for p in rows]) if rows else None
 
-    return {"protocol": PROTOCOL, "study": plan["study"], "max_points_per_case": 8,
+    return {"protocol": plan["protocol"], "study": plan["study"], "max_points_per_case": 8,
             "enrolled": len(by_person), "graded_responses": len(responses), "status_by_condition": statuses,
             "paired_scored": len(pairs), "paired_completed": len(finished), "paired_full_credit_without_overclaims": len(supported),
             "median_paired_atlas_minus_source": {"points": delta(pairs, "points"), "overclaims": delta(pairs, "overclaims"),
                                                 "completed_seconds": delta(finished, "seconds"),
                                                 "full_credit_without_overclaims_seconds": delta(supported, "seconds")},
+            "registered_assessment": assessment(plan, by_person, supported),
             "by_participant": by_person}
 
+
+
+def assessment(plan, people, supported):
+    modes = ("source", "atlas")
+    coverage, counts = {}, {}
+    capped, correct_times = {}, {}
+    for mode in modes:
+        rows = [person[mode] for person in people.values() if mode in person]
+        qualified = [r for r in rows if r["status"] == "completed" and r["points"] == 8 and not r["overclaims"]]
+        counts[mode] = {key: sum(r[key] for r in rows) for key in
+                        ("correct", "cited", "overclaims", "confidence_rated", "high_confidence", "false_high_confidence")}
+        coverage[mode] = dict(scheduled=len(people), returned=len(rows), missing=len(people)-len(rows),
+                              timeouts=sum(r["status"] == "time_limit" for r in rows),
+                              correct_completed=len(qualified), correct_but_other_period_ineligible=len(qualified)-len(supported))
+        capped[mode] = median([r["seconds"] for r in qualified] +
+                              [plan["time_limit_seconds"]] * (len(people)-len(qualified))) if rows else None
+        correct_times[mode] = median(p[mode]["seconds"] for p in supported) if supported else None
+    def reduction(values):
+        return 100 * (values["source"] - values["atlas"]) / values["source"] if all(values.values()) else None
+    by_sequence = []
+    enrolled = len(people)
+    for case in sorted({r["case"] for r in plan["roster"]}):
+        for first_mode in modes:
+            seats = {r["participant"] for r in plan["roster"] if r["period"] == 1 and r["case"] == case and r["condition"] == first_mode}
+            eligible = sum(1 for p in supported if p[first_mode]["period"] == 1 and p[first_mode]["case"] == case)
+            by_sequence.append(dict(first_case=case, first_condition=first_mode, enrolled=len(seats), paired_correct=eligible))
+    timing_cells = [cell["paired_correct"] for cell in by_sequence]
+    balanced = len(timing_cells) == 4 and min(timing_cells) > 0 and len(set(timing_cells)) == 1
+    missing = any(c["missing"] or c["timeouts"] for c in coverage.values())
+    enough = enrolled >= DECISION_RULES["minimum_enrolled"] and 100*len(supported) >= DECISION_RULES["minimum_timing_coverage_percent"]*enrolled
+    denominator = 100 - DECISION_RULES["reduction_in_median_correct_seconds_percent"]
+    improvement = bool(supported) and 100*correct_times["atlas"] <= denominator*correct_times["source"]
+    no_loss = (counts["atlas"]["correct"] >= counts["source"]["correct"] + DECISION_RULES["minimum_paired_correct_answer_gain"]
+               and counts["atlas"]["cited"] >= counts["source"]["cited"] + DECISION_RULES["minimum_paired_cited_answer_gain"])
+    status = "insufficient paired evidence"
+    if plan["protocol"] == LEGACY_PROTOCOL:
+        status = "no preregistered decision for this legacy cohort"
+    elif enough and balanced and not missing and len({r["enrolled"] for r in by_sequence}) == 1:
+        status = "meets local criteria" if improvement and no_loss else "below local criteria"
+    return dict(status=status, coverage=coverage, by_condition=counts, sequence_coverage=by_sequence,
+                paired_correct_median_seconds=correct_times, paired_correct_reduction_percent=reduction(correct_times),
+                median_within_person_reduction_percent=median(reduction({m:p[m]["seconds"] for m in modes}) for p in supported) if supported else None,
+                cap_assigned_median_seconds=capped, cap_assigned_reduction_percent=reduction(capped),
+                complete_enrollment_correctness_no_loss=no_loss if not missing else None)
 
 def add_commands(commands):
     masked = commands.add_parser("blind", help="Prepare anonymous answers and an empty marks sheet.")
@@ -135,7 +206,7 @@ def add_commands(commands):
         sub.add_argument("--study", required=True, type=Path)
         sub.add_argument("--responses", type=Path, help="Defaults to the study's returned directory.")
     masked.add_argument("--out", required=True, type=Path)
-    scored.add_argument("--grades", required=True, type=Path)
+    scored.add_argument("--grades", type=Path, help="Required when any responses have been returned.")
     masked.set_defaults(action=blind)
     scored.set_defaults(action=print_score)
 
