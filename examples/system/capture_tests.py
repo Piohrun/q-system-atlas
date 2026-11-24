@@ -10,7 +10,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from atlas.demo import create_demo
-from atlas.evidence import load_evidence
+from atlas.evidence import artifact_receipt, load_evidence
 
 
 def select(row, keys):
@@ -46,10 +46,17 @@ def collect(runner, out):
                        values={"Returned rows":state["returnedRows"], "Stored trade.px":state["storedPrices"]})
             dest = out / side
             dest.mkdir(parents=True, exist_ok=True)
+            portable_receipts = {}
+            receipt_names = {"test-results.json": "resq_report", "coverage.json": "resq_coverage"}
             for file, data in [("test-results.json",report), ("coverage.json",coverage),
                                ("state.json",{"schema_version":1,"observations":[obs]})]:
-                (dest / file).write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
-            if load_evidence(dest / "test-results.json", dest / "coverage.json", revision) != raw:
+                payload = (json.dumps(data, sort_keys=True, indent=2) + "\n").encode("utf-8")
+                (dest / file).write_bytes(payload)
+                if file in receipt_names:
+                    portable_receipts[receipt_names[file]] = artifact_receipt(payload)
+            # Portable artifacts have new bytes and a stable replacement run ID.
+            expected = dict(raw, run_id=join_id, artifacts=portable_receipts)
+            if load_evidence(dest / "test-results.json", dest / "coverage.json", revision) != expected:
                 raise ValueError("Portable capture differs from the measured test evidence")
 
 
