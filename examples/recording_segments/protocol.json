@@ -1,0 +1,12 @@
+{
+  "order": "Frozen before writing or executing the segmented recorder.",
+  "protocol": "A closed immutable segment contains bounded event-v2 lines and a final checkpoint-v2 or finish-v2 footer with segment (1-based), run_id, process, first_seq, last_seq and segment-local dropped count. Manifest v2 lists each log, byte length and SHA-256 in order. A stream ending with a checkpoint is an incomplete retained prefix.",
+  "checks": [
+    ["S1","With event cap two, prepare the first checkpoint while the application continues to mutate independent state. Keep the sealed bytes unchanged across a failed publish and retry. At most one sealed and one active bounded segment are live. A second pending prepare cannot change its footer kind, and a stale or foreign ack cannot release a different snapshot."],
+    ["S2","Force persistence failure using a real local filesystem obstacle. Publish and sync the immutable bytes, update and sync the manifest, and acknowledge the exact pending token only afterwards. Repeating a successful publication before ack must be idempotent and conflicting bytes must not replace earlier evidence."],
+    ["S3","Exercise more attempts than a single cap, including overflow while a segment awaits acknowledgement, an empty checkpoint, and a clean finish. Keep sequence progression and each local dropped count, handle the no-attempt footer, and reconcile a measured call whose start and return fall in different segments. Verify the business ledger independently in fresh native q and Python."],
+    ["S4","Kill a disposable q process after an acknowledged checkpoint and additional actual writes without a final flush. Reopen the persisted manifest and business state from fresh processes. The qualified prefix remains incomplete and never counts the unobservable suffix as zero. A new process under the same business role starts its own segment 1; stale tokens/reused filenames cannot relabel or overwrite retained evidence."],
+    ["S5","Recompute all physical hashes and lengths directly, inspect dropped/retained attempts and source receipts. Check normal Atlas import and reduction once its v2 segment adapter exists. No deployed application output, synthetic profile or production performance claim."]
+  ],
+  "bounds": "Count- and byte-bounded event metadata per active segment. Reentrant application writes while a checkpoint is in flight go to the next segment. A pending finish closes intake. Acks presume only one authorized publisher for a run."
+}
