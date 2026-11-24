@@ -1,0 +1,16 @@
+{
+  "question": "Which parts of a complete, repeat warm Git review account for the RC1 to RC2 slowdown previously observed on TorQ and one large q module? Can current Atlas retain complete reports with less elapsed time?",
+  "registered_before": "Extracting these releases, running the controlled benchmarks, or profiling these workloads for this investigation.",
+  "implementations": {"rc1":"29e5b244a88a3b8eb024c696fad53d5d9ab02afa","rc2":"8b5627a199e74aa9acb4ff172221be7389799d51","development_before":"a87c7fb763622d21bcdea2d15745f33a9c6cd9f8"},
+  "inputs": {
+    "torq":{"base":"4be4fc3457bf1a838e976ff2e9892b2babe8c1c3","head":"6097ce59849b786252738fa032e439e17879009f","budget_file":"examples/distribution/rc2/torq/budget.json"},
+    "large":{"base":"4ef582667363416cc2f9b86f231b4df042122829","head":"3010dd5a46afe5255add409ceba64b8d95c911fa","budget_file":"examples/distribution/rc2/large/budget.json"}
+  },
+  "design": [
+    "Archive the exact application releases. Stage each release's prepared parser locally and populate its own parse database with a complete bundle outside the timed series. Keep fixed Python, host CPU affinity, hash seed, environment and selected input Git objects. Deny external networking. Record UTC interval, CPU allocation, host load, process timings, peak RSS, selected revisions, parser manifests, cache metadata and output byte receipts.",
+    "Start a fresh process for every timed ordinary CLI call. Alternate A/B then B/A for six paired observations per application workload and task. Cover complete bundles and ordinary review --format json --html. Include both workload orders on alternating pairs. Keep clean output directories and restore a proven fully populated cache for every process. Time only the CLI lifetime. Re-hash every resulting file outside the timer. Abort comparison upon same-variant output drift.",
+    "Separately instrument coarse phases in the actual bundle command, including review indexing/comparison, building evidence, HTML, JSON and publication. Record timing overhead separately. Supplement with independent cProfile function time on regular CLI execution, and use output byte sizes and source diffs to interpret differences. Keep inclusive child/parent times distinguishable. Causal statements require actual paths or an isolated intervention.",
+    "If a focused improvement follows, compare the immutable development baseline to the candidate using the same paired design, complete output equality after replacing only the version/rules SHA in the output if needed, and cold/warm resource budgets. Semantic evidence and source links must not be deleted to earn a speedup. Store remaining costs, null results and actual scope. No changes to frozen release limits."
+  ],
+  "summaries":["per-pair A/B times and differences","median and range for each arm; median paired difference","peak RSS and files/bytes","instrumented phase totals and selected cProfile entries"]
+}
