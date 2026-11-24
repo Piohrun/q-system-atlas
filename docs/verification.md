@@ -81,3 +81,13 @@ The native fixtures ran 33 checks across named-table updates, global modificatio
 ## Measure the benefit with a team
 
 The ready-to-run pilot counterbalances two changes and two tool conditions. Each reviewer identifies the changed behavior, a downstream consumer, the matching assertion and one dependency the evidence leaves open. The facilitator collects time and citations, blinds the responses for grading, and computes paired results. Substitute two team-owned changes using the local materials manifest. No human responses have been collected for this release. [Pilot instructions](../examples/pilot/README.md)
+
+## Run the synthetic language checks on an installed q
+
+```sh
+python3 examples/native_suite/check.py --q /opt/approved-q/q > native-checks.json
+```
+
+The optional verifier starts a fresh process and temporary working directory for each of ten named Atlas fixtures. It identifies the executable's actual version, release date and platform and requires the fixture's expected final line, an empty error stream and a successful exit. An assertion that stops a script before its final line cannot count as a pass. The report includes the SHA-256 of each exercised source file. Repeat `--q` in the same command to qualify several staged runtimes.
+
+Two runs on Linux q 4.1, release 2026.05.01, produced identical results. All 75 assertions passed, including named mutation versus value results, local query lineage, temporal commands, projections, conditional startup and deferred views. A deliberately failing synthetic script was rejected. The SQLite, parser and offline report workflows do not need q. Fresh verification uses the site's licensed installation. [Native results](../examples/native_suite/q-4.1-l64.json) · [Runner and fixture list](../examples/native_suite/check.py)

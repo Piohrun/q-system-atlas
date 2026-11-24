@@ -19,3 +19,5 @@ python3 examples/check_ci_budget.py measurements.json
 ```
 
 The second command exits 1 when a measured limit fails or the workload, isolation or repetition checks disagree with the recorded conditions. The raw artifact contains host versions, counters, times, memory and SHA-256 digests of the generated documents.
+
+With the later technical candidate `acdda8c`, 236 offline tests passed. The same six TorQ timing and memory checks passed on fresh cold/warm pairs. Median index times were 3.51 s cold and 0.13 s warm, review times were 3.68 s and 0.32 s, and complete bundle times were 3.87 s and 0.44 s. Peak RSS was 91.1 MiB across these invocations. The figures describe this host and revision. [Raw measurement series](ci-budget-acdda8c-observations.json) · [Decisions against the original thresholds](ci-budget-acdda8c-result.json) · [Two offline rebuilds and upgrade checks for this revision](../examples/distribution/acdda8c.json)
