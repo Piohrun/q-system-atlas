@@ -314,6 +314,12 @@
           block.append(el("strong", binding.name), el("span", " · " + last.kind + " · " + last.path + ":" + last.line));
           if (hasSourceBrowser) block.append(" ", fileLink(last.path, last.line));
           for (const call of binding.applications) {
+            if (call.resolution === "qsql-column-or-binding") {
+              const candidate = call.candidate_binding;
+              const source = candidate ? " at " + candidate.path + ":" + candidate.line : "";
+              block.append(el("p", "Line " + call.line + " · qSQL operator may use a table column or " + call.target + source, "context"));
+              continue;
+            }
             const target = call.declared_target;
             const label = target ? target.path + ":" + target.line : "unknown in this context";
             block.append(el("p", "Line " + call.line + " applies " + call.target + " · " + label, "context"));

@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from atlas.demo import fixture_git
-from atlas.load_context import context_diff, validate_contexts
+from atlas.load_context import context_diff, context_lines, validate_contexts
 from atlas.repository import AtlasError
 from atlas.workspace import snapshots
 from examples.load_context.check import create_fixture
@@ -46,6 +46,26 @@ class ContextTests(unittest.TestCase):
                 self.assertFalse(ctx["complete"])
                 self.assertEqual(len(ctx["gaps"]), 1)
                 self.assertEqual([(b["name"], b["selected"]) for b in ctx["bindings"]], [("price", None)])
+
+    def test_bare_qsql_operator_can_select_a_table_column_after_startup(self):
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            git = fixture_git(repo)
+            (repo / ".qatlas.json").write_text(json.dumps(dict(schema_version=1, processes={"P": ["*.q"]},
+                                                                load_contexts={"P": {"entrypoint": "boot.q"}})))
+            (repo / "boot.q").write_text("\\d .desk\ncalc:{[x]x+100};\n"
+                                        "inspect:{[t]exec calc[v] from t};\nexplicit:{[t]exec .desk.calc[v] from t};\n")
+            git("add", ".")
+            git("commit", "-qm", "qSQL input can shadow an operator")
+            snap, = snapshots(repo, ["HEAD"])
+            ctx = snap.load_contexts["P"]
+            self.assertTrue(ctx["complete"])
+            bindings = {b["name"]: b for b in ctx["bindings"]}
+            bare, = bindings[".desk.inspect"]["applications"]
+            qualified, = bindings[".desk.explicit"]["applications"]
+            self.assertIsNone(bare["declared_target"])
+            self.assertEqual(bare["candidate_binding"], qualified["declared_target"])
+            self.assertIn("table column or .desk.calc at boot.q:2", "\n".join(context_lines(snap.load_contexts)))
 
     def test_rejects_invalid_declaration_paths(self):
         for config in ({"entrypoint": "../a.q"}, {"entrypoint": "x.q", "cwd": "/bin"},

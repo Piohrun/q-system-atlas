@@ -75,7 +75,7 @@ def _program(data, root, namespace):
                 if rhs.tag == "func_definition":
                     definition = definitions.get((line(lhs), int(lhs.get("scol")) + 1))
                     if definition:
-                        calls = [{k: f[k] for k in ("target", "line", "column")} for f in definition["facts"]
+                        calls = [{k: f[k] for k in ("target", "line", "column", "resolution") if k in f} for f in definition["facts"]
                                  if f["kind"] in APPLICATION_KINDS]
                         action.update(kind="function", name=name, digest=definition["digest"], applications=calls)
                         continue
@@ -157,7 +157,10 @@ def model_contexts(snap, read, library):
                     target = timeline.get(call["target"])
                     dest = target[-1] if target else None
                     candidate = ({k: dest[k] for k in ("path", "line", "column", "kind")} if dest else None)
-                    applications.append(dict(call, declared_target=candidate))
+                    if call.get("resolution") == "qsql-column-or-binding":
+                        applications.append(dict(call, declared_target=None, candidate_binding=candidate))
+                    else:
+                        applications.append(dict(call, declared_target=candidate))
             bindings.append(dict(name=name, declarations=sites, selected=sites[-1] if not gaps else None,
                                  applications=applications))
         results[process] = dict(config=config, manifest_blob=snap.manifest_blob, loads=loads, bindings=bindings, gaps=gaps, complete=not gaps)
@@ -197,6 +200,11 @@ def context_lines(contexts):
             if last:
                 lines.append(f'  {binding["name"]} · {last["kind"]} · {last["path"]}:{last["line"]}')
                 for call in binding["applications"]:
+                    if call.get("resolution") == "qsql-column-or-binding":
+                        possible = call["candidate_binding"]
+                        location = f' at {possible["path"]}:{possible["line"]}' if possible else ""
+                        lines.append(f'    qSQL operator at line {call["line"]} · table column or {call["target"]}{location}')
+                        continue
                     dest = call["declared_target"]
                     loc = f'{dest["kind"]} in {dest["path"]}:{dest["line"]}' if dest else "unknown in this context"
                     lines.append(f'    Application at line {call["line"]} · {call["target"]} · {loc}')
