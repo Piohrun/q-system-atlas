@@ -1,0 +1,20 @@
+{
+  "kind": "independent native qprof import and navigation checks",
+  "order": "Questions frozen before inspecting the new importer, any implementation-lane capture or running the independent q workload.",
+  "upstream": {"project":"LeslieGoldsmith/qprof","commit":"4d48be20f093337f0d88f842a0b1565b8abbb95c","path":"prof.q"},
+  "checks": [
+    ["QP1", "Can an engineer reproduce the original profiler identity, source and entry/exit semantics from the pinned prof.q Git blob? Identify the raw time representations and display unit, counts, and required metadata. Exercise an unmodified profiler on an independent named-parameter native workload; compare untreated, profiled and restored business outputs and keep original capture bytes."],
+    ["QP2", "Given explicit arguments, multiline code and different line endings, which reported rows resolve uniquely to one committed line and byte position? Try LF and CRLF copies independently with native q, a tab-indented expression and a UTF-8 or whitespace-bearing string. Do not assume either line-ending or tab spelling is accepted by q. If unsupported, retain unresolved status and evidence."],
+    ["QP3", "When a repeated leading source fragment occurs on two lines (including a nested if or multi-line expression) or multiple q statements share a physical line, can the UI explain what completed and where? A short profiler prefix alone or a repeated count must not silently identify one of two candidate sources or imply an inner branch executed."],
+    ["QP4", "What does an omitted normalized line mean? Compare actual data from exercised and skipped cases, remove one previously present raw row as a clearly declared corruption control and check a native/profile row count is never invented or interpreted as proof of nonexecution. Include a stopped or early-return path if supported."],
+    ["QP5", "A matched Git digest does not alone identify the function object being profiled. Keep the source file unchanged, replace a function at runtime before instrumentation, and record actual native body and outputs. Ensure a mismatched/copied function, wrong revision/blob, or absent trustworthy runtime body cannot acquire its source line as a confirmed match."],
+    ["QP6", "Check actual aggregate and self times independently, retaining their native exported values and units. Attempt negative, null or malformed durations, duplicate row identity and ambiguous source. Invalid data should be rejected or visibly unmeasurable; never create convincing positive/zero timings by omission or conversion."],
+    ["QP7", "Exercise ordinary CLI JSON/text/HTML if supported and an offline browser route from an ordinary change review, through one captured line to exact source and back. Discern the original file checksum, process/run, count, measurement unit, and unresolved source when following that route."],
+    ["QP8", "Independently check immutable public function identities and line/column semantics without executing the public application or claiming measured timings. TorQ .replay.replaylog's nested basicmode branch at tickerlogreplay.q:214-216 and kdb-tick .u.end at tick/r.q:12 must remain source-only without a genuine associated capture. A deliberately misattached synthetic receipt must not transfer observations to either."]
+  ],
+  "public_source_only": [
+    {"project":"AquaQAnalytics/TorQ","revision":"e901a32e044f14b7d3b3a6a117119ed8c6b36f99","path":"code/processes/tickerlogreplay.q","function":".replay.replaylog","lines":[214,215,216]},
+    {"project":"KxSystems/kdb-tick","revision":"85c08ff192b0a103b323246c7300a37919be6159","path":"tick/r.q","function":".u.end","lines":[12]}
+  ],
+  "scope": "Original local synthetic workloads and pinned public source only. The optional profiler runs under the installed licensed q. No public application execution. Human comprehension, overhead, production compatibility and financial workload representativeness unmeasured."
+}
