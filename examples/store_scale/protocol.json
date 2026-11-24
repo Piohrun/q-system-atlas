@@ -1,0 +1,18 @@
+{
+  "base": "05403518a72fa51e58e9b9e8e50866f25926f422",
+  "head": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+  "project": "qualify/scale",
+  "repetitions": 3,
+  "median_build_seconds": 60,
+  "median_query_seconds": 2,
+  "max_database_mib": 512,
+  "max_process_rss_mib": 512,
+  "lookups": [
+    {"id":"head-function", "revision":"head", "target":".s0000.allow", "scope":"RDB", "expected_source":".s0000.allow:{[p]p>=0}", "path":"services/desk0000/gate.q"},
+    {"id":"base-function", "revision":"base", "target":".s0000.allow", "scope":"RDB", "expected_source":".s0000.allow:{[p]p>0}", "path":"services/desk0000/gate.q"},
+    {"id":"other-process", "revision":"head", "target":".s0000.allow", "scope":"Gateway", "expected_entities":0, "expected_sites":0},
+    {"id":"capability-page", "revision":"head", "target":"eligibility", "expected_members":384, "limit":5, "offset":200},
+    {"id":"walkthrough", "revision":"head", "target":"One trade", "expected_steps":[["services/desk0000/gate.q",1],["services/desk0000/store.q",4]]},
+    {"id":"absent-symbol", "revision":"head", "target":".s9999.allow", "expected_entities":0, "expected_sites":0}
+  ]
+}
