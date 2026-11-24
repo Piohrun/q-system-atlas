@@ -1,4 +1,5 @@
 """Project published resQ v2 artifacts into review evidence."""
+import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
@@ -64,13 +65,18 @@ def hit_match(binding, definition, paths):
 
 
 def _load(path, label):
-    document = _object(json.loads(Path(path).read_text(encoding="utf-8")), label)
+    raw = Path(path).read_bytes()
+    document = _object(json.loads(raw.decode("utf-8")), label)
     if type(document.get("schemaVersion")) is not int or document.get("schemaVersion") != 2:
         raise ValueError(f"{label} requires resQ schemaVersion 2.")
     if document.get("framework") != "resQ":
         raise ValueError(f"{label} must identify resQ as its framework.")
     _id(document.get("frameworkVersion"), "frameworkVersion")
-    return document
+    return document, artifact_receipt(raw)
+
+
+def artifact_receipt(raw):
+    return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
 def _binding(report, run, revision, limitations):
@@ -211,7 +217,8 @@ def _attribute(measurement, tests, parents, limitations):
 
 def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) -> dict:
     """Read report fields needed for review, checking provenance before attribution."""
-    report = _load(report_path, "test-results.json")
+    report, receipt = _load(report_path, "test-results.json")
+    artifacts = {"resq_report": receipt}
     run = _object(report.get("run"), "run")
     run_id = _id(run.get("id"), "run.id")
     limitations = set()
@@ -224,7 +231,7 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
     if coverage_path is None:
         limitations.add("No coverage artifact was supplied.")
     else:
-        coverage = _load(coverage_path, "coverage.json")
+        coverage, artifacts["resq_coverage"] = _load(coverage_path, "coverage.json")
         if coverage.get("kind") != "resq-coverage":
             raise ValueError("Expected a resq-coverage artifact.")
         if coverage.get("runId") != run_id:
@@ -240,7 +247,7 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
         message = _display(_text(raw.get("message"), "diagnostic message"))
         labels = [_display(_text(raw[key], key)) for key in ("severity", "phase") if key in raw]
         diagnostics.append(" · ".join([*labels, message]))
-    return {"binding": binding, "revision_binding": revision_binding, "run_id": run_id,
+    return {"binding": binding, "revision_binding": revision_binding, "run_id": run_id, "artifacts": artifacts,
             "tests": [tests[k] for k in sorted(tests)],
             "diagnostics": diagnostics, "limitations": sorted(limitations)}
 
@@ -248,10 +255,10 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
 def load_junit(path: Path, revision: str) -> dict:
     """Read ordinary JUnit suite verdicts. JUnit has no standard test-to-q-symbol attribution."""
     from collections import Counter
-    import hashlib
     import xml.etree.ElementTree as ET
+    raw = Path(path).read_bytes()
     try:
-        root = ET.parse(path).getroot()
+        root = ET.fromstring(raw)
     except ET.ParseError as exc:
         raise ValueError(f"Invalid JUnit XML: {exc}") from exc
     tag = lambda elem: elem.tag.rsplit("}", 1)[-1]
@@ -279,5 +286,5 @@ def load_junit(path: Path, revision: str) -> dict:
                                   status=status, functions=[], locations={}))
     visit(root, [])
     return dict(binding="User-assigned revision " + revision[:12] + " (JUnit)", revision_binding="user-assigned",
-                run_id=None, tests=tests,
+                run_id=None, tests=tests, artifacts={"junit": artifact_receipt(raw)},
                 diagnostics=[], limitations=["JUnit supplies case outcomes without q function coverage."])

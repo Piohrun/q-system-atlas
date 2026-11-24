@@ -60,10 +60,14 @@ def unresolved_sites(snapshot, side):
     return sites
 
 
-def observations(filename, snapshot):
+def observations(filename, snapshot, *, receipts=None):
     if filename is None:
         return {}
-    doc = json.loads(filename.read_bytes())
+    from .evidence import artifact_receipt
+    raw = filename.read_bytes()
+    doc = json.loads(raw)
+    if receipts is not None:
+        receipts["state"] = artifact_receipt(raw)
     if not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1 or not isinstance(doc.get("observations"), list):
         raise AtlasError("Observation file requires schema_version 1 and an observations array")
     result = {}

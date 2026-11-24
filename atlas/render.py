@@ -362,6 +362,16 @@ def _tables_html(review, index):
     return "".join(chunks)
 
 
+def _artifact_lines(review):
+    names = {"resq_report": "resQ results", "resq_coverage": "resQ coverage", "junit": "JUnit",
+             "state": "Scenario state", "trace": "Runtime trace"}
+    lines = []
+    for side in SIDES:
+        for role, receipt in sorted(review.get("artifacts", {}).get(side, {}).items()):
+            lines.append(f'{side.title()} · {names.get(role, role)} · {receipt["bytes"]} bytes · SHA-256 {receipt["sha256"]}')
+    return lines
+
+
 def _evidence_html(review):
     chunks = [_section_title("Test evidence", "evidence")]
     verdicts = review.get("verdict_changes", [])
@@ -506,7 +516,12 @@ def render_html(review: dict) -> str:
         pieces.append('</section>')
     if "profiles" in review:
         pieces.append(profile_html(review["profiles"]))
-    pieces.extend([_tables_html(review, index), _evidence_html(review), _section_title("Analysis gaps", "gaps")])
+    pieces.extend([_tables_html(review, index), _evidence_html(review)])
+    artifacts = _artifact_lines(review)
+    if artifacts:
+        pieces.append('<details><summary>Original evidence checksums</summary>' +
+                      _list(_h(item) for item in artifacts) + '</details>')
+    pieces.append(_section_title("Analysis gaps", "gaps"))
     if gaps:
         pieces.append(_list(f'{_h(g["side"].title())} · {_where(index, g["side"], g["path"], g["line"])} '
                             f'{_h(g["message"])}' for g in gaps))
@@ -611,6 +626,9 @@ def render_text(review: dict) -> str:
             lines.append(f'    Evidence limitation  {note}')
     if "profiles" in review:
         lines.extend(["", "Measured profiles", *profile_lines(review["profiles"])])
+    artifacts = _artifact_lines(review)
+    if artifacts:
+        lines.extend(["", "Original evidence checksums", *artifacts])
     lines.extend(["", "Analysis gaps"])
     if not review["diagnostics"]:
         lines.append("  No source diagnostics were reported.")

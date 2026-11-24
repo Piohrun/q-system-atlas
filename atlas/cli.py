@@ -39,6 +39,7 @@ def review_context(args):
     repo = args.repo.resolve()
     revisions = [resolve(repo, ref) for ref in (args.base, args.head)]
     evidence, traces = {}, {}
+    receipts = {"base": {}, "head": {}}
     inputs = {args.cache.resolve()} if getattr(args, "cache", None) else set()
     for side, revision in zip(("base", "head"), revisions):
         report, coverage, state, junit, trace = (
@@ -57,14 +58,17 @@ def review_context(args):
         elif junit:
             run = load_junit(junit, revision)
         evidence[side] = run
-        traces[side] = load_trace(trace, revision, repo=repo) if trace else None
+        if run:
+            receipts[side].update(run["artifacts"])
+        traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side]) if trace else None
     outputs = [getattr(args, key, None) for key in ("html", "json")]
     destinations = [p.resolve() for p in outputs if p]
     if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
         raise AtlasError("Use different files for outputs, cache and input evidence.")
     base, head = snapshots(repo, revisions, args.cache)
-    states = observations(args.base_state, base), observations(args.head_state, head)
+    states = observations(args.base_state, base, receipts=receipts["base"]), observations(args.head_state, head, receipts=receipts["head"])
     review = compare(base, head, evidence, states)
+    review["artifacts"] = receipts
     if any(traces.values()):
         from .profiles import profile_comparison
         review["profiles"] = profile_comparison(traces)

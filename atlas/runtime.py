@@ -202,9 +202,14 @@ def _profiles(doc, sources, streams):
     return sorted(rows, key=lambda r: (r["process"], r["function"], r["method"], r["source"], r["line"]))
 
 
-def load_trace(path: Path, revision: str, *, repo: Path | None = None) -> dict:
+def load_trace(path: Path, revision: str, *, repo: Path | None = None, receipts=None) -> dict:
     """Read one run. With repo, also verify revision-scoped source bytes and line bounds."""
-    return validate_trace(json.loads(Path(path).read_bytes()), revision, repo=repo)
+    from .evidence import artifact_receipt
+    raw = Path(path).read_bytes()
+    result = validate_trace(json.loads(raw), revision, repo=repo)
+    if receipts is not None:
+        receipts["trace"] = artifact_receipt(raw)
+    return result
 
 
 def validate_trace(document, revision, *, repo=None):
