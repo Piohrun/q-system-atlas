@@ -1,0 +1,11 @@
+{
+  "context":"The frozen baseline found the explicit dyadic immediate completion missing. These are additional native boundaries and do not change the original seven cases.",
+  "registered_before":"Running these additional functions with q or Atlas.",
+  "cases":{
+    "returnedFunction":"A fully applied explicit unary maker returns a second unary lambda. Its body and the anonymous returned body each run once. The outer application cannot be attributed as a second maker/combine call.",
+    "storedOnly":"Construct and store a projection, return b instead. Expect zero target entries.",
+    "unfilled":"An explicit trailing hole creates the same one-argument projection. Applying its immediately returned value to b should invoke combine once.",
+    "stillShort":"Construct a two-hole dyad and supply just one argument. Even in operator position, do not treat the target body as entered if native returns a projection.",
+    "afterTwo":"Both slots in a two-hole dyad are subsequently supplied together. Check actual q result and hits."
+  }
+}
