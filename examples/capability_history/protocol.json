@@ -1,0 +1,11 @@
+{
+  "question": "Starting with a named business capability, can a reviewer find the first commit that changed its q behavior, the different commit that changed its description or tests, and the functions that joined or left its scope?",
+  "history": "Use the complete first-parent range and immutable .qatlas.json at each commit. A file name or function name can remain the same as an expression changes. A changed Git blob elsewhere in the manifest must not itself generate an event.",
+  "controls": [
+    "Keep an unchanged capability and q source across an unrelated manifest edit and an unrelated q edit. Include a revert so an endpoint-only comparison misses a real intermediate behavior change.",
+    "Modify an existing member's named write, then change the authored owner and test ID without changing q. Membership introduced or withdrawn by a glob edit describes catalog scope; it is not a claim that the function was created or deleted.",
+    "Expose zero matched functions, a catalog-only label, removal of the declaration, an invalid or repeated q definition, and a target with slash or tilde characters requiring JSON Pointer escaping. Declared tests are references, not test verdicts.",
+    "Exercise an ordinary bundle linked from the selected catalog entry and inspect before/after exact source bytes. A historical revision outside the two bundled source trees must retain its own commit identifier, blob and excerpt.",
+    "Replay a short published kdb+tick subscriber-registration history under the same explicitly authored capability manifest on every synthetic overlay commit. Preserve each public commit and q file blob; distinguish this overlay from the upstream repository."
+  ]
+}
