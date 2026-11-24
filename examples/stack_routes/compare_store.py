@@ -37,7 +37,7 @@ def populate(writer, db, repo, revisions):
     return rules
 
 
-def detached(reader, db, args, *, fail=False):
+def detached_command(reader, db, args):
     # The analyst can see one binary, Python's system libraries, the Atlas modules and one database.
     # In particular neither the reader's fixtures directory nor the caller's working directory is mounted.
     command = ["bwrap", "--unshare-all", "--die-with-parent", "--clearenv", "--setenv", "PATH", "",
@@ -47,9 +47,12 @@ def detached(reader, db, args, *, fail=False):
         if path.is_dir():
             command.extend(["--ro-bind", path, path, "--symlink", str(path)[1:], "/"+path.name])
     command.extend(["--ro-bind",reader/"qatlas","/app/qatlas","--ro-bind",reader/"atlas","/app/atlas",
-                    "--ro-bind",db,"/evidence.sqlite","/usr/bin/python3","/app/qatlas","stack-routes",
-                    "--store","/evidence.sqlite","--project","routes",*args])
-    process = subprocess.run(command, capture_output=True, text=True)
+                    "--ro-bind",db,"/evidence.sqlite","/usr/bin/python3","/app/qatlas",*args])
+    return subprocess.run(command, capture_output=True, text=True)
+
+
+def detached(reader, db, args, *, fail=False):
+    process = detached_command(reader, db, ["stack-routes", "--store", "/evidence.sqlite", "--project", "routes", *args])
     if fail:
         assert process.returncode and "Multiple analyzers" in process.stderr, process.stderr
         return

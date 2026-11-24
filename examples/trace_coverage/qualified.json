@@ -1,0 +1,500 @@
+{
+  "ambiguous_analyzer_refused": true,
+  "conflicts": {
+    "conditions": {
+      "labels": [
+        "quiet worker"
+      ],
+      "limitations": [
+        "The process label or run conditions differ between these attachments."
+      ],
+      "observations": [
+        {
+          "attachment_id": "796422da92bb314ff61e556465c2ca25486532e048a6eca8a82dd1696438a0cf",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 3,
+            "complete": false,
+            "missing": 3,
+            "recorded": 0,
+            "reported_drops": 3
+          }
+        },
+        {
+          "attachment_id": "918c2490b17e417e56934f4855aa0aff0de5ae388ecdda89c2d170747cf6dde1",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 3,
+            "complete": false,
+            "missing": 3,
+            "recorded": 0,
+            "reported_drops": 3
+          }
+        }
+      ],
+      "process": "no-events",
+      "segments": [],
+      "status": "incompatible recording conditions",
+      "totals": null
+    },
+    "disputed": {
+      "conflict": {
+        "claims": [
+          {
+            "attachment_id": "717ad5122838acba2d47a09cbce07f0401db7cd35f446596176fd00b40b6aecb",
+            "segment": {
+              "artifact": {
+                "bytes": 137,
+                "sha256": "967f6e6634f24b82cb42a8f4e5e7511e985597f587680a9f4a49271ba1a91fd4"
+              },
+              "complete": false,
+              "dropped": 4,
+              "first_seq": 1,
+              "last_seq": 4,
+              "missing": 4,
+              "recorded": 0,
+              "segment": 1
+            }
+          },
+          {
+            "attachment_id": "796422da92bb314ff61e556465c2ca25486532e048a6eca8a82dd1696438a0cf",
+            "segment": {
+              "artifact": {
+                "bytes": 137,
+                "sha256": "085bea029206556807d3b049ee4c22479403aae2b445d8969ed891a63bb573cd"
+              },
+              "complete": false,
+              "dropped": 3,
+              "first_seq": 1,
+              "last_seq": 3,
+              "missing": 3,
+              "recorded": 0,
+              "segment": 1
+            }
+          }
+        ],
+        "segment": 1
+      },
+      "labels": [
+        "quiet worker"
+      ],
+      "limitations": [
+        "Stored claims for an overlapping segment differ. Consult the individual raw receipts."
+      ],
+      "observations": [
+        {
+          "attachment_id": "717ad5122838acba2d47a09cbce07f0401db7cd35f446596176fd00b40b6aecb",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 4,
+            "complete": false,
+            "missing": 4,
+            "recorded": 0,
+            "reported_drops": 4
+          }
+        },
+        {
+          "attachment_id": "796422da92bb314ff61e556465c2ca25486532e048a6eca8a82dd1696438a0cf",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 3,
+            "complete": false,
+            "missing": 3,
+            "recorded": 0,
+            "reported_drops": 3
+          }
+        }
+      ],
+      "process": "no-events",
+      "segments": [],
+      "status": "conflicting segments",
+      "totals": null
+    }
+  },
+  "genuine_single_file_summaries": {
+    "v1": {
+      "rdb-1": {
+        "attempted": 3,
+        "complete": true,
+        "missing": 0,
+        "recorded": 3,
+        "reported_drops": 0
+      },
+      "tickerplant-1": {
+        "attempted": 3,
+        "complete": true,
+        "missing": 0,
+        "recorded": 3,
+        "reported_drops": 0
+      }
+    },
+    "v2": {
+      "publisher@1": {
+        "attempted": 8,
+        "complete": true,
+        "missing": 0,
+        "recorded": 8,
+        "reported_drops": 0
+      },
+      "subscriber@1": {
+        "attempted": 17,
+        "complete": true,
+        "missing": 0,
+        "recorded": 17,
+        "reported_drops": 0
+      }
+    }
+  },
+  "legacy_reader": [
+    {
+      "labels": [
+        "Book writer"
+      ],
+      "limitations": [
+        "Per-segment receipts are unavailable in these stored observations."
+      ],
+      "observations": [
+        {
+          "attachment_id": "75f859dd88e89f36a8c696158877cde885f01257bc3d3ddd6244d3718f55bda2",
+          "indexed_segments": null,
+          "totals": {
+            "attempted": 2,
+            "complete": false,
+            "missing": 0,
+            "recorded": 2,
+            "reported_drops": 0
+          }
+        },
+        {
+          "attachment_id": "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7",
+          "indexed_segments": null,
+          "totals": {
+            "attempted": 2,
+            "complete": false,
+            "missing": 0,
+            "recorded": 2,
+            "reported_drops": 0
+          }
+        }
+      ],
+      "process": "book@1",
+      "segments": [],
+      "status": "individual process summaries",
+      "totals": null
+    },
+    {
+      "labels": [
+        "Book writer"
+      ],
+      "limitations": [
+        "Per-segment receipts are unavailable in these stored observations."
+      ],
+      "observations": [
+        {
+          "attachment_id": "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7",
+          "indexed_segments": null,
+          "totals": {
+            "attempted": 3,
+            "complete": true,
+            "missing": 0,
+            "recorded": 3,
+            "reported_drops": 0
+          }
+        }
+      ],
+      "process": "book@2",
+      "segments": [],
+      "status": "individual process summaries",
+      "totals": {
+        "attempted": 3,
+        "complete": true,
+        "missing": 0,
+        "recorded": 3,
+        "reported_drops": 0
+      }
+    }
+  ],
+  "native": {
+    "attachments": [
+      {
+        "attachment_id": "75f859dd88e89f36a8c696158877cde885f01257bc3d3ddd6244d3718f55bda2",
+        "probe_manifest": {
+          "bytes": 1306,
+          "sha256": "cacf2b94a0ca86cb53a90cfacb461eaec39f848503d9d674418c505955bbc523"
+        },
+        "producer": "Synthetic bounded q recorder",
+        "receipts": {
+          "trace": {
+            "bytes": 1861,
+            "sha256": "116d7a85a28cd721d45b1dccbfd08efc3fcf378e30bae62ce856e1afd721d0a5"
+          }
+        },
+        "runtime": "q 4.1 2026.05.01",
+        "scenario": "Book synthetic quantities across durable checkpoints"
+      },
+      {
+        "attachment_id": "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7",
+        "probe_manifest": {
+          "bytes": 1742,
+          "sha256": "a43a4541b420f93b3e30e4ebf35031ba44facabe71359594f610105634f260c1"
+        },
+        "producer": "Synthetic bounded q recorder",
+        "receipts": {
+          "trace": {
+            "bytes": 3224,
+            "sha256": "24ee13c247b4ae2044f2accb90811d5b39853a208789135d72d12328031c795a"
+          }
+        },
+        "runtime": "q 4.1 2026.05.01",
+        "scenario": "Book synthetic quantities across durable checkpoints"
+      }
+    ],
+    "kind": "atlas-trace-coverage",
+    "processes": [
+      {
+        "labels": [
+          "Book writer"
+        ],
+        "limit": 50,
+        "limitations": [
+          "Later attempts and losses are unknown."
+        ],
+        "observations": [
+          {
+            "attachment_id": "75f859dd88e89f36a8c696158877cde885f01257bc3d3ddd6244d3718f55bda2",
+            "indexed_segments": 1,
+            "totals": {
+              "attempted": 2,
+              "complete": false,
+              "missing": 0,
+              "recorded": 2,
+              "reported_drops": 0
+            }
+          },
+          {
+            "attachment_id": "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7",
+            "indexed_segments": 1,
+            "totals": {
+              "attempted": 2,
+              "complete": false,
+              "missing": 0,
+              "recorded": 2,
+              "reported_drops": 0
+            }
+          }
+        ],
+        "offset": 0,
+        "process": "book@1",
+        "segment_count": 1,
+        "segments": [
+          {
+            "artifact": {
+              "bytes": 323,
+              "sha256": "3a625a299217a2c9b92ef28fe10081cb58e9ee6bfe50c04e78d355d71fc77584"
+            },
+            "attachment_ids": [
+              "75f859dd88e89f36a8c696158877cde885f01257bc3d3ddd6244d3718f55bda2",
+              "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7"
+            ],
+            "complete": false,
+            "dropped": 0,
+            "first_seq": 1,
+            "last_seq": 2,
+            "missing": 0,
+            "recorded": 2,
+            "segment": 1
+          }
+        ],
+        "status": "checkpointed prefix",
+        "totals": {
+          "attempted": 2,
+          "complete": false,
+          "missing": 0,
+          "recorded": 2,
+          "reported_drops": 0
+        }
+      },
+      {
+        "labels": [
+          "Book writer"
+        ],
+        "limit": 50,
+        "limitations": [],
+        "observations": [
+          {
+            "attachment_id": "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7",
+            "indexed_segments": 2,
+            "totals": {
+              "attempted": 3,
+              "complete": true,
+              "missing": 0,
+              "recorded": 3,
+              "reported_drops": 0
+            }
+          }
+        ],
+        "offset": 0,
+        "process": "book@2",
+        "segment_count": 2,
+        "segments": [
+          {
+            "artifact": {
+              "bytes": 323,
+              "sha256": "4bca3a75ff6c0fdeb8de8bbe21fc1b72a5ca65844b66df013a28d37b8d6f0e80"
+            },
+            "attachment_ids": [
+              "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7"
+            ],
+            "complete": false,
+            "dropped": 0,
+            "first_seq": 1,
+            "last_seq": 2,
+            "missing": 0,
+            "recorded": 2,
+            "segment": 1
+          },
+          {
+            "artifact": {
+              "bytes": 233,
+              "sha256": "dc76ee5440557d1eb9051d7b530bc0881019d44522ea159eb2316fb85dbbb2ca"
+            },
+            "attachment_ids": [
+              "f565a4a07a7db68ddb4ef1e30dbd8414244509d7de14d78345bf90edf4c911a7"
+            ],
+            "complete": true,
+            "dropped": 0,
+            "first_seq": 3,
+            "last_seq": 3,
+            "missing": 0,
+            "recorded": 1,
+            "segment": 2
+          }
+        ],
+        "status": "finished recording",
+        "totals": {
+          "attempted": 3,
+          "complete": true,
+          "missing": 0,
+          "recorded": 3,
+          "reported_drops": 0
+        }
+      }
+    ],
+    "project": "booking",
+    "revision": "e001000fb8e664989a8fbc94a5655e94067747dd",
+    "rules": "12bc7c1de5ed86b375170b4c26c498ffe87a07c0f08eb2f9d073ee50b4a20e2e",
+    "run_id": "bounded-crash",
+    "schema_version": 1
+  },
+  "no_events": {
+    "empty-checkpoint": {
+      "labels": [
+        "quiet worker"
+      ],
+      "limit": 50,
+      "limitations": [
+        "Later attempts and losses are unknown."
+      ],
+      "observations": [
+        {
+          "attachment_id": "134cda4077f6e723e75445e6de48a6b9decd8ee9f021fd2506721b3d432e9409",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 0,
+            "complete": false,
+            "missing": 0,
+            "recorded": 0,
+            "reported_drops": 0
+          }
+        }
+      ],
+      "offset": 0,
+      "process": "no-events",
+      "segment_count": 1,
+      "segments": [
+        {
+          "artifact": {
+            "bytes": 141,
+            "sha256": "deba3accc30add2ea46121f8ca5eca142913c7649083f5bd2e648598a562080e"
+          },
+          "attachment_ids": [
+            "134cda4077f6e723e75445e6de48a6b9decd8ee9f021fd2506721b3d432e9409"
+          ],
+          "complete": false,
+          "dropped": 0,
+          "first_seq": 1,
+          "last_seq": 0,
+          "missing": 0,
+          "recorded": 0,
+          "segment": 1
+        }
+      ],
+      "status": "checkpointed prefix",
+      "totals": {
+        "attempted": 0,
+        "complete": false,
+        "missing": 0,
+        "recorded": 0,
+        "reported_drops": 0
+      }
+    },
+    "lost-markers": {
+      "labels": [
+        "quiet worker"
+      ],
+      "limit": 50,
+      "limitations": [
+        "Later attempts and losses are unknown."
+      ],
+      "observations": [
+        {
+          "attachment_id": "796422da92bb314ff61e556465c2ca25486532e048a6eca8a82dd1696438a0cf",
+          "indexed_segments": 1,
+          "totals": {
+            "attempted": 3,
+            "complete": false,
+            "missing": 3,
+            "recorded": 0,
+            "reported_drops": 3
+          }
+        }
+      ],
+      "offset": 0,
+      "process": "no-events",
+      "segment_count": 1,
+      "segments": [
+        {
+          "artifact": {
+            "bytes": 137,
+            "sha256": "085bea029206556807d3b049ee4c22479403aae2b445d8969ed891a63bb573cd"
+          },
+          "attachment_ids": [
+            "796422da92bb314ff61e556465c2ca25486532e048a6eca8a82dd1696438a0cf"
+          ],
+          "complete": false,
+          "dropped": 3,
+          "first_seq": 1,
+          "last_seq": 3,
+          "missing": 3,
+          "recorded": 0,
+          "segment": 1
+        }
+      ],
+      "status": "checkpointed prefix",
+      "totals": {
+        "attempted": 3,
+        "complete": false,
+        "missing": 3,
+        "recorded": 0,
+        "reported_drops": 3
+      }
+    }
+  },
+  "reverse_arrival_identical": true,
+  "rules": {
+    "current": "12bc7c1de5ed86b375170b4c26c498ffe87a07c0f08eb2f9d073ee50b4a20e2e",
+    "rc2": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  },
+  "source_revision": "e001000fb8e664989a8fbc94a5655e94067747dd",
+  "transferred_database_unchanged": true
+}
