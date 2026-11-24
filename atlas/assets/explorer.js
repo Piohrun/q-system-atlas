@@ -828,29 +828,46 @@
         architecture([], false);
     }
   }
-  query.addEventListener("input", draw);
+  function rememberQuery() {
+    history.replaceState({ atlasQuery: query.value }, "");
+    draw();
+  }
+  function savedQuery() {
+    return typeof history.state?.atlasQuery === "string" ? history.state.atlasQuery : "";
+  }
+  let displayedHash = location.hash;
+  query.addEventListener("input", rememberQuery);
   query.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       query.value = "";
-      draw();
+      rememberQuery();
     }
   });
-  document.addEventListener("click", (event) => {
-    const link = event.target.closest("a");
-    if (!link || !link.hash || !query.value) return;
-    query.value = "";
-    if (link.hash === location.hash) draw();
-  });
-  window.addEventListener("hashchange", () => {
-    query.value = "";
+  function restoreView() {
+    const saved = savedQuery();
+    if (displayedHash === location.hash && query.value === saved) return;
+    displayedHash = location.hash;
+    query.value = saved;
     // Keep the target element alive when navigating between recorded endpoints.
     if (
-      /^#at-event-\d+$/.test(location.hash) &&
+      !saved && /^#at-event-\d+$/.test(location.hash) &&
       screen.querySelector(".at-runtime") &&
       document.getElementById(location.hash.slice(1))
     )
       return;
     draw();
+  }
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!query.value || !link || !link.hash || link.href !== location.href ||
+        event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    // A search can lead back to the function already in the URL. Keep both history entries.
+    event.preventDefault();
+    history.pushState(null, "");
+    restoreView();
   });
+  window.addEventListener("popstate", restoreView);
+  window.addEventListener("hashchange", restoreView);
+  query.value = savedQuery();
   draw();
 })();
