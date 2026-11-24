@@ -3,6 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 
+from .join_fields import ASOF, STANDARD_TERNARY, candidate_lines
 from .qsql_names import output_label, template_fields
 from .analyze import field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
 
@@ -55,7 +56,16 @@ class QueryScan:
             if expr in self.bound:
                 return {"kind": "argument-or-local", "name": expr}
             return {"kind": "binding", "name": qualify(self.namespace, expr)}
-        return {"kind": "table-value" if node.tag == "table_definition" else "expression", "name": expr}
+        value = {"kind": "table-value" if node.tag == "table_definition" else "expression", "name": expr}
+        if node.tag == "func_app":
+            verb = self.text(field(node, "function"))
+            if verb in JOIN:
+                value["expression_site"] = position(node)
+            elif verb in {"xcol", "xkey"}:
+                left, right = field(node, "parameter1"), field(node, "parameter2")
+                if left is not None and right is not None:
+                    value["reshape"] = dict(operation=verb, columns=self.text(left), input=self.dataset(right))
+        return value
 
     def record(self, node, operation, inputs, destination, write=False):
         table = inputs[0]
@@ -129,10 +139,11 @@ class QueryScan:
         else:
             inputs = []
             if input_names:
-                self.note(row, "The source table for these fields is unresolved: " + ", ".join(input_names))
+                self.note(row, ("The joined input needs live schema and match evidence for: " if "expression_site" in dataset
+                                else "The source table for these fields is unresolved: ") + ", ".join(input_names))
         col = dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
                    expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node))
-        if dataset["kind"] in {"argument-or-local", "file-handle"} and input_names:
+        if (dataset["kind"] in {"argument-or-local", "file-handle"} or "expression_site" in dataset) and input_names:
             col["candidate_fields"] = list(dict.fromkeys(input_names))
         row["columns"].append(col)
 
@@ -253,22 +264,37 @@ class QueryScan:
             self.functional_dict(row, projections, "value")
 
     def join(self, node, name, args, dest):
-        if len(args) == 2 and name not in {"aj", "aj0", "ajf", "ajf0", "ej"}:
+        if len(args) == 2 and name not in STANDARD_TERNARY:
             tables = args
             keys = []
-        elif len(args) == 3 and name in {"aj", "aj0", "ajf", "ajf0", "ej"}:
+        elif len(args) == 3 and name in STANDARD_TERNARY:
             tables = args[1:]
             keys = self.vector(args[0]) or [args[0]]
         else:
             return
         row = self.record(node, name, [self.dataset(t) for t in tables], dest)
-        for key in keys:
+        if name == "ej" and any(item["kind"] == "named-table" for item in row["inputs"]):
+            for item in row["inputs"]:
+                if item["kind"] == "named-table":
+                    item["kind"] = "invalid-join-symbol"
+            row.update(effect="invalid-join-input", destination=dict(kind="invalid-result", name="<invalid ej>"))
+            self.note(row, "ej expects table values. A literal table-name symbol on either side raises a type error on q 4.1.")
+            return
+        if keys:
+            row["literal_join_keys"] = all(regular_symbol(key) for key in keys)
+        for index, key in enumerate(keys):
             col = regular_symbol(key)
             if not col:
                 self.note(row, "Join keys are computed: " + self.text(args[0]))
                 break
             inputs = [d["name"] + "." + col for d in row["inputs"] if d["kind"] in {"binding", "named-table"}]
-            row["columns"].append(dict(output=None, role="join-key", inputs=inputs, expression=self.text(key), **position(key)))
+            item = dict(output=None, role="join-key", field=col, inputs=inputs, expression=self.text(key), **position(key))
+            if row["literal_join_keys"]:
+                item["comparison"] = "as-of" if name in ASOF and index == len(keys)-1 else "equality"
+                if item["comparison"] == "as-of":
+                    item["result_time"] = ("matched time from the right, original left time without a match" if
+                                           name in {"aj0", "ajf0"} else "boundary time from the left")
+            row["columns"].append(item)
         self.note(row, "Input schemas and key metadata are needed to assign returned columns to join inputs.")
         if name in {"aj", "aj0", "ajf", "ajf0", "lj", "ljf", "pj"}:
             left = row["inputs"][0]
@@ -402,8 +428,12 @@ def collect_lineage(snapshot, target=None, direction=None):
             keys = {d["name"], row["destination"]["name"], *(i["name"] for i in row["inputs"])}
             if "construction_of" in row:
                 keys.add(row["construction_of"])
+            for group in row.get("declared_join_fields", {}).get("fields", []):
+                keys.update(o["table"] + "." + o["field"] for o in group["origins"])
             for col in row["columns"]:
                 keys.update(col["inputs"])
+                for group in col.get("join_field_candidates", []):
+                    keys.update(o["table"] + "." + o["field"] for o in group["origins"])
                 if col["output"]:
                     keys.add(row["destination"]["name"] + "." + col["output"])
             if target is None or target in keys:
@@ -466,6 +496,8 @@ def render_lineage(data):
             for c in op["columns"]:
                 rows.append(f'<tr><td>{e(output_label(c) or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
             rows.append("</tbody></table>")
+        for description in candidate_lines(op):
+            rows.append(f'<p>{e(description)}</p>')
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
         rows.append("</details>")
@@ -526,6 +558,8 @@ def run(args):
                 print(safe_text("  Inside iterator " + " → ".join(op["iterator_path"])))
             for c in op["columns"]:
                 print(safe_text(f'  {c["role"]}  {output_label(c) or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
+            for description in candidate_lines(op):
+                print(safe_text("  " + description))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))
         from .disk_storage import SCOPE, summary

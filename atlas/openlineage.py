@@ -85,6 +85,8 @@ def _field_facet(op, scope, notes):
 
 def _event(op, scope, evidence, event_time):
     notes = set(op["unknown"])
+    if op["effect"] == "invalid-join-input":
+        return None, dict(evidence, limitations=sorted(notes))
     inputs = sorted({i["name"] for i in op["inputs"] if _resolved(i) and i.get("role") != "records"})
     for item in op["inputs"]:
         if item.get("role") == "records":

@@ -14,11 +14,18 @@ def records(snapshot):
     return groups
 
 
+def join_field_identity(op):
+    groups = [op.get("declared_join_fields", {}).get("fields", [])]
+    groups.extend(c.get("join_field_candidates", []) for c in op["columns"])
+    return tuple(tuple((f["field"], tuple((o["table"], o["field"], o["when"]) for o in f["origins"]))
+                       for f in group) for group in groups if group)
+
+
 def identity(op):
     inputs = tuple((i["kind"], i["name"], i.get("resolution"), i.get("role"), "local_origin" in i) for i in op["inputs"])
     columns = tuple((c["role"], c["output"], tuple(c["inputs"]), tuple(c.get("local_inputs", ()))) for c in op["columns"])
     return (op["syntax_sha256"], inputs, columns, op["effect"], tuple(op["processes"]),
-            op.get("phase"), tuple(op.get("iterator_path", ())),
+            op.get("phase"), tuple(op.get("iterator_path", ())), join_field_identity(op),
             tuple((g["form"], g["branch"], g["syntax_sha256"]) for g in op.get("guards", ())))
 
 
@@ -85,7 +92,8 @@ def query_changes(base, head):
         elif (old and (path, name) in head.runtime_bindings) or (new and (path, name) in base.runtime_bindings):
             status = "runtime binding"
         elif len(old) == len(new) == 1:
-            status = "changed"
+            status = ("declared join field sources changed" if old[0]["syntax_sha256"] == new[0]["syntax_sha256"]
+                      and join_field_identity(old[0]) != join_field_identity(new[0]) else "changed")
         elif old and new:
             status = "multiple unmatched sites"
         else:
@@ -127,6 +135,8 @@ def readout(op):
         output = output_label(col)
         label = col["role"] + (f" {output}" if output else "")
         yield f'{label} · {col["expression"]}'
+    from .join_fields import candidate_lines
+    yield from candidate_lines(op)
     yield from op["unknown"]
 
 

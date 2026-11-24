@@ -125,6 +125,35 @@
           );
         }),
       );
+      const joinedField = (f) => f.field + " ← " + f.origins.map((o) => o.table + "." + o.field + " (" + o.when + ")").join(", ");
+      if (op.declared_join_fields) {
+        const model = op.declared_join_fields;
+        body.append(el("p", model.basis, "hint"));
+        list(body, model.declarations.map((s) => {
+          const item = el("span", s.table + " · ");
+          item.append(hasSourceBrowser ? fileLink(fn.path, s.line, s.column) : el("span", "line " + s.line));
+          return item;
+        }));
+        list(body, model.fields.map((f) => el("span", joinedField(f))));
+        if (model.omitted_fields) body.append(el("p", model.omitted_fields + " additional declared fields omitted.", "hint"));
+      }
+      for (const [index, input] of (op.inputs || []).entries()) {
+        if (!input.reshape) continue;
+        let operand = input;
+        const names = [];
+        while (operand.reshape) {
+          names.push(operand.reshape.operation + " " + operand.reshape.columns);
+          operand = operand.reshape.input;
+        }
+        body.append(el("p", (index === 0 ? "left" : "right") + " operand · " + names.join(" over ") +
+          " over " + operand.name + " (" + operand.kind + ")"));
+      }
+      if (op.join_basis) body.append(el("p", op.join_basis, "hint"));
+      for (const c of op.columns || []) {
+        if (c.comparison === "equality") body.append(el("p", c.field + " · equality key on both inputs"));
+        if (c.comparison === "as-of") body.append(el("p", c.field + " · as-of key · " + c.result_time));
+        for (const f of c.join_field_candidates || []) body.append(el("p", c.role + " · " + joinedField(f)));
+      }
       if (op.iterator_path) body.append(el("p", "Inside iterator " + op.iterator_path.join(" → "), "hint"));
       for (const note of op.unknown || []) body.append(el("p", note, "hint"));
     }

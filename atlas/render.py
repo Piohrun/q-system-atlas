@@ -16,6 +16,8 @@ from .profiles import profile_html, profile_lines
 SIDES = ("base", "head")
 LABELS = {
     "write-table-by-name": "Possible write to named table",
+    "version-dependent-join-write": "Possible in-place join to named table on supporting q versions",
+    "q-join-application": "Standard q join application",
     "write-column-by-name": "Possible write to named column",
     "replace-binding-by-name": "Possible replacement of named binding",
     "read-table-name": "Table read in source",
@@ -382,7 +384,7 @@ def _tables_html(review, index):
     if not tables:
         return "".join(chunks) + '<p class="empty">No table access identified by the supported rules.</p>'
     chunks.append('<p class="hint">Recognized source sites for named tables. Open a table to inspect its readers and possible writers.</p>')
-    if any(not t["name"].startswith(".") and any(f["kind"] == "write-table-by-name" for f in t["sites"]) for t in tables):
+    if any(not t["name"].startswith(".") and any(f["kind"] in {"write-table-by-name", "version-dependent-join-write"} for f in t["sites"]) for t in tables):
         chunks.append('<p class="hint">Unqualified symbol targets depend on the active q namespace at invocation. '
                       'Matching spellings can refer to different tables.</p>')
     for table in tables:

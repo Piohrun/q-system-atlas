@@ -38,7 +38,7 @@ def callers_by_definition(snapshot, side):
 
 
 TABLE_FACTS = {"read-table-binding", "read-table-name", "write-table-by-name", "read-column-name", "write-column-by-name",
-               "filter-column-name", "group-column-name", "index-table-binding"}
+               "filter-column-name", "group-column-name", "index-table-binding", "version-dependent-join-write"}
 
 
 def table_sites(snapshot, side):

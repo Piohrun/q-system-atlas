@@ -39,6 +39,10 @@ def endpoints(op):
         yield ("local-result", local, None), out, "table"
     for name in datasets:
         yield ("dataset", name, None), out, "table"
+    for field in op.get("declared_join_fields", {}).get("fields", []):
+        for origin in field["origins"]:
+            yield (("dataset", origin["table"], origin["field"]), (dest_kind, dest_name, field["field"]),
+                   "declared join candidate · " + origin["when"])
     for col in op["columns"]:
         role = col["role"]
         if role in {"value", "group"} and col["output"] is not None:
@@ -47,6 +51,10 @@ def endpoints(op):
             target = out
         else:
             continue
+        for field in col.get("join_field_candidates", []):
+            for origin in field["origins"]:
+                yield (("dataset", origin["table"], origin["field"]), target,
+                       role + " via declared join candidate · " + origin["when"])
         if local:
             for field in col.get("local_inputs", []):
                 yield ("local-result", local, field), target, role

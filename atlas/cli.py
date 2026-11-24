@@ -124,7 +124,7 @@ def table(args):
     if not sites:
         print("  No matching source sites in the supported syntax.")
     print("Scope: recognized named functions and literal qSQL roles. Dynamic targets may be unresolved.")
-    if any(site["kind"] in {"write-table-by-name", "write-column-by-name"} and not site["target"].startswith(".")
+    if any(site["kind"] in {"write-table-by-name", "write-column-by-name", "version-dependent-join-write"} and not site["target"].startswith(".")
            for site in sites):
         print("An unqualified symbol target depends on the active q namespace at invocation.")
     if uncertain:

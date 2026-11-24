@@ -314,7 +314,10 @@ class _IndexWriter:
                 if op.get("view"):
                     owner = self.entity("q view", op["view"], path, scope)
                 site = self.site(owner,path,scope,"source","q query",op["operation"],op,
-                                 {k:op[k] for k in ("inputs","destination","columns","unknown","effect","phase","view","guards") if k in op})
+                                 {k:op[k] for k in ("inputs","destination","columns","unknown","effect","phase","view","guards",
+                                                    "declared_join_fields","join_declarations","join_basis") if k in op})
+                if op["effect"] == "invalid-join-input":
+                    continue
                 for item in op["inputs"]:
                     if item["kind"] in {"binding","named-table"} and item.get("role") != "records" and item.get("resolution") != "invocation-namespace":
                         self.relate(owner,self.table(item["name"],scope,path),"query input binding","source",site)

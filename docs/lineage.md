@@ -84,3 +84,24 @@ A q name can include underscores, including in namespaces, tables, columns and f
 The mutation confidence matrix compares possible source targets with actual table changes and q returns for named and by-value inputs. [Native write matrix](write-matrix.md)
 
 Use a literal q file operand as the exact lineage target to find candidate readers and writers, for example ``'`:book'``. The result includes source citations for q object operations and raw text or byte I/O. A supplied table literal is visible, including directory-form `set` that can splay a compatible table. Filesystem identity, execution and resulting object type require independent observations. Atlas keeps these sites outside cross-process lineage walks. [Literal q storage operations and fresh-reader evidence](../examples/disk_storage/README.md)
+
+### Following a column through a join
+
+Consider `select cost:px*lots from (orders lj prices) where px>25`. If the source declares `px` on both tables and `lots` only on `orders`, both `cost` and the filter can depend on either `px` column. A matched price row supplies its `px`. An unmatched row keeps the order’s `px`. The `lots` input comes from the order. A synthetic q execution in the acceptance fixture returns a cost of 160 from a matched price of 80 and an order size of 2. [Fixture and native checks](../examples/acceptance_joins/queries.q) · [KX left join reference](https://code.kx.com/q/ref/lj/)
+
+Atlas derives these candidates when it can identify two unique, complete named table literals in the same script with compatible declared join keys. The report cites both declarations. These candidates assume the join succeeds with the displayed shapes. A second declaration, computed keys, an unknown operand, incompatible declared key types or runtime rebinding can prevent confirmation. The output retains the raw join when field mapping is unavailable. A wide join lists up to 128 declared fields, prioritizes fields referenced by its enclosing query, and states the omitted count.
+
+`aj` and `ajf` report the left boundary time. For `aj0` and `ajf0`, a matched row contributes the right time and an unmatched row keeps the left time. Atlas distinguishes equality keys from the final as-of key. The fill variants also preserve a left value when its matched right value is null. `ej` requires table values. Passing a literal table-name symbol yields a type error on the tested q 4.1 runtime, and Atlas withholds result and field edges for that expression. Literal left symbols in supported as-of and left joins remain version-dependent in-place candidates. [KX as-of join reference](https://code.kx.com/q/ref/aj/) · [KX equi join reference](https://code.kx.com/q/ref/ej/) · [Native edge cases](../examples/acceptance_joins/native_edges.q)
+
+Explorer, the lineage CLI and the stored query evidence expose the candidates. A candidate field hop in a lineage walk includes the applicable row condition. A change to a contributing declaration can change a reviewed query’s field sources even if its expression is unchanged. The OpenLineage export omits these conditional field mappings.
+
+### Join and predicate acceptance evidence
+
+Eighteen agent-authored questions were frozen before checking Atlas answers. Fifteen use an original synthetic script validated by q. Three use immutable TorQ and KX source locations. The first run on `c1c835c` answered ten, explicitly left seven unresolved and incorrectly presented a symbol operand to `ej` as a successful field read. It claimed zero false named writes. The corrected analyzer answers all eighteen when the frozen cases are rerun as regressions. The same corpus measures the fix and does not provide an independent accuracy estimate. [Frozen questions and native outputs](../examples/acceptance_joins/expected.json) · [Preserved first run](../examples/acceptance_joins/first-run.json)
+
+```sh
+python3 examples/acceptance_joins/check.py --torq /staged/TorQ.git \
+  --kx-samples /staged/kdb --require-correct
+```
+
+Pass `--atlas /path/to/other/qatlas` to grade a different build. Pass `--native-q /path/to/q` to rerun the synthetic oracle. Both public repositories are inspected only as Git objects.

@@ -383,6 +383,7 @@ class FunctionScan:
 
     def application(self, node):
         from .lineage import unparen
+        from .join_fields import ASOF, STANDARD_TERNARY
         from .disk_storage import READS, WRITES, handle_fact
         operator = field(node, "function")
         fn = unparen(operator)
@@ -391,6 +392,14 @@ class FunctionScan:
         right = field(node, "parameter2")
         name = self.text(fn)
         args = parts(params) if params is not None else []
+        if name not in self.bound and name in ASOF | {"lj", "ljf"}:
+            operands = args if params is not None else [arg for arg in (left, right) if arg is not None]
+            arity = 3 if name in ASOF else 2
+            if len(operands) == arity and all(arg is not None for arg in operands):
+                table = unparen(operands[arity - 2])
+                symbol = regular_symbol(table)
+                if symbol:
+                    self.emit(table, "version-dependent-join-write", symbol, relative_symbol=not symbol.startswith("."))
         iteration = iterator_application(self.source, node, self.bound)
         if iteration:
             op, operand, arguments, projected = iteration
@@ -449,6 +458,12 @@ class FunctionScan:
                     self.emit(dest, kind, target, relative_symbol=not target.startswith("."))
                 else:
                     self.emit(dest, "unresolved-update-target", self.text(dest))
+        elif fn is not None and fn.tag == "variable" and name in STANDARD_TERNARY and name not in self.bound:
+            operands = args if params is not None else [arg for arg in (left, right) if arg is not None]
+            kind = ("invalid-join-arity" if len(operands) > 3 else "projection-candidate"
+                    if len(operands) < 3 or any(arg is None for arg in operands) else "q-join-application")
+            self.emit(fn, kind, name)
+            self.facts[-1]["basis"] = "standard q join"
         elif fn is not None and fn.tag == "variable":
             target = qualify(self.namespace, name)
             arity = self.arities.get(target)
@@ -771,8 +786,11 @@ def extract(data, root, *, initial_namespace="."):
                                          expression=source.text(arg), facts=scan.facts, lineage=inputs, **position(arg)))
             definitions[-1]["construction_inputs"] = construction
     from .schema_analysis import extract_shapes
+    from .join_fields import attach_join_shapes
+    shapes = extract_shapes(source, root, initial_namespace)
+    attach_join_shapes(definitions, top_level, shapes)
     return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
-            "table_shapes": extract_shapes(source, root, initial_namespace),
+            "table_shapes": shapes,
             "load_sites": scan_loads(source, root), "withheld": False}
 
 
