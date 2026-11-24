@@ -6,7 +6,7 @@
   "network": "Only loopback in a fresh Linux network namespace, no routes to external hosts",
   "median_budgets_ms": {
     "fresh_explorer": 4000, "capability_search": 500, "capability_detail": 750,
-    "function_search": 500, "function_detail": 750, "open_citation": 2000,
+    "function_search": 500, "function_detail": 750, "back_to_function_results": 1500, "open_citation": 2000,
     "back_to_function": 2000, "open_review_investigation": 3000, "review_to_source": 2000,
     "literal_source_search": 750, "open_source_hit": 750, "back_to_citation": 1500
   },
