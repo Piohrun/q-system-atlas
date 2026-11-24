@@ -27,11 +27,11 @@ def head_index(repo, head, cache):
                 withheld=len(snap.unavailable), diagnostics=len(snap.diagnostics), analyzer=snap.analyzer)
 
 
-def measure(command, output):
+def measure(command, output, *, cwd=None, env=None):
     """wait4 returns the resource record for this invocation, independently of preceding runs."""
     with output.open("wb") as stream:
         start = perf_counter()
-        with subprocess.Popen(command, stdout=stream) as proc:
+        with subprocess.Popen(command, stdout=stream, cwd=cwd, env=env) as proc:
             _, status, usage = os.wait4(proc.pid, 0)
             proc.returncode = os.waitstatus_to_exitcode(status)
             if proc.returncode:
