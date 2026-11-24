@@ -1,0 +1,533 @@
+{
+  "interval_ns": 10000000,
+  "kind": "atlas-q-stacks",
+  "label": "route worker",
+  "process": "worker@134285",
+  "producer": "Atlas synthetic .Q.prf0 sampler",
+  "requested": 10,
+  "revision": "c83eab16582a4157e209f7b967271d643912d8eb",
+  "run_id": "route-head-5",
+  "runtime": "q 4.1 2026.05.01",
+  "samples": [
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 13,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "376094306f810bfaafeba5da3c4655860ac4b10ee17b04d0d925b8b37db6e409"
+        },
+        {
+          "col": 12,
+          "file": "/fixture/worker.q",
+          "line": 10,
+          "name": ".route.left",
+          "pos": 3,
+          "text_sha256": "2b27bafc2a1aae6a4971e729f44abb80ae9dd5135774b1a2ea4e1b3d38afc24b"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 9,
+          "name": ".route.b",
+          "pos": 3,
+          "text_sha256": "a3f947650c0df16304276f75ac08226c1a0f56956cf8e9f7e247568f64138799"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 155,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 1
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 13,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "376094306f810bfaafeba5da3c4655860ac4b10ee17b04d0d925b8b37db6e409"
+        },
+        {
+          "col": 12,
+          "file": "/fixture/worker.q",
+          "line": 10,
+          "name": ".route.left",
+          "pos": 3,
+          "text_sha256": "2b27bafc2a1aae6a4971e729f44abb80ae9dd5135774b1a2ea4e1b3d38afc24b"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 9,
+          "name": ".route.b",
+          "pos": 3,
+          "text_sha256": "a3f947650c0df16304276f75ac08226c1a0f56956cf8e9f7e247568f64138799"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 155,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 2
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 13,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "376094306f810bfaafeba5da3c4655860ac4b10ee17b04d0d925b8b37db6e409"
+        },
+        {
+          "col": 12,
+          "file": "/fixture/worker.q",
+          "line": 10,
+          "name": ".route.left",
+          "pos": 3,
+          "text_sha256": "2b27bafc2a1aae6a4971e729f44abb80ae9dd5135774b1a2ea4e1b3d38afc24b"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 9,
+          "name": ".route.b",
+          "pos": 3,
+          "text_sha256": "a3f947650c0df16304276f75ac08226c1a0f56956cf8e9f7e247568f64138799"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 155,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 3
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 13,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "376094306f810bfaafeba5da3c4655860ac4b10ee17b04d0d925b8b37db6e409"
+        },
+        {
+          "col": 12,
+          "file": "/fixture/worker.q",
+          "line": 10,
+          "name": ".route.left",
+          "pos": 3,
+          "text_sha256": "2b27bafc2a1aae6a4971e729f44abb80ae9dd5135774b1a2ea4e1b3d38afc24b"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 9,
+          "name": ".route.b",
+          "pos": 3,
+          "text_sha256": "a3f947650c0df16304276f75ac08226c1a0f56956cf8e9f7e247568f64138799"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 145,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 4
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 13,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "376094306f810bfaafeba5da3c4655860ac4b10ee17b04d0d925b8b37db6e409"
+        },
+        {
+          "col": 12,
+          "file": "/fixture/worker.q",
+          "line": 10,
+          "name": ".route.left",
+          "pos": 3,
+          "text_sha256": "2b27bafc2a1aae6a4971e729f44abb80ae9dd5135774b1a2ea4e1b3d38afc24b"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 9,
+          "name": ".route.b",
+          "pos": 3,
+          "text_sha256": "a3f947650c0df16304276f75ac08226c1a0f56956cf8e9f7e247568f64138799"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 0,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 5
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 14,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "ba2a4387d6038e272136dd696df6eef479a60173fa1571bdaae80b6c9f0f45ac"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 11,
+          "name": ".route.right",
+          "pos": 3,
+          "text_sha256": "a0ad6326cc1ae2bc83862962fc4720c2c5857ad88c61c4ac1928c378ebbdf84a"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 8,
+          "name": ".route.a",
+          "pos": 3,
+          "text_sha256": "cc356e88a64d20ec4addc653ac7433549198f29065e5002a8dda0b00e59b76e0"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 133,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 6
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 14,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "ba2a4387d6038e272136dd696df6eef479a60173fa1571bdaae80b6c9f0f45ac"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 11,
+          "name": ".route.right",
+          "pos": 3,
+          "text_sha256": "a0ad6326cc1ae2bc83862962fc4720c2c5857ad88c61c4ac1928c378ebbdf84a"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 8,
+          "name": ".route.a",
+          "pos": 3,
+          "text_sha256": "cc356e88a64d20ec4addc653ac7433549198f29065e5002a8dda0b00e59b76e0"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 0,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 7
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 14,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "ba2a4387d6038e272136dd696df6eef479a60173fa1571bdaae80b6c9f0f45ac"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 11,
+          "name": ".route.right",
+          "pos": 3,
+          "text_sha256": "a0ad6326cc1ae2bc83862962fc4720c2c5857ad88c61c4ac1928c378ebbdf84a"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 8,
+          "name": ".route.a",
+          "pos": 3,
+          "text_sha256": "cc356e88a64d20ec4addc653ac7433549198f29065e5002a8dda0b00e59b76e0"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 155,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 8
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 14,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "ba2a4387d6038e272136dd696df6eef479a60173fa1571bdaae80b6c9f0f45ac"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 11,
+          "name": ".route.right",
+          "pos": 3,
+          "text_sha256": "a0ad6326cc1ae2bc83862962fc4720c2c5857ad88c61c4ac1928c378ebbdf84a"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 8,
+          "name": ".route.a",
+          "pos": 3,
+          "text_sha256": "cc356e88a64d20ec4addc653ac7433549198f29065e5002a8dda0b00e59b76e0"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 145,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 9
+    },
+    {
+      "frames": [
+        {
+          "col": 0,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 43
+        },
+        {
+          "col": 34,
+          "file": "<load>",
+          "line": -1,
+          "name": "",
+          "pos": 4
+        },
+        {
+          "col": 0,
+          "file": "/fixture/worker.q",
+          "line": 14,
+          "name": "",
+          "pos": 0,
+          "text_sha256": "ba2a4387d6038e272136dd696df6eef479a60173fa1571bdaae80b6c9f0f45ac"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 11,
+          "name": ".route.right",
+          "pos": 3,
+          "text_sha256": "a0ad6326cc1ae2bc83862962fc4720c2c5857ad88c61c4ac1928c378ebbdf84a"
+        },
+        {
+          "col": 9,
+          "file": "/fixture/worker.q",
+          "line": 8,
+          "name": ".route.a",
+          "pos": 3,
+          "text_sha256": "cc356e88a64d20ec4addc653ac7433549198f29065e5002a8dda0b00e59b76e0"
+        },
+        {
+          "col": 13,
+          "file": "/fixture/worker.q",
+          "line": 2,
+          "name": ".sample.spin",
+          "pos": 155,
+          "text_sha256": "f14cdaa76babd7b95f9701fc44f3d6521d561fa41c43a408b47d0c8070fd3d3f"
+        }
+      ],
+      "seq": 10
+    }
+  ],
+  "scenario": "Same two synthetic routing phases",
+  "schema_version": 1,
+  "sources": [
+    {
+      "file": "/fixture/worker.q",
+      "path": "worker.q",
+      "sha256": "8a57d9676c2be9c0cc38e1974853358bbf94db5cc36900514e3a5f637d33d4dc"
+    }
+  ],
+  "workload_sha256": "2033751de3e238c2d1f12e6d5c1c7822d00e8c3a1406f2e8308ad551fcfdf224"
+}

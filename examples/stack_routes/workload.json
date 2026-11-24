@@ -1,0 +1,11 @@
+{
+  "scenario": "Same two synthetic routing phases",
+  "sampler_sha256": "3f9726f18839c7d884b2a8f53d1d4f6319b6b7b69368c565c1d7d8f5c0ac5638",
+  "phases": [
+    1,
+    2
+  ],
+  "samples_per_phase": 5,
+  "requested_interval_ns": 10000000,
+  "collector": ".Q.prf0 on matching Linux q binary"
+}

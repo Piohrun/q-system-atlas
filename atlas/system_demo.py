@@ -33,13 +33,19 @@ def build_bundle(args):
     captures = getattr(args, "replay", []) or []
     if args.cache and any(args.cache.resolve() == p.resolve() for p in captures):
         raise AtlasError("Use different files for the parse cache and runtime captures.")
-    from .stack_samples import build_stack_report, read_stack_input, render_report
-    stack_docs = []
-    for file in getattr(args, "stack_samples", None) or []:
+    from .stack_samples import load_stack_report, render_report
+    from .stack_routes import check_inputs, compare as compare_routes, workload_hash
+    stack_files = {"base":getattr(args, "base_stack_samples", None) or [], "head":getattr(args, "stack_samples", None) or []}
+    stack_workload = getattr(args, "stack_workload", None)
+    paired_stacks = all(stack_files.values())
+    if stack_workload and not paired_stacks:
+        raise AtlasError("--stack-workload requires stack samples on both revisions.")
+    if paired_stacks:
+        check_inputs(stack_files)
+    for file in [*stack_files["base"], *stack_files["head"], *([stack_workload] if stack_workload else [])]:
         src, dest = file.resolve(), args.out.resolve()
         if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
-            raise AtlasError("Use separate paths for native stack input, parse cache and output bundle.")
-        stack_docs.append(read_stack_input(file, with_receipt=True))
+            raise AtlasError("Use separate paths for native stack inputs, parse cache and output bundle.")
     lookup_files = {side: getattr(args, f"{side}_lookup_observation", None) or [] for side in ("base","head")}
     for paths in lookup_files.values():
         for path in paths:
@@ -103,17 +109,28 @@ def build_bundle(args):
     if review.get("timer_changes") and capture_pages:
         from .timer_delivery import connect_changes
         connect_changes(review["timer_changes"], capture_pages)
-    docs["data/review.json"] = canonical(review)
     if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
         from .dispatch_view import index as dispatch_index, render as render_dispatch
         report("Dynamic applications by source site", "dispatch", dispatch_index(capture_pages), render_dispatch)
-    stack_reports = [dict(build_stack_report(doc, head), artifact=receipt) for doc, receipt in stack_docs]
-    run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]
-    if len(set(run_keys)) != len(run_keys):
-        raise AtlasError("Each native stack input needs a distinct run and process pair.")
-    for i, (_, raw) in enumerate(sorted(zip(run_keys, stack_reports), key=lambda pair: pair[0]), 1):
-        title = f'Native stacks · {raw["scenario"]} · {raw["process"]} · {raw["run_id"]}'
-        report(title, f"stacks-{i}", raw, lambda data: render_report(data, html=True))
+    stack_reports = {}
+    for side, snap in zip(("base","head"), indexed):
+        series = sorted((load_stack_report(path, snap) for path in stack_files[side]),
+                        key=lambda row:(row["run_id"],row["process"]))
+        stack_reports[side] = series
+        if len({(row["run_id"],row["process"]) for row in series}) != len(series):
+            raise AtlasError("Each native stack input needs a distinct run and process pair.")
+        for i, raw in enumerate(series, 1):
+            stem = f"stacks-{i}" if side == "head" else f"base-stacks-{i}"
+            label = "Base native stacks" if side == "base" else "Native stacks"
+            title = f'{label} · {raw["scenario"]} · {raw["process"]} · {raw["run_id"]}'
+            report(title, stem, raw, lambda data: render_report(data, html=True, side=side))
+            review["artifacts"][side][f"Stack capture {i} · {raw['run_id']}"] = raw["artifact"]
+    route_model = None
+    if paired_stacks:
+        from .stack_routes_view import render as render_routes
+        revisions = dict(base=base.revision, head=head.revision)
+        route_model = compare_routes(stack_reports, revisions, workload_hash(stack_workload))
+        report("Sampled calls across revisions", "stack-routes", route_model, lambda data: render_routes(data, html=True))
     if all(profile_inputs):
         from .profile_runs import build_profile_report
         from .profile_runs_view import render_html as render_profiles
@@ -141,6 +158,9 @@ def build_bundle(args):
     project["related"] = links
     from .investigation import build_investigations
     investigations = build_investigations(review, project, capture_pages)
+    if route_model:
+        from .stack_routes_view import connect as connect_routes
+        connect_routes(route_model, investigations)
     if lookup_model:
         from .lookup_bundle import connect, render as render_lookups
         connect(lookup_model, project, investigations)
@@ -153,6 +173,7 @@ def build_bundle(args):
             project["tables"][table].setdefault("review_changes", []).append(location)
         for table, scope in row["head_table_scopes"]:
             project["tables"][table]["scopes"][scope].setdefault("review_changes", []).append(location)
+    docs["data/review.json"] = canonical(review)
     docs["data/system.json"] = canonical(project)
     with bundle_citations(sources):
         docs["review.html"] = linked_page(render_html(review, investigations)).replace(
@@ -215,7 +236,9 @@ def add_commands(sub):
     real = sub.add_parser("bundle", help="Build a browsable offline review and canonical JSON for a project.")
     add_review_inputs(real)
     real.add_argument("--workload", type=Path, help="Workload descriptor for the optional repeated profile comparison.")
-    real.add_argument("--stack-samples", action="append", type=Path, help="Include a native q stack capture for the head revision. Repeat for distinct run/process pairs.")
+    real.add_argument("--stack-samples", "--head-stack-samples", action="append", type=Path, help="Include a native q stack capture for the head revision. Repeat for distinct run/process pairs.")
+    real.add_argument("--base-stack-samples", action="append", type=Path, help="Include native stacks bound to the base revision.")
+    real.add_argument("--stack-workload", type=Path, help="Bind a shared workload to compare adjacent native frames across the supplied revisions.")
     real.add_argument("--replay", action="append", type=Path, help="Include an additional source-checked head capture. Repeat for multiple runs.")
     real.add_argument("--history", metavar="TARGET", help="Include a first-parent history for an exact function, table or field.")
     real.add_argument("--history-base", help="Start the history at this earlier revision (defaults to the review base).")

@@ -182,7 +182,7 @@ def _label(frame):
     return f'{frame["name"] or "(unnamed)"} · {frame["file"]}:{frame["line"]}:{frame["col"]}'
 
 
-def render_report(report, html):
+def render_report(report, html, *, side="head"):
     from .render import safe_text
     from .source_browser import citation
     head = (f'{report["scenario"]} · {report["process"]} · {report["run_id"]} · {report["revision"][:12]}')
@@ -224,13 +224,13 @@ def render_report(report, html):
         note = e(f["status"])
         if f.get("path"):
             source = e(f["source_excerpt"]) + (" …" if f["source_truncated"] else "")
-            location = citation("head", f["path"], f["definition_line"])
+            location = citation(side, f["path"], f["definition_line"])
             note += f'<details><summary>{location}</summary><pre>{source}</pre></details>'
             entries = []
             for point in f["positions"]:
                 text = e(point["status"])
                 if "line" in point:
-                    text = citation("head", f["path"], point["line"], f'{f["path"]}:{point["line"]}:{point["column"]}', column=point["column"])
+                    text = citation(side, f["path"], point["line"], f'{f["path"]}:{point["line"]}:{point["column"]}', column=point["column"])
                     text += f' <code>{e(point["before"])}<mark>{e(point["at"])}</mark>{e(point["after"])}</code>'
                 entries.append(f'<li>{point["self"]} self / {point["inclusive"]} inclusive · {text}</li>')
             note += '<details><summary>Recorded execution carets</summary><ul>' + "".join(entries) + '</ul></details>'

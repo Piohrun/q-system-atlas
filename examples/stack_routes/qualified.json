@@ -1,0 +1,39 @@
+{
+  "browser_destinations": [
+    {
+      "line": 10,
+      "side": "base",
+      "source": ".route.left:{3+.route.a x};"
+    },
+    {
+      "line": 10,
+      "side": "head",
+      "source": ".route.left:{3+.route.b x};"
+    },
+    {
+      "line": 10,
+      "page": "base-stacks-1.html",
+      "side": "base"
+    },
+    {
+      "line": 10,
+      "page": "stacks-1.html",
+      "side": "head"
+    }
+  ],
+  "difference_percentage_points": {
+    ".route.a to .sample.spin": 0.0,
+    ".route.b to .sample.spin": 0.0,
+    ".route.left to .route.a": -50.0,
+    ".route.left to .route.b": 50.0,
+    ".route.right to .route.a": 50.0,
+    ".route.right to .route.b": -50.0
+  },
+  "original_receipts": 10,
+  "revisions": {
+    "base": "0f89b08aca4c4ac1748488cefbad3908e85219b1",
+    "head": "c83eab16582a4157e209f7b967271d643912d8eb"
+  },
+  "sampled_processes": 10,
+  "samples": 100
+}
