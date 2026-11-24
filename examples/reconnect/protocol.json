@@ -1,0 +1,26 @@
+{
+  "question": "Can a reviewer distinguish TCP connections between the same two live q process instances after numeric handles and propagated message IDs are reused? Can a delayed old receipt ever become a delivery of a newer send?",
+  "frozen_before": "Native workload, inspection of its output and execution of Atlas on its traces.",
+  "baseline": "The existing replay_matrix reconnects to a different subscriber instance. Its native control and captures remain intact. This protocol holds both process instances and roles fixed.",
+  "roles": ["publisher@1", "subscriber@1"],
+  "topic": "trade",
+  "links": "Three independent loopback TCP connections between the same two q processes. Close and observe the server close callback before the next open. Each connection receives a distinct negotiated generation identifier. The receiver captures that identifier while handling the actual message. Retain real numeric handles at both endpoints as independent evidence. Reuse must be observed at both to qualify the handle-reuse check.",
+  "messages": [
+    ["epoch-1","repeat",101,"paired"],
+    ["epoch-1","orphan",102,"suppress-send-defer-receive"],
+    ["epoch-2","repeat",201,"paired"],
+    ["epoch-2","orphan",202,"suppress-receive"],
+    ["epoch-2","dup",203,"paired"],
+    ["epoch-2","dup",204,"paired"],
+    ["epoch-3","repeat",301,"paired"],
+    ["epoch-3","gap",302,"omit-receive-epoch"],
+    ["epoch-3","single",303,"paired"]
+  ],
+  "delayed": "After the second orphan has been handled in epoch-2, release the queued receive from epoch-1. The queued marker carries its original generation and ID even if the receiver handle was reused.",
+  "expected": {
+    "paired": [["epoch-1","repeat"],["epoch-2","repeat"],["epoch-3","repeat"],["epoch-3","single"]],
+    "unpaired": ["old and new orphan on different generations", "two sends and two receipts with dup inside epoch-2", "gap receipt missing its connection generation"],
+    "oracle": "All nine prices and their exact session and request identities in receiver business rows, corresponding synchronous replies 1 through 9, three actual listener opens and closes, unchanged publisher/subscriber processes. Compare a fresh probe-free control with the instrumented run.",
+    "trace_store": "Assert exact delivery identity set and source-matched write association in the ordinary trace/SQLite evidence paths, retaining all unpaired producer markers. Preserve existing legacy replay fixtures."
+  }
+}
