@@ -1,0 +1,68 @@
+[
+  {
+    "base": "d34eb648cdff598d9e3198b75b5165965ecc78ad",
+    "blobs": {
+      "base": {
+        "generator.q": "6bd941a55f4be5de5f8ef328992b612597650f3c"
+      },
+      "head": {
+        "generator.q": "35f74e60b3c49727c47d370815459dfe14cb2f90"
+      }
+    },
+    "facts": [
+      [
+        "T1",
+        "Timed startup configuration changes from 250 to 1 millisecond at line 33 on both revisions."
+      ],
+      [
+        "T2",
+        "The callback installation names publishTick on line 32. It is a source declaration; actual timer execution is unobserved."
+      ],
+      [
+        "T3",
+        "The callback implementation has a comment edit; its executable syntax is unchanged."
+      ],
+      [
+        "T4",
+        "The publishing boundary inside the callback is an asynchronous IPC send through the variable tpHandle. A connection was opened for port 5000 at line 4. An observed recipient or rate is unavailable."
+      ]
+    ],
+    "head": "57d50c983ac625d6e8fbc6251f63cbefb2ae539d",
+    "name": "timer-interval",
+    "owner": "BonucciAndrea/kdb-hft-tickerplant"
+  },
+  {
+    "base": "11a99eb4575ca1fc52407fcd6110c239edc2f1d1",
+    "blobs": {
+      "base": {
+        "refactor-claude-2026-05/ob_mosim.q": "6b41ba5c791648d36153067730f43220bc16421e",
+        "refactor-claude-2026-05/ob_replay.q": "f38e57c5e440fe1f7e7a990235f312ee59a292f5"
+      },
+      "head": {
+        "refactor-claude-2026-05/ob_mosim.q": "5cb23f0cc0cb98581df61dff1668fcb73b04781f",
+        "refactor-claude-2026-05/ob_replay.q": "f38e57c5e440fe1f7e7a990235f312ee59a292f5"
+      }
+    },
+    "facts": [
+      [
+        "O1",
+        "The changed q expression stops assigning the full replay result to book and drops its first item. Old executable line 54, new executable line 58."
+      ],
+      [
+        "O2",
+        "marketOrderImpact calls replayMessages at the changed site; its independent implementation in ob_replay.q starts on line 72."
+      ],
+      [
+        "O3",
+        "The same-file runScenario calls marketOrderImpact at head line 68 and uses the returned book at head line 70."
+      ],
+      [
+        "O4",
+        "The public project supplied no test verdict, state capture, measured elapsed time, or proof that all inputs give a different recovery time."
+      ]
+    ],
+    "head": "fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41",
+    "name": "orderbook-recovery",
+    "owner": "submartingle/orderbook-sim-q"
+  }
+]
