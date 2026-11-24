@@ -1,0 +1,11 @@
+{
+  "source_policy":"Keep the first 19 native outcomes unchanged. Extend the unexpected missing-symbol and permissive mixed-column observations with independent controls.",
+  "questions":[
+    "With a clean process containing no application table, a first numeric binding, or an explicitly unrelated first table, what does root lookup of a missing table return, and what does dpt actually persist?",
+    "Does a nested list of dictionaries, a column of function values, or a deeper nested heterogeneous column cause an error, partial .d or auxiliary files?",
+    "If a directory occupies the path of a column, does a failed dpft leave a changed enumeration file or other persisted bytes?",
+    "On overwrite, does a dropped column file remain even when it is absent from .d?",
+    "After loading each database, do native reads from individual persisted symbol columns identify the enum domain on disk? Can a metadata-only reader distinguish the alternate domain?",
+    "For .Q.hdpf with a deliberately empty/local notification operand in a process containing disposable tables, which root and namespace tables are selected, which are cleared and which output files can be opened? No external HDB endpoint will be contacted."
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "id": "sorted",
+      "question": "plain table, literal date and field; measure column order, parted attribute, virtual vs physical date, row order",
+      "source": ".Q.dpft[`:db;2025.02.03;`sym;`trade]"
+    },
+    {
+      "id": "unsorted",
+      "question": "same source table and date as sorted; compare row order, physical columns, attributes",
+      "source": ".Q.dpt[`:db;2025.02.03;`trade]"
+    },
+    {
+      "id": "custom-sorted",
+      "question": "separate named enumeration domain and second date",
+      "source": ".Q.dpfts[`:db;2025.02.04;`sym;`trade;`deskdomain]"
+    },
+    {
+      "id": "custom-unsorted",
+      "question": "default vs explicit domain, unsorted vs sorted",
+      "source": ".Q.dpts[`:db;2025.02.04;`trade;`deskdomain]"
+    },
+    {
+      "id": "dynamic",
+      "question": "all arguments supplied at runtime; allow observed files only inside measured fresh garden",
+      "source": ".Q.dpft[d;p;f;t]"
+    },
+    {
+      "id": "relative-namespace",
+      "question": "execute inside .desk with different .desk.trade and root trade sentinel rows; establish actual source",
+      "source": ".Q.dpt[`:db;2025.02.03;`trade]"
+    },
+    {
+      "id": "qualified",
+      "question": "explicitly qualified table symbol; record actual file name or failure and partial files",
+      "source": ".Q.dpt[`:db;2025.02.03;`.desk.trade]"
+    },
+    {
+      "id": "not-table",
+      "question": "scalar bound to literal symbol, no inferred written table",
+      "source": ".Q.dpt[`:db;2025.02.03;`scalar]"
+    },
+    {
+      "id": "missing-table",
+      "question": "nonexistent source name; detect partial output",
+      "source": ".Q.dpt[`:db;2025.02.03;`absent]"
+    },
+    {
+      "id": "table-by-value",
+      "question": "table data in place of symbol; verify native result",
+      "source": ".Q.dpt[`:db;2025.02.03;trade]"
+    },
+    {
+      "id": "missing-sort",
+      "question": "missing sort field; inspect filesystem even if q errors",
+      "source": ".Q.dpft[`:db;2025.02.03;`unknown;`trade]"
+    },
+    {
+      "id": "keyed",
+      "question": "keyed source and attribute checks; record error, domain changes",
+      "source": ".Q.dpft[`:db;2025.02.03;`sym;`keyed]"
+    },
+    {
+      "id": "unmappable",
+      "question": "a mixed nested field can fail and still change persistent state; record partial output",
+      "source": ".Q.dpt[`:db;2025.02.03;`broken]"
+    },
+    {
+      "id": "int-partition",
+      "question": "partition is int, so never assume date or date column",
+      "source": ".Q.dpft[`:db;17i;`sym;`trade]"
+    },
+    {
+      "id": "repeat-new-partition",
+      "question": "first date already exists; distinguish second date, existing bytes, shared sym additions",
+      "source": ".Q.dpft[`:db;2025.02.04;`sym;`trade]"
+    },
+    {
+      "id": "repeat-same-partition",
+      "question": "existing destination; compare old/new .d, column bytes, number of rows; never claim append based on syntax",
+      "source": ".Q.dpt[`:db;2025.02.03;`trade]"
+    },
+    {
+      "id": "no-symbols",
+      "question": "numeric-only table; field selected only by actual emitted file list",
+      "source": ".Q.dpt[`:db;2025.02.03;`numbers]"
+    },
+    {
+      "id": "projected",
+      "question": "a projection is not evidence of an invocation; observe an untouched directory",
+      "source": ".Q.dpft[`:db;2025.02.03;`sym;]"
+    },
+    {
+      "id": "dead-branch",
+      "question": "possible source site with no observed file mutation",
+      "source": "if[0b;.Q.dpft[`:db;2025.02.03;`sym;`trade]]"
+    }
+  ],
+  "observation_policy": "Capture changing files and sizes/SHA-256 by taking before/after snapshots of a dedicated initially known db within scratch. Record independent q reader after writer process exit using only local fixture files, partition/column metadata and values. A failure does not establish no side effects. A successful helper result alone does not establish bytes or persistence.",
+  "public": [
+    {
+      "blob": "6dede35348ab0131ff287cf5d36e7f8937e879c2",
+      "commit": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "lines": [
+        31
+      ],
+      "origin": "https://github.com/KxSystems/kdb.git",
+      "path": "utils/dbmaint.md",
+      "sha256": "335583e2345a3a5f7ec6f2adc2efc1e2f184a89cb64d128ff72bd5bd26a78b46"
+    },
+    {
+      "blob": "6da4c4bfaf64fb2521e985c01588bcd9d074253c",
+      "commit": "85c08ff192b0a103b323246c7300a37919be6159",
+      "lines": [
+        12
+      ],
+      "origin": "https://github.com/KxSystems/kdb-tick.git",
+      "path": "tick/r.q",
+      "sha256": "c492dffbc5dfdc65955db4ff763b5b38dce6987745858e6827324af6893a30b0"
+    },
+    {
+      "blob": "fe26586806e06a1211347155d8d5d491025d58dc",
+      "commit": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "lines": [
+        216
+      ],
+      "origin": "https://github.com/AquaQAnalytics/TorQ.git",
+      "path": "code/processes/tickerlogreplay.q",
+      "sha256": "18ea3fdd133f64d8c26a11c75986052d1b99af3b064abede5d7d7f4d85b86319"
+    },
+    {
+      "blob": "d9e36dd1a5199ca14b8a6c8e0558fdfd24c393f9",
+      "commit": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "lines": [
+        56
+      ],
+      "origin": "https://github.com/AquaQAnalytics/TorQ.git",
+      "path": "code/processes/rdb.q",
+      "sha256": "aebcff145ac4fdd9564c9a5fd70258c75452d78940e593cce83668f9a125454b"
+    }
+  ],
+  "registered": "Before collection. Agent-labelled synthetic and public cases. No public q program will be run.",
+  "source_policy": "A literal can establish helper and operand spelling and role; date, field, domain and table require type-compatible arguments and current global/namespace contents. Filesystem root, actual persisted columns, field ordering, enumeration, side effects and success require observation. A projection has remaining arguments. hdpf can select a runtime set and request reload; never promote its handle or sort-field to a table list. set/.Q.en is a different form."
+}

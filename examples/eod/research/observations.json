@@ -1,0 +1,3204 @@
+{
+  "followup_sha256": "925cdd3547e7857a2e97f7b92cbed37450a485a39bd14076bbc51b69ca935697",
+  "initial_sha256": "c2c77bc7bc62ac4431d61e673013b0da597e0e6b2d5c76b8431225c36fabfb49",
+  "q_release": "2026.05.01",
+  "q_version": "4.1",
+  "sets": {
+    "extended": [
+      {
+        "after": {},
+        "before": {},
+        "changed": [],
+        "cold": null,
+        "id": "missing-no-application",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "result": "type",
+          "root_missing_lookup": {
+            "columns": [],
+            "count": 0,
+            "type": 0
+          },
+          "tables": []
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "changed": [],
+        "cold": null,
+        "id": "missing-first-scalar",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "result": "rank",
+          "root_missing_lookup": {
+            "columns": [],
+            "count": 1,
+            "type": -7
+          },
+          "tables": []
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/notDeclared/.d": {
+            "bytes": 14,
+            "sha256": "374f105a3eb3018feffed2a775f54fd1c3ee24c6cc5abb8a479a5c2a70f75207"
+          },
+          "2025.02.03/notDeclared/qq": {
+            "bytes": 4096,
+            "sha256": "03c1a35a7ec805ef62110d7cbcc216eb49af9019318e9859c10ee3d75482ac78"
+          },
+          "2025.02.03/notDeclared/zz": {
+            "bytes": 16,
+            "sha256": "2e0ca31e39ba7685bcde9dcf26f48e3f1dacacb92b1c9de8f53077725415aa4d"
+          },
+          "sym": {
+            "bytes": 8,
+            "sha256": "a9a5d88a6570dc81e5136ae0811c2f87e400208d6f31310237f322ff8aed7875"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/notDeclared/.d",
+          "2025.02.03/notDeclared/qq",
+          "2025.02.03/notDeclared/zz",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "zz",
+                "qq"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "zz",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qq",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "notDeclared",
+              "rows": []
+            }
+          ]
+        },
+        "id": "missing-first-table",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "",
+                "name": "zz",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "sym",
+                "name": "qq",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/notDeclared"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/notDeclared",
+          "root_missing_lookup": {
+            "columns": [
+              "zz",
+              "qq"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "unrelated",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/notDeclared/.d": {
+            "bytes": 11,
+            "sha256": "723f5eef404d36dce9f467cc9504bfecc81306aeeadbc402d484762ca8bbce3a"
+          },
+          "2025.02.03/notDeclared/zz": {
+            "bytes": 16,
+            "sha256": "2e0ca31e39ba7685bcde9dcf26f48e3f1dacacb92b1c9de8f53077725415aa4d"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/notDeclared/.d",
+          "2025.02.03/notDeclared/zz"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "zz"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "zz",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "name": "notDeclared",
+              "rows": []
+            }
+          ]
+        },
+        "id": "missing-first-numeric",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "",
+                "name": "zz",
+                "q_type": 7
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/notDeclared"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/notDeclared",
+          "root_missing_lookup": {
+            "columns": [
+              "zz"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "unrelated",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/broken/.d": {
+            "bytes": 16,
+            "sha256": "777b22287bc9540bdbcef7fe5ccfd3f336e8a65995ef298dd22814f5f677cebd"
+          },
+          "2025.02.03/broken/bad": {
+            "bytes": 4112,
+            "sha256": "b0641eb9a6b9bae1505ede3d0ffb988dba6c6353df9b274cab766c94a913467c"
+          },
+          "2025.02.03/broken/bad#": {
+            "bytes": 4188,
+            "sha256": "604e0ebc5931fca073fb9d1cf336f62a29850f12738fa7ef310a9ccbb0cf29ae"
+          },
+          "2025.02.03/broken/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 12,
+            "sha256": "e350d856aac72cd3f7205e056bfd20cecc67ff9b222417b1db1fce8e41fc5ba7"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/broken/.d",
+          "2025.02.03/broken/bad",
+          "2025.02.03/broken/bad#",
+          "2025.02.03/broken/sym",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "bad"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "bad",
+                  "f": "",
+                  "t": " "
+                }
+              ],
+              "name": "broken",
+              "rows": [
+                {
+                  "bad": "{x}",
+                  "date": "2025-02-03",
+                  "sym": "B"
+                },
+                {
+                  "bad": "{x+1}",
+                  "date": "2025-02-03",
+                  "sym": "A"
+                }
+              ]
+            }
+          ]
+        },
+        "id": "complex-function",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "bad",
+                "q_type": 77
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/broken"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/broken",
+          "root_missing_lookup": {
+            "columns": [
+              "sym",
+              "bad"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "broken",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/broken/.d": {
+            "bytes": 16,
+            "sha256": "777b22287bc9540bdbcef7fe5ccfd3f336e8a65995ef298dd22814f5f677cebd"
+          },
+          "2025.02.03/broken/bad": {
+            "bytes": 4112,
+            "sha256": "b0641eb9a6b9bae1505ede3d0ffb988dba6c6353df9b274cab766c94a913467c"
+          },
+          "2025.02.03/broken/bad#": {
+            "bytes": 4192,
+            "sha256": "2c03fdd9a37e91f81a63710d5e94cf3b34b4f7a7bdd2005cfa57a3eb21437a16"
+          },
+          "2025.02.03/broken/bad##": {
+            "bytes": 12,
+            "sha256": "c487db83bb90c990a331a95549c0fb9939f7dda807775192eacf22145acba2fc"
+          },
+          "2025.02.03/broken/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 12,
+            "sha256": "e350d856aac72cd3f7205e056bfd20cecc67ff9b222417b1db1fce8e41fc5ba7"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/broken/.d",
+          "2025.02.03/broken/bad",
+          "2025.02.03/broken/bad#",
+          "2025.02.03/broken/bad##",
+          "2025.02.03/broken/sym",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "bad"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "bad",
+                  "f": "",
+                  "t": " "
+                }
+              ],
+              "name": "broken",
+              "rows": [
+                {
+                  "bad": {
+                    "a": 1
+                  },
+                  "date": "2025-02-03",
+                  "sym": "B"
+                },
+                {
+                  "bad": {
+                    "c": 2
+                  },
+                  "date": "2025-02-03",
+                  "sym": "A"
+                }
+              ]
+            }
+          ]
+        },
+        "id": "complex-dict",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "bad",
+                "q_type": 77
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/broken"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/broken",
+          "root_missing_lookup": {
+            "columns": [
+              "sym",
+              "bad"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "broken",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/broken/.d": {
+            "bytes": 16,
+            "sha256": "777b22287bc9540bdbcef7fe5ccfd3f336e8a65995ef298dd22814f5f677cebd"
+          },
+          "2025.02.03/broken/bad": {
+            "bytes": 4112,
+            "sha256": "baf8a59eea1e8f0b8a801b888831b82f1d7db3ad833a77a449881735f61b837f"
+          },
+          "2025.02.03/broken/bad#": {
+            "bytes": 4238,
+            "sha256": "35b9a2e0e122b1c160eb8832c4c0a76828f442fa5a5fd74ac5a941216a520312"
+          },
+          "2025.02.03/broken/bad##": {
+            "bytes": 12,
+            "sha256": "b7bc04b14e515c56af89bfbe10dc47dd7db50dd820ff47586f93ea7a41a57384"
+          },
+          "2025.02.03/broken/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 12,
+            "sha256": "e350d856aac72cd3f7205e056bfd20cecc67ff9b222417b1db1fce8e41fc5ba7"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/broken/.d",
+          "2025.02.03/broken/bad",
+          "2025.02.03/broken/bad#",
+          "2025.02.03/broken/bad##",
+          "2025.02.03/broken/sym",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "bad"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "bad",
+                  "f": "",
+                  "t": " "
+                }
+              ],
+              "name": "broken",
+              "rows": [
+                {
+                  "bad": [
+                    [
+                      1,
+                      2
+                    ],
+                    [
+                      "a",
+                      "b"
+                    ]
+                  ],
+                  "date": "2025-02-03",
+                  "sym": "B"
+                },
+                {
+                  "bad": [
+                    2.2,
+                    [
+                      "word"
+                    ]
+                  ],
+                  "date": "2025-02-03",
+                  "sym": "A"
+                }
+              ]
+            }
+          ]
+        },
+        "id": "complex-deep",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "bad",
+                "q_type": 77
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/broken"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/broken",
+          "root_missing_lookup": {
+            "columns": [
+              "sym",
+              "bad"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "broken",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty/sentinel": {
+            "bytes": 4,
+            "sha256": "c20dea4d876b5b8fb0a1814b43017030cea6d4ac30b2d9ae71b404d2faba49b5"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {
+          "2025.02.03/trade/qty/sentinel": {
+            "bytes": 4,
+            "sha256": "c20dea4d876b5b8fb0a1814b43017030cea6d4ac30b2d9ae71b404d2faba49b5"
+          }
+        },
+        "changed": [
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/sym",
+          "sym"
+        ],
+        "cold": {
+          "error": "./2025.02.03/trade/.d. OS reports: No such file or directory",
+          "ok": false,
+          "tables": []
+        },
+        "id": "colliding-directory",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "result": "type",
+          "root_missing_lookup": {
+            "columns": [
+              "px",
+              "sym",
+              "qty",
+              "venue"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "trade",
+              "rows": 3
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 15,
+            "sha256": "1a6ad2d0f5fdc763b8d7cce6dba998c4097b34cb56fde9caddfd0b43a5a7d063"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 32,
+            "sha256": "f25cf3bc5f39c96d7e21b4f6162fcf5f271b277d59c686b8f4371720fa250aa6"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4112,
+            "sha256": "dd4ef2a1816a8b52d69815b04464a1e96fe914b6729245130e293b945e073dd8"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "c8c0c2bf5b55ff16449193d9a4e509eca60507d19ea821007f46a1e01c245663"
+          },
+          "sym": {
+            "bytes": 20,
+            "sha256": "92d1202cf87a4563d50ea6362d877df8a0826b33d790cdfbd3fc02ddbcbb0bd2"
+          }
+        },
+        "before": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "8e664d349088bc9b8d5a146cdc7bee328f19cb1312479b65f677f928043745ae"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4120,
+            "sha256": "9e6e05ce680fa6220ff5f023fc0cbe78dc751ceae68c0a7f7da56f246bfecdd8"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "c8c0c2bf5b55ff16449193d9a4e509eca60507d19ea821007f46a1e01c245663"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/sym",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 80,
+                  "sym": "C"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 90,
+                  "sym": "D"
+                }
+              ]
+            }
+          ]
+        },
+        "id": "drop-column-overwrite",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": ":db/2025.02.03/trade",
+          "root_missing_lookup": {
+            "columns": [
+              "sym",
+              "px"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "trade",
+              "rows": 2
+            }
+          ]
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/quote/.d": {
+            "bytes": 16,
+            "sha256": "d62b77800b39ee7ebd3d4f4d1b7c374de0b5ce54570241357132ab85ef089b43"
+          },
+          "2025.02.03/quote/bid": {
+            "bytes": 32,
+            "sha256": "69470d7c5113f80a8c77fde827ad0bf6b710b1181d55e88756c3f40a3a8286ed"
+          },
+          "2025.02.03/quote/sym": {
+            "bytes": 4232,
+            "sha256": "42f19eee4b3be05f5debd276a534f154170b9f19995b2baaae8a0c9dc3a3ca5c"
+          },
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "changed": [
+          "2025.02.03/quote/.d",
+          "2025.02.03/quote/bid",
+          "2025.02.03/quote/sym",
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "bid"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "bid",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "name": "quote",
+              "rows": [
+                {
+                  "bid": 11,
+                  "date": "2025-02-03",
+                  "sym": "X"
+                },
+                {
+                  "bid": 12,
+                  "date": "2025-02-03",
+                  "sym": "Y"
+                }
+              ]
+            },
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "id": "save-all-local",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "bid",
+                "q_type": 7
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/quote"
+          },
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "result": "",
+          "root_missing_lookup": {
+            "columns": [
+              "px",
+              "sym",
+              "qty",
+              "venue"
+            ],
+            "count": 0,
+            "type": 98
+          },
+          "tables": [
+            {
+              "name": "quote",
+              "rows": 0
+            },
+            {
+              "name": "trade",
+              "rows": 0
+            }
+          ]
+        }
+      }
+    ],
+    "first": [
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpft[`:db;2025.02.03;`sym;`trade]",
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "sorted",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": "trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "8e664d349088bc9b8d5a146cdc7bee328f19cb1312479b65f677f928043745ae"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4120,
+            "sha256": "9e6e05ce680fa6220ff5f023fc0cbe78dc751ceae68c0a7f7da56f246bfecdd8"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "c8c0c2bf5b55ff16449193d9a4e509eca60507d19ea821007f46a1e01c245663"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`trade]",
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "sym",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "px",
+            "sym",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "unsorted",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.04/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.04/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.04/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.04/trade/sym": {
+            "bytes": 4240,
+            "sha256": "67e0f02cc7a0ea5d09a1310028777c576cb6c0f5242bff49d61604ce7f1856f0"
+          },
+          "2025.02.04/trade/venue": {
+            "bytes": 4120,
+            "sha256": "07d24482821f7cd50409eb87ab45268920fb4208458515c58161dc689467377c"
+          },
+          "deskdomain": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpfts[`:db;2025.02.04;`sym;`trade;`deskdomain]",
+        "changed": [
+          "2025.02.04/trade/.d",
+          "2025.02.04/trade/px",
+          "2025.02.04/trade/qty",
+          "2025.02.04/trade/sym",
+          "2025.02.04/trade/venue",
+          "deskdomain"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-04",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.04/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "deskdomain": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "custom-sorted",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "deskdomain",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "deskdomain",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.04/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": "trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.04/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.04/trade/px": {
+            "bytes": 40,
+            "sha256": "8e664d349088bc9b8d5a146cdc7bee328f19cb1312479b65f677f928043745ae"
+          },
+          "2025.02.04/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.04/trade/sym": {
+            "bytes": 4120,
+            "sha256": "90ff1c7699359685aa0a7b1f85a2e0bbc612cbddb5d7ba10cc5d49e8ca2ec769"
+          },
+          "2025.02.04/trade/venue": {
+            "bytes": 4120,
+            "sha256": "5a163cca4965fe9ced81253bc4d9bef7ce013ef923b00a94107a7df94212939b"
+          },
+          "deskdomain": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpts[`:db;2025.02.04;`trade;`deskdomain]",
+        "changed": [
+          "2025.02.04/trade/.d",
+          "2025.02.04/trade/px",
+          "2025.02.04/trade/qty",
+          "2025.02.04/trade/sym",
+          "2025.02.04/trade/venue",
+          "deskdomain"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "sym",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-04",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.04/trade/.d": [
+            "px",
+            "sym",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "deskdomain": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "custom-unsorted",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "deskdomain",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "deskdomain",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.04/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.04/trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpft[d;p;f;t]",
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "dynamic",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": "trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "8e664d349088bc9b8d5a146cdc7bee328f19cb1312479b65f677f928043745ae"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4120,
+            "sha256": "9e6e05ce680fa6220ff5f023fc0cbe78dc751ceae68c0a7f7da56f246bfecdd8"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "c8c0c2bf5b55ff16449193d9a4e509eca60507d19ea821007f46a1e01c245663"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`trade]",
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "sym",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "px",
+            "sym",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "relative-namespace",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/trade"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`.desk.trade]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "qualified",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "q_release": "2026.05.01",
+          "q_type": 10,
+          "q_version": "4.1",
+          "result": "type"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`scalar]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "not-table",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "q_release": "2026.05.01",
+          "q_type": 10,
+          "q_version": "4.1",
+          "result": "rank"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/absent/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.03/absent/px": {
+            "bytes": 16,
+            "sha256": "2e0ca31e39ba7685bcde9dcf26f48e3f1dacacb92b1c9de8f53077725415aa4d"
+          },
+          "2025.02.03/absent/qty": {
+            "bytes": 16,
+            "sha256": "2e0ca31e39ba7685bcde9dcf26f48e3f1dacacb92b1c9de8f53077725415aa4d"
+          },
+          "2025.02.03/absent/sym": {
+            "bytes": 4096,
+            "sha256": "03c1a35a7ec805ef62110d7cbcc216eb49af9019318e9859c10ee3d75482ac78"
+          },
+          "2025.02.03/absent/venue": {
+            "bytes": 4096,
+            "sha256": "03c1a35a7ec805ef62110d7cbcc216eb49af9019318e9859c10ee3d75482ac78"
+          },
+          "sym": {
+            "bytes": 8,
+            "sha256": "a9a5d88a6570dc81e5136ae0811c2f87e400208d6f31310237f322ff8aed7875"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`absent]",
+        "changed": [
+          "2025.02.03/absent/.d",
+          "2025.02.03/absent/px",
+          "2025.02.03/absent/qty",
+          "2025.02.03/absent/sym",
+          "2025.02.03/absent/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "sym",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "absent",
+              "rows": []
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/absent/.d": [
+            "px",
+            "sym",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": []
+        },
+        "id": "missing-table",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 0,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/absent"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/absent"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;trade]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "table-by-value",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "q_release": "2026.05.01",
+          "q_type": 10,
+          "q_version": "4.1",
+          "result": "type"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpft[`:db;2025.02.03;`unknown;`trade]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "missing-sort",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "q_release": "2026.05.01",
+          "q_type": 10,
+          "q_version": "4.1",
+          "result": "unknown"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpft[`:db;2025.02.03;`sym;`keyed]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "keyed",
+        "physical_readback": [],
+        "writer": {
+          "ok": false,
+          "q_release": "2026.05.01",
+          "q_type": 10,
+          "q_version": "4.1",
+          "result": "nyi"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/broken/.d": {
+            "bytes": 16,
+            "sha256": "777b22287bc9540bdbcef7fe5ccfd3f336e8a65995ef298dd22814f5f677cebd"
+          },
+          "2025.02.03/broken/bad": {
+            "bytes": 4112,
+            "sha256": "953630220962501505fac036509d6670b15c0259e03fca55ff15af7072b34ede"
+          },
+          "2025.02.03/broken/bad#": {
+            "bytes": 4108,
+            "sha256": "035405655b1915414bb84db71abdeecacfaf621fdcddec34562449411aefe417"
+          },
+          "2025.02.03/broken/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 12,
+            "sha256": "e350d856aac72cd3f7205e056bfd20cecc67ff9b222417b1db1fce8e41fc5ba7"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`broken]",
+        "changed": [
+          "2025.02.03/broken/.d",
+          "2025.02.03/broken/bad",
+          "2025.02.03/broken/bad#",
+          "2025.02.03/broken/sym",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "bad"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "bad",
+                  "f": "",
+                  "t": " "
+                }
+              ],
+              "name": "broken",
+              "rows": [
+                {
+                  "bad": 1,
+                  "date": "2025-02-03",
+                  "sym": "B"
+                },
+                {
+                  "bad": "a",
+                  "date": "2025-02-03",
+                  "sym": "A"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/broken/.d": [
+            "sym",
+            "bad"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A"
+          ]
+        },
+        "id": "unmappable",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "bad",
+                "q_type": 77
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/broken"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/broken"
+        }
+      },
+      {
+        "after": {
+          "17/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "17/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "17/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "17/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "17/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpft[`:db;17i;`sym;`trade]",
+        "changed": [
+          "17/trade/.d",
+          "17/trade/px",
+          "17/trade/qty",
+          "17/trade/sym",
+          "17/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "int",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "int",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "int": 17,
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "int": 17,
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "int": 17,
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "17/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y"
+          ]
+        },
+        "id": "int-partition",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "17/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": "trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "2025.02.04/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.04/trade/px": {
+            "bytes": 32,
+            "sha256": "c2da5f87bd9f6e0155f71fa3742f4043fbb043cddff3378f03a6fa9f19e22ddf"
+          },
+          "2025.02.04/trade/qty": {
+            "bytes": 32,
+            "sha256": "1af487f62a9ca49ddec5595d61c137bbf6a93299fd95a498a93e2122ba67e494"
+          },
+          "2025.02.04/trade/sym": {
+            "bytes": 4232,
+            "sha256": "bece8fc64048efebeb813705d33410760830c8ac70a372c40e0da949a316ce12"
+          },
+          "2025.02.04/trade/venue": {
+            "bytes": 4112,
+            "sha256": "639af9b254151aa36ce9b296e9073da08b08747fdb3936f8c1914a343689d2dd"
+          },
+          "sym": {
+            "bytes": 24,
+            "sha256": "ad4e38359b66428662601d329ac32f16222d6f92b1ca8e21275e1e424e9d79cd"
+          }
+        },
+        "before": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "call": ".Q.dpft[`:db;2025.02.04;`sym;`trade]",
+        "changed": [
+          "2025.02.04/trade/.d",
+          "2025.02.04/trade/px",
+          "2025.02.04/trade/qty",
+          "2025.02.04/trade/sym",
+          "2025.02.04/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "sym",
+                "px",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 202,
+                  "qty": 20,
+                  "sym": "A",
+                  "venue": "Y"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 101,
+                  "qty": 10,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 303,
+                  "qty": 30,
+                  "sym": "B",
+                  "venue": "X"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 707,
+                  "qty": 7,
+                  "sym": "C",
+                  "venue": "M"
+                },
+                {
+                  "date": "2025-02-04",
+                  "px": 909,
+                  "qty": 9,
+                  "sym": "Z",
+                  "venue": "N"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ],
+          "2025.02.04/trade/.d": [
+            "sym",
+            "px",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y",
+            "C",
+            "Z",
+            "M",
+            "N"
+          ]
+        },
+        "id": "repeat-new-partition",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 3,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          },
+          {
+            "columns": [
+              {
+                "attr": "p",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.04/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": "trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 32,
+            "sha256": "c2da5f87bd9f6e0155f71fa3742f4043fbb043cddff3378f03a6fa9f19e22ddf"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 32,
+            "sha256": "1af487f62a9ca49ddec5595d61c137bbf6a93299fd95a498a93e2122ba67e494"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4112,
+            "sha256": "dd4ef2a1816a8b52d69815b04464a1e96fe914b6729245130e293b945e073dd8"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4112,
+            "sha256": "639af9b254151aa36ce9b296e9073da08b08747fdb3936f8c1914a343689d2dd"
+          },
+          "sym": {
+            "bytes": 24,
+            "sha256": "ad4e38359b66428662601d329ac32f16222d6f92b1ca8e21275e1e424e9d79cd"
+          }
+        },
+        "before": {
+          "2025.02.03/trade/.d": {
+            "bytes": 25,
+            "sha256": "f78631705d078dc459a04a2868c1f04374c0edbb7466bb944fdc8f1e85123b23"
+          },
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty": {
+            "bytes": 40,
+            "sha256": "a262be34a9d7172cbfab021e30f1a718948a7a080905c646d2c6956ea244912e"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "2025.02.03/trade/venue": {
+            "bytes": 4120,
+            "sha256": "9c3be7729c5cf07f54593b4e2be46145583ccf442a42a99236023a7b69363ca2"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "call": ".Q.dpt[`:db;2025.02.03;`trade]",
+        "changed": [
+          "2025.02.03/trade/.d",
+          "2025.02.03/trade/px",
+          "2025.02.03/trade/qty",
+          "2025.02.03/trade/sym",
+          "2025.02.03/trade/venue",
+          "sym"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "sym",
+                "qty",
+                "venue"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "venue",
+                  "f": "",
+                  "t": "s"
+                }
+              ],
+              "name": "trade",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 707,
+                  "qty": 7,
+                  "sym": "C",
+                  "venue": "M"
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 909,
+                  "qty": 9,
+                  "sym": "Z",
+                  "venue": "N"
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/trade/.d": [
+            "px",
+            "sym",
+            "qty",
+            "venue"
+          ]
+        },
+        "domains": {
+          "sym": [
+            "B",
+            "A",
+            "X",
+            "Y",
+            "C",
+            "Z",
+            "M",
+            "N"
+          ]
+        },
+        "id": "repeat-same-partition",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "sym",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/trade"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/trade"
+        }
+      },
+      {
+        "after": {
+          "2025.02.03/numbers/.d": {
+            "bytes": 15,
+            "sha256": "37687305dd8e106fed8d17516b5652a23e7582bbf200d181ae0d36d216b8b354"
+          },
+          "2025.02.03/numbers/px": {
+            "bytes": 32,
+            "sha256": "e1c908bcbbaf0acb1e2bd3f399d1c0bfd8c523b67ff12e99dc0cd68711469dd5"
+          },
+          "2025.02.03/numbers/qty": {
+            "bytes": 32,
+            "sha256": "1af487f62a9ca49ddec5595d61c137bbf6a93299fd95a498a93e2122ba67e494"
+          }
+        },
+        "before": {},
+        "call": ".Q.dpt[`:db;2025.02.03;`numbers]",
+        "changed": [
+          "2025.02.03/numbers/.d",
+          "2025.02.03/numbers/px",
+          "2025.02.03/numbers/qty"
+        ],
+        "cold_database": {
+          "error": "",
+          "ok": true,
+          "tables": [
+            {
+              "columns": [
+                "date",
+                "px",
+                "qty"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "date",
+                  "f": "",
+                  "t": "d"
+                },
+                {
+                  "a": "",
+                  "c": "px",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "name": "numbers",
+              "rows": [
+                {
+                  "date": "2025-02-03",
+                  "px": 2,
+                  "qty": 7
+                },
+                {
+                  "date": "2025-02-03",
+                  "px": 4,
+                  "qty": 9
+                }
+              ]
+            }
+          ]
+        },
+        "column_lists": {
+          "2025.02.03/numbers/.d": [
+            "px",
+            "qty"
+          ]
+        },
+        "domains": {},
+        "id": "no-symbols",
+        "physical_readback": [
+          {
+            "columns": [
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attr": "",
+                "count": 2,
+                "enum_domain": "",
+                "name": "qty",
+                "q_type": 7
+              }
+            ],
+            "loaded": true,
+            "table_dir": "2025.02.03/numbers"
+          }
+        ],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": -11,
+          "q_version": "4.1",
+          "result": ":db/2025.02.03/numbers"
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": ".Q.dpft[`:db;2025.02.03;`sym;]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "projected",
+        "physical_readback": [],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": 104,
+          "q_version": "4.1",
+          "result": ""
+        }
+      },
+      {
+        "after": {},
+        "before": {},
+        "call": "if[0b;.Q.dpft[`:db;2025.02.03;`sym;`trade]]",
+        "changed": [],
+        "cold_database": null,
+        "column_lists": {},
+        "domains": {},
+        "id": "dead-branch",
+        "physical_readback": [],
+        "writer": {
+          "ok": true,
+          "q_release": "2026.05.01",
+          "q_type": 101,
+          "q_version": "4.1",
+          "result": ""
+        }
+      }
+    ]
+  }
+}
