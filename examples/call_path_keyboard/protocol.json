@@ -1,0 +1,9 @@
+{
+  "question": "When a reviewer edits or submits a pair of q functions using the keyboard, does the visible route belong to the pair they chose, and can they reach its original source?",
+  "baseline": "Use the genuine rendered local explorer from frozen candidate 68b9991. Drive real Firefox keyboard events in a loopback-only namespace, without changing the application's DOM. Start with a completed valid route, edit the callee to an unknown name, submit, and inspect the result heading and search status.",
+  "controls": [
+    "At desktop and narrow window widths, enter a known caller and callee, submit using Enter, then navigate to a real cited source token using keyboard focus and Enter. Record the exact line and byte column and check that Back restores the revision-bound route.",
+    "While the callee has been edited away from the original selection, the earlier route must not be mistaken for the draft. An invalid submission must show a clear message and withhold stale results. Restoring the original endpoints should recover the correct result even if their bookmark equals the current URL.",
+    "A direct saved bookmark, a reverse route with no supported path, an incomplete name and a wrong-revision bookmark remain distinct. These controls measure navigation and source identity, without estimating time to human comprehension."
+  ]
+}
