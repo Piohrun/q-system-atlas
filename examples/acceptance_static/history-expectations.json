@@ -1,0 +1,390 @@
+{
+  "protocol": 1,
+  "label_basis": "Expected from immutable source diffs before inspecting schema-feature output. The KX type change and one TorQ fallback case were disclosed to the feature author before implementation. The other commits were withheld until this freeze.",
+  "cases": [
+    {
+      "corpus": "kx-samples",
+      "base": "b127a087dd59dd4cb54da3b4ab49dbdb700c93bd",
+      "head": "a1ce075c2fce66e2fbef4365b7326150062b1a9c",
+      "path": "tick/sym.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "826a9d352a0b78834047e49e044383ae9a0d0710a4b71d52c719c54f9d4c652e",
+          "oid": "edca53fa28c71a20158ece4aa53924e2429b0f81",
+          "lines": [
+            1
+          ]
+        },
+        "head": {
+          "sha256": "82249fabaf1d5ffcf63b7a4faf2bb7ccacba77f91543bc230dd5f20d87da793f",
+          "oid": "0877706bc59560ac8cbe0f46a25b262965b0a411",
+          "lines": [
+            2
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": "quote",
+      "questions": [
+        {
+          "id": "H01",
+          "field": "time",
+          "before": {
+            "role": "value",
+            "type": "time",
+            "ordinal": 1
+          },
+          "after": {
+            "role": "value",
+            "type": "timespan",
+            "ordinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "kx-samples",
+      "base": "b127a087dd59dd4cb54da3b4ab49dbdb700c93bd",
+      "head": "a1ce075c2fce66e2fbef4365b7326150062b1a9c",
+      "path": "tick/sym.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "826a9d352a0b78834047e49e044383ae9a0d0710a4b71d52c719c54f9d4c652e",
+          "oid": "edca53fa28c71a20158ece4aa53924e2429b0f81",
+          "lines": [
+            2
+          ]
+        },
+        "head": {
+          "sha256": "82249fabaf1d5ffcf63b7a4faf2bb7ccacba77f91543bc230dd5f20d87da793f",
+          "oid": "0877706bc59560ac8cbe0f46a25b262965b0a411",
+          "lines": [
+            3
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": "trade",
+      "questions": [
+        {
+          "id": "H02",
+          "field": "time",
+          "before": {
+            "role": "value",
+            "type": "time",
+            "ordinal": 1
+          },
+          "after": {
+            "role": "value",
+            "type": "timespan",
+            "ordinal": 1
+          }
+        },
+        {
+          "id": "H03",
+          "field": "price",
+          "before": {
+            "role": "value",
+            "type": "float",
+            "ordinal": 3
+          },
+          "after": {
+            "role": "value",
+            "type": "float",
+            "ordinal": 3
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "finance",
+      "base": "b16cbf2d0a773ce60ef478049302d0f04cbe885d",
+      "head": "2de4977da9c347445e77cdd216a4ff3666e177e5",
+      "path": "database.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "1bdf7bb0aa858eb5980870daa9027e3020ea2ebc6f8359cd729c0fe8fcbe27b8",
+          "oid": "e86007548b049fcdd2e813bd5cbd7f9f6ca367d7",
+          "lines": [
+            2
+          ]
+        },
+        "head": {
+          "sha256": "68690936289711d6c7a385ea82e59d9ce47fe2f3acef8208642fd39a2be1d148",
+          "oid": "5ce58f22b3f9d2a003e5848f59c172f7e7f8ee8f",
+          "lines": [
+            2
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": "trade",
+      "questions": [
+        {
+          "id": "H04",
+          "field": "side",
+          "before": null,
+          "after": {
+            "role": "value",
+            "type": "symbol",
+            "ordinal": 8
+          }
+        },
+        {
+          "id": "H05",
+          "field": "size",
+          "before": {
+            "role": "value",
+            "type": "int",
+            "ordinal": 4
+          },
+          "after": {
+            "role": "value",
+            "type": "int",
+            "ordinal": 4
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "torq",
+      "base": "1ade3ec9e63226957bdce1616468e98ec789e300",
+      "head": "8761a60edc938111625dbbb888aa07d1ae271b6c",
+      "path": "code/processes/qat.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "b3792cb693736ac2baaf9fa9d841de0fb0638648c53f98b757ebaa65a2a96682",
+          "oid": "764e42a21f1dbf8e0953b6e7850b739e13393f65",
+          "lines": [
+            85
+          ]
+        },
+        "head": {
+          "sha256": "d6ffd5f463e6e2faee1a8aa8539c2e729b18b4c14d1a6b740dec1110efa09567",
+          "oid": "8aed5524ea7e22e4ce65f546a1d017fd834719b9",
+          "lines": [
+            85
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": ".tst.Cases",
+      "questions": [
+        {
+          "id": "H06",
+          "field": "setup",
+          "before": {
+            "role": "value",
+            "type": "general list",
+            "ordinal": 3
+          },
+          "after": null
+        },
+        {
+          "id": "H07",
+          "field": "connections",
+          "before": null,
+          "after": {
+            "role": "value",
+            "type": "general list",
+            "ordinal": 3
+          }
+        },
+        {
+          "id": "H08",
+          "field": "name",
+          "before": {
+            "role": "key",
+            "type": "symbol",
+            "ordinal": 1
+          },
+          "after": {
+            "role": "key",
+            "type": "symbol",
+            "ordinal": 1
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "torq",
+      "base": "c746347be95877c7efd92a3e08ced9a5c9bce58b",
+      "head": "ed6c9b8c43d3d09997d0df7f6e22d935f9c4a743",
+      "path": "code/handlers/trackqueries.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "4bfbdfa6700b1af86239761c61adff8ecd1e2138fc57297fb7f81c6d3cd21e19",
+          "oid": "6e41e2fb15149041c761eed2f62e48a077308cb0",
+          "lines": [
+            9
+          ]
+        },
+        "head": {
+          "sha256": "b95d681fa361d7bc99d8bc6ca048525d41c95e2790457933d689023a757b744a",
+          "oid": "dc9b60b653ff43d7ae348d7e6c9c455137d9bcc0",
+          "lines": [
+            9
+          ]
+        }
+      },
+      "scope": "conditional-fallback",
+      "table": ".queries.queries",
+      "questions": [
+        {
+          "id": "H09",
+          "field": "endtime",
+          "before": {
+            "role": "value",
+            "type": "timestamp",
+            "ordinal": 2
+          },
+          "after": {
+            "role": "value",
+            "type": "long",
+            "ordinal": 2
+          }
+        },
+        {
+          "id": "H10",
+          "field": "runtime",
+          "before": {
+            "role": "value",
+            "type": "long",
+            "ordinal": 3
+          },
+          "after": {
+            "role": "value",
+            "type": "long",
+            "ordinal": 3
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "torq",
+      "base": "1420a7fc527b6cc33e165a907bd808b0d10496f3",
+      "head": "028fa9610c800627ee46c9b5e212b1c223c44745",
+      "path": "code/rdb/datastripe.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "bad30a66c2d5180c192ee4bbd684e68d8fabb1870acd6a2513945546e781a6ff",
+          "oid": "085ec4b5387e478421bbb5682827c2fff5e0ba18",
+          "lines": [
+            25
+          ]
+        },
+        "head": {
+          "sha256": "d207ef0ce25bb6726febd0302c968868e4bc8a819d767545d3b9f5d4383a7191",
+          "oid": "cb9c2edadfcd6be6c8dc5af0439e1824a6fed487",
+          "lines": [
+            25
+          ]
+        }
+      },
+      "scope": "inside initdatastripe",
+      "table": ".rdb.access",
+      "questions": [
+        {
+          "id": "H11",
+          "field": "table",
+          "before": {
+            "role": "value",
+            "type": "runtime-dependent",
+            "ordinal": 1
+          },
+          "after": {
+            "role": "key",
+            "type": "runtime-dependent",
+            "ordinal": 1
+          }
+        },
+        {
+          "id": "H12",
+          "field": "keycol",
+          "before": {
+            "role": "value",
+            "type": "runtime-dependent",
+            "ordinal": 4
+          },
+          "after": {
+            "role": "value",
+            "type": "runtime-dependent",
+            "ordinal": 4
+          }
+        }
+      ]
+    },
+    {
+      "corpus": "finance",
+      "base": "7ec099bc82e5362303851160312229770b31ba5e",
+      "head": "0e221ba73302ba850aabd11d48bce99d73ff087c",
+      "path": "database.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "caacb0f6c0465e41e20ed559c427eeecaeed313b5fbe9b2671a950aedb522046",
+          "oid": "48f974b88666f4ff3e52018c776fbbe0d16686ed",
+          "lines": [
+            4
+          ]
+        },
+        "head": {
+          "sha256": "933ecdf69b482a5144b019aee70fc9caad5b754f419dd5392a27a046b5bd4399",
+          "oid": "48cee5ac304b40895b75be15e8169264e900ca41",
+          "lines": [
+            3
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": "trade_iex",
+      "questions": [
+        {
+          "id": "H13",
+          "field": "time",
+          "before": {
+            "role": "value",
+            "type": "timestamp",
+            "ordinal": 1
+          },
+          "after": null
+        }
+      ]
+    },
+    {
+      "corpus": "finance",
+      "base": "7ec099bc82e5362303851160312229770b31ba5e",
+      "head": "0e221ba73302ba850aabd11d48bce99d73ff087c",
+      "path": "database.q",
+      "evidence_blobs": {
+        "base": {
+          "sha256": "caacb0f6c0465e41e20ed559c427eeecaeed313b5fbe9b2671a950aedb522046",
+          "oid": "48f974b88666f4ff3e52018c776fbbe0d16686ed",
+          "lines": [
+            3
+          ]
+        },
+        "head": {
+          "sha256": "933ecdf69b482a5144b019aee70fc9caad5b754f419dd5392a27a046b5bd4399",
+          "oid": "48cee5ac304b40895b75be15e8169264e900ca41",
+          "lines": [
+            3
+          ]
+        }
+      },
+      "scope": "top-level",
+      "table": "quote_iex",
+      "questions": [
+        {
+          "id": "H14",
+          "field": "time",
+          "before": {
+            "role": "value",
+            "type": "timestamp",
+            "ordinal": 1
+          },
+          "after": null
+        }
+      ]
+    }
+  ]
+}

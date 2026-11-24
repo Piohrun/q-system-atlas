@@ -89,3 +89,28 @@ python3 examples/acceptance_static/check.py --kx-samples /tmp/atlas-kx-samples -
 The second label digest is `d4457df404705ac1223ab95a2ad85162d37b51528f21d96114a08ab979f575e5`. The recorded candidate was a development snapshot with the analyzer fingerprint recorded in both reports. Later revisions can have a different fingerprint. [Follow-up input manifest](../examples/acceptance_static/followup-freeze.json)
 
 After using K10 and K18 for development, the same 20 questions scored 20 correct. The new findings keep the callback's guard and the qSQL operator's scope uncertainty visible. The original independent result is still 18/20. Firefox opened the conditional timer's guard, selected the source line and found the same record through search and the analysis gaps view. Eight native assertions distinguish true/false guard paths, local operators, column shadowing and a change in the invocation namespace. [Regression fixture](../tests/fixtures/qsql_scope.q) · [Regression tests](../tests/test_guarded.py)
+
+## Source-declared schemas across public Git history
+
+Six commit pairs from three public repositories supplied 14 questions about both sides of a change. An agent checked immutable Git blobs and froze their hashes, line numbers, field types, key/value roles and ordinals before inspecting the schema command. The implementation author knew about the KX type transition and the TorQ trap. The other four revision pairs were withheld until the labels were frozen. Each answer requires agreement between both inventories and the paired diff. Negative controls include fields that stayed unchanged inside a table definition that changed. The sample is selected and small. [Frozen labels](../examples/acceptance_static/history-expectations.json) · [First run](../examples/acceptance_static/history-first.json)
+
+| Public revision | Questions | First result |
+|---|---|---|
+| [KX a1ce075](https://github.com/KxSystems/kdb/commit/a1ce075c2fce66e2fbef4365b7326150062b1a9c) | H01–03 | Both time fields changed from time to timespan. The trade price stayed float. |
+| [Finance 2de4977](https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack/commit/2de4977da9c347445e77cdd216a4ff3666e177e5) | H04–05 | A symbol field named side was added. Size stayed int. |
+| [TorQ 8761a60](https://github.com/DataIntellectTech/TorQ/commit/8761a60edc938111625dbbb888aa07d1ae271b6c) | H06–08 | The general-list field setup was removed and connections was added. Name remained a symbol key. |
+| [TorQ ed6c9b8](https://github.com/DataIntellectTech/TorQ/commit/ed6c9b8c43d3d09997d0df7f6e22d935f9c4a743) | H09–10 | Two unresolved answers. The anonymous fallback literal showed endtime changing from timestamp to long. Atlas could not attribute that shape, or its unchanged runtime field, to the possible destination. |
+| [TorQ 028fa96](https://github.com/DataIntellectTech/TorQ/commit/028fa9610c800627ee46c9b5e212b1c223c44745) | H11–12 | Within initdatastripe, table became a key and keycol remained a value. Atlas preserved their unknown computed types. |
+| [Finance 0e221ba](https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack/commit/0e221ba73302ba850aabd11d48bce99d73ff087c) | H13–14 | The trade_iex and quote_iex literal declarations disappeared from the file. Their earlier timestamp fields were cited. |
+
+**First result: 12 correct, 0 wrong, 2 explicitly unresolved, 0 missed.** The sources had 22–24 q files per Finance snapshot and 183–200 per TorQ snapshot. The KX pair contained 44 on each side. Two KX files per snapshot were withheld outside the scored paths. The exact analyzer rule digest, declaration counts and exclusions accompany the archived result. A field removed from a source declaration does not establish that a running service dropped it.
+
+A complete local Git clone of each project is sufficient. A partial clone must already contain the q blobs at the six pinned commit pairs. The scorer verifies each scored blob OID and SHA-256, creates a temporary local parse cache and invokes Atlas without loading q.
+
+```sh
+python3 examples/acceptance_static/check_schema.py \
+  --torq /path/to/TorQ --finance /path/to/TorQ-Finance-Starter-Pack \
+  --kx-samples /path/to/kdb --output /tmp/schema-answers.json
+```
+
+The scorer exits nonzero for a wrong answer. Add `--strict` to require every answer to be correct. The frozen expectations have SHA-256 `87b732e242af946b915be18bcafa4d77b4bc6080abe45e72b33fa989683f6d5b`. [Scoring code](../examples/acceptance_static/check_schema.py)
