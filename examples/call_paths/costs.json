@@ -1,0 +1,333 @@
+{
+  "after": "a14833262fb1b04fb9095748bc7bd2ecff9c31ee",
+  "before": "9af07f8c8eb4788d0277a993ee3e755165b01c28",
+  "conditions": "Same prepared grammar and public Git bytes. Each process generated ordinary HTML and JSON. One cold run and three warm runs per build and corpus. An overlapping TorQ series was discarded before the retained clean comparison.",
+  "many_modules": {
+    "platform": "Linux-7.3.4-300.fc45.x86_64-x86_64-with-glibc2.44",
+    "python": "3.15.2",
+    "samples": [
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 5.2026,
+        "functions": 4096,
+        "html_bytes": 3527105,
+        "html_sha256": "2387b53be8518631e7771e5d0d9b5014c1d501ccfed0ba3e9941dad83556f9cf",
+        "peak_rss_kib": 68048,
+        "phase": "cold",
+        "repetition": 1,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.3746,
+        "functions": 4096,
+        "html_bytes": 3527105,
+        "html_sha256": "2387b53be8518631e7771e5d0d9b5014c1d501ccfed0ba3e9941dad83556f9cf",
+        "peak_rss_kib": 68832,
+        "phase": "warm",
+        "repetition": 1,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 5.365,
+        "functions": 4096,
+        "html_bytes": 3839345,
+        "html_sha256": "3dce9ae59e0da8b5b127febdc392d8969caa990a9a2e0c89d8ee6ddff90cec8d",
+        "peak_rss_kib": 68528,
+        "phase": "cold",
+        "repetition": 1,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 4480
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.4126,
+        "functions": 4096,
+        "html_bytes": 3839345,
+        "html_sha256": "3dce9ae59e0da8b5b127febdc392d8969caa990a9a2e0c89d8ee6ddff90cec8d",
+        "peak_rss_kib": 67564,
+        "phase": "warm",
+        "repetition": 1,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 4480
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.3794,
+        "functions": 4096,
+        "html_bytes": 3839345,
+        "html_sha256": "3dce9ae59e0da8b5b127febdc392d8969caa990a9a2e0c89d8ee6ddff90cec8d",
+        "peak_rss_kib": 68356,
+        "phase": "warm",
+        "repetition": 2,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 4480
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.3767,
+        "functions": 4096,
+        "html_bytes": 3527105,
+        "html_sha256": "2387b53be8518631e7771e5d0d9b5014c1d501ccfed0ba3e9941dad83556f9cf",
+        "peak_rss_kib": 68316,
+        "phase": "warm",
+        "repetition": 2,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.3683,
+        "functions": 4096,
+        "html_bytes": 3527105,
+        "html_sha256": "2387b53be8518631e7771e5d0d9b5014c1d501ccfed0ba3e9941dad83556f9cf",
+        "peak_rss_kib": 68548,
+        "phase": "warm",
+        "repetition": 3,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.3955,
+        "functions": 4096,
+        "html_bytes": 3839345,
+        "html_sha256": "3dce9ae59e0da8b5b127febdc392d8969caa990a9a2e0c89d8ee6ddff90cec8d",
+        "peak_rss_kib": 68352,
+        "phase": "warm",
+        "repetition": 3,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "scope_rows": 4480
+      }
+    ],
+    "summary": {
+      "after": {
+        "cold_seconds": 5.365,
+        "html_bytes": 3839345,
+        "peak_rss_kib": 68528,
+        "warm_median_seconds": 0.3955
+      },
+      "before": {
+        "cold_seconds": 5.2026,
+        "html_bytes": 3527105,
+        "peak_rss_kib": 68832,
+        "warm_median_seconds": 0.3746
+      }
+    }
+  },
+  "torq": {
+    "platform": "Linux-7.3.4-300.fc45.x86_64-x86_64-with-glibc2.44",
+    "python": "3.15.2",
+    "samples": [
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 5.1488,
+        "functions": 1191,
+        "html_bytes": 3719472,
+        "html_sha256": "fac5d7dd84c8c10d3d5858aac4045d327527b51f01804b3ca6f8c40c9686f00d",
+        "peak_rss_kib": 83772,
+        "phase": "cold",
+        "repetition": 1,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.403,
+        "functions": 1191,
+        "html_bytes": 3719472,
+        "html_sha256": "fac5d7dd84c8c10d3d5858aac4045d327527b51f01804b3ca6f8c40c9686f00d",
+        "peak_rss_kib": 79596,
+        "phase": "warm",
+        "repetition": 1,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 5.0489,
+        "functions": 1191,
+        "html_bytes": 4269055,
+        "html_sha256": "fba6cd65b891bbdbfa07a59df119ac0df6e13eca900afea73309d3f3f59f6e23",
+        "peak_rss_kib": 92092,
+        "phase": "cold",
+        "repetition": 1,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 4823
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.3798,
+        "functions": 1191,
+        "html_bytes": 4269055,
+        "html_sha256": "fba6cd65b891bbdbfa07a59df119ac0df6e13eca900afea73309d3f3f59f6e23",
+        "peak_rss_kib": 90408,
+        "phase": "warm",
+        "repetition": 1,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 4823
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.3774,
+        "functions": 1191,
+        "html_bytes": 4269055,
+        "html_sha256": "fba6cd65b891bbdbfa07a59df119ac0df6e13eca900afea73309d3f3f59f6e23",
+        "peak_rss_kib": 90292,
+        "phase": "warm",
+        "repetition": 2,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 4823
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.3316,
+        "functions": 1191,
+        "html_bytes": 3719472,
+        "html_sha256": "fac5d7dd84c8c10d3d5858aac4045d327527b51f01804b3ca6f8c40c9686f00d",
+        "peak_rss_kib": 79616,
+        "phase": "warm",
+        "repetition": 2,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "1a77ff30a1866f0465d31cce9e542c3aa7e88a572eb7507694f9766d5654560b"
+        },
+        "build": "before",
+        "call_index_limited": null,
+        "elapsed_seconds": 0.3635,
+        "functions": 1191,
+        "html_bytes": 3719472,
+        "html_sha256": "fac5d7dd84c8c10d3d5858aac4045d327527b51f01804b3ca6f8c40c9686f00d",
+        "peak_rss_kib": 79588,
+        "phase": "warm",
+        "repetition": 3,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 0
+      },
+      {
+        "analyzer": {
+          "atlas_version": "0.5.0-dev.3",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+        },
+        "build": "after",
+        "call_index_limited": false,
+        "elapsed_seconds": 0.3865,
+        "functions": 1191,
+        "html_bytes": 4269055,
+        "html_sha256": "fba6cd65b891bbdbfa07a59df119ac0df6e13eca900afea73309d3f3f59f6e23",
+        "peak_rss_kib": 90432,
+        "phase": "warm",
+        "repetition": 3,
+        "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+        "scope_rows": 4823
+      }
+    ],
+    "summary": {
+      "after": {
+        "cold_seconds": 5.0489,
+        "html_bytes": 4269055,
+        "peak_rss_kib": 92092,
+        "warm_median_seconds": 0.3798
+      },
+      "before": {
+        "cold_seconds": 5.1488,
+        "html_bytes": 3719472,
+        "peak_rss_kib": 83772,
+        "warm_median_seconds": 0.3635
+      }
+    }
+  }
+}

@@ -35,7 +35,7 @@
     "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b"
   },
   "native_synthetic": "THREE SOURCE CONTROLS PASSED 4.1 2026.05.01",
-  "product_commit": "ea63e61aaa3b8b59ceaa77583820644ffab996c7",
+  "product_commit": "a14833262fb1b04fb9095748bc7bd2ecff9c31ee",
   "public": {
     "browser": {
       "additional_results": {},
@@ -49,7 +49,8 @@
         "line": "14",
         "path": "tick/u.q",
         "side": "head"
-      }
+      },
+      "stale_revision_rejected": true
     },
     "reverse": "no supported source path",
     "revision": "85c08ff192b0a103b323246c7300a37919be6159",
@@ -404,7 +405,8 @@
         "line": "2",
         "path": "risk.q",
         "side": "head"
-      }
+      },
+      "stale_revision_rejected": true
     },
     "reverse": "no supported source path",
     "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
