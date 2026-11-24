@@ -1,0 +1,23 @@
+{
+  "protocol": 1,
+  "labels": "Selected and labelled by an agent from new synthetic sources and pinned, previously unscored public source before invoking Atlas on either case set.",
+  "public_url": "https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack",
+  "public_commit": "50fcd5ad6d8e50fcd71965010ce38a1fccdad87b",
+  "public_files_sha256": {
+    "code/filealerter/sendpackets.q": "58b223f2141b9364c29ab962cbe68f20602bd722229cb4f80dfe82a4dd7700d6",
+    "code/hdb/examplequeries.q": "a32401575a3d0758aa2b60980c69fba12c27593b5293dc26258c15d55fc17e2e",
+    "code/processes/metrics.q": "e4b27bd9c97be4aff91d78439a29fbb8354afc032118e951e1dcebd700b3d350",
+    "code/processes/vwapsub.q": "042f2b2afa544180a9f74f9e9e9008c21fa95ab3ee59961d60c4ca61d27c6611",
+    "code/rdb/examplequeries.q": "f1ac20550d1e94b2966b1dc8e80e634f4a82770b08e6c4bb4e12045b6aa79644",
+    "code/tick/feed.q": "d7db1db62c90bc83f9862e3aefef01bb605e45f51004f321b154a67373304746"
+  },
+  "local_files_sha256": {
+    "expectations.json": "d39d1bba7694857ca4890fbbb78842704613a656494ecac420ab80db034a662e",
+    "oracle.q": "b6149a984ce736e45e7983614e546bb98a821ad08930517f6b4ba998850a75e5",
+    "project/.qatlas.json": "800565ad693b6195dbfe04ba45a8c41cef1f6deaa2059bd0e2306f405ff63d2d",
+    "project/book.q": "c50a0f32fddf3617075919d5407bad931640ea939db1e47ac942e05e8d57d3c2",
+    "project/damaged.q": "76bc19fb77fb37a8637ece405c5e7633bac992bba6d52ab04b8f66254679550e",
+    "project/feed.q": "8339d1286c7e238b6e197ecfc68e35a1d3c4d2f5d2526d60543ca3a7c1d7d655",
+    "project/gateway.q": "e15f1545e26b835afbbcb75b2eeadf7b319a518fbc8a980b0717a410af234b32"
+  }
+}

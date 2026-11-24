@@ -19,6 +19,9 @@ LABELS = {
     "read-table-name": "Table read in source",
     "read-column-name": "Possible column input",
     "read-table-binding": "Table input through a binding",
+    "index-table-binding": "Table index if the declared table is still bound",
+    "file-read": "Read of a literal file or directory",
+    "file-write": "Write to a literal file or directory",
     "filter-column-name": "Possible filter column",
     "group-column-name": "Possible grouping column",
     "update-table-value": "Update of table value",
@@ -279,6 +282,10 @@ def _standalone_observations(review, index):
 
 
 def _construction_lines(definition):
+    projection = definition.get("projection") or {}
+    if projection.get("target"):
+        yield (f'Captures {projection["target"]} from {definition["path"]}:{projection["target_line"]}:'
+               f'{projection["target_column"]} with remaining arguments ' + ", ".join(projection["remaining"]))
     for arg in definition.get("construction_inputs", []):
         yield f'Startup input {arg["parameter"]} ← {arg["expression"]} [{definition["path"]}:{arg["line"]}:{arg["column"]}]'
         for fact in arg["facts"]:

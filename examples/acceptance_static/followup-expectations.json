@@ -1,0 +1,258 @@
+[
+  {
+    "id": "K01",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 5,
+    "owner": ".os.cpy",
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "system",
+    "claim": "system executes a string assembled from OS and runtime arguments.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K02",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 5,
+    "owner": ".os.cpy",
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": ".os.pth",
+    "claim": "Path processing calls the pth function in the os namespace.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K03",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 18,
+    "owner": "allcols",
+    "family": "File I/O",
+    "probe": "unknown",
+    "answer": "get",
+    "claim": "The directory argument supplies part of the location passed to get.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K04",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 56,
+    "owner": "fn1col",
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "apply:fn",
+    "claim": "The caller supplies the function applied to oldvalue.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K05",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 64,
+    "owner": "reordercols0",
+    "family": "Mutation target",
+    "probe": "unknown",
+    "answer": "indirect",
+    "claim": "The amendment indexes a caller-supplied target.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K06",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 64,
+    "owner": "reordercols0",
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "The literal .d key is not a global binding written by name.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K07",
+    "corpus": "kx-samples",
+    "path": "utils/dbmaint.q",
+    "line": 28,
+    "owner": "copy1col",
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": ".os.cpy",
+    "claim": "The copy helper calls .os.cpy.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K08",
+    "corpus": "kx-samples",
+    "path": "tick/chainedr.q",
+    "line": 16,
+    "owner": ".u.end",
+    "family": "Mutation target",
+    "probe": "unknown",
+    "answer": "indirect",
+    "claim": "The root amendment uses a runtime enumeration of tables.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K09",
+    "corpus": "kx-samples",
+    "path": "tick/chainedr.q",
+    "line": 16,
+    "owner": ".u.end",
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "The root amendment names no individual in-memory table.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K10",
+    "corpus": "kx-samples",
+    "path": "tick/chainedtick.q",
+    "line": 11,
+    "owner": ".z.ts",
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "value",
+    "claim": "The conditionally installed timer uses value each over table names in .u.t.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K11",
+    "corpus": "kx-samples",
+    "path": "e/book.q",
+    "line": 8,
+    "owner": "u",
+    "family": "Competing definitions",
+    "probe": "duplicate",
+    "answer": "u",
+    "claim": "The file supplies two possible definitions for u.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K12",
+    "corpus": "kx-samples",
+    "path": "e/book.q",
+    "line": 9,
+    "owner": "q",
+    "family": "Competing definitions",
+    "probe": "duplicate",
+    "answer": "q",
+    "claim": "The file supplies two possible definitions for q.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K13",
+    "corpus": "kx-samples",
+    "path": "taq/bucket.q",
+    "line": 5,
+    "owner": "g",
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "low",
+      "trade.price"
+    ],
+    "claim": "The low value uses trade.price.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K14",
+    "corpus": "kx-samples",
+    "path": "taq/bucket.q",
+    "line": 6,
+    "owner": "g",
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "vwap",
+      "trade.price",
+      "trade.size"
+    ],
+    "claim": "Both price and size feed the weighted average.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K15",
+    "corpus": "kx-samples",
+    "path": "taq/bucket.q",
+    "line": 12,
+    "owner": "f",
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": "g",
+    "claim": "The cache miss runs g with the requested date and symbol.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K16",
+    "corpus": "kx-samples",
+    "path": "tick/test.q",
+    "line": 14,
+    "owner": "p",
+    "family": "IPC",
+    "probe": "method",
+    "answer": ".u.upd",
+    "claim": "The asynchronous message identifies the qualified upd method.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K17",
+    "corpus": "kx-samples",
+    "path": "tick/test.q",
+    "line": 14,
+    "owner": "p",
+    "family": "IPC",
+    "probe": "unknown",
+    "answer": "peer:h",
+    "claim": "The destination process of the h handle depends on runtime.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "K18",
+    "corpus": "kx-samples",
+    "path": "taq/adj.q",
+    "line": 32,
+    "owner": "ret",
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": "SMD",
+    "claim": "The nested qSQL filter applies SMD to s and the first date.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K19",
+    "corpus": "kx-samples",
+    "path": "taq/adj.q",
+    "line": 31,
+    "owner": "ret",
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "price",
+      "trade.price"
+    ],
+    "claim": "The inner query selects the original trade.price.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "K20",
+    "corpus": "kx-samples",
+    "path": "tick/ssl.q",
+    "line": 26,
+    "owner": "f",
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      "q",
+      "t"
+    ],
+    "claim": "The unconditional default callback resets both global buffers at the end.",
+    "expected_uncertainty": false
+  }
+]

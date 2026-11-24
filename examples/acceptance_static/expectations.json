@@ -1,0 +1,631 @@
+[
+  {
+    "id": "S01",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.preview",
+    "line": 2,
+    "family": "Mutation target",
+    "probe": "effect",
+    "answer": "table-value",
+    "claim": "An inline update returns a new table value.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S02",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.preview",
+    "line": 2,
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "The inline update has no named storage target.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S03",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.revise",
+    "line": 3,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      ".accfeed.rows"
+    ],
+    "claim": "The only directly named write at this site targets .accfeed.rows.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S04",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.revise",
+    "line": 3,
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "gross",
+      ".accfeed.rows.px",
+      ".accfeed.rows.qty"
+    ],
+    "claim": "Gross uses px and qty.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S05",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.revise",
+    "line": 3,
+    "family": "Filter lineage",
+    "probe": "columns",
+    "answer": [
+      "filter",
+      null,
+      ".accfeed.rows.qty"
+    ],
+    "claim": "Qty can determine which rows are updated.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S06",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.choose",
+    "line": 4,
+    "family": "Mutation target",
+    "probe": "effect",
+    "answer": "binding-dependent",
+    "claim": "The argument may hold a table name or a table value.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S07",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.choose",
+    "line": 4,
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "The argument spelling does not identify a particular written table.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S08",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.grouped",
+    "line": 5,
+    "family": "Group lineage",
+    "probe": "columns",
+    "answer": [
+      "group",
+      "desk",
+      ".accfeed.rows.desk"
+    ],
+    "claim": "Desk groups the rows.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S09",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.grouped",
+    "line": 5,
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "total",
+      ".accfeed.rows.qty"
+    ],
+    "claim": "Qty supplies the aggregate total.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S10",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.functional",
+    "line": 6,
+    "family": "Functional qSQL",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "twice",
+      ".accfeed.rows.px"
+    ],
+    "claim": "The literal functional projection doubles px.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S11",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.persist",
+    "line": 7,
+    "family": "File I/O",
+    "probe": "file-write",
+    "answer": "audittmp.bin",
+    "claim": "The file symbol names the file overwritten by set.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S12",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.persist",
+    "line": 7,
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "Persisting a file does not write an in-memory named binding.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S13",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.fetch",
+    "line": 8,
+    "family": "File I/O",
+    "probe": "file-read",
+    "answer": "audittmp.bin",
+    "claim": "Get reads the named file.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S14",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.rename",
+    "line": 9,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "destination",
+    "claim": "The parameter names an unknown storage destination.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S15",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.audit",
+    "line": 10,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      ".accfeed.rows"
+    ],
+    "claim": "Deleting a column by literal fully qualified name targets .accfeed.rows.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S16",
+    "corpus": "synthetic",
+    "path": "feed.q",
+    "owner": ".accfeed.audit",
+    "line": 10,
+    "family": "Drop lineage",
+    "probe": "columns",
+    "answer": [
+      "drop",
+      "gross",
+      ".accfeed.rows.gross"
+    ],
+    "claim": "Delete targets the gross column.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S17",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.dispatch",
+    "line": 1,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "apply:handler",
+    "claim": "The caller supplies the callable or indexable handler.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S18",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.byName",
+    "line": 2,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "get",
+    "claim": "The runtime selector determines the object read.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S19",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.relay",
+    "line": 3,
+    "family": "IPC",
+    "probe": "unknown",
+    "answer": "peer:link",
+    "claim": "The destination peer depends on the live handle.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S20",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.relay",
+    "line": 3,
+    "family": "IPC",
+    "probe": "method",
+    "answer": "quote",
+    "claim": "The outgoing message has literal first item quote.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S21",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.lookup",
+    "line": 4,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "apply:vec",
+    "claim": "The local bracket operand may be a vector or a function.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S22",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.quote",
+    "line": 5,
+    "family": "Calls and indexing",
+    "probe": "no-call",
+    "answer": ".accfeed.revise",
+    "claim": "Text mentioning a function creates no outgoing call.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S23",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.trap",
+    "line": 6,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "indirect",
+    "claim": "The protected callback is supplied at runtime.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S24",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.fwd",
+    "line": 7,
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": ".accfeed.grouped",
+    "claim": "The named source target for the zero-argument application is .accfeed.grouped.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S25",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.fwd",
+    "line": 7,
+    "family": "Process membership",
+    "probe": "process",
+    "answer": "Gateway",
+    "claim": "The declared process for this function is Gateway.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S26",
+    "corpus": "synthetic",
+    "path": "gateway.q",
+    "owner": ".accgate.rel",
+    "line": 8,
+    "family": "Mutation target",
+    "probe": "relative",
+    "answer": "localbook",
+    "claim": "The unqualified table symbol resolves in the invocation namespace.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S27",
+    "corpus": "synthetic",
+    "path": "book.q",
+    "owner": ".accbook.j",
+    "line": 2,
+    "family": "Join lineage",
+    "probe": "join-keys",
+    "answer": [
+      "desk"
+    ],
+    "claim": "Enlist desk supplies the equality join key.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S28",
+    "corpus": "synthetic",
+    "path": "book.q",
+    "owner": ".accbook.twice",
+    "line": 4,
+    "family": "Projections",
+    "probe": "project",
+    "answer": ".accbook.pair",
+    "claim": "Twice is a one-slot projection of the named pair function.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S29",
+    "corpus": "synthetic",
+    "path": "book.q",
+    "owner": ".accbook.tablelookup",
+    "line": 5,
+    "family": "Calls and indexing",
+    "probe": "table-index",
+    "answer": ".accbook.reference",
+    "claim": "The binding declared as a table in this fixture is indexed.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S30",
+    "corpus": "synthetic",
+    "path": "book.q",
+    "owner": ".accbook.seed",
+    "line": 6,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      ".accbook.reference"
+    ],
+    "claim": "Upsert by named symbol mutates .accbook.reference.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "S31",
+    "corpus": "synthetic",
+    "path": "book.q",
+    "owner": ".accbook.compute",
+    "line": 7,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "eval",
+    "claim": "The contents of an argument determine the evaluated tree.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "S32",
+    "corpus": "synthetic",
+    "path": "damaged.q",
+    "owner": ".accbroken.first",
+    "line": 2,
+    "family": "Parser exclusions",
+    "probe": "withheld",
+    "answer": "damaged.q",
+    "claim": "Syntax recovery withholds this file, including its valid first definition.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P01",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.upd",
+    "line": 23,
+    "family": "Mutation target",
+    "probe": "relative",
+    "answer": "vwap",
+    "claim": "The literal set target vwap is relative to the caller's namespace.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "P02",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.upd",
+    "line": 23,
+    "family": "Input binding",
+    "probe": "local-input",
+    "answer": "d",
+    "claim": "The select consumes the input argument d.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P03",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.calcvwap",
+    "line": 29,
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "The commented-out insert has no named write.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P04",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.datareplay",
+    "line": 39,
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": ".servers.startupdepcycles",
+    "claim": "The startup dependency application names .servers.startupdepcycles.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P05",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.datareplay",
+    "line": 42,
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "w",
+      ".servers.SERVERS.w"
+    ],
+    "claim": "The exec projects w from the server directory.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P06",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.datareplay",
+    "line": 59,
+    "family": "Dynamic dispatch",
+    "probe": "unknown",
+    "answer": "value",
+    "claim": "Messages supplied to value each depend on the replay input.",
+    "expected_uncertainty": true
+  },
+  {
+    "id": "P07",
+    "corpus": "finance",
+    "path": "code/processes/vwapsub.q",
+    "owner": ".vwapsub.logvwap",
+    "line": 62,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      "vwaptimes"
+    ],
+    "claim": "The only named mutation is insert into vwaptimes.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P08",
+    "corpus": "finance",
+    "path": "code/rdb/examplequeries.q",
+    "owner": "countbysym",
+    "line": 5,
+    "family": "Group lineage",
+    "probe": "columns",
+    "answer": [
+      "group",
+      "sym",
+      "trade.sym"
+    ],
+    "claim": "The RDB count groups on trade.sym.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P09",
+    "corpus": "finance",
+    "path": "code/rdb/examplequeries.q",
+    "owner": "countbysym",
+    "line": 5,
+    "family": "Virtual columns",
+    "probe": "virtual-index",
+    "answer": "tradecount",
+    "claim": "Count i counts virtual row indices without reading a stored trade.i field.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P10",
+    "corpus": "finance",
+    "path": "code/hdb/examplequeries.q",
+    "owner": "hloc",
+    "line": 7,
+    "family": "Value lineage",
+    "probe": "columns",
+    "answer": [
+      "value",
+      "high",
+      "trade.price"
+    ],
+    "claim": "The HDB high price uses trade.price.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P11",
+    "corpus": "finance",
+    "path": "code/tick/feed.q",
+    "owner": "gen",
+    "line": 28,
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": "normalrand",
+    "claim": "The generator applies the named normalrand function.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P12",
+    "corpus": "finance",
+    "path": "code/tick/feed.q",
+    "owner": "batch",
+    "line": 62,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      "qx"
+    ],
+    "claim": "Double-colon assigns the global qx binding.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P13",
+    "corpus": "finance",
+    "path": "code/processes/metrics.q",
+    "owner": "upd",
+    "line": 24,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      "latest"
+    ],
+    "claim": "The append assignment modifies the global latest binding.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P14",
+    "corpus": "finance",
+    "path": "code/processes/metrics.q",
+    "owner": ".metrics.init",
+    "line": 78,
+    "family": "Named-write negatives",
+    "probe": "no-named-write",
+    "answer": [],
+    "claim": "A query sent in a string to a handle has no local table write.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P15",
+    "corpus": "finance",
+    "path": "code/processes/metrics.q",
+    "owner": ".metrics.init",
+    "line": 82,
+    "family": "Mutation target",
+    "probe": "write-set",
+    "answer": [
+      "sumstab"
+    ],
+    "claim": "Amending the root dictionary at key sumstab assigns that global binding.",
+    "expected_uncertainty": false
+  },
+  {
+    "id": "P16",
+    "corpus": "finance",
+    "path": "code/filealerter/sendpackets.q",
+    "owner": "sendpackets",
+    "line": 1,
+    "family": "Calls and indexing",
+    "probe": "call",
+    "answer": "processpcaps",
+    "claim": "The wrapper applies the symbol processpcaps to three arguments.",
+    "expected_uncertainty": false
+  }
+]

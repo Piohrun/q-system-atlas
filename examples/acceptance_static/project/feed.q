@@ -1,0 +1,10 @@
+.accfeed.rows:([]px:10 20;qty:2 4;desk:`a`b);
+.accfeed.preview:{[] update gross:px*qty from ([]px:3 6;qty:2 5)};
+.accfeed.revise:{[] update gross:px*qty from `.accfeed.rows where qty>2};
+.accfeed.choose:{[tab] update gross:qty+1 from tab};
+.accfeed.grouped:{[] select total:sum qty by desk from .accfeed.rows};
+.accfeed.functional:{[] ?[.accfeed.rows;();0b;(enlist `twice)!enlist (*;`px;2)]};
+.accfeed.persist:{[rows] `:audittmp.bin set rows};
+.accfeed.fetch:{[] get `:audittmp.bin};
+.accfeed.rename:{[name;rows] name set rows};
+.accfeed.audit:{[] delete gross from `.accfeed.rows};

@@ -144,8 +144,17 @@
       el("h2", fn.name, "fn-title mono"),
       a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
     );
-    if (fn.projection)
+    if (fn.projection) {
       card.append(el("p", "Projected function · remaining arguments: " + fn.projection.remaining.join(", "), "hint"));
+      if (fn.projection.target) {
+        const p = fn.projection;
+        const target = db.functions.find(f => f.path === fn.path && f.name === p.target && f.line === p.target_line);
+        const line = el("p", "Captured at construction: ", "hint");
+        const label = p.target + " · " + fn.path + ":" + p.target_line;
+        line.append(target ? a(label, "function/" + target.id + "/" + p.target_line) : el("span", label));
+        card.append(line);
+      }
+    }
     if (fn.reassigned_in_file)
       card.append(el("p", "This file also assigns a computed value or data to the same name. Its active binding depends on execution.", "stale"));
     else if (fn.ambiguous)

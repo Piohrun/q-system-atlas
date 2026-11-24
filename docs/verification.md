@@ -4,6 +4,8 @@ Atlas 0.4 matched 34 of 34 source claims across seven historical kdb+tick and To
 
 Synthetic replays exercise observable effects such as the price stored after an update. Public corpus audits measure parser coverage and explicit gaps. A separate reviewer exercise measures time and comprehension. [Pilot protocol and materials](../examples/pilot/README.md)
 
+Agent-labelled, pre-frozen source questions extend the historical review benchmark. The first public/synthetic batch found six gaps in 48 questions on the 0.4.0 tag. A second, independent public batch recorded the first-run results separately. [Static source acceptance](static-acceptance.md)
+
 ## Checks added in 0.4
 
 - **History.** Across nine TorQ first-parent changes, two commits altered the selected startup function. One changed a use of the subscriptions table's `table` field. Across three kdb+tick transitions, one changed the selected subscriber function. Seven specific expectations check this evidence, including source lines. [History cases](history.md)

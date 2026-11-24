@@ -6,7 +6,7 @@ from .index import APPLICATION_KINDS, candidate_definitions, facts_with_applicat
 from .repository import AtlasError
 from .query_compare import query_changes
 from .startup import startup_changes
-from .comparison import move_candidates, resolution_diff, scenario_diff, source_basis, verdict_diff
+from .comparison import captured_projection, move_candidates, resolution_diff, scenario_diff, source_basis, verdict_diff
 
 
 def difference(facts, other):
@@ -35,7 +35,7 @@ def callers_by_definition(snapshot, side):
 
 
 TABLE_FACTS = {"read-table-binding", "read-table-name", "write-table-by-name", "read-column-name", "write-column-by-name",
-               "filter-column-name", "group-column-name"}
+               "filter-column-name", "group-column-name", "index-table-binding"}
 
 
 def table_sites(snapshot, side):
@@ -129,7 +129,8 @@ def compare(base, head, evidence, states):
         else:
             # Include context/semantic changes when unchanged lambda text resolves differently.
             same_facts = not difference(a["facts"], b["facts"]) and not difference(b["facts"], a["facts"])
-            if same_facts and all(a[k] == b[k] for k in ("digest", "capabilities", "processes", "ambiguous")):
+            if (same_facts and captured_projection(a) == captured_projection(b)
+                    and all(a[k] == b[k] for k in ("digest", "capabilities", "processes", "ambiguous"))):
                 continue
             status = "modified"
         af, bf = (a["facts"] if a else []), (b["facts"] if b else [])

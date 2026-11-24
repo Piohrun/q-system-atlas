@@ -1,0 +1,89 @@
+# What Atlas got right on previously unscored q source
+
+On its first run against 48 frozen questions, Atlas 0.4.0 answered 42 correctly. For four it showed a limitation where the answer was knowable. It missed two. The audit found zero incorrect named in-memory write targets in the checked scope. The sample included few examples of each construct. These counts describe this sample only. [Per-question results](../examples/acceptance_static/baseline-0.4.json) · [Frozen questions](../examples/acceptance_static/expectations.json)
+
+| Source | Correct | Wrong | Explicitly unresolved | Missed | Files indexed / eligible |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| New synthetic Feed, Book and Gateway scripts | 28 | 0 | 3 | 1 | 3 / 4 |
+| TorQ Finance Starter Pack | 14 | 0 | 1 | 1 | 24 / 24 |
+| Both | 42 | 0 | 4 | 2 | 27 / 28 |
+
+The synthetic parse exclusion was deliberate. The malformed second definition in `damaged.q` caused the file to be withheld, including a valid first definition. Atlas reported the recovery. Every public file parsed at this pinned revision. A successful parse counts toward the file denominator even when individual semantics remain unresolved. [Frozen sources](../examples/acceptance_static/project) · [Public revision](https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack/tree/50fcd5ad6d8e50fcd71965010ce38a1fccdad87b)
+
+## Source of the answers
+
+An agent read the public source, wrote fresh synthetic examples and chose the line, owner, question, semantic answer and evidence category for each case before running Atlas on either corpus. The upstream project was new to this evaluation. A separately installed native q runtime passed 18 assertions about the synthetic examples, including the state before and after passing an argument by name and by value. Only the synthetic scripts ran in q. No engineer supplied independent labels. The holdout measures extraction accuracy on source sites and cannot establish engineer comprehension or production accuracy. [Native oracle](../examples/acceptance_static/oracle.q) · [Source hashes](../examples/acceptance_static/freeze.json)
+
+A correct answer can be an explicit, well-founded statement of uncertainty. Eleven questions expected that answer. Ten received it. “Explicitly unresolved” in the tables counts a site where source or the native oracle supplied a more specific answer than Atlas gave. “Missed” means the required answer and a relevant explanation were absent. Negative controls require an indexed enclosing function and a verified source anchor. A missing function cannot pass a negative control.
+
+## First-run scores by construct
+
+| Construct | Correct | Wrong | Explicitly unresolved | Missed |
+| --- | ---: | ---: | ---: | ---: |
+| Named calls and indexing | 5 | 0 | 1 | 0 |
+| Directly named or binding-dependent mutations | 10 | 0 | 1 | 0 |
+| Named-write negative controls | 5 | 0 | 0 | 0 |
+| Dynamic lookup, evaluation and dispatch | 6 | 0 | 0 | 1 |
+| File I/O | 0 | 0 | 2 | 0 |
+| Projection of a named function | 0 | 0 | 0 | 1 |
+| Value lineage | 4 | 0 | 0 | 0 |
+| Group lineage | 2 | 0 | 0 | 0 |
+| Drop lineage | 1 | 0 | 0 | 0 |
+| Filter lineage | 1 | 0 | 0 | 0 |
+| Join-key lineage | 1 | 0 | 0 | 0 |
+| Functional qSQL | 1 | 0 | 0 | 0 |
+| Local table input | 1 | 0 | 0 | 0 |
+| Virtual row index | 1 | 0 | 0 | 0 |
+| IPC method or peer | 2 | 0 | 0 | 0 |
+| Process declaration | 1 | 0 | 0 | 0 |
+| Parser exclusion | 1 | 0 | 0 | 0 |
+
+The false-write check inspects named table writes, global binding assignments and mutation destinations on every emitted synthetic function body, plus the explicitly labelled public mutation and negative-control sites. It compares names with the expected q target, including the scope warning for a relative symbol. It cannot detect unmeasured errors elsewhere in the public project. Named column accuracy is measured only on individual field questions. An emitted source target describes a possible effect if the operation executes.
+
+## Six first-run shortcomings
+
+| Case | Expected | First-run observation |
+| --- | --- | --- |
+| S11, S13 | `set` writes the literal file and `get` reads it | Both showed a generic unresolved operation. |
+| S28 | The named two-argument function supplies a one-slot projection | The projected binding was absent from the function list. |
+| S29 | Index the synthetic table declared just above the application | Atlas showed an ambiguous named application. |
+| P06 | ``value each msgs`msg`` evaluates replay data supplied at runtime | Atlas reported a namespaced application to `.vwapsub.value` and uncertainty about the local container. It missed the dynamic evaluation. |
+| P15 | ``@[`.;`sumstab;:;t]`` assigns a named global in the root dictionary | Atlas located the indirect amendment but left its target unresolved. |
+
+## Reproduce
+
+Stage the public Git objects once, then run entirely from the two local repositories. The checker verifies the individual SHA-256 digests of the labelled q files against the pinned commit. It creates a fresh, deterministic synthetic Git commit in a temporary directory. Atlas reads Git blobs and writes the report to the requested destination. For the historical result, select the `qatlas` executable from an unpacked v0.4.0 source archive using `--atlas /path/to/tag/qatlas`. The recorded CLI was Tree-sitter 0.26.11.
+
+```sh
+git clone https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack.git /tmp/atlas-finance
+python3 examples/acceptance_static/check.py --finance /tmp/atlas-finance --native-q q --output /tmp/atlas-static.json
+python3 examples/acceptance_static/check.py --synthetic-only --output /tmp/atlas-synthetic.json
+```
+
+The default exits nonzero on a false named write. `--strict` also exits nonzero for any wrong, explicitly unresolved or missed answer. Omit `--native-q` for a compiler/parser-only or network-denied run. The native fixture uses a temporary directory for its file-write exercise. Each report records the Git revision and analyzer rules digest. The historical expectations SHA-256 is `d39d1bba7694857ca4890fbbb78842704613a656494ecac420ab80db034a662e`. Validation rejects changes to the pinned manifest or inputs. [Checker](../examples/acceptance_static/check.py)
+
+## After the six findings were used for development
+
+The same 48 questions then scored 48 correct. The extractor added literal file operations, conditional table-index evidence, root-dictionary replacement, capture of named projections and dynamic primitives under iteration. This is regression evidence. The baseline still records the four limitations and two omissions from the first run. Two independent v0.4.0 CLI runs on the original corpus also produced byte-identical canonical score reports in separate network namespaces, with the native runtime omitted. Both SHA-256 digests were `d561f6406517a6064227f71bd14a217004e910432eaecc607861a364ab08e082`. [Post-fix regression results](../examples/acceptance_static/regression.json)
+
+A second agent-labelled batch used source from KX's previously unscored public sample repository. The 20 answers and file hashes were frozen after the fixes and before Atlas indexed that corpus. The first run answered 18 correctly, with zero wrong answers, zero explicitly unresolved known answers and two misses. The same first-run scores were obtained by v0.4.0 in a subsequent comparison. The second corpus gives no measured accuracy improvement between these two versions. Six of seven questions expecting an uncertain answer received it. Neither version made a false named-write claim at the three labelled write-set/negative-control sites. [Independent labels](../examples/acceptance_static/followup-expectations.json) · [First-run results](../examples/acceptance_static/followup-first.json) · [Pinned KX source](https://github.com/KxSystems/kdb/tree/1daebf73349199b1318649fc2c5656cab2b4a7f2)
+
+| Construct | Correct | Wrong | Explicitly unresolved | Missed |
+| --- | ---: | ---: | ---: | ---: |
+| Calls and indexing | 3 | 0 | 0 | 1 |
+| Competing definitions | 2 | 0 | 0 | 0 |
+| Dynamic dispatch | 2 | 0 | 0 | 1 |
+| File I/O | 1 | 0 | 0 | 0 |
+| IPC | 2 | 0 | 0 | 0 |
+| Mutation target | 3 | 0 | 0 | 0 |
+| Named-write negative controls | 2 | 0 | 0 | 0 |
+| Value lineage | 3 | 0 | 0 | 0 |
+
+K10 expected a timer installed under a top-level `if`. Atlas omitted its call to `value each` because the conditional definition was absent from its named-function inventory. K18 expected a call to `SMD` inside a nested qSQL filter. The application did not appear among the function's facts. Forty-three of 46 q files were indexed. The parser withheld `comb.q`, `e/c.q` and `tq.q`. None of the scored anchors were in those files. The scorer output from a second network-denied run matched the first byte for byte. [Timer source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/tick/chainedtick.q#L11) · [Nested filter source](https://github.com/KxSystems/kdb/blob/1daebf73349199b1318649fc2c5656cab2b4a7f2/taq/adj.q#L32)
+
+```sh
+git clone https://github.com/KxSystems/kdb.git /tmp/atlas-kx-samples
+python3 examples/acceptance_static/check.py --kx-samples /tmp/atlas-kx-samples --output /tmp/atlas-kx.json
+```
+
+The second label digest is `d4457df404705ac1223ab95a2ad85162d37b51528f21d96114a08ab979f575e5`. The recorded candidate was a development snapshot with the analyzer fingerprint recorded in both reports. Later revisions can have a different fingerprint. [Follow-up input manifest](../examples/acceptance_static/followup-freeze.json)

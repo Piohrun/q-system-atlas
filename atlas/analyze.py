@@ -45,6 +45,14 @@ def regular_symbol(node):
     return None
 
 
+def literal_file_path(node):
+    if node is not None and node.tag == "symbol" and len(node) == 1 and node[0].tag == "file_symbol":
+        raw = node[0].text or ""
+        if re.fullmatch(r"`:[A-Za-z0-9._/]+", raw) and not raw.startswith("`://"):
+            return raw[2:]
+    return None
+
+
 def is_functional(name, args):
     return ((name == "?" and len(args) in {4, 5, 6}) or (name == "!" and len(args) == 4)) and all(
         a is not None for a in args)
@@ -87,6 +95,9 @@ def local_names(source, body, params):
 
 
 ITERATOR_WORDS = {"each", "peach", "prior", "over", "scan"}
+DYNAMIC_PRIMITIVES = {"value", "get", "eval", "system"}
+PASSIVE_LITERALS = {"number", "string", "symbol", "char", "number_list", "temporal", "symbol_list",
+                    "byte_list", "temporal_list"}
 
 
 def literal_arity(source, fn):
@@ -293,7 +304,7 @@ class FunctionScan:
         if any(note.startswith(("Unresolved functional", "A delete requires")) for note in row["unknown"]):
             self.emit(columns, "unresolved-functional-columns", self.text(columns))
 
-    def iterator(self, operator, operand, projected=False):
+    def iterator(self, operator, operand, arguments, projected):
         if operand is None:
             return
         if operand.tag == "variable":
@@ -301,6 +312,10 @@ class FunctionScan:
             target = qualify(self.namespace, raw)
             if raw in self.bound:
                 self.emit(operand, "unresolved-apply-or-index", raw)
+            elif raw in DYNAMIC_PRIMITIVES:
+                if projected:
+                    return
+                self.emit(operand, "unresolved-" + raw, "; ".join(self.text(arg) for arg in arguments))
             elif target in self.arities or raw not in COMMON_PRIMITIVES:
                 self.emit(operand, "projection-candidate" if projected else "iterator-application-candidate", target)
             else:
@@ -329,7 +344,7 @@ class FunctionScan:
         iteration = iterator_application(self.source, node, self.bound)
         if iteration:
             op, operand, arguments, projected = iteration
-            self.iterator(op, operand, projected)
+            self.iterator(op, operand, arguments, projected)
             for arg in arguments:
                 if arg is not None:
                     self.visit(arg)
@@ -360,17 +375,30 @@ class FunctionScan:
             # three or four arguments can also trap or amend a named object.
             from .attribute_facts import value_attribute_fact
             attr = value_attribute_fact(self.source, args) if name == "@" else None
-            if attr is not None:
+            root_key = regular_symbol(args[1]) if name == "@" and len(args) == 4 else None
+            if (root_key and identifier(root_key) and self.text(args[0]) == "`."
+                    and args[2].tag == "assignment_func" and self.text(args[2]) == ":"):
+                self.emit(args[1], "replace-binding-by-name", root_key)
+                self.facts[-1]["basis"] = "root-dictionary-amend"
+            elif attr is not None:
                 self.facts.append(attr)
             else:
                 self.emit(fn, "unresolved-indirect-operation", self.text(args[0]))
-        elif name in {"value", "get", "eval", "system"} and name not in self.bound:
-            self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
+        elif name in DYNAMIC_PRIMITIVES and name not in self.bound:
+            arg = left if params is None else (args[0] if len(args) == 1 else None)
+            path = literal_file_path(arg) if name in {"get", "value"} else None
+            if path:
+                self.emit(arg, "file-read", path)
+            else:
+                self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
         elif name in {"insert", "upsert", "set"} and name not in self.bound:
             dest = left if params is None else (args[0] if len(args) == 2 and all(a is not None for a in args) else None)
             if dest is not None:
                 target = regular_symbol(dest)
-                if target:
+                path = literal_file_path(dest) if name == "set" else None
+                if path:
+                    self.emit(dest, "file-write", path)
+                elif target:
                     kind = "replace-binding-by-name" if name == "set" else "write-table-by-name"
                     self.emit(dest, kind, target, relative_symbol=not target.startswith("."))
                 else:
@@ -494,25 +522,41 @@ def fingerprints(source, rhs):
     return dict(shape_digest=shape, clone_digest=clone, shape_size=size)
 
 
-def named_callable(source, rhs):
-    """Recognize a literal lambda and provable partial application of an explicitly declared lambda."""
+def named_callable(source, rhs, namespace=".", known_lambdas=None):
+    """Recognize a lambda or a partial application with identifiable formal parameters."""
     if rhs.tag == "func_definition":
         return rhs, None
     fn, args = field(rhs, "function"), field(rhs, "parameters")
-    if rhs.tag != "func_app" or fn is None or fn.tag != "func_definition" or args is None:
+    if rhs.tag != "func_app" or fn is None or args is None:
+        return None, None
+    arguments = parts(args)
+    origin = {}
+    if fn.tag == "variable" and known_lambdas:
+        raw = source.text(fn)
+        if raw in COMMON_PRIMITIVES or raw in DYNAMIC_PRIMITIVES or raw in ITERATOR_WORDS:
+            return None, None
+        name = qualify(namespace, raw)
+        target = known_lambdas.get(name)
+        # q evaluates the arguments before selecting the target. A computed
+        # argument can rebind that name while the projection is being formed.
+        if target is None or any(arg is not None and arg.tag not in PASSIVE_LITERALS for arg in arguments):
+            return None, None
+        lhs, fn, lookup_namespace = target
+        origin = dict(target=name, target_line=line(lhs), target_column=int(lhs.get("scol")) + 1,
+                      target_namespace=lookup_namespace, target_syntax_sha256=syntax_encoding(source, fn)[0])
+    if fn.tag != "func_definition":
         return None, None
     formals = field(fn, "parameters")
     if formals is None:
         return None, None
     names = [source.text(p) for p in parts(formals)]
-    arguments = parts(args)
     if not arguments or len(arguments) > len(names) or not all(identifier(n) for n in names):
         return None, None
     bound = {names[i]: source.text(arg) for i, arg in enumerate(arguments) if arg is not None}
     remaining = [name for name in names if name not in bound]
     if not remaining:
         return None, None
-    return fn, dict(bound=bound, remaining=remaining)
+    return fn, dict(bound=bound, remaining=remaining, **origin)
 
 
 def extract(data, root):
@@ -525,6 +569,9 @@ def extract(data, root):
     pending = []
     top_level = []
     rebound_names = set()
+    known_lambdas = {}
+    table_literals = {}
+    assignment_counts = Counter()
     for statement in root:
         if statement.tag == "system_command":
             text = source.text(statement)
@@ -536,6 +583,8 @@ def extract(data, root):
                 elif text.strip() != "\\d":
                     # It could change the namespace. Do not qualify following definitions speculatively.
                     return withheld(line(statement), "Unsupported namespace command; file definitions withheld.")
+            else:
+                known_lambdas.clear()
         elif statement.tag == "progn":
             for expr in statement:
                 if expr.tag in {"semicolon", "comment", "comment_block", "newline_extra"}:
@@ -544,7 +593,17 @@ def extract(data, root):
                 assignment = (source.text(field(expr, "function")) in {":", "::"} and lhs is not None
                               and lhs.tag == "variable" and rhs is not None)
                 name = qualify(namespace, source.text(lhs)) if assignment else None
-                fn, projection = named_callable(source, rhs) if assignment else (None, None)
+                if assignment:
+                    assignment_counts[name] += 1
+                fn, projection = named_callable(source, rhs, namespace, known_lambdas) if assignment else (None, None)
+                if assignment and rhs.tag == "func_definition":
+                    known_lambdas[name] = (lhs, rhs, namespace)
+                elif assignment and (rhs.tag in PASSIVE_LITERALS or projection and "target" in projection):
+                    known_lambdas.pop(name, None)
+                else:
+                    # A load, mutable expression or projection initializer can
+                    # replace any global. Resume at the next literal declaration.
+                    known_lambdas.clear()
                 if fn is not None:
                     pending.append((name, namespace, lhs, fn, rhs, projection))
                 else:
@@ -553,14 +612,15 @@ def extract(data, root):
                         rebound_names.add(name)
                         if rhs.tag == "table_definition":
                             entry["table_declaration"] = literal_declaration(source, name, rhs)
-                        if rhs.tag not in {"number", "string", "symbol", "char", "number_list", "temporal", "symbol_list",
-                                           "byte_list", "temporal_list", "table_definition"}:
+                            table_literals[name] = position(lhs)
+                        if rhs.tag not in PASSIVE_LITERALS and rhs.tag != "table_definition":
                             entry.update(runtime_binding=name, **position(expr))
                     queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
                     if queries:
                         entry["lineage"] = queries
                     top_level.append(entry)
         elif statement.tag not in {"comment", "comment_block", "semicolon", "newline_extra", "shebang"}:
+            known_lambdas.clear()
             top_level.append({"line": line(statement), "text": source.text(statement)})
 
     counts = Counter(item[0] for item in pending)
@@ -578,10 +638,19 @@ def extract(data, root):
         body = field(fn, "body")
         facts = []
         lineage = []
-        if body is not None:
+        # A named projection stores the captured lambda. Its body has its own
+        # source range on the target declaration, outside this assignment.
+        if body is not None and not (projection and "target" in projection):
             bound = local_names(source, body, field(fn, "parameters"))
             scan = FunctionScan(source, namespace, arities, bound)
             scan.visit(body)
+            # Keep the possible application as well. The declaration may have
+            # been replaced before this function runs, including in another file.
+            table_indexes = [dict(f, kind="index-table-binding", declaration=table_literals[f["target"]],
+                                  condition="if the literal table remains bound at invocation")
+                             for f in scan.facts if f["kind"] == "application-candidate"
+                             and f["target"] in table_literals and assignment_counts[f["target"]] == 1]
+            scan.facts.extend(table_indexes)
             facts = sorted(scan.facts, key=lambda f: (f["line"], f["column"], f["kind"], f["target"]))
             lineage = QueryScan(source, namespace, name, bound).scan(body)
         digest = hashlib.sha256(source.text(rhs).encode("utf-8")).hexdigest()

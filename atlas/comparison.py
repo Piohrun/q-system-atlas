@@ -2,10 +2,20 @@
 import json
 
 
+def captured_projection(definition):
+    projection = definition.get("projection") or {}
+    if projection.get("target"):
+        return {"target": projection["target"], "namespace": projection["target_namespace"],
+                "syntax_sha256": projection["target_syntax_sha256"]}
+    return None
+
+
 def source_basis(status, before, after, added, removed):
     if status != "modified":
         return {"uncertain":"Source incomplete", "added":"Definition introduced", "removed":"Definition removed"}[status]
     if before["digest"] == after["digest"]:
+        if captured_projection(before) != captured_projection(after):
+            return "The projection captures a different source implementation"
         return "Source binding or declared context changed"
     if before.get("shape_digest") and before["shape_digest"] == after.get("shape_digest"):
         if added or removed or any(before.get(k) != after.get(k) for k in ("capabilities", "processes", "ambiguous")):

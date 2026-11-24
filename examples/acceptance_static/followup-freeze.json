@@ -1,0 +1,19 @@
+{
+  "protocol": 1,
+  "labels": "An agent read this newly staged repository and froze independent source-site expectations after the original six fixes, before running Atlas on this corpus.",
+  "public_url": "https://github.com/KxSystems/kdb",
+  "public_commit": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+  "public_files_sha256": {
+    "e/book.q": "8ee8287261204c61dd2decb52cb64b02245115a709e027f9d62120461ea2761f",
+    "taq/adj.q": "37c8caa4e4075d36b499ca85b8ea18a37ec3a4d38da825f48b7f93d281a0591c",
+    "taq/bucket.q": "b14c11e67acd52ef1b73bca6654d1f40fb1c6c3d7f27f8a146cd7a5aa3e9cad4",
+    "tick/chainedr.q": "6164dbc601454453d3a7a1e69ce012b32669ead76270f7993d6650a0526ae7ce",
+    "tick/chainedtick.q": "b443714aa11b45a3b5a7f56473cda1d5a81f8fbaf13e477ec51e3fcdf10fbf35",
+    "tick/ssl.q": "7f2fd9683ad8ff76714a4ec7d69506bc40b556e4cd519f976057f004603dc3c1",
+    "tick/test.q": "cb7f0965a3bc7255d30c794b3fdf3135a63a1fe627275ac98d3f9a58082d02d5",
+    "utils/dbmaint.q": "c43a9640fb2ca5c43c3aace1dcebbcb8f321a5bd2575a0d3da0e749ad57cf040"
+  },
+  "local_files_sha256": {
+    "followup-expectations.json": "d4457df404705ac1223ab95a2ad85162d37b51528f21d96114a08ab979f575e5"
+  }
+}

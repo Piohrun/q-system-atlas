@@ -1,0 +1,607 @@
+{
+  "expectations_sha256": "d39d1bba7694857ca4890fbbb78842704613a656494ecac420ab80db034a662e",
+  "freeze_sha256": "0d75dc1432cdb1003d48913fd30ab23057ce1a65bfc49fd95e02ad907e93c3a0",
+  "native_oracle": "18 assertions passed",
+  "results": [
+    {
+      "analyzer": {
+        "atlas_version": "0.4.0",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "efa75511da68b8845ac739231ff1d5c97c13bb13143463210d8ad66056f8ee7a"
+      },
+      "answers": [
+        {
+          "evidence": [
+            "table-value"
+          ],
+          "id": "S01",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "S02",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            ".accfeed.rows"
+          ],
+          "id": "S03",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.px",
+              ".accfeed.rows.qty"
+            ]
+          ],
+          "id": "S04",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.qty"
+            ]
+          ],
+          "id": "S05",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "binding-dependent"
+          ],
+          "id": "S06",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "S07",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.desk"
+            ]
+          ],
+          "id": "S08",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.qty"
+            ]
+          ],
+          "id": "S09",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.px"
+            ]
+          ],
+          "id": "S10",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-update-target",
+              "`:audittmp.bin"
+            ]
+          ],
+          "id": "S11",
+          "status": "explicitly_unresolved"
+        },
+        {
+          "evidence": [],
+          "id": "S12",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-get",
+              "`:audittmp.bin"
+            ]
+          ],
+          "id": "S13",
+          "status": "explicitly_unresolved"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-update-target",
+              "name"
+            ]
+          ],
+          "id": "S14",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            ".accfeed.rows"
+          ],
+          "id": "S15",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".accfeed.rows.gross"
+            ]
+          ],
+          "id": "S16",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-apply-or-index",
+              "handler"
+            ]
+          ],
+          "id": "S17",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-get",
+              "selector"
+            ]
+          ],
+          "id": "S18",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-peer",
+              "link"
+            ]
+          ],
+          "id": "S19",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "quote"
+          ],
+          "id": "S20",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-apply-or-index",
+              "vec"
+            ]
+          ],
+          "id": "S21",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "S22",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-indirect-operation",
+              "callback"
+            ]
+          ],
+          "id": "S23",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              ".accfeed.grouped"
+            ]
+          ],
+          "id": "S24",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "Gateway"
+          ],
+          "id": "S25",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "localbook"
+          ],
+          "id": "S26",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "desk"
+          ],
+          "id": "S27",
+          "status": "correct"
+        },
+        {
+          "evidence": "no callable at the anchor",
+          "id": "S28",
+          "status": "missed"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              ".accbook.reference"
+            ],
+            [
+              "unresolved-application",
+              ".accbook.reference"
+            ]
+          ],
+          "id": "S29",
+          "status": "explicitly_unresolved"
+        },
+        {
+          "evidence": [
+            ".accbook.reference"
+          ],
+          "id": "S30",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-eval",
+              "tree"
+            ]
+          ],
+          "id": "S31",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "Grammar recovery (MISSING) at byte column 27; file definitions withheld."
+          ],
+          "id": "S32",
+          "status": "correct"
+        }
+      ],
+      "by_construct": {
+        "Calls and indexing": {
+          "correct": 2,
+          "explicitly_unresolved": 1,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Drop lineage": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Dynamic dispatch": {
+          "correct": 6,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "File I/O": {
+          "correct": 0,
+          "explicitly_unresolved": 2,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Filter lineage": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Functional qSQL": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Group lineage": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "IPC": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Join lineage": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Mutation target": {
+          "correct": 6,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Named-write negatives": {
+          "correct": 3,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Parser exclusions": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Process membership": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Projections": {
+          "correct": 0,
+          "explicitly_unresolved": 0,
+          "missed": 1,
+          "wrong": 0
+        },
+        "Value lineage": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "corpus": "synthetic",
+      "excluded_files": [
+        "damaged.q"
+      ],
+      "expected_uncertainty": {
+        "correct": 9,
+        "explicitly_unresolved": 0,
+        "missed": 0,
+        "wrong": 0
+      },
+      "false_named_writes": [],
+      "q_files": 4,
+      "revision": "7aadd665bd916535269c759bf5f94292e97155f1",
+      "totals": {
+        "correct": 28,
+        "explicitly_unresolved": 3,
+        "missed": 1,
+        "wrong": 0
+      }
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.4.0",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "efa75511da68b8845ac739231ff1d5c97c13bb13143463210d8ad66056f8ee7a"
+      },
+      "answers": [
+        {
+          "evidence": [
+            "vwap"
+          ],
+          "id": "P01",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            {
+              "kind": "argument-or-local",
+              "name": "d"
+            }
+          ],
+          "id": "P02",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "P03",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              ".servers.startupdepcycles"
+            ]
+          ],
+          "id": "P04",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              ".servers.SERVERS.w"
+            ]
+          ],
+          "id": "P05",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "iterator-application-candidate",
+              ".vwapsub.value"
+            ],
+            [
+              "unresolved-application",
+              ".vwapsub.value"
+            ],
+            [
+              "unresolved-apply-or-index",
+              "msgs"
+            ]
+          ],
+          "id": "P06",
+          "status": "missed"
+        },
+        {
+          "evidence": [
+            "vwaptimes"
+          ],
+          "id": "P07",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "trade.sym"
+            ]
+          ],
+          "id": "P08",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "i may denote q's virtual row index."
+          ],
+          "id": "P09",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "trade.price"
+            ]
+          ],
+          "id": "P10",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              "normalrand"
+            ]
+          ],
+          "id": "P11",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "qx"
+          ],
+          "id": "P12",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            "latest"
+          ],
+          "id": "P13",
+          "status": "correct"
+        },
+        {
+          "evidence": [],
+          "id": "P14",
+          "status": "correct"
+        },
+        {
+          "evidence": [
+            [
+              "unresolved-indirect-operation",
+              "`."
+            ]
+          ],
+          "id": "P15",
+          "status": "explicitly_unresolved"
+        },
+        {
+          "evidence": [
+            [
+              "application-candidate",
+              "processpcaps"
+            ]
+          ],
+          "id": "P16",
+          "status": "correct"
+        }
+      ],
+      "by_construct": {
+        "Calls and indexing": {
+          "correct": 3,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Dynamic dispatch": {
+          "correct": 0,
+          "explicitly_unresolved": 0,
+          "missed": 1,
+          "wrong": 0
+        },
+        "Group lineage": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Input binding": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Mutation target": {
+          "correct": 4,
+          "explicitly_unresolved": 1,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Named-write negatives": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Value lineage": {
+          "correct": 2,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        },
+        "Virtual columns": {
+          "correct": 1,
+          "explicitly_unresolved": 0,
+          "missed": 0,
+          "wrong": 0
+        }
+      },
+      "corpus": "finance",
+      "excluded_files": [],
+      "expected_uncertainty": {
+        "correct": 1,
+        "explicitly_unresolved": 0,
+        "missed": 1,
+        "wrong": 0
+      },
+      "false_named_writes": [],
+      "q_files": 24,
+      "revision": "50fcd5ad6d8e50fcd71965010ce38a1fccdad87b",
+      "totals": {
+        "correct": 14,
+        "explicitly_unresolved": 1,
+        "missed": 1,
+        "wrong": 0
+      }
+    }
+  ]
+}

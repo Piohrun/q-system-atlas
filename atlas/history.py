@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sys
 
+from .comparison import captured_projection
 from .index import APPLICATION_KINDS, candidate_definitions, labels
 from .lineage import collect_lineage
 from .repository import AtlasError, git, resolve
@@ -66,6 +67,9 @@ def function_sites(snap, target, path):
                     apps.append((phase, f["kind"], f["target"], sorted((c["path"], c["ambiguous"]) for c in candidates)))
         scope = dict(processes=d["processes"], capabilities=d["capabilities"], ambiguous=d["ambiguous"],
                      applications=[dict(phase=p, kind=k, target=t, candidates=matches) for p,k,t,matches in apps])
+        capture = captured_projection(d)
+        if capture:
+            scope["captured_projection"] = capture
         sites.append(source_site(snap, d["path"], d, target, "definition", d["shape_digest"], scope,
                                  d["source"], d["digest"]))
     for (file, name), records in snap.runtime_bindings.items():
