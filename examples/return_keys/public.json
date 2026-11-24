@@ -1,0 +1,73 @@
+{
+  "protocol_sha256": "543b5bc43801af2dd6037b9cd61a581700c9c6d3febb323944e405974f486dc2",
+  "result": {
+    "analyzer": {
+      "atlas_version": "0.5.0-dev.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "bb200a88ae59fa941b7ab05f2f778597c461033638400ceb50b6de60a560c0ca"
+    },
+    "base": "11a99eb4575ca1fc52407fcd6110c239edc2f1d1",
+    "book_lookups": [
+      {
+        "column": 48,
+        "end_column": 53,
+        "end_line": 70,
+        "line": 70
+      },
+      {
+        "column": 14,
+        "end_column": 19,
+        "end_line": 73,
+        "line": 73
+      },
+      {
+        "column": 40,
+        "end_column": 45,
+        "end_line": 75,
+        "line": 75
+      }
+    ],
+    "explorer_destinations": [
+      {
+        "byte_column": 6,
+        "line": 59,
+        "marked": "`",
+        "role": "key"
+      },
+      {
+        "byte_column": 41,
+        "line": 59,
+        "marked": "b",
+        "role": "value"
+      },
+      {
+        "byte_column": 9,
+        "line": 68,
+        "marked": ".",
+        "role": "call assigned to res"
+      },
+      {
+        "byte_column": 48,
+        "line": 70,
+        "marked": "`",
+        "role": "first index"
+      }
+    ],
+    "firefox": "Mozilla Firefox 160.0",
+    "full_source_destination": {
+      "column": 48,
+      "end_column": 53,
+      "end_line": 70,
+      "line": 70
+    },
+    "head": "fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41",
+    "head_blob": "5cb23f0cc0cb98581df61dff1668fcb73b04781f",
+    "keys": [
+      "book",
+      "imbPre",
+      "exPrice",
+      "bestMktPrice"
+    ],
+    "path": "refactor-claude-2026-05/ob_mosim.q"
+  }
+}
