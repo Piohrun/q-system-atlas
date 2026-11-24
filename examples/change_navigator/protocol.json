@@ -1,0 +1,37 @@
+{
+  "baseline": "6b08e0f",
+  "shards": 128,
+  "provenance": "Agent-authored tasks and resource budgets frozen before the first Atlas run on this generated change. No human completion-time measurements.",
+  "inputs": "The original eight-module, four-function-per-module scale_corpus plus seven independently specified q paths and process/capability declarations that differ across commits.",
+  "expected": {
+    "gate_syntax": 128,
+    "calc_layout": 128,
+    "feed_syntax": 64,
+    "base_only_process": ["Archive pricing", ".old.retire", ".desk.context"],
+    "base_only_capability": ["Retired curves", ".old.retire", ".desk.context"],
+    "head_only_process": ["Live pricing", ".desk.context"],
+    "head_only_capability": ["Active curves", ".desk.context"],
+    "removed": {"path":"retired/curve.q","symbol":".old.retire","base_line":1,"head_absent":true},
+    "withheld": {"path":"ops/unchecked.q","symbol":".triage.unverified","never_claim_removed":true},
+    "clock": {"path":"startup/clock.q","base_source":"\\t 1000","head_source":"\\t 250","line":1,"byte_column":4},
+    "mixed": {"path":"ops/guard.q","startup_line":1,"function":".triage.guard","function_line":2},
+    "file_only":"ops/notes.q",
+    "added_top_level_only":"startup/new.q"
+  },
+  "tasks": [
+    "Discover what changed for the archived team's base-only role and capability. Distinguish the removed function from the still-present function with changed ownership. Reach the removed function's base source.",
+    "Search the path startup/clock.q, show the top-level-only change, and visit the exact old and new intervals.",
+    "Filter the predeclared RDB and Validate trades cohort to q-syntax changes. Page beyond the first window, inspect a base/head source jump and use browser Back to restore filters and page.",
+    "Identify the layout-only calc cohort; find the changes to qty for even-numbered shards; support path and symbol terms together.",
+    "Distinguish the uncertain malformed source from an actual removal. Show the mixed top-level/function change, new script and file-only comment change."
+  ],
+  "budgets": {
+    "visible_rows_max": 50,
+    "bundle_empty_cache_seconds": 120,
+    "bundle_warm_cache_seconds": 40,
+    "browser_filter_median_ms": 1000,
+    "browser_source_jump_median_ms": 8000,
+    "repetitions": 3,
+    "note": "Linux shared workstation, Firefox with loopback only, independent browser sessions. Record the measured values and any failures. Performance figures describe this fixture and computer."
+  }
+}
