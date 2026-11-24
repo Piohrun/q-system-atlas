@@ -167,6 +167,9 @@ def compare(base, head, evidence, states):
     sites = {(r["side"], r["path"], r["line"]) for r in diagnostics}
     for change in changes:
         for side in ("base", "head"):
+            for amend in (change.get(side) or {}).get("amend_sites", []):
+                if col := amend.get("field_candidate", {}).get("declaration"):
+                    sites.add((side, change["path"], col["line"]))
             for _, points in return_key_lines(change[side]):
                 sites.update((side, p["path"], p["line"]) for p in points
                              if (p["path"], p["name"]) != (change["path"], change["name"]))

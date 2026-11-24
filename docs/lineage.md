@@ -128,3 +128,8 @@ Pass `--atlas /path/to/build/qatlas` to score another build. Pass `--native-q /p
 ### Observe a foreign-key traversal during one call
 
 Use `qatlas lineage .fk.desk --repo /path/to/commit --lookup-observation capture.json` to examine a measured traversal alongside its source. The report identifies the q instance, observation window, source selector, remote field, join keys and number of matching sampled rows. You can also look up the remote field directly. In the two-process fixture, the same selector and function body reach different desk tables after re-enumeration. A changed schema, an incomplete key lookup or disagreement between returned and independently looked-up values withholds the remote field for that window. [Recorded evidence and reproduction](../examples/foreign_keys/README.md)
+
+
+### Amend and indexed assignment
+
+For a changed `@`, `.` or indexed assignment, the lineage command and function review show the operand, selector, supplied value and surrounding guards. A literal column on a qualified table binding links to an earlier same-file declaration when the shape supports it. The same symbol can also select a dictionary key or namespace member. A variable can supply a table value or a name symbol with different effects. The experiment checks these cases, file appends and rejected operations against 50 fresh native cases and eight pinned public source locations. [Measured cases and reproduction](../examples/amend_sites/README.md)

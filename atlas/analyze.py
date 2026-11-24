@@ -650,6 +650,7 @@ def extract(data, root, *, initial_namespace="."):
     from .guarded import collect as collect_guarded
     from .startup_facts import collect as collect_startup, view_expression, view_record
     from .schema_literals import literal_declaration
+    from . import amend
     from .return_keys import source_records as return_key_records
     from .lineage import QueryScan, position
 
@@ -744,6 +745,8 @@ def extract(data, root, *, initial_namespace="."):
                         startup = collect_startup(source, namespace, expr)
                         if startup:
                             entry["startup_facts"] = startup
+                    if sites := amend.scan(source, expr, namespace, set()):
+                        entry["amend_sites"] = sites
                     queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
                     if queries:
                         entry["lineage"] = queries
@@ -796,6 +799,8 @@ def extract(data, root, *, initial_namespace="."):
                             **fingerprints(source, rhs)})
         if rhs.tag == "func_definition" and body is not None:
             definitions[-1].update(return_key_records(source, namespace, fn, body, bound, facts))
+            if sites := amend.scan(source, body, namespace, bound):
+                definitions[-1]["amend_sites"] = sites
         if rhs.tag == "func_definition":
             definitions[-1]["lambda_location"] = dict(line=line(rhs), column=int(rhs.attrib["scol"]) + 1)
         if name in rebound_names:
@@ -817,6 +822,7 @@ def extract(data, root, *, initial_namespace="."):
             definitions[-1]["construction_inputs"] = construction
     from .schema_analysis import extract_shapes
     from .join_fields import attach_join_shapes
+    amend.declarations(definitions, top_level, assignment_counts, conditional_names)
     shapes = extract_shapes(source, root, initial_namespace)
     attach_join_shapes(definitions, top_level, shapes)
     from .dotted_columns import annotate_declarations

@@ -508,6 +508,8 @@ def collect_lineage(snapshot, target=None, direction=None):
         matching.update(traversed)
     data["operations"] = sorted((operations[i] for i in matching),
                                 key=lambda r: (r["path"], r["line"], r["column"], r["function"]))
+    from .amend import sites as amend_sites
+    data["amend_sites"] = amend_sites(snapshot, target)
     data["file_sites"] = file_sites(snapshot, target)
     return data
 
@@ -561,6 +563,8 @@ def render_lineage(data):
             rows.append(f'<p>{e(reason)}</p>')
         rows.append("</details>")
     from .lookup_observations import render as render_lookups
+    from .amend import render as render_amend
+    rows.append(render_amend(data.get("amend_sites", [])))
     rows.append(render_sites(data.get("file_sites", [])))
     rows.append(render_lookups(data.get("lookup_observations", [])))
     return "".join(rows) or "<p>No matching operations were recognized at this revision.</p>"
@@ -576,7 +580,7 @@ def render_lineage_document(data):
             '<title>q data lineage</title><style>body{font:1rem/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem}'
             'details{border-top:1px solid #aaa;padding:.6rem 0}summary{cursor:pointer}code{overflow-wrap:anywhere}td,th{padding:.35rem;text-align:left}'
             'table{border-collapse:collapse}th{border-bottom:1px solid #666}</style><main><h1>q data lineage</h1>'
-            f'<p>Revision <code>{revision}</code> · {len(data["operations"])} matching operations</p>'
+            f'<p>Revision <code>{revision}</code> · {len(data["operations"])} matching query operations · {len(data.get("amend_sites", []))} amend or indexed assignment sites</p>'
             + render_lineage(data) + (f'<h2>Source diagnostics</h2><ul>{diagnostics}</ul>' if diagnostics else '') + '</main></html>')
 
 
@@ -644,7 +648,13 @@ def run(args):
                 print(safe_text(summary(site)))
                 if "layout_hint" in site:
                     print("  " + site["layout_hint"])
-        if not data["operations"] and not data["file_sites"] and not any(r["windows"] for r in data.get("lookup_observations", [])):
+        if data["amend_sites"]:
+            from .amend import SCOPE as amend_scope, summary as amend_summary
+            print("Amend and indexed assignment")
+            print(amend_scope)
+            for s in data["amend_sites"]:
+                print(safe_text(f'{s["path"]}:{s["line"]}:{s["column"]}  {s["function"]}  {amend_summary(s)}'))
+        if not data["operations"] and not data["file_sites"] and not data["amend_sites"] and not any(r["windows"] for r in data.get("lookup_observations", [])):
             print("No matching operations were recognized at this revision.")
         for diagnostic in data["diagnostics"]:
             print(safe_text(f'{diagnostic["path"]}:{diagnostic["line"]}  {diagnostic["message"]}'))

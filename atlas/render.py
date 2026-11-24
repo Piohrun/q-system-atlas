@@ -386,6 +386,17 @@ def _change_html(change, i, index, investigation=None):
         details.append('<details class="context"><summary>Returned dictionary keys and possible caller uses</summary>'
                        '<p>Each mapping belongs to a particular return site. Execution and the value received by a caller require a capture.</p>'
                        + _list(results) + '</details>')
+    from .amend import SCOPE as amend_scope, summary as amend_summary
+    amend_rows = []
+    for side in SIDES:
+        for site in (change.get(side) or {}).get("amend_sites", []):
+            ref = _where(index, side, change["path"], site["line"], site["column"], change["name"])
+            if col := site.get("field_candidate", {}).get("declaration"):
+                ref += " · column declaration " + _where(index, side, change["path"], col["line"], col["column"])
+            amend_rows.append(_h(side.title() + " · " + amend_summary(site)) + " · " + ref)
+    if amend_rows:
+        details.append('<details class="context"><summary>Amend and indexed assignment</summary><p>'
+                       + _h(amend_scope) + '</p>' + _list(amend_rows) + '</details>')
     details.append(_effects(change, index))
     details.extend(_observation_html(obs) for obs in index.observations[(change["path"], change["name"])])
     if change.get("callers"):
@@ -721,6 +732,11 @@ def render_text(review: dict) -> str:
             for label, points in return_key_lines(change.get(side)):
                 refs = ", ".join(f'{p["label"]} {p["path"]}:{p["line"]}:{p["column"]}' for p in points)
                 lines.append(f'    {side.title()} · {label}' + (" · " + refs if refs else ""))
+        from .amend import summary as amend_summary
+        for side in SIDES:
+            for site in (change.get(side) or {}).get("amend_sites", []):
+                loc = f'{change["path"]}:{site["line"]}:{site["column"]}'
+                lines.append(f'    {side.title()} · {amend_summary(site)} · {loc}')
         for caller in change.get("callers", []):
             side = caller.get("side", "head" if change.get("head") else "base").title()
             lines.append(f'  Possible caller  {side}  {caller["name"]}  {_location(caller["path"], caller["line"])}')
