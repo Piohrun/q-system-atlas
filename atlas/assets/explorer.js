@@ -114,8 +114,9 @@
         (op.columns || []).map((c) => {
           const local = (c.local_inputs || []).map((name) => op.inputs[0].name + "." + name + " (function-local)");
           const fields = [...c.inputs, ...local].join(", ") || "no resolved input columns";
+          const result = c.output || [c.result_kind, c.projection_label].filter(Boolean).join(" · ");
           return a(
-            c.role + (c.output ? " · " + c.output : "") + " ← " + fields,
+            c.role + (result ? " · " + result : "") + " ← " + fields,
             "function/" + fn.id + "/" + c.line,
           );
         }),

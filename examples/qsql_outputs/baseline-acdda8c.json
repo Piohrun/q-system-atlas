@@ -1,0 +1,242 @@
+{
+  "actual_sha256": "afe7bd31a0d8fac5022664682d378ee8ad769c7132da10a66773be3abb25d3b0",
+  "analyzer": {
+    "atlas_version": "0.5.0-dev",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "472d1a9d14a90d23a3dfbcb2b29889280e63f11347c32c720b73b17d687ed9af"
+  },
+  "cases_sha256": "ed188341780f0f403d95d67acdc598651017e41631842a3fa1ac95bf55e239b6",
+  "counts": {
+    "additional": {
+      "exec": {
+        "mismatched": 13
+      },
+      "select": {
+        "mismatched": 97
+      },
+      "update": {
+        "mismatched": 13
+      }
+    },
+    "initial": {
+      "exec": {
+        "matched": 52,
+        "mismatched": 94
+      },
+      "select": {
+        "matched": 60,
+        "mismatched": 91
+      },
+      "update": {
+        "matched": 70,
+        "mismatched": 76
+      }
+    }
+  },
+  "mismatch_count": 384,
+  "mismatch_examples": [
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "i"
+        ]
+      },
+      "case": 6,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "x"
+        ]
+      },
+      "query": "select i from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 7,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "px"
+        ]
+      },
+      "query": "select avg px from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 8,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "x"
+        ]
+      },
+      "query": "select count i from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 9,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "x"
+        ]
+      },
+      "query": "select 2*px from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 10,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "px"
+        ]
+      },
+      "query": "select px*qt from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 11,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "minute"
+        ]
+      },
+      "query": "select 5 xbar stamp.minute from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "stamp.minute"
+        ]
+      },
+      "case": 12,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "minute"
+        ]
+      },
+      "query": "select stamp.minute from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 13,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "qt"
+        ]
+      },
+      "query": "select px wavg qt from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 16,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "qt"
+        ]
+      },
+      "query": "select f[px;qt] from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "case": 17,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "x"
+        ]
+      },
+      "query": "select px within 0 2 from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "px"
+        ]
+      },
+      "case": 18,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "query": "exec px from .feed"
+    },
+    {
+      "actual": {
+        "invalid": false,
+        "keys": [],
+        "values": [
+          "qt"
+        ]
+      },
+      "case": 19,
+      "expected": {
+        "invalid": false,
+        "keys": [],
+        "values": []
+      },
+      "query": "exec qt from .feed"
+    }
+  ],
+  "native": {
+    "os": "l64",
+    "release": "2026.05.01",
+    "version": "4.1"
+  },
+  "queries": 566,
+  "revision": "9d2037ed5a85ec63db477a25002206a078030a62"
+}

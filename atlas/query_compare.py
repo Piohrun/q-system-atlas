@@ -3,6 +3,7 @@ from collections import Counter, defaultdict, deque
 from html import escape
 
 from .lineage import collect_lineage
+from .qsql_names import output_label
 
 
 def records(snapshot):
@@ -123,7 +124,8 @@ def readout(op):
     if op.get("phase"):
         yield "Evaluation phase · " + op["phase"]
     for col in op["columns"]:
-        label = col["role"] + (f' {col["output"]}' if col["output"] else "")
+        output = output_label(col)
+        label = col["role"] + (f" {output}" if output else "")
         yield f'{label} · {col["expression"]}'
     yield from op["unknown"]
 

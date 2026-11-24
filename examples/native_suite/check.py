@@ -19,6 +19,7 @@ CASES = {
     "projections": "6 projection and iterator checks passed",
     "q_names": "6 native identifier, join and scope checks passed",
     "q_timing": "3 native timing-command checks passed",
+    "qsql_labels": "13 native qSQL output label checks passed",
     "qsql_scope": "8 native scope and guard checks passed",
     "startup_sites": "15 native startup, trap, table-value, projection and view checks passed",
 }

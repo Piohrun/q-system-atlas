@@ -132,7 +132,9 @@ def score(question, report, definitions):
         return ("wrong" if observed else "missed"), observed
     if probe == "columns":
         role, output, *inputs = expected
-        relevant = [sorted(c["inputs"]) for c in columns if c["role"] == role and c["output"] == output]
+        # P05 asks which source field a bare exec projects. Its q result is a value.
+        relevant = [sorted(c["inputs"]) for c in columns if c["role"] == role and
+                    (c["output"] == output or c.get("result_kind") == "exec-value" and c["expression"] == output)]
         if sorted(inputs) in relevant:
             return "correct", relevant
         if any(set(r) - set(inputs) for r in relevant):

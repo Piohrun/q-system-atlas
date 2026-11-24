@@ -3,6 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 
+from .qsql_names import output_label, template_fields
 from .analyze import field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
 
 OPERATORS = frozenset("+ - * % & | < > = <= >= <> ~ ! div mod in within like wavg wsum xbar xprev".split())
@@ -138,22 +139,7 @@ class QueryScan:
         limit = node.find("limit_expression")
         if limit is not None:
             self.note(row, "Limit or ordering affects the result: " + self.text(limit))
-        for key, role in (("columns", "value"), ("keys", "group"), ("conditions", "filter")):
-            columns = children(field(node, key))
-            if key == "conditions" and len(columns) == 1 and columns[0].tag == "table_columns":
-                columns = children(columns[0])
-            for col in columns:
-                rhs, name = col, None
-                if key != "conditions":
-                    lhs = field(col, "parameter1")
-                    if self.text(field(col, "function")) == ":" and lhs is not None and lhs.tag == "variable":
-                        name, rhs = self.text(lhs), field(col, "parameter2")
-                    elif col.tag == "variable":
-                        name = self.text(col)
-                    else:
-                        self.note(row, "Output name is implicit in the qSQL expression.")
-                if rhs is not None:
-                    self.column(row, rhs, name, "drop" if verb == "delete" and key == "columns" else role)
+        template_fields(self, node, row, verb)
         if not children(field(node, "columns")) and verb in {"select", "exec", "delete"}:
             self.note(row, "Row operation or implicit columns. A schema is needed for field-by-field mapping.")
 
@@ -459,7 +445,7 @@ def render_lineage(data):
         if op["columns"]:
             rows.append('<table><thead><tr><th>Output</th><th>Role</th><th>Source candidates</th><th>Expression</th></tr></thead><tbody>')
             for c in op["columns"]:
-                rows.append(f'<tr><td>{e(c["output"] or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
+                rows.append(f'<tr><td>{e(output_label(c) or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
             rows.append("</tbody></table>")
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
@@ -519,7 +505,7 @@ def run(args):
             if op.get("iterator_path"):
                 print(safe_text("  Inside iterator " + " → ".join(op["iterator_path"])))
             for c in op["columns"]:
-                print(safe_text(f'  {c["role"]}  {c["output"] or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
+                print(safe_text(f'  {c["role"]}  {output_label(c) or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))
         if not data["operations"]:

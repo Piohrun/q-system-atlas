@@ -23,7 +23,7 @@ def endpoints(op):
     if dest.get("local_origin"):
         dest_kind, dest_name = "local-result", local_identity(op, dest)
     elif dest["kind"] in {"named-table", "named-binding"}:
-        dest_kind = "dataset"
+        dest_kind = "exec-result" if op.get("result_kind") in {"exec-value", "grouped-exec", "exec-result"} else "dataset"
     elif dest["kind"] == "return":
         dest_kind = "function-return"
     elif dest["kind"] == "view-result":
@@ -43,7 +43,7 @@ def endpoints(op):
         role = col["role"]
         if role in {"value", "group"} and col["output"] is not None:
             target = (dest_kind, dest_name, col["output"])
-        elif role in {"filter", "join-key"}:
+        elif role in {"filter", "join-key"} or col.get("result_kind") in {"exec-value", "grouped-exec"}:
             target = out
         else:
             continue

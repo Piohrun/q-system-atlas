@@ -209,7 +209,7 @@ class FunctionScan:
         """Only simple expression operands are candidates; a column name can resolve to a q variable."""
         if node.tag == "variable":
             name = self.text(node)
-            if identifier(name) and name not in self.bound:
+            if identifier(name) and name != "i" and name not in self.bound:
                 self.emit(node, kind, f"{table}.{name}")
             return
         if node.tag in {"table_conditions", "table_columns", "parenthesis_exp"}:
@@ -280,27 +280,37 @@ class FunctionScan:
             pending.extend(item)
 
     def template(self, node):
-        self.query_calls(node)
+        from .lineage import QueryScan, children
         verb = self.text(node).split(maxsplit=1)[0].split("[", 1)[0]
         table = field(node, "table")
         if table is None or verb not in {"select", "exec", "update", "delete"}:
             self.emit(node, "unresolved-qsql", self.text(node))
             return
+        scan = QueryScan(self.source, self.namespace, "", self.bound)
+        scan.template(node, {"kind": "intermediate", "name": ""})
+        projection = scan.records[0]
+        if projection["effect"] == "version-dependent-invalid-query":
+            self.emit(node, "unresolved-qsql", self.text(node))
+            return
+        self.query_calls(node)
         name = self.table_input(table, verb in {"update", "delete"})
         if name is None:
             return
         columns = field(node, "columns")
-        for col in () if columns is None else columns:
+        outputs = [c for c in projection["columns"] if c["role"] in {"value", "drop"}]
+        for col, result in zip(children(columns), outputs):
             lhs, rhs = field(col, "parameter1"), field(col, "parameter2")
             is_alias = self.text(field(col, "function")) == ":" and lhs is not None and lhs.tag == "variable"
-            if verb == "update" and is_alias:
-                self.emit(lhs, "write-column-by-name", f"{name}.{self.text(lhs)}")
-            elif verb == "delete" and col.tag == "variable":
-                self.emit(col, "write-column-by-name", f"{name}.{self.text(col)}")
-                continue
+            output = result["output"]
+            if verb in {"update", "delete"} and output is not None:
+                self.emit(lhs if is_alias else col, "write-column-by-name", f"{name}.{output}",
+                          relative_symbol=regular_symbol(table) is not None and not name.startswith("."))
+                if verb == "delete":
+                    continue
             if is_alias and rhs is not None:
-                if verb in {"select", "exec"} and rhs.tag == "variable" and identifier(self.text(rhs)) and self.text(rhs) not in self.bound:
-                    self.emit(col, "column-map-candidate", f"{name}.{self.text(rhs)} -> result.{self.text(lhs)}")
+                if (verb in {"select", "exec"} and output is not None and rhs.tag == "variable"
+                        and identifier(self.text(rhs)) and self.text(rhs) != "i" and self.text(rhs) not in self.bound):
+                    self.emit(col, "column-map-candidate", f"{name}.{self.text(rhs)} -> result.{output}")
                 self.column_inputs(rhs, "read-column-name", name)
             else:
                 self.column_inputs(col, "read-column-name", name)

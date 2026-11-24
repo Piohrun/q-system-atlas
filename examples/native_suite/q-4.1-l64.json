@@ -67,6 +67,14 @@
           "source_sha256": "887535216d126802a02008a4c4b12e9ff40ad35fdff04c978b0a4819025b6f7e"
         },
         {
+          "checks": 13,
+          "exit_code": 0,
+          "expected_final_line": "13 native qSQL output label checks passed",
+          "fixture": "tests/fixtures/qsql_labels.q",
+          "passed": true,
+          "source_sha256": "18b31d364db8a0748954618cba5ab07b462296b19101fe8bf27331b6f1ff7c9b"
+        },
+        {
           "checks": 8,
           "exit_code": 0,
           "expected_final_line": "8 native scope and guard checks passed",
@@ -89,7 +97,7 @@
         "release": "2026.05.01",
         "version": "4.1"
       },
-      "verified_checks": 75
+      "verified_checks": 88
     }
   ],
   "schema_version": 1

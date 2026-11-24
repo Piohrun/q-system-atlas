@@ -53,6 +53,12 @@ For `./qatlas lineage .demo.fees.total --direction upstream`, the first hop iden
 
 The rule requires adjacent, direct template selects in a named function. A field hop also requires the producer to name the output explicitly. Branches, intervening statements, nested lambdas, unsupported operators and computed table sources can end the walk. A global value or argument with a similar field name cannot supply the missing proof. On the pinned TorQ revision it connects the two assignments to `xinvalidpairs` at lines 35 and 36. The first selects possible invalid combinations from the configuration table. The next filters that local result. Atlas shows the table-level path and retains uncertainty about the iterator inside the projection. Those rules found one such pair in TorQ and none in the pinned KX and Finance samples. [TorQ source](https://github.com/DataIntellectTech/TorQ/blob/e901a32e044f14b7d3b3a6a117119ed8c6b36f99/code/common/checkinputs.q#L33)
 
+### Check which output field actually exists
+
+For `select px,avg px,px from t`, q names the three outputs `px`, `px1` and `px2`. A query spelling the second field `px1` explicitly can produce two columns with that same name. Atlas shows both positions and withholds the ambiguous field edge. The virtual row index `i` yields the implicit output name `x`; it adds no stored input field. Dotted temporal or foreign-key references can have a known result label even while their source interpretation needs a schema. [KX query naming and resolution](https://code.kx.com/q/basics/qsql/)
+
+A single unaliased `exec px from t` returns the value of the projection. The field trace connects `t.px` to the result as a whole. In contrast, `exec p:px from t` returns a dictionary with key `p`. A grouped exec keeps its inner labels and avoids treating them as top-level fields of the returned dictionary. For a known projection/group name conflict, Atlas retains the query location and explains the rejection on the tested native q. Other recognized constructs in the file are reported separately. The source inventory alone cannot certify that q loaded the complete file. [Native return-shape and mutation checks](../tests/fixtures/qsql_labels.q) · [566-case experiment](../examples/qsql_outputs/README.md)
+
 ## Recognized syntax
 
 - Template `select`, `exec`, `update` and `delete`, including expression aliases, grouping and predicates.
