@@ -1,0 +1,21 @@
+{
+  "study": "Run-scoped q foreign-key identity. Agent-authored predictions before producing or importing the first new recording.",
+  "process": "rdb",
+  "cases": [
+    {"id":"K01", "condition":"Original domain, .fk.desk", "expected":"trader references fkPeopleA; both returned rows agree with explicit lookup by the business key (fx then credit)"},
+    {"id":"K02", "condition":"Original domain, .fk.region", "expected":"trader references fkPeopleA; area references fkAreaEast; two rows agree (SE then NE)"},
+    {"id":"K03", "condition":"Same q process and source after rebinding trader to fkPeopleB, .fk.desk", "expected":"fkPeopleB rather than fkPeopleA; rates then equity"},
+    {"id":"K04", "condition":"Rebound domain, .fk.region", "expected":"fkPeopleB then fkAreaWest; NW then SW"},
+    {"id":"K05", "condition":"Fresh process with same source/role starting from initial domain", "expected":"Results and maps reflect only the new process instance, initially fkPeopleA"},
+    {"id":"K06", "condition":"Timestamp ts.minute", "expected":"No foreign-key destination, even when the temporal projection succeeds"},
+    {"id":"K07", "condition":"Ordinary column qty", "expected":"No foreign-key destination"},
+    {"id":"K08", "condition":"trader.missing", "expected":"Query fails or terminal column missing; no successful destination claim"},
+    {"id":"K09", "condition":"Change a target binding between before and after in one window", "expected":"Withhold the claimed match"},
+    {"id":"K10", "condition":"Mix a receipt from a different process instance into a window", "expected":"Reject or withhold"},
+    {"id":"K11", "condition":"Mismatch recorded Git revision, source or loaded function bytes", "expected":"Reject or withhold"},
+    {"id":"K12", "condition":"Inject disagreeing typed results, a zero-row sample or incomplete key lookup", "expected":"Withhold successful row agreement; distinguish why"},
+    {"id":"K13", "condition":"Move observed selector position, choose a different declared process, or combine different windows", "expected":"Reject or withhold"},
+    {"id":"K14", "condition":"Projected values happen to agree while reported foreign-key domain or target key metadata is missing/inconsistent", "expected":"Withhold remote field attribution"}
+  ],
+  "disclosure": "These conditions test a narrow collector and offline reader. Counterfactual malformed documents are validations; only the recorded synthetic q invocations count as runtime observations."
+}
