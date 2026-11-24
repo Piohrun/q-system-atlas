@@ -234,6 +234,7 @@ def survey(atlas, repo, revision, name, questions):
                     unexpected_writes.append(dict(path=q["path"], owner=q["owner"], line=q["line"], target=extra))
     return dict(corpus=name, revision=report["revision"], analyzer=report["analyzer"],
                 q_files=report["file_count"], excluded_files=[s["path"] for s in report["scripts"] if not s["indexed"]],
+                **({"source_coverage": report["source_coverage"]} if report.get("source_coverage", {}).get("prefix_indexed") else {}),
                 by_construct=family, totals={k: totals[k] for k in STATUSES},
                 expected_uncertainty={k: expected_unknowns[k] for k in STATUSES},
                 false_named_writes=unexpected_writes, answers=records)

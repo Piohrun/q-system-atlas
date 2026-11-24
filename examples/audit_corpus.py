@@ -19,7 +19,9 @@ def main():
     snap = snapshot(args.repo, args.ref, args.cache)
     lineage = collect_lineage(snap)["operations"]
     project = build_explorer(snap)
-    counts = dict(revision=snap.revision, q_files=len(snap.blobs),
+    from atlas.index import source_coverage
+    counts = dict(revision=snap.revision, q_files=len(snap.blobs), source_coverage=source_coverage(snap),
+                  partial_sources=snap.partial_sources,
                   withheld_files=sorted(snap.unavailable), named_definitions=len(snap.definitions),
                   source_diagnostics=len(snap.diagnostics), lineage_operations=len(lineage),
                   operations_with_limits=sum(bool(op["unknown"]) for op in lineage),

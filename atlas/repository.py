@@ -33,7 +33,7 @@ def decode_q_source(data):
     return None if "\x00" in text else text
 
 
-INVALID_SOURCE = "Source must be UTF-8 text without NUL bytes."
+INVALID_SOURCE = "Source must have no NUL bytes and must be UTF-8 through the end of the script."
 
 
 def command(repo, *args):

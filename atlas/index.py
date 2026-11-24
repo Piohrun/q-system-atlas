@@ -5,7 +5,8 @@ from fnmatch import fnmatchcase
 import hashlib
 
 from .analyze import analyze_file
-from .repository import AtlasError, INVALID_SOURCE, decode_q_source, entries, manifest, source_skip_reason
+from .repository import AtlasError, INVALID_SOURCE, entries, manifest, source_skip_reason
+from .script_text import read_q_text
 
 
 @dataclass
@@ -26,11 +27,19 @@ class Snapshot:
     runtime_bindings: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
     unreadable: dict = field(default_factory=dict)
+    partial_sources: dict = field(default_factory=dict)
     duplicates: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
 
     def note(self, path, line, message):
         self.diagnostics.append(dict(path=path, line=line, message=message))
+
+
+def source_coverage(snap):
+    withheld = snap.unavailable
+    partial = snap.partial_sources.keys() - withheld
+    return dict(tracked=len(snap.blobs), fully_indexed=len(snap.blobs) - len(withheld) - len(partial),
+                prefix_indexed=len(partial), withheld=len(withheld))
 
 
 def labels(value, patterns):
@@ -111,7 +120,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
             continue
         if entry.oid not in cache:
             data = read(entry.oid)
-            source = decode_q_source(data)
+            source, _ = read_q_text(data)
             if source is None:
                 parsed = {"definitions": [], "withheld": True,
                           "unreadable": INVALID_SOURCE, "diagnostics": [{"line": 1, "message": INVALID_SOURCE}]}
@@ -125,6 +134,8 @@ def index(repo, revision, library, read, cache, *, persist=None):
         parsed, lines, snap.hashes[path] = cache[entry.oid]
         if parsed.get("unreadable"):
             snap.unreadable[path] = parsed["unreadable"]
+        if parsed.get("partial_source"):
+            snap.partial_sources[path] = parsed["partial_source"]
         snap.source_lines[path] = lines
         for diagnostic in parsed["diagnostics"]:
             snap.note(path, diagnostic["line"], diagnostic["message"])

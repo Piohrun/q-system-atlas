@@ -794,10 +794,24 @@ def mask_script_comments(source):
 
 def analyze_file(source: bytes, library: Path, *, extractor=extract) -> dict:
     """Analyze UTF-8 source bytes, retaining one-based line and UTF-8 byte columns."""
-    try:
-        source.decode("utf-8")
-    except UnicodeDecodeError as exc:
-        return withheld(1 + source.count(b"\n", 0, exc.start), "Invalid UTF-8 source; file definitions withheld.")
+    from .script_text import prefix_message, read_q_text
+    text, partial = read_q_text(source)
+    if text is None:
+        if b"\x00" in source:
+            return withheld(1 + source.count(b"\n", 0, source.index(b"\x00")), "NUL byte in source; file definitions withheld.")
+        try:
+            source.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            return withheld(1 + source.count(b"\n", 0, exc.start), "Invalid UTF-8 source; file definitions withheld.")
+    if partial is None:
+        return _analyze_text(source, library, extractor)
+    result = _analyze_text(source[:partial["parsed_bytes"]], library, extractor)
+    result["partial_source"] = partial
+    result.setdefault("diagnostics", []).append(dict(line=partial["terminator_line"], message=prefix_message(partial)))
+    return result
+
+
+def _analyze_text(source, library, extractor):
     # Some CLI versions materialize stdin at a shared predictable pathname.
     # A unique source file keeps concurrent indexes independent.
     with tempfile.TemporaryDirectory(prefix="atlas-parse-") as tmp:

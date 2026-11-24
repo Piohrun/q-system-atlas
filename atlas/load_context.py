@@ -104,7 +104,10 @@ def model_contexts(snap, read, library):
         actions_seen = 0
         def visit(path, namespace, stack, via):
             nonlocal actions_seen
-            loads.append(dict(path=path, namespace=namespace, via=via))
+            load = dict(path=path, namespace=namespace, via=via)
+            if path in snap.partial_sources:
+                load["partial_source"] = snap.partial_sources[path]
+            loads.append(load)
             if path in stack:
                 reason = "Literal load cycle."
             elif len(loads) > MAX_LOADS:

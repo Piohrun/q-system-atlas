@@ -14,6 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from atlas.analyze import analyze_file
 from atlas.repository import decode_q_source, git
+from atlas.script_text import read_q_text
 from atlas.workspace import grammar, rule_key
 
 
@@ -67,7 +68,13 @@ def public_rows(corpus, repo, library):
                 invalid_utf8 = False
             except UnicodeDecodeError:
                 invalid_utf8 = True
-            row.update(outcome="outside text contract", invalid_utf8=invalid_utf8, contains_nul=b"\x00" in raw)
+            _, partial = read_q_text(raw)
+            row.update(outcome="indexed script prefix" if partial else "outside text contract",
+                       invalid_utf8=invalid_utf8, contains_nul=b"\x00" in raw)
+            if partial:
+                result = analyze_file(raw, library)
+                row.update(partial_source=partial, prefix_indexed=not result["withheld"],
+                           definitions=len(result["definitions"]))
         else:
             result = analyze_file(raw, library)
             row.update(outcome="grammar recovery" if result["withheld"] else "indexed", diagnostics=result["diagnostics"])
@@ -104,7 +111,8 @@ def main():
                           historical_blobs=public), sort_keys=True, indent=2))
     controls_match = all(r["expected_accepted"] == r["atlas_accepted"] == r.get("native_accepted", r["atlas_accepted"])
                          for r in controls)
-    historical_match = all(r["outcome"] != "indexed" and r.get("next_indexes_now", True) for r in public)
+    historical_match = all(r["outcome"] != "indexed" and r.get("next_indexes_now", True) and r.get("prefix_indexed", True)
+                           for r in public)
     return int(not (controls_match and historical_match))
 
 

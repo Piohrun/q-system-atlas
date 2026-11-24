@@ -98,6 +98,7 @@ def build_explorer(snap, evidence=None, runtime=None):
     startup, deferred = defaultdict(list), defaultdict(list)
     for path, fact in startup_sites(snap):
         (deferred if fact.get("phase") == "view-evaluation" else startup)[path].append(fact)
+    from .index import source_coverage
     scripts = script_dependencies(snap)
     test_paths = {t.get("file") for t in tests.values()}
     for script in scripts:
@@ -131,7 +132,7 @@ def build_explorer(snap, evidence=None, runtime=None):
                  for (label, unassigned), members in sorted(groups.items(), key=lambda g: (g[0][1], g[0][0]))]
     guarded = [dict(r, path=path, facts=[dict(f, label=site_label(f)) for f in r["facts"]])
                for (path, _), rows in sorted(guarded_groups(snap).items()) for r in rows]
-    return {"schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "functions": functions,
+    return {"schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "source_coverage": source_coverage(snap), "functions": functions,
             "guarded_bindings": guarded,
             "processes": processes, "load_contexts": snap.load_contexts, "gap_guidance": gap_guidance, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
             "evidence": evidence, "diagnostics": snap.diagnostics}
@@ -196,7 +197,9 @@ def explore(args):
     if not outputs:
         print(canonical(project), end="")
     else:
-        print(f'Indexed {project["file_count"]} q files and {len(project["functions"])} named functions at {project["revision"][:12]}.')
+        counts = project["source_coverage"]
+        print(f'{counts["tracked"]} tracked q files at {project["revision"][:12]} · {counts["fully_indexed"]} fully indexed · '
+              f'{counts["prefix_indexed"]} indexed prefixes · {counts["withheld"]} withheld · {len(project["functions"])} named functions.')
 
 
 def catalog(args):

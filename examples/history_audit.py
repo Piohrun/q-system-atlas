@@ -60,7 +60,11 @@ def inspect(snap):
                         ("load_contexts", snap.load_contexts), ("schemas", snap.table_shapes), ("queries", queries),
                         ("unresolved", gaps), ("diagnostics", snap.diagnostics)):
         fields[label] = checksum(rows)
-    return dict(digest=checksum(fields), counts=counts, withheld=sorted(snap.unavailable))
+    from atlas.index import source_coverage
+    counts["prefix_indexed"] = source_coverage(snap)["prefix_indexed"]
+    fields["partial_sources"] = checksum(snap.partial_sources)
+    return dict(digest=checksum(fields), counts=counts, withheld=sorted(snap.unavailable),
+                partial_sources=sorted(snap.partial_sources))
 
 
 def audit(repo, ref, last, progress=False):

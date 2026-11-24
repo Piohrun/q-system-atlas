@@ -248,6 +248,9 @@
       "Architecture",
       db.file_count +
         " q files · " +
+        (db.source_coverage?.prefix_indexed ? db.source_coverage.fully_indexed + " fully indexed · " +
+          db.source_coverage.prefix_indexed + " indexed through the script terminator · " +
+          db.source_coverage.withheld + " withheld · " : "") +
         db.functions.length +
         " named functions · " +
         db.processes.filter((p) => !p.unassigned).length +
@@ -525,6 +528,10 @@
     const card = el("article", undefined, "panel");
     if (hasSourceBrowser) card.append(fileLink(file.path, 1));
     card.append(el("h2", file.path, "fn-title mono"));
+    const prefix = file.partial_source;
+    if (prefix) card.append(el("p", "Partial source · " + prefix.parsed_bytes + " of " + prefix.raw_bytes +
+      " bytes available through the script terminator on line " + prefix.terminator_line + ". " +
+      prefix.omitted_bytes + " footer bytes omitted.", "hint"));
     const guards = guarded.flatMap((r, i) => r.path === file.path
       ? [a(r.name + " · line " + r.line, "guarded/" + i)] : []);
     if (guards.length) {

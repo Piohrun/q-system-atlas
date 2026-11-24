@@ -15,4 +15,17 @@ Use **File** to open another script and **Line** to jump directly to a location.
 
 The CLI needs only Python and Git. It reports the full selected commit, each matched file's Git blob ID, the one-based line and the first match's one-based UTF-8 byte column. The JSON includes the total number of matching lines, how many were omitted and each skipped path. A match limit controls output size. Its default is 50.
 
-The source browser embeds each distinct readable q blob once across the two revisions. Both Git snapshots and the cached reports can contain application source. Tracked UTF-8 files that fail the q grammar remain readable. Symbolic links, files over 4 MiB, non-UTF-8 files and files containing NUL bytes carry a reason for omission. The static comparison uses exact line text. Large replacement regions can include unchanged lines and carry an explicit notice.
+The source browser embeds the available text of each distinct readable q blob once across the two revisions. Both Git snapshots and the cached reports can contain application source. Tracked UTF-8 files that fail the q grammar remain readable. Symbolic links, files over 4 MiB, files with an undecodable executable prefix and files containing NUL bytes carry a reason for omission. The static comparison uses exact line text. Large replacement regions can include unchanged lines and carry an explicit notice.
+
+## Scripts with a non-UTF-8 footer
+
+Atlas can display a UTF-8 prefix when the first undecodable byte occurs after an unambiguous, standalone, column-zero q script terminator. The prefix includes the terminator line and its line ending. A backslash ending a multiline comment does not terminate the script. Open delimiters, an unfinished string, ambiguous command syntax, an undecodable program prefix or a NUL byte anywhere prevent this exception. A balanced, single-line `k)` assignment is eligible. Indented K continuations are withheld. Regular Git files must still meet the 4 MiB limit. [KX script syntax](https://code.kx.com/q/learn/startingkdb/language/#scripts)
+
+Search, line references and extracted definitions cover only the available bytes. A partial-source notice identifies their exclusive byte end, the terminator line and the omitted byte count. Syntax recovery can still withhold function analysis on an otherwise readable prefix. When two partial files share a prefix and their raw blobs differ, the source browser identifies the footer change. When only one side is partial, it withholds the complete-file line comparison.
+
+The source, search and review JSON retain the original Git blob ID or path-to-blob mapping. Each partial source records SHA-256 checksums for the complete object and the displayed prefix. Verify either against the local repository.
+
+```sh
+git cat-file blob "$blob" | sha256sum
+git cat-file blob "$blob" | head -c "$parsed_bytes" | sha256sum
+```

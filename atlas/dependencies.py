@@ -119,6 +119,8 @@ def script_dependencies(snapshot):
     for path in sorted(snapshot.blobs):
         files[path] = {"path": path, "indexed": path not in snapshot.unavailable,
                        "loads": [], "referenced_by": []}
+        if path in snapshot.partial_sources:
+            files[path]["partial_source"] = snapshot.partial_sources[path]
         by_name[PurePosixPath(path).name].append(path)
     for path, sites in sorted(snapshot.load_sites.items()):
         for site in sites:

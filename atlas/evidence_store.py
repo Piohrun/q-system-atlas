@@ -201,8 +201,13 @@ class _IndexWriter:
     def setup(self):
         for path, blob in sorted(self.snap.blobs.items()):
             status = ("unreadable" if path in self.snap.unreadable else
-                      "withheld" if path in self.snap.unavailable else "indexed")
+                      "withheld" if path in self.snap.unavailable else
+                      "indexed prefix" if path in self.snap.partial_sources else "indexed")
             self.file(path, blob, self.snap.hashes.get(path), status)
+            if path in self.snap.partial_sources:
+                detail = self.snap.partial_sources[path]
+                point = dict(line=1, column=1, end_line=detail["first_omitted_line"], end_column=1)
+                self.site(self.files[path], path, None, "source", "terminated script prefix", path, point, detail)
         if not self.snap.manifest_blob:
             return
         self.file(".qatlas.json", self.snap.manifest_blob, None, "declared manifest")

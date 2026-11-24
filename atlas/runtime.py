@@ -61,6 +61,12 @@ def _source_map(doc, revision, repo):
                 raise AtlasError(f"The source digest disagrees with {path} at {revision[:12]}")
             result["verified"] = True
             result["lines"] = len(data.splitlines())
+            if path.endswith(".q") and len(data) <= 4 * 1024 * 1024:
+                from .script_text import read_q_text
+                _, partial = read_q_text(data)
+                if partial:
+                    result["partial_source"] = partial
+                    result["lines"] = partial["terminator_line"]
         sources[key] = result
     return sources
 
@@ -71,7 +77,8 @@ def _location(row, sources):
     if key not in sources:
         raise AtlasError(f"Unknown capture source: {key}")
     if "lines" in sources[key] and line > sources[key]["lines"]:
-        raise AtlasError(f"Line {line} lies outside verified source {sources[key]['path']}")
+        limit = " (the remaining footer was omitted)" if sources[key].get("partial_source") else ""
+        raise AtlasError(f"Line {line} lies outside verified source {sources[key]['path']}{limit}")
     return dict(source=key, line=line)
 
 

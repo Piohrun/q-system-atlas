@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from .script_text import prefix_message
 from .index import labels
 from .repository import resolve
 
@@ -73,6 +74,7 @@ def inventory(snap, *, side="head", path=None, process=None, kind=None, phase=No
     counts = Counter(s["kind"] for s in sites)
     return dict(revision=snap.revision, analyzer=snap.analyzer, manifest_blob=snap.manifest_blob,
                 files_in_scope=len(scope), withheld_files=sorted(scope & snap.unavailable), sites=sites,
+                partial_sources={p: info for p, info in snap.partial_sources.items() if p in scope},
                 counts=dict(sorted(counts.items())), evidence_needed={k: guidance(k) for k in sorted(counts)},
                 diagnostics=[d for d in snap.diagnostics if d["path"] in scope])
 
@@ -116,6 +118,9 @@ def command(args):
     lines.extend(f'Withheld source · {path}' for path in head["withheld_files"])
     for rule, count in head["counts"].items():
         lines.append(f'{rule} · {count} · {guidance(rule)}')
+    for side in ("base", "head"):
+        for path, detail in output.get(side, {}).get("partial_sources", {}).items():
+            lines.append(f"{side.title()} {path} · {prefix_message(detail)}")
     for site in head["sites"]:
         lines.extend([f'{site["path"]}:{site["line"]}:{site["column"]} · {site["name"]} · {site["kind"]} · {site["target"]}',
                       "  " + site["source_excerpt"]])

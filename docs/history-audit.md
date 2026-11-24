@@ -44,3 +44,21 @@ The other 572 file-revisions were excluded by the original whole-file text check
 python3 examples/history_audit/check_recoveries.py --torq /staged/TorQ.git \
   --kx-samples /staged/kdb --native-q "$(command -v q)"
 ```
+
+## Recheck after adding script-prefix support
+
+The earlier whole-file results and their analyzer identities remain archived above. A separate pass over the same 1,110 commits compared the old UTF-8 decision and the new script boundary against every tracked q file. All 59,580 TorQ and 21,543 KX file-revisions previously readable as whole text reproduced their complete bytes. The four distinct KX `e/c.q` objects that formerly failed UTF-8 validation now contribute 571 prefix-indexed file-revisions. The NUL-bearing object still fails the text check. Earlier grammar recoveries retain their original classification. The new pass checked every definition in each newly accepted prefix against its original Git byte range. It did not rerun all historical relationship analyses. [Byte counts, checksums and native control results](../examples/history_audit/prefix-coverage.json)
+
+| Corpus at its pinned head | Fully indexed q files | Indexable script prefixes | Wholly withheld files |
+|---|---:|---:|---:|
+| TorQ | 218 | 0 | 0 |
+| KX samples | 45 | 1 | 0 |
+
+The latest `e/c.q` prefix includes 13 definitions and covers bytes [0, 2477) of its 3117-byte Git object. The terminator is on line 70. None of the 640 omitted bytes contributed a source line, link, search match or definition. Three older objects end at lines 43, 58 and 70. Their prefixes contain 10, 12 and 13 definitions respectively. The earliest uses a one-line K assignment. A synthetic native check evaluated an analogous K assignment and confirmed where q stopped. [Source inspection and raw-blob verification](source.md#scripts-with-a-non-utf-8-footer)
+
+All 15 native script-boundary controls loaded or failed as expected on q 4.1 (2026.05.01). Atlas conservatively withholds three native-readable forms with an unclosed block, an indented K continuation or an unsupported system command. The check runs only locally authored q. A separate Firefox check opened a partial file beyond its available lines, followed its footer-only Git change, searched the selected prefix and opened its file card in Explorer.
+
+```sh
+python3 examples/history_audit/check_prefixes.py --torq /staged/TorQ.git \
+  --kx-samples /staged/kdb --native-q "$(command -v q)"
+```

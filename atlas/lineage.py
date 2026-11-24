@@ -408,7 +408,9 @@ def collect_lineage(snapshot, target=None, direction=None):
             if target is None or target in keys:
                 matching.add(len(operations))
             operations.append(dict(row, function=d["name"], path=d["path"], processes=d["processes"]))
-    data = dict(schema_version=1, revision=snapshot.revision, analyzer=snapshot.analyzer, target=target, diagnostics=snapshot.diagnostics)
+    from .index import source_coverage
+    data = dict(schema_version=1, revision=snapshot.revision, analyzer=snapshot.analyzer, target=target,
+                diagnostics=snapshot.diagnostics, source_coverage=source_coverage(snapshot), partial_sources=snapshot.partial_sources)
     if direction is not None:
         if not target or direction not in {"upstream", "downstream"}:
             raise ValueError("A lineage walk requires an exact target and an upstream or downstream direction.")

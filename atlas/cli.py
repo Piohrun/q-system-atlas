@@ -111,7 +111,9 @@ def table(args):
         sites = [s for rows in inventory.values() for s in rows if s["target"] == args.name and "-column-" in s["kind"]]
     uncertain = [s for s in unresolved_sites(snapshot, "head")
                  if s["kind"] in {"unresolved-update-target", "unresolved-table-input", "unresolved-functional-columns"}]
+    from .index import source_coverage
     doc = dict(schema_version=1, revision=revision, analyzer=snapshot.analyzer, target=args.name, sites=sites,
+               source_coverage=source_coverage(snapshot), partial_sources=snapshot.partial_sources,
                unresolved_table_operations=uncertain, diagnostics=snapshot.diagnostics)
     if args.format == "json":
         sys.stdout.write(canonical(doc))

@@ -9,7 +9,9 @@ import json
 from pathlib import Path
 from urllib.parse import urlencode
 
-from .repository import AtlasError, INVALID_SOURCE, blob_reader, decode_q_source, entries, resolve, source_skip_reason
+from .repository import AtlasError, INVALID_SOURCE, blob_reader, entries, resolve, source_skip_reason
+
+from .script_text import prefix_message, read_q_text
 
 ASSETS = Path(__file__).with_name("assets")
 linked_sources = ContextVar("bundle_sources", default=None)
@@ -43,6 +45,8 @@ def source_model(base, head):
         for path, oid in sorted(snap.blobs.items()):
             row = paths.setdefault(path, {})
             row[side] = dict(oid=oid, unavailable=snap.unreadable.get(path), analysis_withheld=path in snap.unavailable)
+            if path in snap.partial_sources:
+                row[side]["partial_source"] = snap.partial_sources[path]
             if path in snap.unreadable or oid in blobs:
                 continue
             raw = snap.source_lines[path]
@@ -57,6 +61,13 @@ def source_model(base, head):
         if row["change"] == "unchanged" or any(v and v["unavailable"] for v in (a, b)):
             continue
         old, new = [(blobs[v["oid"]]["lines"] if v else []) for v in (a, b)]
+        if a and b and bool(a.get("partial_source")) != bool(b.get("partial_source")):
+            row["diff_note"] = "One side has an omitted footer. The complete-file line comparison is unavailable."
+            continue
+        if any(v and v.get("partial_source") for v in (a, b)):
+            row["diff_note"] = "Line changes cover only the displayed script prefixes."
+            if a and b and old == new and a["oid"] != b["oid"]:
+                row["diff_note"] = "The executable prefixes are identical. The committed bytes differ in the omitted footer."
         row["edits"], row["coarse"] = _edits(old, new)
     return dict(schema_version=1, base=base.revision, head=head.revision, paths=paths, blobs=blobs)
 
@@ -115,11 +126,13 @@ def search(repo, ref, needle, path=None, limit=50):
     rows = [e for e in entries(repo, revision) if e.path.endswith(".q") and (path is None or e.path == path)]
     if path is not None and not rows:
         raise AtlasError(f"No tracked q file at {path!r} in {revision[:12]}")
-    matches, skipped, total = [], [], 0
+    matches, skipped, partial_sources, total = [], [], [], 0
     with blob_reader(repo) as read:
         for e in rows:
             reason = source_skip_reason(e)
-            text = None if reason else decode_q_source(read(e.oid))
+            text, partial = (None, None) if reason else read_q_text(read(e.oid))
+            if partial:
+                partial_sources.append(dict(path=e.path, oid=e.oid, **partial))
             if text is None:
                 skipped.append(dict(path=e.path, reason=reason or INVALID_SOURCE))
                 continue
@@ -132,7 +145,7 @@ def search(repo, ref, needle, path=None, limit=50):
                     matches.append(dict(path=e.path, line=line, column=len(value[:pos].encode("utf-8")) + 1,
                                         oid=e.oid, text=value))
     return dict(schema_version=1, revision=revision, needle=needle, matching_lines=total, matches=matches,
-                omitted=total - len(matches), skipped=skipped)
+                omitted=total - len(matches), skipped=skipped, partial_sources=partial_sources)
 
 
 def command(args):
@@ -147,6 +160,8 @@ def command(args):
         print(safe_text(f'{row["path"]}:{row["line"]}:{row["column"]}  {row["text"]}'))
     if result["omitted"]:
         print(f'{result["omitted"]} additional lines omitted.')
+    for row in result["partial_sources"]:
+        print(safe_text(f'{row["path"]} · {prefix_message(row)}'))
     for row in result["skipped"]:
         print(safe_text(f'Skipped {row["path"]} · {row["reason"]}'))
 

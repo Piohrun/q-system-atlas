@@ -39,6 +39,9 @@ def answer_side(case, field, expected, inventory, side):
     if path in inventory["withheld_files"]:
         return "explicitly_unresolved", {"path_withheld": path}
     lines = case["evidence_blobs"][side]["lines"]
+    partial = inventory.get("partial_sources", {}).get(path)
+    if partial and any(line > partial["terminator_line"] for line in lines):
+        return "explicitly_unresolved", {"anchor_in_omitted_footer": lines, "partial_source": partial}
     all_rows = [d for d in inventory["declarations"] if d["path"] == path]
     matches = [d for d in all_rows if d["table"] == table and d["line"] in lines]
     if not matches:

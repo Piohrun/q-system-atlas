@@ -115,7 +115,7 @@ Run `python3 examples/pilot/pilot.py prepare --participants 4 --cohort round1 --
 
 A source link identifies a possible relationship at that revision. A runtime link identifies an event in a particular recorded run. An owner, tour step or process assignment is an authored declaration. Atlas displays the source or observation supporting each.
 
-The index considers tracked regular UTF-8 `.q` files up to 4 MiB. Recovery, ambiguous redefinitions, incomplete measurements and unresolvable dynamic evaluation are visible in the reports. Computed handles, generated code, runtime schemas and process startup configuration can change what actually executes. Parse acceptance alone does not establish the accuracy of every inferred relationship.
+The index considers tracked regular `.q` files up to 4 MiB. A non-UTF-8 footer after a verified script terminator is omitted with an exact byte range. [Source coverage](docs/source.md#scripts-with-a-non-utf-8-footer) Recovery, ambiguous redefinitions, incomplete measurements and unresolvable dynamic evaluation are visible in the reports. Computed handles, generated code, runtime schemas and process startup configuration can change what actually executes. Parse acceptance alone does not establish the accuracy of every inferred relationship.
 
 ## Development
 

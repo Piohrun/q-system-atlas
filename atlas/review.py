@@ -182,7 +182,10 @@ def compare(base, head, evidence, states):
     from .impact import impact_summary
     from .test_plan import build_test_plan
     impact = impact_summary(changes, base, head)
+    from .index import source_coverage
     return dict(schema_version=1, base=base.revision, head=head.revision, analyzer=head.analyzer,
+                source_coverage=dict(base=source_coverage(base), head=source_coverage(head)),
+                partial_sources=dict(base=base.partial_sources, head=head.partial_sources),
                 guarded_changes=guarded_changes(base, head), guide_changes=guide_changes(base, head),
                 impact=impact, test_plan=build_test_plan(changes, base, head, evidence, impact, callers=callers),
                 startup_changes=startup_changes(base, head, changed_files),

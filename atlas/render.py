@@ -574,6 +574,8 @@ def render_html(review: dict, investigations=None) -> str:
         pieces.append('<section><h2>Conditional startup assignments</h2>' +
                       _list(_h(row) for row in guarded_change_lines(review)) + '</section>')
     pieces.append(_section_title("Analysis gaps", "gaps"))
+    if any(review.get("partial_sources", {}).values()):
+        pieces.append(_list(_h(s) for s in _source_counts(review)))
     if gaps:
         pieces.append(_list(f'{_h(g["side"].title())} · {_where(index, g["side"], g["path"], g["line"])} '
                             f'{_h(g["message"])}' for g in gaps))
@@ -583,6 +585,12 @@ def render_html(review: dict, investigations=None) -> str:
     pieces.append('<p class="hint">Source rules cover selected q constructs. Dynamic targets and unexecuted paths can remain unknown.</p>')
     pieces.extend([_source_sites_html(index), '</main></body></html>'])
     return "".join(pieces)
+
+
+def _source_counts(review):
+    for side, counts in review["source_coverage"].items():
+        yield (f'{side.title()} · {counts["fully_indexed"]} fully indexed q files · '
+               f'{counts["prefix_indexed"]} indexed through the script terminator · {counts["withheld"]} withheld')
 
 
 def render_text(review: dict) -> str:
@@ -699,6 +707,8 @@ def render_text(review: dict) -> str:
     if artifacts:
         lines.extend(["", "Original evidence checksums", *artifacts])
     lines.extend(["", "Analysis gaps"])
+    if any(review.get("partial_sources", {}).values()):
+        lines.extend(_source_counts(review))
     if not review["diagnostics"]:
         lines.append("  No source diagnostics were reported.")
     for g in review["diagnostics"]:

@@ -45,10 +45,10 @@
     const box = $("results");
     box.replaceChildren();
     if (!queryState) return;
-    const {hits, total, side, q, skipped, scope} = queryState;
+    const {hits, total, side, q, skipped, partial, scope} = queryState;
     const offset = page * perPage;
     box.append(el("h2", "Search results"), el("p", total + " matching lines for “" + q + "” in " + side +
-      (scope ? " · " + scope : "") + (skipped ? " · " + skipped + " unreadable files" : "") +
+      (scope ? " · " + scope : "") + (partial ? " · " + partial + (partial === 1 ? " file" : " files") + " searched through the script terminator" : "") + (skipped ? " · " + skipped + " unreadable files" : "") +
       (total > hits.length ? " · showing the first " + hits.length + " lines" : "")));
     const list = el("ul");
     for (const hit of hits.slice(offset, offset + perPage)) {
@@ -68,13 +68,14 @@
     const q = $("needle").value;
     if (!q) return;
     const side = $("side").value, hits = [];
-    let skipped = 0, total = 0;
+    let skipped = 0, partial = 0, total = 0;
     const scope = $("scope").value === "file" ? $("file").value : null;
     for (const path of scope ? [scope] : paths) {
       const row = db.paths[path];
       if (!row[side]) continue;
       const content = blob(row, side);
       if (!content) { skipped++; continue; }
+      if (row[side].partial_source) partial++;
       content.lines.forEach((text, index) => {
         const pos = text.indexOf(q);
         if (pos >= 0) {
@@ -84,7 +85,7 @@
       });
     }
     page = 0;
-    queryState = {side, q, hits, total, skipped, scope};
+    queryState = {side, q, hits, total, skipped, partial, scope};
     listResults();
   });
   function compareBox(view, row, side, path, line) {
@@ -141,14 +142,18 @@
     view.append(el("h2", path), el("p", row.change + " · " + side + " " + db[side].slice(0, 12), "meta"));
     if (!row[side]) { view.append(el("p", "File absent from this revision.")); return; }
     if (!content) { view.append(el("p", row[side].unavailable)); return; }
-    if (row[side].analysis_withheld) view.append(el("p", "Function analysis was withheld for this file. Its committed text is available below."));
-    if (n !== line || !/^\d+$/.test(requested)) message.textContent = "Requested line is outside this file. Showing line " + line + ".";
-    if (row.base && row.head && blob(row,"base") && blob(row,"head") &&
+    const prefix = row[side].partial_source;
+    if (prefix) view.append(el("p", "Partial source · bytes [0, " + prefix.parsed_bytes + ") of " + prefix.raw_bytes +
+      " · script terminator at line " + prefix.terminator_line + " · " + prefix.omitted_bytes + " footer bytes omitted."));
+    if (row.diff_note) view.append(el("p", row.diff_note));
+    if (row[side].analysis_withheld) view.append(el("p", "Function analysis was withheld for this file. The available text is shown below."));
+    if (n !== line || !/^\d+$/.test(requested)) message.textContent = (prefix ? "Requested line is outside the available source." : "Requested line is outside this file.") + " Showing line " + line + ".";
+    if (row.base && row.head && !row.base.partial_source && !row.head.partial_source && blob(row,"base") && blob(row,"head") &&
         blob(row,"base").final_lf !== blob(row,"head").final_lf) view.append(el("p", "The final newline changed."));
     compareBox(view, row, side, path, line);
     if (!lineCount) { view.append(el("p", "This file is empty.")); return; }
     const low = Math.max(1, line - 18), high = Math.min(lineCount, line + 42);
-    view.append(el("h3", "File source"), el("p", "Lines " + low + "–" + high + " of " + lineCount));
+    view.append(el("h3", prefix ? "Executable script prefix" : "File source"), el("p", "Lines " + low + "–" + high + " of " + lineCount + (prefix ? " available lines" : "")));
     const listing = el("div", undefined, "listing");
     for (let i = low; i <= high; i++) {
       const r = el("div", undefined, i === line ? "source-line current" : "source-line");

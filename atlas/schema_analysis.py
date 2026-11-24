@@ -4,6 +4,7 @@ from html import escape
 from pathlib import Path
 import re
 
+from .script_text import prefix_message
 from .analyze import COMPOUND_NAME, field, parts, qualify, syntax_encoding
 from .lineage import position
 from .schema_literals import literal_declaration
@@ -111,7 +112,9 @@ def inventory(snap):
     for path, shapes in sorted(snap.table_shapes.items()):
         for item in shapes:
             records.append(dict(item, path=path, blob=snap.blobs[path]))
-    return dict(revision=snap.revision, declarations=records, withheld_files=sorted(snap.unavailable), analyzer=snap.analyzer)
+    from .index import source_coverage
+    return dict(revision=snap.revision, declarations=records, withheld_files=sorted(snap.unavailable),
+                source_coverage=source_coverage(snap), partial_sources=snap.partial_sources, analyzer=snap.analyzer)
 
 
 def _field_changes(before, after):
@@ -237,6 +240,9 @@ def command(args):
             lines.append(f'  {col["name"]} · {_field_label(col)}')
     if "changes" in doc:
         lines.extend(line for change in doc["changes"] for line in describe(change))
+    for side in ("base", "head"):
+        for path, detail in doc.get(side, {}).get("partial_sources", {}).items():
+            lines.append(f"{side.title()} {path} · {prefix_message(detail)}")
     if doc["head"]["withheld_files"]:
         lines.append(f'{len(doc["head"]["withheld_files"])} source files withheld at head. See JSON for paths.')
     print(safe_text("\n".join(lines) or "No matching table literals at this revision."))
