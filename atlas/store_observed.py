@@ -138,6 +138,18 @@ def stack_rows(snap, report):
                 anchor.update(line=caret["line"], column=caret["column"])
             yield row("sampled execution position", name, caret["status"], caret, site=anchor, **common)
 
+    from .stack_routes import index_run
+    run = index_run(report)
+    for (caller, callee), count in sorted(run["counts"].items()):
+        caller_site = source_anchor(snap, snap.definitions[caller])
+        callee_site = source_anchor(snap, snap.definitions[callee])
+        detail = dict(caller=caller[1], callee=callee[1], caller_site=caller_site, callee_site=callee_site,
+                      adjacent=count, observed=report["observed"], requested=report["requested"],
+                      failed=len(report["failed"]), missing=report["missing"], empty=report["empty"],
+                      run_id=report["run_id"], role=report["label"], interval_ns=report["interval_ns"])
+        yield row("sampled call", caller[1], "adjacent source-matched native frames", detail,
+                  site=caller_site, process=report["process"], terms=(callee[1], report["run_id"]))
+
 
 def lookup_rows(capture):
     from .lookup_observations import lookup_terms

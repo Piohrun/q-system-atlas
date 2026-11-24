@@ -589,6 +589,9 @@ def evidence_command(args):
                 count += f' · median gap {gaps["median_ns"]} ns'
             if durations["count"]:
                 count += f' · median handler duration {durations["median_ns"]} ns'
+        if row["kind"] == "sampled call":
+            detail = row["details"]
+            count = f' → {detail["callee"]} · {detail["adjacent"]}/{detail["observed"]} observed snapshots'
         if row["kind"] in {"sampled frame", "sampled execution position"}:
             count = f' · {row["details"]["self"]} self / {row["details"]["inclusive"]} inclusive snapshots'
         print(safe_text(f'{row["kind"]} · {row["subject"]} · {row["basis"]}{proc}{loc}{count}'))
