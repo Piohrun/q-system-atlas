@@ -1,0 +1,1120 @@
+{
+  "events": [
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "busy@33439",
+      "seq": 1,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "start.q"
+        },
+        "offset_ns": 64950,
+        "requested_ms": 10
+      },
+      "topic": "q timer"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 2,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 2,
+        "offset_ns": 68709,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 3,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 2,
+        "offset_ns": 30075036,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 4,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 4,
+        "offset_ns": 39150908,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 5,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 4,
+        "offset_ns": 69154086,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 6,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 6,
+        "offset_ns": 70216491,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 7,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 6,
+        "offset_ns": 100218291,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 8,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 8,
+        "offset_ns": 109294463,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 9,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 8,
+        "offset_ns": 139304067,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 10,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 10,
+        "offset_ns": 140384916,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 11,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 10,
+        "offset_ns": 170396452,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 12,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 12,
+        "offset_ns": 179490423,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 13,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 12,
+        "offset_ns": 209560445,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "busy@33439",
+      "seq": 14,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "disable.q"
+        },
+        "offset_ns": 209564567,
+        "requested_ms": 0
+      },
+      "topic": "q timer"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "busy@33439",
+      "seq": 15,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 26,
+          "line": 1,
+          "source": "resume.q"
+        },
+        "offset_ns": 289851674,
+        "requested_ms": 20
+      },
+      "topic": "q timer"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 16,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 16,
+        "offset_ns": 289861967,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 17,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 16,
+        "offset_ns": 319870331,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 18,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 18,
+        "offset_ns": 338965248,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 19,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 18,
+        "offset_ns": 368977857,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 20,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 20,
+        "offset_ns": 379056559,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 21,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 20,
+        "offset_ns": 409065905,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "busy@33439",
+      "seq": 22,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 22,
+        "offset_ns": 419136597,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "busy@33439",
+      "seq": 23,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 22,
+        "offset_ns": 449193789,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "busy@33439",
+      "seq": 24,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "disable.q"
+        },
+        "offset_ns": 449197619,
+        "requested_ms": 0
+      },
+      "topic": "q timer"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "busy@33439",
+      "seq": 25,
+      "source": "observer",
+      "timer": {
+        "boundary": "window-end",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "offset_ns": 529405836
+      },
+      "topic": "q timer"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "light@33889",
+      "seq": 1,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "start.q"
+        },
+        "offset_ns": 67052,
+        "requested_ms": 10
+      },
+      "topic": "q timer"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 2,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 2,
+        "offset_ns": 71262,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 3,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 2,
+        "offset_ns": 72592,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 4,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 4,
+        "offset_ns": 10204897,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 5,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 4,
+        "offset_ns": 10216436,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 6,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 6,
+        "offset_ns": 20352014,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 7,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 6,
+        "offset_ns": 20357793,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 8,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 8,
+        "offset_ns": 30507306,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 9,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 8,
+        "offset_ns": 30514059,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 10,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 10,
+        "offset_ns": 40641131,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 11,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 10,
+        "offset_ns": 40648624,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 12,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 12,
+        "offset_ns": 50778686,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 10
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 13,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 12,
+        "offset_ns": 50856283,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "light@33889",
+      "seq": 14,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "disable.q"
+        },
+        "offset_ns": 50859667,
+        "requested_ms": 0
+      },
+      "topic": "q timer"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "light@33889",
+      "seq": 15,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 26,
+          "line": 1,
+          "source": "resume.q"
+        },
+        "offset_ns": 131113697,
+        "requested_ms": 20
+      },
+      "topic": "q timer"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 16,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 16,
+        "offset_ns": 131119914,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 17,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 16,
+        "offset_ns": 131121772,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 18,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 18,
+        "offset_ns": 151262461,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 19,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 18,
+        "offset_ns": 151269904,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 20,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 20,
+        "offset_ns": 171410143,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 21,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 20,
+        "offset_ns": 171420762,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "implementation": {
+        "column": 1,
+        "line": 4,
+        "name": ".timer.tick",
+        "source": "application.q"
+      },
+      "kind": "call",
+      "line": 7,
+      "process": "light@33889",
+      "seq": 22,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 22,
+        "offset_ns": 191567354,
+        "phase": "enter"
+      },
+      "timer": {
+        "boundary": "delivery",
+        "registration": {
+          "column": 7,
+          "line": 10,
+          "source": "application.q"
+        },
+        "requested_ms": 20
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "call",
+      "line": 9,
+      "process": "light@33889",
+      "seq": 23,
+      "source": "observer",
+      "span": {
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "id": 22,
+        "offset_ns": 191647248,
+        "phase": "return"
+      },
+      "topic": ".timer.tick"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "light@33889",
+      "seq": 24,
+      "source": "observer",
+      "timer": {
+        "boundary": "setting",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "declaration": {
+          "column": 1,
+          "line": 1,
+          "source": "disable.q"
+        },
+        "offset_ns": 191650827,
+        "requested_ms": 0
+      },
+      "topic": "q timer"
+    },
+    {
+      "kind": "timer",
+      "line": 4,
+      "process": "light@33889",
+      "seq": 25,
+      "source": "observer",
+      "timer": {
+        "boundary": "window-end",
+        "clock": "q .z.p UTC wall clock relative to process probe origin",
+        "offset_ns": 271859179
+      },
+      "topic": "q timer"
+    }
+  ],
+  "kind": "atlas-trace",
+  "processes": [
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "busy@33439",
+      "label": "busy",
+      "last_seq": 25
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "light@33889",
+      "label": "light",
+      "last_seq": 25
+    }
+  ],
+  "producer": "atlas native timer observer v1",
+  "profiles": [
+    {
+      "clock": "q .z.p UTC wall clock relative to process probe origin",
+      "count": 10,
+      "duration_ns": 300189978,
+      "function": ".timer.tick",
+      "line": 4,
+      "method": "timed-calls",
+      "process": "busy@33439",
+      "source": "application.q"
+    },
+    {
+      "clock": "q .z.p UTC wall clock relative to process probe origin",
+      "count": 10,
+      "duration_ns": 210305,
+      "function": ".timer.tick",
+      "line": 4,
+      "method": "timed-calls",
+      "process": "light@33889",
+      "source": "application.q"
+    }
+  ],
+  "revision": "2a21eeb766a53a8f2cd686cab1d0f768a7d941cb",
+  "run_id": "653488bd-f4a2-4eec-9fc3-4f9ffa45d18f",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Native q light and busy timer callbacks",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "application.q",
+      "path": "application.q",
+      "scope": "revision",
+      "sha256": "0af12522bc9be519da9dd6c4ae267915931c466025818e5da74ec722ed290086"
+    },
+    {
+      "id": "start.q",
+      "path": "start.q",
+      "scope": "revision",
+      "sha256": "220a500450b687437f70257ae2e432e597eb6ba16c6a4a4a8a289ed7d31d3357"
+    },
+    {
+      "id": "disable.q",
+      "path": "disable.q",
+      "scope": "revision",
+      "sha256": "9b1d614a056508ca29a692da0d07395983fa09dba9b23921149fd8cdba41175e"
+    },
+    {
+      "id": "resume.q",
+      "path": "resume.q",
+      "scope": "revision",
+      "sha256": "8dbda2ee6e32c2cabcfd121d285de565bc35f54035b16c69a004c7d0996d8854"
+    },
+    {
+      "id": "observer",
+      "path": "observer.q",
+      "scope": "harness",
+      "sha256": "e397c1b867394c9497b47f6bc220080ca3dfbf0c81da0e8ffd2feebf119bcf97"
+    }
+  ],
+  "workload_sha256": "9015a2f6e50f2ac4ebe6ce26f87067e7842e5d58327b98afe7b189d6f53ac248"
+}

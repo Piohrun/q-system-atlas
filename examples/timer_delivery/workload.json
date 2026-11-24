@@ -1,0 +1,19 @@
+{
+  "busy_target_ms": 30,
+  "disabled_driver_wait_ms": 80,
+  "initial_callbacks": 6,
+  "initial_requested_ms": 10,
+  "method": "Buffered native q callback entry/exit; query current interval after each observed setting",
+  "resumed_callbacks": 4,
+  "resumed_requested_ms": 20,
+  "runtime_inputs": "Two serial independent modes per recording; fresh processes and matched probe-free controls",
+  "sha256": {
+    "application.q": "0af12522bc9be519da9dd6c4ae267915931c466025818e5da74ec722ed290086",
+    "disable.q": "9b1d614a056508ca29a692da0d07395983fa09dba9b23921149fd8cdba41175e",
+    "measure.py": "6a6cecb47c1087d6fb17f9faf253094ba2e1d7a6ecb17d19e107b0342858bd6e",
+    "observer.q": "e397c1b867394c9497b47f6bc220080ca3dfbf0c81da0e8ffd2feebf119bcf97",
+    "protocol.md": "5252dd89b592387973a3f978f50f7617cf679a8090b7a47781da65ca9c4b6c0c",
+    "resume.q": "8dbda2ee6e32c2cabcfd121d285de565bc35f54035b16c69a004c7d0996d8854",
+    "start.q": "220a500450b687437f70257ae2e432e597eb6ba16c6a4a4a8a289ed7d31d3357"
+  }
+}
