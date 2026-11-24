@@ -165,3 +165,10 @@ class AmendTests(unittest.TestCase):
                 self.assertNotIn(".am.A30", [c["function"] for c in changes])
                 self.assertIn('site <a class="loc" href="#site-',render_html(reviewed))
                 self.assertIn("Field evidence in unchanged amend sites",render_text(reviewed))
+            from atlas.amend import declaration_changes
+            for snap in (head, removed):
+                snap.blobs.clear()
+                snap.hashes.clear()
+            row = declaration_changes(head,removed)[0]
+            self.assertIsNone(row["base"]["blob"])
+            self.assertIsNone(row["head"]["source_sha256"])

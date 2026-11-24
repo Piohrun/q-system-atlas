@@ -260,13 +260,13 @@ def declaration_changes(base, head):
         return row, site["column"] - (owner["column"] if row == 0 else 1), site["operator"], site["form"]
 
     def point(site, snap, path):
-        return dict(line=site["line"], column=site["column"], blob=snap.blobs[path], source_sha256=snap.hashes[path],
+        return dict(line=site["line"], column=site["column"], blob=snap.blobs.get(path), source_sha256=snap.hashes.get(path),
                     declaration=site.get("field_candidate", {}).get("declaration"))
 
     result = []
     for key in sorted(base.definitions.keys() & head.definitions.keys()):
         path, name = key
-        if base.blobs[path] == head.blobs[path]:
+        if path in base.blobs and base.blobs[path] == head.blobs.get(path):
             continue
         before, after = (snap.definitions[key] for snap in (base, head))
         if before["digest"] != after["digest"]:
