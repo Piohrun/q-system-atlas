@@ -55,32 +55,6 @@ def fact(source, operator, node, args):
     return dict(kind="partition-save-source",target=name,eod=details,**position(operator))
 
 
-def attach_function_guards(source, body, facts):
-    """Reuse q's conditional paths for indexed helper sites, including untaken constant arms."""
-    from .analyze import field, parts
-    from .startup_facts import conditional_paths, inactive
-    pending={(f["line"],f["column"]):f for f in facts if "eod" in f}
-    if not pending:
-        return
-    def visit(node, guards):
-        op=field(node,"function") if node.tag=="func_app" else None
-        if op is not None:
-            key=int(op.get("srow"))+1,int(op.get("scol"))+1
-            if key in pending and guards:
-                pending[key]["guards"]=guards
-                if inactive(guards):
-                    pending[key]["eod"]["inactive_branch"]=True
-            args=field(node,"parameters")
-            branches=conditional_paths(source,source.text(op),parts(args)) if args is not None else None
-            if branches is not None:
-                for child, conditions, _ in branches:
-                    visit(child,[*guards,*conditions])
-                return
-        for child in node:
-            visit(child,guards)
-    visit(body,[])
-
-
 def sites(snapshot, target=None):
     result = []
     declarations = {name: set() for name in ROLES}

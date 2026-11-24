@@ -203,6 +203,7 @@
       el("h2", fn.name, "fn-title mono"),
       a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
     );
+    if (db.call_path_index) card.append(a("Find a path from this function", "call-paths/" + fn.id, "action"));
     if (Number.isInteger(fn.review_change)) {
       const review = el("a", "Investigate this change", "action");
       review.href = "review.html#investigate-" + fn.review_change;
@@ -897,6 +898,9 @@
       return;
     }
     switch (view) {
+      case "call-paths":
+        atlasCallPathScreen(screen, db, parts, {el,a,fileLink,hasSourceBrowser});
+        break;
       case "changes":
         atlasChangeNavigator(screen, db.change_inventory, () => { displayedHash = location.hash; });
         break;

@@ -154,9 +154,9 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import (deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
+    from . import (call_path, deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
                    openlineage, prepare_parser, profile_runs, qprof, runtime, schema_analysis, source_browser, stack_routes, stack_samples, store_observed, system_demo)
-    for module in (deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
+    for module in (call_path, deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
                    openlineage, prepare_parser, profile_runs, qprof, runtime, schema_analysis, source_browser, stack_routes, stack_samples, store_observed, system_demo):
         module.add_commands(sub)
 

@@ -562,3 +562,5 @@ p {
   overflow-wrap: anywhere;
   font: 0.88rem/1.55 var(--mono);
 }
+
+.call-path-form {display:grid;gap:.55rem;max-width:56rem}.call-path-form label{font-weight:600}.call-path-form input,.call-path-form select{font:inherit;padding:.45rem;width:100%}.call-path-form button{font:inherit;justify-self:start;padding:.45rem .8rem;cursor:pointer}

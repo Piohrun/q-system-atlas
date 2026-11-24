@@ -791,9 +791,8 @@ def extract(data, root, *, initial_namespace="."):
             bound = local_names(source, body, field(fn, "parameters"))
             scan = FunctionScan(source, namespace, arities, bound)
             scan.visit(body)
-            if any("eod" in f for f in scan.facts):
-                from .eod import attach_function_guards
-                attach_function_guards(source, body, scan.facts)
+            from .call_path_guards import attach_guards
+            attach_guards(source, body, scan.facts)
             # Keep the possible application as well. The declaration may have
             # been replaced before this function runs, including in another file.
             table_indexes = [dict(f, kind="index-table-binding", declaration=table_literals[f["target"]],

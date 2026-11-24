@@ -11,7 +11,8 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 
 def render_explorer(project):
     style = (ASSETS / "explorer.css").read_text(encoding="utf-8")
-    scripts = ["source_position.js", "explorer.js"]
+    scripts = ["source_position.js", "call_path.js", "explorer.js"]
+    path_nav = '<a href="#call-paths">Call paths</a>' if "call_path_index" in project else ""
     change_nav = ""
     if "change_inventory" in project:
         scripts.insert(1, "change_navigator.js")
@@ -41,7 +42,7 @@ def render_explorer(project):
 <header class="mast"><div class="mast-inner"><a class="brand" href="#architecture"><span class="mark" aria-hidden="true">q</span>Q System Atlas</a>
 {related}<span class="revision" title="{rev}">Git <code>{rev[:12]}</code></span></div></header>
 <div class="frame"><aside class="rail"><nav aria-label="System explorer">
-<a href="#architecture">Architecture</a>{change_nav}<a href="#catalog">Capabilities</a><a href="#tours">Walkthroughs</a>
+<a href="#architecture">Architecture</a>{change_nav}{path_nav}<a href="#catalog">Capabilities</a><a href="#tours">Walkthroughs</a>
 <a href="#scripts">Scripts</a><a href="#tables">Tables</a><a href="#runtime">Runtime</a><a href="#gaps">Analysis gaps</a></nav></aside>
 <main id="page" tabindex="-1"><div class="searchbox"><label for="query">Search the system</label>
 <input type="search" id="query" placeholder="Function, process, capability, script or table" autocomplete="off"></div>
