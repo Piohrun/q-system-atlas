@@ -1,0 +1,12 @@
+{
+  "question": "With only a transferred Atlas evidence database, can a reviewer compare the observed native caller/callee shares between two immutable revisions and recover the same answer as the original ten native captures?",
+  "positive": "In the registered route swap, obtain all four changes, two unchanged pairs, ten run identities, source coordinates, numerators, denominators and original digests using an empty PATH after removing application checkout and captures. Check the complete route rows against the raw-capture command. Both sides must be read in a single SQLite snapshot.",
+  "controls": [
+    "Read a real RC1 store populated with the same ten raw captures. Its per-frame totals do not record adjacent pairs. Preserve its unavailability rather than deriving edges or zero observations.",
+    "Read a real RC2 store populated with the same ten raw captures. Its positive sampled-call rows record the adjacent denominator, its sampled-frame rows record matched endpoints, and the recorded process role is on the sampled-call details.",
+    "Two analyzer rule sets for one revision require explicit selection. Different rules across revisions must withhold numerical comparisons.",
+    "Allow selection by the registered workload digest and optional declared process role. Keep missing workload or role evidence visible and separate. Exclude explicitly different workloads or roles. A duplicate run ID cannot contribute an extra independent measurement.",
+    "A missing attempt, unmatched frame or requested count mismatch must produce the same withholding decision as the raw-capture comparison, including older captures whose missing metadata limits reconstruction.",
+    "No original artifact paths, Git binary, q, prepared parser or SQLite writes are required for the detached query."
+  ]
+}
