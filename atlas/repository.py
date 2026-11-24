@@ -19,6 +19,23 @@ class Entry:
     path: str
 
 
+def source_skip_reason(entry):
+    if entry.mode == "120000" or entry.size > 4 * 1024 * 1024:
+        return "Symbolic link or source over 4 MiB. This file was skipped."
+    return None
+
+
+def decode_q_source(data):
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    return None if "\x00" in text else text
+
+
+INVALID_SOURCE = "Source must be UTF-8 text without NUL bytes."
+
+
 def command(repo, *args):
     # Do not fetch missing promised objects when reviewing a partial clone offline.
     # A caller in a Git hook may have GIT_DIR or GIT_OBJECT_DIRECTORY for a different repo.

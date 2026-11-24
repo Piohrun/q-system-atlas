@@ -1,0 +1,167 @@
+{
+  "events": [
+    {
+      "kind": "call",
+      "line": 4,
+      "process": "feed-1",
+      "seq": 1,
+      "source": "publisher",
+      "span": {
+        "clock": ".z.p",
+        "id": 1,
+        "offset_ns": 27916,
+        "parent": null,
+        "phase": "enter"
+      },
+      "topic": ".fixture.publish"
+    },
+    {
+      "correlation": "fixture-1",
+      "kind": "send",
+      "line": 6,
+      "peer": "book-1",
+      "process": "feed-1",
+      "seq": 2,
+      "source": "publisher",
+      "topic": "trade",
+      "within": 1
+    },
+    {
+      "kind": "call",
+      "line": 7,
+      "process": "feed-1",
+      "seq": 3,
+      "source": "publisher",
+      "span": {
+        "clock": ".z.p",
+        "id": 1,
+        "offset_ns": 56272,
+        "phase": "return"
+      },
+      "topic": ".fixture.publish"
+    },
+    {
+      "kind": "call",
+      "line": 11,
+      "process": "book-1",
+      "seq": 1,
+      "source": "consumer",
+      "span": {
+        "clock": ".z.p",
+        "id": 1,
+        "offset_ns": 67471,
+        "parent": null,
+        "phase": "enter"
+      },
+      "topic": ".fixture.consume"
+    },
+    {
+      "correlation": "fixture-1",
+      "kind": "receive",
+      "line": 12,
+      "peer": "feed-1",
+      "process": "book-1",
+      "seq": 2,
+      "source": "consumer",
+      "topic": "trade",
+      "within": 1
+    },
+    {
+      "implementation": {
+        "line": 1,
+        "source": "pricing"
+      },
+      "kind": "call",
+      "line": 6,
+      "process": "book-1",
+      "seq": 3,
+      "source": "consumer",
+      "span": {
+        "clock": ".z.p",
+        "id": 3,
+        "offset_ns": 117379,
+        "parent": 1,
+        "phase": "enter"
+      },
+      "topic": ".desk.reprice"
+    },
+    {
+      "kind": "call",
+      "line": 8,
+      "process": "book-1",
+      "seq": 4,
+      "source": "consumer",
+      "span": {
+        "clock": ".z.p",
+        "id": 3,
+        "offset_ns": 130767,
+        "phase": "return"
+      },
+      "topic": ".desk.reprice"
+    },
+    {
+      "kind": "call",
+      "line": 15,
+      "process": "book-1",
+      "seq": 5,
+      "source": "consumer",
+      "span": {
+        "clock": ".z.p",
+        "id": 1,
+        "offset_ns": 138860,
+        "phase": "return"
+      },
+      "topic": ".fixture.consume"
+    }
+  ],
+  "kind": "atlas-trace",
+  "processes": [
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "feed-1",
+      "label": "Publisher",
+      "last_seq": 3
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "book-1",
+      "label": "Order book",
+      "last_seq": 5
+    }
+  ],
+  "producer": "Atlas buffered probe v1",
+  "profiles": [],
+  "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+  "run_id": "buffered-pipe-example",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Publish one synthetic price and reprice the book",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "pricing",
+      "path": "src/pricing.q",
+      "scope": "revision",
+      "sha256": "cebb32e6b8e2f8fb31b20a00a5dd175e4a15e609b26e8f06c0421dfde6949f55"
+    },
+    {
+      "id": "probe",
+      "path": "examples/instrumentation/probe.q",
+      "scope": "harness",
+      "sha256": "e5997430ca4c5132dc885a6c313651776e18a3dd6cbe3b1b9609208c9c2e9e01"
+    },
+    {
+      "id": "publisher",
+      "path": "examples/instrumentation/publisher.q",
+      "scope": "harness",
+      "sha256": "766a5ce3fbd6ef274e62410d1e80cb20395c5d2541914b0f606a62396906890a"
+    },
+    {
+      "id": "consumer",
+      "path": "examples/instrumentation/consumer.q",
+      "scope": "harness",
+      "sha256": "cd9e836d2acf9a716c63eb5cdd4bdc6dbb8b6babd9dba9ee0bb0ce4a2a8fe821"
+    }
+  ]
+}

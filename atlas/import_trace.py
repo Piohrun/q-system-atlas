@@ -39,10 +39,16 @@ def _read_stream(path, pid, sites):
                     if type(event["seq"]) is not int or event["seq"] <= last:
                         raise AtlasError("Expected increasing positive process-local sequence numbers")
                     last = event["seq"]
-                    for k in ("peer", "correlation", "rows"):
+                    for k in ("peer", "correlation", "rows", "span", "within"):
                         if row.get(k) is not None:
                             event[k] = row[k]
-                    events.append(dict(event, process=pid, **_source_site(row, sites)))
+                    loc = _source_site(row, sites)
+                    site = sites[row["site"]]
+                    if "implementation" in site:
+                        declared = site["implementation"]
+                        event["implementation"] = {k: _required(declared, k, "Declared implementation")
+                                                   for k in ("source", "line")}
+                    events.append(dict(event, process=pid, **loc))
                 elif kind == "profile":
                     profile = {k: row[k] for k in ("method", "function", "count", "duration_ns", "clock",
                                                     "samples_taken", "interval_ns") if k in row}
@@ -61,6 +67,8 @@ def build_capture(spec_path, repo, revision, *, output=None):
         raise AtlasError("The probe manifest requires schema_version 1")
     capture = {k: _required(spec, k, "Probe manifest") for k in ("revision", "scenario", "runtime", "producer", "run_id", "sources")}
     capture.update(schema_version=1, kind="atlas-trace", processes=[], events=[], profiles=[])
+    if "workload_sha256" in spec:
+        capture["workload_sha256"] = spec["workload_sha256"]
     sites = _required(spec, "sites", "Probe manifest")
     streams = _required(spec, "streams", "Probe manifest")
     if not isinstance(sites, dict) or not isinstance(streams, list):

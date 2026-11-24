@@ -4,7 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from .dependencies import script_dependencies
-from .evidence import load_evidence
+from .evidence import hit_match, load_evidence, revision_binding_kind
 from .index import facts_with_application_gaps
 from .render import fact_label, safe_text, site_label
 from .repository import AtlasError
@@ -25,13 +25,12 @@ def build_explorer(snap, evidence=None, runtime=None):
             callers[target].append({"id": identifiers[source], "line": site["line"]})
     tests = {t["id"]: t for t in (evidence or {}).get("tests", [])}
     matched = defaultdict(list)
+    binding = revision_binding_kind(evidence)
     for test in tests.values():
         for name in test["functions"]:
             for d in snap.groups.get(name, []):
-                if d.get("reassigned_in_file"):
-                    continue
                 paths = test.get("locations", {}).get(name, [])
-                if d["path"] in paths or (not paths and not d["ambiguous"]):
+                if hit_match(binding, d, paths):
                     matched[d["path"], name].append(test["id"])
 
     config = snap.config

@@ -50,13 +50,15 @@ def render_startup_html(rows):
     if not rows:
         return ""
     from .render import safe_text
+    from .source_browser import citation
     h = lambda text: escape(safe_text(text))
     out = ['<section id="startup"><h2>Top-level source changes</h2>']
     for row in rows:
         out.append(f'<details><summary><code>{h(row["path"])}</code></summary>')
         for side in ("base", "head"):
             for entry in row[side]:
-                out.append(f'<p>{side.title()} · line {entry["line"]}</p><pre class="listing">{h(entry["text"])}'
+                site = citation(side, row["path"], entry["line"], f'line {entry["line"]}')
+                out.append(f'<p>{side.title()} · {site}</p><pre class="listing">{h(entry["text"])}'
                            + (' … [excerpt]' if entry["truncated"] else '') + '</pre>')
             if row[side + "_omitted"]:
                 out.append(f'<p>{row[side + "_omitted"]} further {side} statements exceed the display limit.</p>')

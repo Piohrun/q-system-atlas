@@ -5,7 +5,7 @@ from fnmatch import fnmatchcase
 import hashlib
 
 from .analyze import analyze_file
-from .repository import AtlasError, entries, manifest
+from .repository import AtlasError, INVALID_SOURCE, decode_q_source, entries, manifest, source_skip_reason
 
 
 @dataclass
@@ -22,6 +22,7 @@ class Snapshot:
     load_sites: dict = field(default_factory=dict)
     runtime_bindings: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
+    unreadable: dict = field(default_factory=dict)
     duplicates: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
 
@@ -99,19 +100,18 @@ def index(repo, revision, library, read, cache, *, persist=None):
             continue
         path = entry.path
         snap.blobs[path] = entry.oid
-        if entry.mode == "120000" or entry.size > 4 * 1024 * 1024:
+        reason = source_skip_reason(entry)
+        if reason:
             snap.unavailable.add(path)
-            snap.note(path, 1, "Symbolic link or source over 4 MiB. This file was skipped.")
+            snap.unreadable[path] = reason
+            snap.note(path, 1, reason)
             continue
         if entry.oid not in cache:
             data = read(entry.oid)
-            try:
-                source = data.decode("utf-8")
-            except UnicodeDecodeError:
-                source = None
-            if source is None or "\x00" in source:
+            source = decode_q_source(data)
+            if source is None:
                 parsed = {"definitions": [], "withheld": True,
-                          "diagnostics": [{"line": 1, "message": "Source must be UTF-8 text without NUL bytes."}]}
+                          "unreadable": INVALID_SOURCE, "diagnostics": [{"line": 1, "message": INVALID_SOURCE}]}
             else:
                 parsed = persist.get(entry.oid) if persist else None
                 if parsed is None:
@@ -120,6 +120,8 @@ def index(repo, revision, library, read, cache, *, persist=None):
                         persist.put(entry.oid, parsed)
             cache[entry.oid] = (parsed, (source or "").split("\n"), hashlib.sha256(data).hexdigest())
         parsed, lines, snap.hashes[path] = cache[entry.oid]
+        if parsed.get("unreadable"):
+            snap.unreadable[path] = parsed["unreadable"]
         snap.source_lines[path] = lines
         for diagnostic in parsed["diagnostics"]:
             snap.note(path, diagnostic["line"], diagnostic["message"])
@@ -130,7 +132,8 @@ def index(repo, revision, library, read, cache, *, persist=None):
         for statement in snap.top_level[path]:
             if "runtime_binding" in statement:
                 key = path, statement["runtime_binding"]
-                snap.runtime_bindings.setdefault(key, []).append({"path": path, "line": statement["line"], "source": statement["text"]})
+                span = {k: statement[k] for k in ("line", "column", "end_line", "end_column")}
+                snap.runtime_bindings.setdefault(key, []).append(dict(path=path, source=statement["text"], **span))
         processes = labels(path, config["processes"])
         counts = Counter(d["name"] for d in parsed["definitions"])
         for d in parsed["definitions"]:

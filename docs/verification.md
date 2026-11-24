@@ -1,8 +1,15 @@
 # What Atlas has been checked against
 
-Atlas 0.3 matched 34 of 34 source claims across seven historical kdb+tick and TorQ changes. The archived 0.2 CLI matched 25. Five changes guided the fixes. Two further changes supplied nine held-out checks. A green check means that the report surfaced the specified evidence at the selected revision. This sample does not establish accuracy across all q programs. [Cases, expected answers and source citations](public-reviews.md)
+Atlas 0.4 matched 34 of 34 source claims across seven historical kdb+tick and TorQ changes. The archived 0.2 CLI matched 25. Five changes guided the fixes. Two further changes supplied nine held-out checks. A green check means that the report surfaced the specified evidence at the selected revision. This sample does not establish accuracy across all q programs. [Cases, expected answers and source citations](public-reviews.md)
 
 Synthetic replays exercise observable effects such as the price stored after an update. Public corpus audits measure parser coverage and explicit gaps. A separate reviewer exercise measures time and comprehension. [Pilot protocol and materials](../examples/pilot/README.md)
+
+## Checks added in 0.4
+
+- **History.** Across nine TorQ first-parent changes, two commits altered the selected startup function. One changed a use of the subscriptions table's `table` field. Across three kdb+tick transitions, one changed the selected subscriber function. Seven specific expectations check this evidence, including source lines. [History cases](history.md)
+- **Test planning.** The repricing review led to the passing row-count test and three possible downstream readers with no attributable test in the supplied capture. In Jenkins, both JUnit jobs supplied verdicts. The resQ job also supplied per-test function hits. [Evidence rules](test-plan.md)
+- **Source inspection.** Search checks include UTF-8 byte columns, filenames with punctuation, a file with parser recovery, a symlink, invalid text, and a locally modified worktree. The command ran with only Git and Python on PATH. [Source browser](source.md)
+- **Nested runtime calls.** Two native q workers transferred one synthetic price. Eight boundary events produced one correlated delivery and three paired function intervals. A separate test retained 64 of 10,000 attempted boundaries and reported all 9,936 drops. The recorder benchmark includes recording and export costs. [Native replay and timings](instrumentation.md)
 
 ## Reproduce a review
 
@@ -28,9 +35,9 @@ On a Linux host that allows unprivileged user namespaces, prefix the test, index
 | Can a CI job publish review evidence? | A disposable Jenkins LTS 2.580.2 controller and separate worker ran three builds. The resQ JSON/coverage and passing JUnit builds succeeded. Jenkins recorded the failed JUnit case and served its review artifacts. | Generic JUnit supplies verdicts. Other distributions called resQkit need to emit a supported format. [Jenkins verification](jenkins.md) |
 | What is still unknown? | Explorer shows dynamic applications, unresolvable peers, cross-process candidates, system-namespace calls and parser recovery with source locations. | An absence of recognized sites cannot rule out dynamically constructed code. |
 
-All 111 Python tests passed with networking disabled. The release validation host used Python 3.15.2, Git 2.56.1, GCC 16.2.1 and Tree-sitter 0.26.11. Prepared-parser tests also removed the compiler from the analyst PATH. [Offline deployment](offline-parser.md)
+All 135 Python tests passed with networking disabled. The release validation host used Python 3.15.2, Git 2.56.1, GCC 16.2.1 and Tree-sitter 0.26.11. Prepared-parser tests also removed the compiler from the analyst PATH. [Offline deployment](offline-parser.md)
 
-Headless Firefox exercised the architecture, capability search, test source, script loads, tour, table view, lineage, correlated delivery, impact and repeated profile readings at 1250 and 390 CSS pixels. The generated pages required no remote resources. The separate profile experiment shows all twelve recorded runs and their distributions. [Profile measurements](profiles.md)
+Headless Firefox exercised all nine example pages at 1250 and 390 CSS pixels. Tests followed a query to its base and head lines, searched the selected file and the whole revision, opened the recorded assertion, traced commit history to source, and followed nested span, parent and IPC links. All pages fit both viewports. The generated pages required no remote resources. The repeated-profile report shows all twelve recorded runs and their distributions. [Profile measurements](profiles.md)
 
 ## Public source coverage
 
@@ -41,7 +48,7 @@ Headless Firefox exercised the architecture, capability search, test source, scr
 
 On TorQ, 24 lineage operations occur outside named function bodies. The run emitted 42 source diagnostics and identified 26 script load or computed system-command sites. The original unpatched grammar accepted 206 of the same 218 files. The patched grammar also passed all 256 upstream grammar cases. None of the public corpus files were executed. [TorQ revision](https://github.com/AquaQAnalytics/TorQ/tree/e901a32e044f14b7d3b3a6a117119ed8c6b36f99) · [kdb+tick revision](https://github.com/KxSystems/kdb-tick/tree/85c08ff192b0a103b323246c7300a37919be6159) · [Grammar patch and regeneration](../vendor/q-grammar/UPSTREAM)
 
-An additional benchmark measures indexing, reviewing and generating a complete HTML and JSON bundle on a four-file, 527-line historical TorQ change. It records cold and warm times, file sizes, memory use and file equality. [Results and reproduction commands](scale.md)
+An additional benchmark measures indexing, reviewing and generating a complete HTML and JSON bundle on a four-file, 527-line historical TorQ change. It records cold and warm times, file sizes, memory use and file equality. [0.4 results](scale-0.4.md) · [0.3 baseline](scale.md)
 
 Run the public-source audit against already-staged clones.
 

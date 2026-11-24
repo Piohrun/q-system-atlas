@@ -1,0 +1,4 @@
+{"record":"event","seq":1,"kind":"call","topic":".fixture.publish","site":"publishBegin","span":{"id":1,"phase":"enter","parent":null,"clock":".z.p","offset_ns":27916}}
+{"record":"event","seq":2,"kind":"send","topic":"trade","site":"sent","peer":"book-1","correlation":"fixture-1","within":1}
+{"record":"event","seq":3,"kind":"call","topic":".fixture.publish","site":"publishEnd","span":{"id":1,"phase":"return","clock":".z.p","offset_ns":56272}}
+{"record":"finish","last_seq":3,"dropped":0}

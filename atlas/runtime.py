@@ -6,6 +6,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 from .repository import AtlasError, git, resolve
+from .runtime_spans import reconcile_spans, span_fields
 
 KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call"}
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
@@ -96,6 +97,14 @@ def _streams(doc, sources, limitations):
                      correlation=_text(row, "correlation", optional=True), **_location(row, sources))
         if row.get("rows") is not None:
             event["rows"] = _int(row, "rows")
+        event.update(span_fields(row))
+        if "implementation" in row:
+            if event.get("span", {}).get("phase") != "enter":
+                raise AtlasError("A declared implementation belongs to a span entry")
+            impl = _location(_object(row["implementation"], "Declared implementation"), sources)
+            if sources[impl["source"]]["scope"] != "revision":
+                raise AtlasError("A declared implementation must reference revision-scoped source")
+            event["implementation"] = impl
         events.append(event)
     for pid, stream in streams.items():
         stream["missing"] = stream["last_seq"] - len(seen[pid])
@@ -208,10 +217,15 @@ def validate_trace(document, revision, *, repo=None):
     limitations = set()
     streams, events = _streams(doc, sources, limitations)
     deliveries = _deliveries(events, streams, limitations)
+    spans = reconcile_spans(events, streams, limitations)
+    if "workload_sha256" in doc and (not isinstance(doc["workload_sha256"], str) or not DIGEST.fullmatch(doc["workload_sha256"])):
+        raise AtlasError("workload_sha256 must be a lowercase SHA-256 digest")
     return dict(schema_version=1, kind="atlas-runtime-view", revision=revision, scenario=_text(doc, "scenario"),
                 producer=_text(doc, "producer"), runtime=_text(doc, "runtime"), run_id=_text(doc, "run_id"),
                 sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
                 events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
+                **({"spans": spans} if spans else {}),
+                **({"workload_sha256": doc["workload_sha256"]} if "workload_sha256" in doc else {}),
                 limitations=sorted(limitations))
 
 

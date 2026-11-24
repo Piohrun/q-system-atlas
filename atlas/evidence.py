@@ -33,6 +33,36 @@ def _display(value):
     return " ".join("".join(c if c.isprintable() else " " for c in value).split())
 
 
+def revision_binding_kind(run):
+    if not run:
+        return "absent"
+    if "revision_binding" in run:
+        return run["revision_binding"]
+    # Older exported reviews predate the machine-readable binding. Keep their
+    # recorded distinctions, including dirty evidence, when rendering them.
+    label = run.get("binding", "")
+    if "dirty" in label.lower() or any("dirty working tree" in item for item in run.get("limitations", [])):
+        return "dirty"
+    if label.startswith("User-assigned"):
+        return "user-assigned"
+    if label == "Commit recorded by resQ matches":
+        return "resq-commit"
+    if label == "CI-reported commit matches":
+        return "ci-commit"
+    return "legacy"
+
+
+def hit_match(binding, definition, paths):
+    """Match a reported hit to a body; old in-memory callers can supply only a symbol name."""
+    if definition.get("reassigned_in_file") or binding not in {"ci-commit", "resq-commit", "legacy"}:
+        return None
+    if definition["path"] in paths:
+        return "file"
+    if binding == "legacy" and not paths and not definition.get("ambiguous"):
+        return "legacy-name"
+    return None
+
+
 def _load(path, label):
     document = _object(json.loads(Path(path).read_text(encoding="utf-8")), label)
     if type(document.get("schemaVersion")) is not int or document.get("schemaVersion") != 2:
@@ -68,12 +98,12 @@ def _binding(report, run, revision, limitations):
     if dirty:
         limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit.")
     if not matches:
-        return "User-assigned revision (resQ supplied no commit)"
+        return "User-assigned revision (resQ supplied no commit)", "dirty" if dirty else "user-assigned"
     if dirty:
-        return "Recorded commit matches; working tree was dirty"
+        return "Recorded commit matches; working tree was dirty", "dirty"
     if matches == ["run.ci.commitSha"]:
-        return "CI-reported commit matches"
-    return "Commit recorded by resQ matches"
+        return "CI-reported commit matches", "ci-commit"
+    return "Commit recorded by resQ matches", "resq-commit"
 
 
 def _tests(report):
@@ -91,6 +121,8 @@ def _tests(report):
             raise ValueError("Unsupported resQ test status.")
         label = " / ".join(_display(_text(raw.get(k), k)) for k in ("suite", "description"))
         result[execution] = {"id": execution, "label": label, "status": status, "functions": [], "locations": {}}
+        if execution != test_id:
+            result[execution]["test_id"] = test_id
         file = raw.get("file")
         if isinstance(file, str) and _path(file):
             result[execution]["file"] = _path(file)
@@ -183,7 +215,7 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
     run = _object(report.get("run"), "run")
     run_id = _id(run.get("id"), "run.id")
     limitations = set()
-    binding = _binding(report, run, revision, limitations)
+    binding, revision_binding = _binding(report, run, revision, limitations)
     tests, parents = _tests(report)
     if _object(run.get("completion", {}), "run.completion").get("complete") is False:
         limitations.add("resQ reported an incomplete test run.")
@@ -208,7 +240,8 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
         message = _display(_text(raw.get("message"), "diagnostic message"))
         labels = [_display(_text(raw[key], key)) for key in ("severity", "phase") if key in raw]
         diagnostics.append(" · ".join([*labels, message]))
-    return {"binding": binding, "tests": [tests[k] for k in sorted(tests)],
+    return {"binding": binding, "revision_binding": revision_binding, "run_id": run_id,
+            "tests": [tests[k] for k in sorted(tests)],
             "diagnostics": diagnostics, "limitations": sorted(limitations)}
 
 
@@ -245,5 +278,6 @@ def load_junit(path: Path, revision: str) -> dict:
                                   label=" / ".join(_display(x) for x in [*names, cls, name] if x),
                                   status=status, functions=[], locations={}))
     visit(root, [])
-    return dict(binding="User-assigned revision " + revision[:12] + " (JUnit)", tests=tests,
+    return dict(binding="User-assigned revision " + revision[:12] + " (JUnit)", revision_binding="user-assigned",
+                run_id=None, tests=tests,
                 diagnostics=[], limitations=["JUnit supplies case outcomes without q function coverage."])

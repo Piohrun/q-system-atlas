@@ -1,0 +1,84 @@
+{
+  "producer": "Atlas buffered probe v1",
+  "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+  "run_id": "buffered-pipe-example",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Publish one synthetic price and reprice the book",
+  "schema_version": 1,
+  "sites": {
+    "consumeBegin": {
+      "line": 11,
+      "source": "consumer"
+    },
+    "consumeEnd": {
+      "line": 15,
+      "source": "consumer"
+    },
+    "priceBegin": {
+      "implementation": {
+        "line": 1,
+        "source": "pricing"
+      },
+      "line": 6,
+      "source": "consumer"
+    },
+    "priceEnd": {
+      "line": 8,
+      "source": "consumer"
+    },
+    "publishBegin": {
+      "line": 4,
+      "source": "publisher"
+    },
+    "publishEnd": {
+      "line": 7,
+      "source": "publisher"
+    },
+    "received": {
+      "line": 12,
+      "source": "consumer"
+    },
+    "sent": {
+      "line": 6,
+      "source": "publisher"
+    }
+  },
+  "sources": [
+    {
+      "id": "pricing",
+      "path": "src/pricing.q",
+      "scope": "revision",
+      "sha256": "cebb32e6b8e2f8fb31b20a00a5dd175e4a15e609b26e8f06c0421dfde6949f55"
+    },
+    {
+      "id": "probe",
+      "path": "examples/instrumentation/probe.q",
+      "scope": "harness",
+      "sha256": "e5997430ca4c5132dc885a6c313651776e18a3dd6cbe3b1b9609208c9c2e9e01"
+    },
+    {
+      "id": "publisher",
+      "path": "examples/instrumentation/publisher.q",
+      "scope": "harness",
+      "sha256": "766a5ce3fbd6ef274e62410d1e80cb20395c5d2541914b0f606a62396906890a"
+    },
+    {
+      "id": "consumer",
+      "path": "examples/instrumentation/consumer.q",
+      "scope": "harness",
+      "sha256": "cd9e836d2acf9a716c63eb5cdd4bdc6dbb8b6babd9dba9ee0bb0ce4a2a8fe821"
+    }
+  ],
+  "streams": [
+    {
+      "id": "feed-1",
+      "label": "Publisher",
+      "log": "publisher.jsonl"
+    },
+    {
+      "id": "book-1",
+      "label": "Order book",
+      "log": "consumer.jsonl"
+    }
+  ]
+}

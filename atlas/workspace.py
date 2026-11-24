@@ -92,16 +92,24 @@ def snapshots(repo: Path, refs, cache_path=None):
     """Resolve refs first, then share one grammar build and parsed blobs across revisions."""
     repo = Path(repo).resolve()
     revisions = [resolve(repo, ref) for ref in refs]
+    return list(iter_snapshots(repo, revisions, cache_path))
+
+
+def iter_snapshots(repo, revisions, cache_path=None):
+    """Stream already resolved revisions, reusing a grammar and the preceding tree's parsed blobs."""
     cache = {}
     with grammar() as lib, blob_reader(repo) as read:
         version = subprocess.check_output(["tree-sitter", "--version"])
         rules = rule_key(version)
         provenance = dict(atlas_version=__version__, parser_cli=version.decode().strip(), rules_sha256=rules)
         with (open_cache(cache_path, rules) if cache_path else nullcontext()) as disk:
-            results = [index(repo, revision, lib, read, cache, persist=disk) for revision in revisions]
-        for result in results:
-            result.analyzer = provenance
-        return results
+            for revision in revisions:
+                result = index(repo, revision, lib, read, cache, persist=disk)
+                result.analyzer = provenance
+                yield result
+                keep = set(result.blobs.values())
+                cache = {oid: parsed for oid, parsed in cache.items() if oid in keep}
+                del result
 
 
 def snapshot(repo: Path, ref: str, cache_path=None):

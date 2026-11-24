@@ -288,11 +288,20 @@ def impact_summary(changes, base_snapshot, head_snapshot, *, max_depth=4, max_re
                 truncated_groups=truncated_groups, limitations=sorted(limits))
 
 
-def group_details(group):
+def group_details(group, *, html=False):
+    from .render import safe_text
+    from .source_browser import citation
+    def text(value):
+        return escape(safe_text(value)) if html else str(value)
+
+    def site(row):
+        label = f'{row["path"]}:{row["line"]}:{row["column"]}'
+        return citation(group["side"], row["path"], row["line"], label) if html else label
+
     lines = []
     for caller in group["indirect_callers"]:
-        chain = " ← ".join(f'{step["caller"]} ({step["path"]}:{step["line"]}:{step["column"]})' for step in caller["chain"])
-        lines.append(f'{caller["depth"]} possible call hops · {group["name"]} ← {chain} · {caller["scope"]}')
+        chain = " ← ".join(f'{text(step["caller"])} ({site(step)})' for step in caller["chain"])
+        lines.append(f'{caller["depth"]} possible call hops · {text(group["name"])} ← {chain} · {text(caller["scope"])}')
     for write in group["writes"]:
         target = write["dataset"] + ("." + write["field"] if write["field"] is not None else "")
         change = "Added" if group["side"] == "head" else "Removed"
@@ -304,14 +313,14 @@ def group_details(group):
             change = "Unpaired"
         expression = " · " + write["expression"] if write.get("expression") else ""
         qualifier = " · invocation namespace unresolved" if write["relative_symbol"] else ""
-        lines.append(f'{change} write site · {target} · {write["operation"]} at {write["path"]}:{write["line"]}:{write["column"]}{expression}{qualifier}')
+        lines.append(f'{change} write site · {text(target)} · {text(write["operation"])} at {site(write)}{text(expression)}{qualifier}')
     for row in group["consumers"]:
         write = row["write"]
         target = write["dataset"] + ("." + write["field"] if write["field"] is not None else "")
         qualifier = f' · conditional on identical resolved dataset ({row["reader_dataset"]}) · invocation namespace unresolved' if row["invocation_namespace"] else ''
-        lines.append(f'{target} → {row["name"]} · {row["role"]} in {row["operation"]} at '
-                     f'{row["path"]}:{row["line"]}:{row["column"]} · {row["scope"]}{qualifier}')
-    return lines + group["limitations"]
+        lines.append(f'{text(target)} → {text(row["name"])} · {text(row["role"])} in {text(row["operation"])} at '
+                     f'{site(row)} · {text(row["scope"])}{text(qualifier)}')
+    return lines + [text(limit) for limit in group["limitations"]]
 
 
 def render_impact_text(summary):
@@ -338,7 +347,7 @@ def render_impact_html(summary):
     for g in summary["groups"]:
         body.append(f'<details><summary><code>{h(g["name"])}</code> · {h(g["path"])} · {h(g["side"])} '
                     f'· {len(g["indirect_callers"])} indirect callers · {len(g["consumers"])} consumer sites</summary><ul>')
-        body.extend(f'<li>{h(line)}</li>' for line in group_details(g))
+        body.extend(f'<li>{line}</li>' for line in group_details(g, html=True))
         body.append('</ul></details>')
     if not summary["groups"]:
         body.append('<p>No indirect callers or changed named writes were identified within the supported source rules.</p>')

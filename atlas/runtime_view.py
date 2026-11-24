@@ -1,6 +1,8 @@
 """Standalone, local execution lanes and profiling readouts."""
 from html import escape
 
+from .source_browser import citation
+
 
 RUNTIME_STYLE = """
 .at-runtime{color:#18352e;overflow-wrap:anywhere}.at-runtime h2,.at-runtime h3,.at-runtime p{margin:.75rem 0}
@@ -18,6 +20,44 @@ def h(value):
 
 def _anchors(data):
     return {(e["process"], e["seq"]): f"at-event-{i}" for i, e in enumerate(data["events"])}
+
+
+def _source_label(source, line):
+    if source["scope"] == "revision" and source.get("verified"):
+        return citation("head", source["path"], line)
+    return h(f'{source["path"]}:{line}')
+
+
+def _span_details(span):
+    detail = span["outcome"] or "endpoints unresolved"
+    if span["duration_ns"] is not None:
+        detail += f' · {span["duration_ns"]:,} ns inclusive ({span["clock"]})'
+    return detail
+
+
+def _spans_html(spans, anchors, sources):
+    ids = {(s["process"], s["id"]): f"at-span-{i}" for i, s in enumerate(spans)}
+    depths = {}
+    out = ['<h3>Recorded call spans</h3><p>Open an endpoint to inspect its source. '
+           'A parent link requires an explicitly recorded token and enclosing local sequence positions.</p><ol>']
+    for s in spans:
+        pid = s["process"]
+        depth = 1 + depths[pid, s["parent"]] if s["parent"] is not None else 0
+        depths[pid, s["id"]] = depth
+        out.append(f'<li id="{ids[pid, s["id"]]}" style="margin-left:{min(depth, 4)}em">'
+                   f'<strong>{h(s["function"])}</strong> · {h(pid)} #{s["id"]}'
+                   f' · {h(_span_details(s))}<small>Probe location · {_source_label(sources[s["source"]], s["line"])}</small>')
+        if impl := s.get("implementation"):
+            out.append(f'<small>Harness-declared implementation · {_source_label(sources[impl["source"]], impl["line"])}</small>')
+        for title, seq in (("Entry", s["enter_seq"]), ("Exit", s["end_seq"])):
+            if seq is not None:
+                out.append(f' <a href="#{anchors[pid, seq]}">{title} #{seq}</a>')
+        if s["parent"] is not None:
+            out.append(f' · <a href="#{ids[pid, s["parent"]]}">Parent #{s["parent"]}</a>')
+        for n in s["messages"]:
+            out.append(f' · <a href="#{anchors[pid, n]}">Message #{n}</a>')
+        out.append('</li>')
+    return "".join(out) + '</ol>'
 
 
 def render_runtime(data):
@@ -47,6 +87,8 @@ def render_runtime(data):
             src = sources[e["source"]]
             out.append(f'<li id="{anchors[key]}"><strong>#{e["seq"]} {h(e["kind"])}</strong> · '
                        f'<code>{h(e["topic"])}</code>')
+            if "span" in e:
+                out.append(f' · {h(e["span"]["phase"])} span #{e["span"]["id"]}')
             if "rows" in e:
                 out.append(f' · {e["rows"]} row(s)')
             if e["correlation"]:
@@ -57,9 +99,12 @@ def render_runtime(data):
                            f'{h(labels[p])} · #{seq}</a>')
             elif e["peer"]:
                 out.append(f'<small>Recorded peer · {h(e["peer"])}</small>')
-            out.append(f'<small>{h(src["scope"].title())} source · <code>{h(src["path"])}:{e["line"]}</code></small></li>')
+            out.append(f'<small>{h(src["scope"].title())} source · <code>{_source_label(src, e["line"])}</code></small></li>')
         out.append('</ol></section>')
-    out.append('</div><h3>Profiles</h3>')
+    out.append('</div>')
+    if data.get("spans"):
+        out.append(_spans_html(data["spans"], anchors, sources))
+    out.append('<h3>Profiles</h3>')
     if data["profiles"]:
         out.append('<div class="at-scroll"><table><thead><tr><th>Function and location</th><th>Instance</th>'
                    '<th>Method</th><th>Count</th><th>Total elapsed</th></tr></thead><tbody>')
@@ -69,7 +114,7 @@ def render_runtime(data):
             count = str(p["count"])
             if p["method"] == "stack-samples":
                 count += f' of {p["samples_taken"]} snapshots ({p["interval_ns"]:,} ns interval)'
-            out.append(f'<tr><td><code>{h(p["function"])}</code><small>{h(src["path"])}:{p["line"]}</small></td>'
+            out.append(f'<tr><td><code>{h(p["function"])}</code><small>{_source_label(src, p["line"])}</small></td>'
                        f'<td>{h(p["process"])}</td><td>{h(p["method"])}</td><td>{count}</td><td>{elapsed}</td></tr>')
         out.append('</tbody></table></div><p class="at-meta">Timed calls measure the instrumented interval. Stack sample '
                    'counts measure frame appearances. Use the same workload, method and clock for comparisons.</p>')
@@ -105,6 +150,13 @@ def render_runtime_text(data):
     lines.append(f'\nCorrelated deliveries · {len(data["deliveries"])}')
     for e in data["deliveries"]:
         lines.append(f'  {e["sender"]} #{e["send_seq"]} → {e["recipient"]} #{e["receive_seq"]} · {e["topic"]} · {e["correlation"]}')
+    sources = {v["id"]: v for v in data["sources"]}
+    for s in data.get("spans", []):
+        parent = f' · parent #{s["parent"]}' if s["parent"] is not None else ""
+        messages = " · message events " + ", ".join(f"#{v}" for v in s["messages"]) if s["messages"] else ""
+        lines.append(f'Span · {s["process"]} #{s["id"]} · {s["function"]} · {_span_details(s)}{parent}{messages}')
+        if impl := s.get("implementation"):
+            lines.append(f'  Harness-declared implementation · {sources[impl["source"]]["path"]}:{impl["line"]}')
     for p in data["profiles"]:
         duration = f' · {p["duration_ns"]} ns ({p["clock"]})' if "duration_ns" in p else ""
         sampling = f' / {p["samples_taken"]} snapshots at {p["interval_ns"]} ns' if "samples_taken" in p else ""

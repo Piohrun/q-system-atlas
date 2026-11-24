@@ -7,6 +7,12 @@
   const tableIndex = new Map(db.tables.map((t, i) => [t.name, i]));
   const scriptIndex = new Map(db.scripts.map((file, i) => [file.path, i]));
   const capIndex = new Map(db.catalog.map((c, i) => [c.name, i]));
+  const hasSourceBrowser = (db.related || []).some(r => r.href === "source.html");
+  function fileLink(path, line) {
+    const link = el("a", "Open full file", "context");
+    link.href = "source.html#" + new URLSearchParams({side:"head", path, line}).toString();
+    return link;
+  }
   function unresolvedFacts(fn) {
     const startup = (fn.construction_inputs || []).flatMap((arg) => arg.facts);
     return [...fn.facts, ...startup].filter((f) => f.kind.startsWith("unresolved-"));
@@ -66,6 +72,7 @@
       el("h3", "Source"),
       el("p", fn.path + " · lines " + fn.line + "–" + fn.end_line, "context mono"),
     );
+    if (hasSourceBrowser) parent.append(fileLink(fn.path, targetLine || fn.line));
     const box = el("div", undefined, "listing");
     box.tabIndex = 0;
     box.setAttribute("aria-label", "q source");
@@ -414,6 +421,7 @@
     }
     const file = db.scripts[index];
     const card = el("article", undefined, "panel");
+    if (hasSourceBrowser) card.append(fileLink(file.path, 1));
     card.append(el("h2", file.path, "fn-title mono"));
     if (!file.indexed)
       card.append(

@@ -139,8 +139,8 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import duplicates, explore, import_trace, lineage, prepare_parser, profile_runs, runtime, system_demo
-    for module in (duplicates, explore, import_trace, lineage, prepare_parser, profile_runs, runtime, system_demo):
+    from . import duplicates, explore, history, import_trace, lineage, prepare_parser, profile_runs, runtime, source_browser, system_demo
+    for module in (duplicates, explore, history, import_trace, lineage, prepare_parser, profile_runs, runtime, source_browser, system_demo):
         module.add_commands(sub)
 
 

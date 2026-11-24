@@ -1,0 +1,630 @@
+{
+  "blocks": 6,
+  "clock": "q .z.p wall clock",
+  "machine": "x86_64",
+  "platform": "Linux",
+  "runs": [
+    {
+      "block": 1,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 16901
+    },
+    {
+      "block": 1,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 326973,
+      "json_bytes": 31721,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 1036439
+    },
+    {
+      "block": 1,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 106589,
+      "json_bytes": 10090,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 924443
+    },
+    {
+      "block": 2,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 329688,
+      "json_bytes": 31722,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 1059853
+    },
+    {
+      "block": 2,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 100701,
+      "json_bytes": 10089,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 894794
+    },
+    {
+      "block": 2,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 7086
+    },
+    {
+      "block": 3,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 101697,
+      "json_bytes": 10089,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 884435
+    },
+    {
+      "block": 3,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 7186
+    },
+    {
+      "block": 3,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 306027,
+      "json_bytes": 31708,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 979083
+    },
+    {
+      "block": 4,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 7343
+    },
+    {
+      "block": 4,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 307835,
+      "json_bytes": 31710,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 1001741
+    },
+    {
+      "block": 4,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 107406,
+      "json_bytes": 10090,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 978575
+    },
+    {
+      "block": 5,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 308331,
+      "json_bytes": 31709,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 987787
+    },
+    {
+      "block": 5,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 101213,
+      "json_bytes": 10090,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 894182
+    },
+    {
+      "block": 5,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 7116
+    },
+    {
+      "block": 6,
+      "calls": 100,
+      "dropped": 136,
+      "encode_ns": 100619,
+      "json_bytes": 10091,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 966021
+    },
+    {
+      "block": 6,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 7471
+    },
+    {
+      "block": 6,
+      "calls": 100,
+      "dropped": 0,
+      "encode_ns": 329740,
+      "json_bytes": 31711,
+      "mode": "retain",
+      "retained": 200,
+      "work_ns": 1009838
+    },
+    {
+      "block": 1,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 128502
+    },
+    {
+      "block": 1,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 3332247,
+      "json_bytes": 322985,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 11925149
+    },
+    {
+      "block": 1,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 110178,
+      "json_bytes": 10091,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 8652359
+    },
+    {
+      "block": 2,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 3360255,
+      "json_bytes": 322784,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 10808789
+    },
+    {
+      "block": 2,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 109451,
+      "json_bytes": 10092,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 8917900
+    },
+    {
+      "block": 2,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 67811
+    },
+    {
+      "block": 3,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 108473,
+      "json_bytes": 10092,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 8862418
+    },
+    {
+      "block": 3,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 72766
+    },
+    {
+      "block": 3,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 4641330,
+      "json_bytes": 322873,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 11334051
+    },
+    {
+      "block": 4,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 82506
+    },
+    {
+      "block": 4,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 3355301,
+      "json_bytes": 322729,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 10588155
+    },
+    {
+      "block": 4,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 107153,
+      "json_bytes": 10093,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 8860362
+    },
+    {
+      "block": 5,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 3437598,
+      "json_bytes": 322752,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 10710990
+    },
+    {
+      "block": 5,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 113755,
+      "json_bytes": 10094,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 9486376
+    },
+    {
+      "block": 5,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 72332
+    },
+    {
+      "block": 6,
+      "calls": 1000,
+      "dropped": 1936,
+      "encode_ns": 106934,
+      "json_bytes": 10092,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 8846579
+    },
+    {
+      "block": 6,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 71928
+    },
+    {
+      "block": 6,
+      "calls": 1000,
+      "dropped": 0,
+      "encode_ns": 3505714,
+      "json_bytes": 322816,
+      "mode": "retain",
+      "retained": 2000,
+      "work_ns": 11090775
+    },
+    {
+      "block": 1,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 342954
+    },
+    {
+      "block": 1,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 17810874,
+      "json_bytes": 1631204,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 57237931
+    },
+    {
+      "block": 1,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 106407,
+      "json_bytes": 10100,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 44320544
+    },
+    {
+      "block": 2,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 17646290,
+      "json_bytes": 1630646,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 56144887
+    },
+    {
+      "block": 2,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 128737,
+      "json_bytes": 10093,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 44964929
+    },
+    {
+      "block": 2,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 377361
+    },
+    {
+      "block": 3,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 111728,
+      "json_bytes": 10093,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 45646990
+    },
+    {
+      "block": 3,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 381299
+    },
+    {
+      "block": 3,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 18000351,
+      "json_bytes": 1630745,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 58800960
+    },
+    {
+      "block": 4,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 366644
+    },
+    {
+      "block": 4,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 17434933,
+      "json_bytes": 1630728,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 53217791
+    },
+    {
+      "block": 4,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 120471,
+      "json_bytes": 10099,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 47569453
+    },
+    {
+      "block": 5,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 17385727,
+      "json_bytes": 1630737,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 53673488
+    },
+    {
+      "block": 5,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 104051,
+      "json_bytes": 10093,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 44373726
+    },
+    {
+      "block": 5,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 350358
+    },
+    {
+      "block": 6,
+      "calls": 5000,
+      "dropped": 9936,
+      "encode_ns": 123027,
+      "json_bytes": 10094,
+      "mode": "capped",
+      "retained": 64,
+      "work_ns": 45484896
+    },
+    {
+      "block": 6,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 0,
+      "json_bytes": 0,
+      "mode": "plain",
+      "retained": 0,
+      "work_ns": 370608
+    },
+    {
+      "block": 6,
+      "calls": 5000,
+      "dropped": 0,
+      "encode_ns": 17557490,
+      "json_bytes": 1630725,
+      "mode": "retain",
+      "retained": 10000,
+      "work_ns": 53192205
+    }
+  ],
+  "runtime": "q 4.1 2026.05.01",
+  "schema_version": 1,
+  "source_sha256": {
+    "benchmark.q": "b19f64de74c73013d7e1140dde2d53359f2f827da5738a1a817660e5d278e59e",
+    "probe.q": "e5997430ca4c5132dc885a6c313651776e18a3dd6cbe3b1b9609208c9c2e9e01"
+  },
+  "summary": [
+    {
+      "calls": 100,
+      "dropped": 0,
+      "median_encode_ns": 0.0,
+      "median_work_ns": 7264.5,
+      "mode": "plain",
+      "retained": 0
+    },
+    {
+      "calls": 100,
+      "dropped": 0,
+      "median_encode_ns": 317652.0,
+      "median_work_ns": 1005789.5,
+      "mode": "retain",
+      "retained": 200
+    },
+    {
+      "calls": 100,
+      "dropped": 136,
+      "median_encode_ns": 101455.0,
+      "median_work_ns": 909618.5,
+      "mode": "capped",
+      "retained": 64
+    },
+    {
+      "calls": 1000,
+      "dropped": 0,
+      "median_encode_ns": 0.0,
+      "median_work_ns": 72549.0,
+      "mode": "plain",
+      "retained": 0
+    },
+    {
+      "calls": 1000,
+      "dropped": 0,
+      "median_encode_ns": 3398926.5,
+      "median_work_ns": 10949782.0,
+      "mode": "retain",
+      "retained": 2000
+    },
+    {
+      "calls": 1000,
+      "dropped": 1936,
+      "median_encode_ns": 108962.0,
+      "median_work_ns": 8861390.0,
+      "mode": "capped",
+      "retained": 64
+    },
+    {
+      "calls": 5000,
+      "dropped": 0,
+      "median_encode_ns": 0.0,
+      "median_work_ns": 368626.0,
+      "mode": "plain",
+      "retained": 0
+    },
+    {
+      "calls": 5000,
+      "dropped": 0,
+      "median_encode_ns": 17601890.0,
+      "median_work_ns": 54909187.5,
+      "mode": "retain",
+      "retained": 10000
+    },
+    {
+      "calls": 5000,
+      "dropped": 9936,
+      "median_encode_ns": 116099.5,
+      "median_work_ns": 45224912.5,
+      "mode": "capped",
+      "retained": 64
+    }
+  ],
+  "values_per_call": 128,
+  "warmup_calls": 100
+}

@@ -61,6 +61,9 @@ def render_brief(review, limit=8):
         for side, statements in change.get("runtime_bindings", {}).items():
             source[-1] += f' · {side} assignment at line {statements[0]["line"]}'
     section("Changed functions", source)
+    if review.get("test_plan"):
+        from .test_plan_view import test_plan_brief
+        section("Tests to review", test_plan_brief(review["test_plan"]))
     section("Changed q queries", (query_label(row) for row in review["query_changes"]))
     section("Top-level source", (
         f'{r["path"]} · ' + ", ".join(f'{side} line {r[side][0]["line"]}' for side in ("base", "head") if r[side])

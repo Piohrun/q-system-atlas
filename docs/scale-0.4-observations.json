@@ -1,0 +1,264 @@
+{
+  "base": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3",
+  "browser_check": {
+    "base_matching_lines": 0,
+    "browser": "Firefox 160.0",
+    "external_page_resources": 0,
+    "head_matching_lines": 1,
+    "input_literal": "setter.savecachedowntodisk",
+    "selected_line": 6,
+    "selected_path": "code/processes/setter.q"
+  },
+  "bundle_checks": {
+    "source_blobs": 217,
+    "source_paths": 218,
+    "states": {
+      "base": {
+        "absent": 59
+      },
+      "head": {
+        "no-run": 59
+      }
+    },
+    "test_plan_bindings": 59,
+    "test_plan_runs": {
+      "base": {
+        "binding": null,
+        "diagnostics": [],
+        "files": {},
+        "limitations": [],
+        "revision": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3",
+        "revision_binding": "absent",
+        "run_id": null,
+        "tests": []
+      },
+      "head": {
+        "binding": null,
+        "diagnostics": [],
+        "files": {},
+        "limitations": [],
+        "revision": "6097ce59849b786252738fa032e439e17879009f",
+        "revision_binding": "absent",
+        "run_id": null,
+        "tests": []
+      }
+    }
+  },
+  "counts": {
+    "analyzer": {
+      "atlas_version": "0.4.0",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "efa75511da68b8845ac739231ff1d5c97c13bb13143463210d8ad66056f8ee7a"
+    },
+    "base_q_files": 214,
+    "changed_q_files": 4,
+    "definitions": 1166,
+    "diagnostics": 42,
+    "function_changes": 59,
+    "q_files": 218,
+    "revision": "6097ce59849b786252738fa032e439e17879009f",
+    "unresolved_sites": 3894,
+    "withheld": 0
+  },
+  "environment": {
+    "atlas": "0.4.0",
+    "git": "git version 2.56.1",
+    "machine": "x86_64",
+    "non_loopback_interfaces": 0,
+    "parser_mode": "prepared",
+    "python": "3.15.2",
+    "sqlite": "3.53.4",
+    "system": "Linux"
+  },
+  "head": "6097ce59849b786252738fa032e439e17879009f",
+  "measurements": {
+    "bundle": [
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 78012,
+        "repetition": 1,
+        "seconds": 4.5836
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 73208,
+        "repetition": 1,
+        "seconds": 0.4579
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 77512,
+        "repetition": 2,
+        "seconds": 4.4635
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 72136,
+        "repetition": 2,
+        "seconds": 0.5282
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 77596,
+        "repetition": 3,
+        "seconds": 5.5711
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 72308,
+        "repetition": 3,
+        "seconds": 0.535
+      }
+    ],
+    "index": [
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 45864,
+        "repetition": 1,
+        "seconds": 3.0347
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 35564,
+        "repetition": 1,
+        "seconds": 0.1082
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53196,
+        "repetition": 2,
+        "seconds": 3.4385
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53196,
+        "repetition": 2,
+        "seconds": 0.1163
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53248,
+        "repetition": 3,
+        "seconds": 4.3363
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53248,
+        "repetition": 3,
+        "seconds": 0.2269
+      }
+    ],
+    "review": [
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 54152,
+        "repetition": 1,
+        "seconds": 4.2552
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 49584,
+        "repetition": 1,
+        "seconds": 0.3911
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53300,
+        "repetition": 2,
+        "seconds": 3.7635
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53196,
+        "repetition": 2,
+        "seconds": 0.2839
+      },
+      {
+        "cache": "cold",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53248,
+        "repetition": 3,
+        "seconds": 6.7382
+      },
+      {
+        "cache": "warm",
+        "cache_bytes": 2826240,
+        "peak_rss_kib": 53248,
+        "repetition": 3,
+        "seconds": 0.5062
+      }
+    ]
+  },
+  "outputs": {
+    "bundle": {
+      "data/duplicates.json": {
+        "bytes": 34564,
+        "sha256": "15a275ea57c8a3ce94e938240e511f7456efe6fbcd452fc8a2f8c2e8b04412a4"
+      },
+      "data/lineage.json": {
+        "bytes": 1022269,
+        "sha256": "b27bf61bf1a0ee96dc2dc9c89ba35731640650ad5a898322dc140cd353a53bbd"
+      },
+      "data/review.json": {
+        "bytes": 2246902,
+        "sha256": "da9ca3a2378a3240bf199ef21b123541116624529ba87aea1f221f50c676452d"
+      },
+      "data/system.json": {
+        "bytes": 4202379,
+        "sha256": "b7f3855caea938b5878327bf10dff2a8af043a06fe685819315d3cef93c1131f"
+      },
+      "duplicates.html": {
+        "bytes": 22073,
+        "sha256": "1b9e67b8c8319615961e750a454649a7df74ad8b3a8db6bee9e1b1333f82e314"
+      },
+      "index.html": {
+        "bytes": 2703239,
+        "sha256": "74e1cad04c393d6c9dd87172f6a2dea3bb4572e5d351cf5e06d661f6f340a06f"
+      },
+      "lineage.html": {
+        "bytes": 416341,
+        "sha256": "83ba8ee59180ea176aff18475d151fc6d3e575a4368bf08ee6ea815c1848175d"
+      },
+      "review.html": {
+        "bytes": 2081655,
+        "sha256": "a8ef79a1a375c95803d077f7c8a9266ea13c7ce3d215fc078f5c6adfce4e1a48"
+      },
+      "source.html": {
+        "bytes": 863696,
+        "sha256": "36d9354f385f482e6f650fff6c7a633af4753f368e8f55341b862d62128940ab"
+      }
+    },
+    "index": {
+      "inventory.json": {
+        "bytes": 289,
+        "sha256": "37d95515c9f36c6b2bc69172ef7d8c3a6acdfa030ce0ea812dbcc4d95376597c"
+      }
+    },
+    "review": {
+      "review.html": {
+        "bytes": 1755962,
+        "sha256": "4c5f6a664344907dae5d74d949818c6cc6810f211a212928df2f95825485725f"
+      },
+      "review.json": {
+        "bytes": 2246902,
+        "sha256": "da9ca3a2378a3240bf199ef21b123541116624529ba87aea1f221f50c676452d"
+      }
+    }
+  }
+}

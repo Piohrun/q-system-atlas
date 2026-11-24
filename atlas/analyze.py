@@ -517,6 +517,7 @@ def named_callable(source, rhs):
 
 def extract(data, root):
     from .dependencies import scan_loads
+    from .schema_literals import literal_declaration
     from .lineage import QueryScan, position
 
     source = Source(data)
@@ -550,9 +551,11 @@ def extract(data, root):
                     entry = {"line": line(expr), "text": source.text(expr)}
                     if assignment:
                         rebound_names.add(name)
+                        if rhs.tag == "table_definition":
+                            entry["table_declaration"] = literal_declaration(source, name, rhs)
                         if rhs.tag not in {"number", "string", "symbol", "char", "number_list", "temporal", "symbol_list",
                                            "byte_list", "temporal_list", "table_definition"}:
-                            entry["runtime_binding"] = name
+                            entry.update(runtime_binding=name, **position(expr))
                     queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
                     if queries:
                         entry["lineage"] = queries

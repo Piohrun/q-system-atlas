@@ -71,6 +71,26 @@ class Workflows(unittest.TestCase):
             self.assertTrue(any(t["observed_tests"] for t in read("system")["catalog"]))
             self.assertTrue(any(o["function"] == ".risk.exposure" for o in read("lineage")["operations"]))
 
+    def test_extra_replays_and_bounded_history_on_a_review(self):
+        extra = EXAMPLES / "instrumentation/recorded/trace.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "stack"
+            cmd = [ROOT / "qatlas", "bundle", "--repo", self.repo, "--base", self.base, "--head", self.head, "--out", out]
+            subprocess.run([*cmd, "--history", ".desk.reprice", "--replay", extra], check=True, capture_output=True)
+            run = json.loads((out / "data/replay-1.json").read_text())
+            self.assertEqual((len(run["spans"]), len(run["deliveries"])), (3, 1))
+            scoped = (out / "replay-1.html").read_text()
+            self.assertIn("Harness-declared implementation", scoped)
+            self.assertIn("source.html#side=head", scoped)
+            self.assertEqual(json.loads((out / "data/history.json").read_text())["head"], self.head)
+            for args, failure in ((["--replay", extra, "--replay", extra], "Repeated replay run ID"),
+                                  (["--history", ".desk.reprice", "--history-limit", "0"], "must be from"),
+                                  (["--history-base", self.base], "Supply --history")):
+                r = subprocess.run([*cmd, *args], capture_output=True, text=True)
+                self.assertNotEqual(r.returncode, 0)
+                self.assertIn(failure, r.stderr)
+            self.assertEqual(json.loads((out / "data/replay-1.json").read_text()), run)
+
     def test_bundle_without_authored_tours_or_runtime(self):
         with tempfile.TemporaryDirectory() as tmp:
             repo, dest = Path(tmp) / "repo", Path(tmp) / "bundle"

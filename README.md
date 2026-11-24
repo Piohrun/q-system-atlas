@@ -12,14 +12,16 @@ From the Atlas directory, run:
 
 Open `price-review/index.html` in a browser. No web server is needed.
 
-1. Open **Change review**. In `.desk.reprice`, one backtick changes the target of a qSQL update. Both runs passed “preserve the row count” and returned two rows. The stored prices were `[10, 20]` before the edit and `[20, 40]` after it. The source, test verdict and state measurement each have their own provenance.
+1. Open **Change review**. In `.desk.reprice`, one backtick changes the target of a qSQL update. Both runs passed “preserve the row count” and returned two rows. The stored prices were `[10, 20]` before the edit and `[20, 40]` after it. Open **Test plan** to inspect the row-count assertion and the candidate price readers whose tests lack an attributed hit. Select a file location to inspect the exact base or head source.
 2. Return to the explorer and search for **marks**. Open **Intraday repricing** to find the owning team, its functions and the test that executed the pricing code. **Walkthroughs → Follow an intraday price** leads from that write to a consumer in the risk report and to an IPC dispatch with an unknown peer.
 3. Open **Runtime replay**. A tickerplant filtered a quote and sent a trade. Follow the delivery link to the receiving RDB, then inspect the insert and the pricing call. Open **Repeated profiles** for the measurements from six fresh processes on each revision. The median rose, and the two distributions overlap. Expand a site to inspect each reading.
-4. Open **Data lineage** and expand `.risk.exposure`. Price and size determine gross exposure, desk groups the records, and active selects the rows. **Duplicate candidates** lets you expand both notional definitions and compare their source.
+4. Open **Change history** to locate the commit that introduced the write. **Source browser** searches the complete reviewed q files for a literal, including comments and dynamic dispatch strings.
+5. Open **Publish one synthetic price and reprice the book** to follow the publisher’s send, the consumer’s receive, and the nested pricing call in a separately recorded run.
+6. Open **Data lineage** and expand `.risk.exposure`. Price and size determine gross exposure, desk groups the records, and active selects the rows. **Duplicate candidates** lets you expand both notional definitions and compare their source.
 
 The command reconstructs two synthetic Git commits and replays archived evidence captured from native q and public resQ 2.3.0. A rerun with the same inputs produces identical reports. The smaller `./qatlas demo --html review.html` example remains available.
 
-On seven actual changes from TorQ and kdb+tick, Atlas 0.3 matched 34 checked source claims. One example is a hook that used to be defined as a literal function. The revised q code tries to retain a hook already installed in the running process. Atlas shows both assignments and marks the new value unresolved. [Historical cases and reproducible checks](docs/public-reviews.md)
+On seven actual changes from TorQ and kdb+tick, Atlas 0.4 matched 34 checked source claims. One example is a hook that used to be defined as a literal function. The revised q code tries to retain a hook already installed in the running process. Atlas shows both assignments and marks the new value unresolved. [Historical cases and reproducible checks](docs/public-reviews.md)
 
 ## Use it on a project
 
@@ -28,7 +30,7 @@ On seven actual changes from TorQ and kdb+tick, Atlas 0.3 matched 34 checked sou
   --cache ./atlas-cache.sqlite --out ./pricing-review
 ```
 
-This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` to browse the system. The other HTML files work as standalone reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
+This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` to browse the system. Each HTML report can be opened locally. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
 
 With source alone you can navigate definitions, candidate callers and callees, script loads, named tables and columns, and analysis gaps. To add your team's process names, capabilities, owners, test IDs and walkthroughs, commit the optional `.qatlas.json` manifest in the application repository. Declarations are read separately at each revision. The [example manifest](examples/system/sources/.qatlas.json) and [explorer guide](docs/explorer.md) describe the format.
 
@@ -60,6 +62,8 @@ The following commands use the synthetic Git repository created above.
 
 ```sh
 ./qatlas explore --repo ./example-project --html system.html
+./qatlas history .desk.reprice --repo ./example-project --base HEAD~1 --head HEAD
+./qatlas search .desk.reprice --repo ./example-project --ref HEAD
 ./qatlas catalog marks --repo ./example-project
 ./qatlas table trade.px --repo ./example-project
 ./qatlas lineage .risk.exposure --repo ./example-project
@@ -71,6 +75,8 @@ The following commands use the synthetic Git repository created above.
 ```
 
 In the change review, **Changed q queries** shows the source on each side. **Potential source impact** connects added, removed, rewritten or reordered writes with readers. Changing only the formula for a mark leads to readers of that mark. Changing a filter can affect every field written by the update. An unqualified symbol such as `trade` can refer to different tables as the invocation namespace changes. [Impact guide](docs/impact.md)
+
+To include a longer history in the same bundle, pass `--history .desk.reprice --history-base EARLIER_COMMIT`. For a field, use `--history-kind field --history .risk.trade.price`. Additional head captures can be supplied with repeated `--replay FILE` options. [Change history](docs/history.md) · [Test planning](docs/test-plan.md) · [Source browser](docs/source.md) · [Buffered q instrumentation](docs/instrumentation.md)
 
 The lineage command also supports `--direction upstream` and `--direction downstream` for named dataset or field dependencies. It retains source locations and the role of each dependency. [Lineage guide](docs/lineage.md)
 
@@ -100,4 +106,4 @@ The index considers tracked regular UTF-8 `.q` files up to 4 MiB. Recovery, ambi
 python3 -m unittest discover -s tests -v
 ```
 
-The Git reader, parser, lineage and change analysis, evidence adapters and HTML renderers live under `atlas/`. The project's own code is MIT-licensed. The vendored grammar and Tree-sitter headers retain their original notices. The grammar pin and regeneration procedure are documented alongside the C source. [Design and research decisions](docs/design.md) · [Upstream provenance](vendor/q-grammar/UPSTREAM) · [Verification and scope](docs/verification.md) · [Public-system benchmarks](docs/scale.md)
+The Git reader, parser, lineage and change analysis, evidence adapters and HTML renderers live under `atlas/`. The project's own code is MIT-licensed. The vendored grammar and Tree-sitter headers retain their original notices. The grammar pin and regeneration procedure are documented alongside the C source. [Design and research decisions](docs/design.md) · [Upstream provenance](vendor/q-grammar/UPSTREAM) · [Verification and scope](docs/verification.md) · [Public-system benchmark](docs/scale-0.4.md)

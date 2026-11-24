@@ -129,6 +129,7 @@ def render_queries_html(rows):
     if not rows:
         return ""
     from .render import safe_text
+    from .source_browser import citation
     h = lambda t: escape(safe_text(t))
     parts = ['<section id="query-changes"><h2>Changed q queries</h2>']
     for r in rows:
@@ -136,7 +137,8 @@ def render_queries_html(rows):
         for side in ("base", "head"):
             for op in r[side]:
                 suffix = " … [excerpt]" if op["source_truncated"] else ""
-                parts.append(f'<p><strong>{side.title()}</strong></p><pre class="listing">{h(op["source_excerpt"] + suffix)}</pre><ul>')
+                site = citation(side, op["path"], op["line"])
+                parts.append(f'<p><strong>{side.title()}</strong> · {site}</p><pre class="listing">{h(op["source_excerpt"] + suffix)}</pre><ul>')
                 parts.extend(f'<li>{h(line)}</li>' for line in readout(op))
                 parts.append('</ul>')
         parts.append('</details>')

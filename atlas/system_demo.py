@@ -13,6 +13,7 @@ from .lineage import collect_lineage
 from .render import render_html
 from .repository import AtlasError
 from .runtime_view import render_runtime_document
+from .source_browser import bundle_citations, render_source, source_model
 
 
 def linked_page(document):
@@ -29,6 +30,9 @@ def build_bundle(args):
     if all(profile_inputs) and args.cache and args.cache.resolve() in {
             p.resolve() for p in (args.workload, *args.base_run, *args.head_run)}:
         raise AtlasError("Use different files for the parse cache and profile inputs.")
+    captures = getattr(args, "replay", []) or []
+    if args.cache and any(args.cache.resolve() == p.resolve() for p in captures):
+        raise AtlasError("Use different files for the parse cache and runtime captures.")
     review, indexed, trace = review_context(args)
     base, head = indexed
     project = build_explorer(head, review["evidence"]["head"], trace)
@@ -36,22 +40,44 @@ def build_bundle(args):
     duplicates = find_duplicates(head)
     docs = {}
     links = []
+    sources = source_model(base, head)
 
     def report(title, stem, data, render):
         links.append(dict(title=title, href=stem + ".html"))
-        docs[stem + ".html"] = linked_page(render(data))
+        with bundle_citations(sources):
+            docs[stem + ".html"] = linked_page(render(data))
         docs["data/" + stem + ".json"] = canonical(data)
 
     report("Change review", "review", review, render_html)
+    links.append(dict(title="Source browser", href="source.html"))
+    docs["source.html"] = render_source(sources)
     report("Data lineage", "lineage", lineage, render_lineage_document)
     if trace:
         report("Runtime replay", "trace", trace, render_runtime_document)
+    if captures:
+        from .runtime import load_trace
+        extra = [load_trace(path, head.revision, repo=args.repo) for path in captures]
+        seen = {trace["run_id"]} if trace else set()
+        for i, capture in enumerate(sorted(extra, key=lambda run: run["run_id"]), 1):
+            if capture["run_id"] in seen:
+                raise AtlasError(f'Repeated replay run ID {capture["run_id"]!r}. Each capture must identify a distinct run.')
+            seen.add(capture["run_id"])
+            report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
     if all(profile_inputs):
         from .profile_runs import build_profile_report
         from .profile_runs_view import render_html as render_profiles
         profiles = build_profile_report(args.repo, base.revision, head.revision, *profile_inputs, indexed=indexed)
         report("Repeated profiles", "profiles", profiles, render_profiles)
     report("Duplicate candidates", "duplicates", duplicates, render_duplicates)
+    if getattr(args, "history", None):
+        from .history import build_history
+        from .history_view import render_html as render_history
+        timeline = build_history(args.repo, args.history, getattr(args, "history_base", None) or base.revision, head.revision,
+                                 kind=getattr(args, "history_kind", None) or "function", cache=args.cache,
+                                 max_commits=(25 if getattr(args, "history_limit", None) is None else args.history_limit))
+        report("Change history", "history", timeline, render_history)
+    elif any(getattr(args, k, None) is not None for k in ("history_base", "history_kind", "history_limit")):
+        raise AtlasError("Supply --history TARGET when selecting history options.")
     for tour in project["tours"]:
         if all(step["function"] is not None for step in tour["steps"]):
             docs["walkthrough.tour"] = canonical(tour_document(project, tour["title"]))
@@ -59,7 +85,8 @@ def build_bundle(args):
             break
     project["related"] = links
     docs["data/system.json"] = canonical(project)
-    docs["index.html"] = render_explorer(project)
+    with bundle_citations(sources):
+        docs["index.html"] = render_explorer(project)
     return docs
 
 
@@ -105,7 +132,9 @@ def system_demo(args):
                 setattr(args, f"{side}_{field}", path / file)
         args.head_trace = EXAMPLES / "replay/trace.json"
         args.base_trace = EXAMPLES / "replay/base-trace.json"
+        args.replay = [EXAMPLES / "instrumentation/recorded/trace.json"]
         args.workload = EXAMPLES / "profiles/workload.json"
+        args.history = ".desk.reprice"
         args.base_run = sorted((EXAMPLES / "profiles/runs").glob("base-*.json"))
         args.head_run = sorted((EXAMPLES / "profiles/runs").glob("head-*.json"))
         bundle(args)
@@ -115,6 +144,11 @@ def add_commands(sub):
     real = sub.add_parser("bundle", help="Build a browsable offline review and canonical JSON for a project.")
     add_review_inputs(real)
     real.add_argument("--workload", type=Path, help="Workload descriptor for the optional repeated profile comparison.")
+    real.add_argument("--replay", action="append", type=Path, help="Include an additional source-checked head capture. Repeat for multiple runs.")
+    real.add_argument("--history", metavar="TARGET", help="Include a first-parent history for an exact function, table or field.")
+    real.add_argument("--history-base", help="Start the history at this earlier revision (defaults to the review base).")
+    real.add_argument("--history-kind", choices=["function", "table", "field"])
+    real.add_argument("--history-limit", type=int, help="Maximum number of history transitions to allow.")
     for side in ("base", "head"):
         real.add_argument(f"--{side}-run", nargs="+", action="extend", type=Path, metavar="FILE",
                           help=f"Workload-bound repeated profile captures at the {side} revision.")

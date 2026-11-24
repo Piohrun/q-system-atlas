@@ -7,6 +7,7 @@ import json
 
 from .startup import render_startup_html, render_startup_text
 from .query_compare import render_queries_html, render_queries_text
+from .evidence import hit_match, revision_binding_kind
 from .profiles import profile_html, profile_lines
 
 
@@ -103,6 +104,7 @@ class _Index:
         self.table_id = {}
         self.fact_table = {}
         self.test_refs = defaultdict(list)
+        self.test_bindings = {}
         self.observations = defaultdict(list)
         self.excerpts = {}
         for obs in review.get("observations", []):
@@ -133,15 +135,20 @@ class _Index:
                 self.fact_table[key] = table["name"]
         for side in SIDES:
             evidence = review.get("evidence", {}).get(side)
+            self.test_bindings[side] = revision_binding_kind(evidence)
             for test in evidence.get("tests", []) if evidence else []:
                 for name in set(test["functions"]):
                     self.test_refs[side, name].append(test)
 
 
 def _where(index, side, path, line, column=None, owner=None):
+    from .source_browser import available_link
     label = _h(_location(path, line))
     if column:
         label += f":{_h(column)}"
+    source = available_link(side, path, line)
+    if source:
+        return f'<a class="loc" href="{_h(source)}">{label}</a>'
     anchor = index.symbol_lines.get((side, path, line, owner)) or index.lines.get((side, path, line))
     return f'<a class="loc" href="#{anchor}">{label}</a>' if anchor else f'<span class="loc">{label}</span>'
 
@@ -244,7 +251,7 @@ def _matched(index, change, side):
     matches = []
     for test in index.test_refs.get((side, change["name"]), []):
         paths = test.get("locations", {}).get(change["name"], [])
-        if definition["path"] in paths or (not paths and not definition.get("ambiguous")):
+        if hit_match(index.test_bindings[side], definition, paths):
             matches.append(test)
     return matches
 
@@ -375,7 +382,7 @@ def _evidence_html(review):
             rows = [f'<tr><td>{_h(t["label"])}<small class="loc">{_h(t["id"])}</small></td>'
                     f'<td>{_h(t["status"])}</td><td>{_h(", ".join(t["functions"])) or "—"}</td></tr>' for t in tests]
             chunks.append(f'<details><summary>{_count(len(tests), "test result")}</summary>'
-                          '<div class="scroll"><table><thead><tr><th>Test</th><th>Result</th><th>Attributed functions</th>'
+                          '<div class="scroll"><table><thead><tr><th>Test</th><th>Result</th><th>Function hits reported by the run</th>'
                           '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div></details>')
         else:
             chunks.append('<p class="hint">This artifact contains no test results.</p>')
@@ -452,10 +459,13 @@ main{padding-bottom:55px}.intro{padding:32px 0 22px;border-bottom:2px solid var(
 
 
 def render_html(review: dict) -> str:
+    from .test_plan_view import test_plan_html
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
     files = review["files"]
     nav = [("changes", "Functions")]
+    if (review.get("test_plan") or {}).get("bindings"):
+        nav.append(("test-plan", "Test plan"))
     if review.get("startup_changes"):
         nav.append(("startup", "Top-level code"))
     if review.get("query_changes"):
@@ -480,6 +490,8 @@ def render_html(review: dict) -> str:
         pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
     pieces.append(render_startup_html(review.get("startup_changes", [])))
     pieces.append(render_queries_html(review.get("query_changes", [])))
+    if review.get("test_plan"):
+        pieces.append(test_plan_html(review["test_plan"]))
     if review.get("resolution_changes"):
         pieces.append('<section><h2>Source resolution in unchanged callers</h2>' +
                       _list(_h(line) for line in _resolution_lines(review)) + '</section>')
@@ -507,6 +519,7 @@ def render_html(review: dict) -> str:
 
 
 def render_text(review: dict) -> str:
+    from .test_plan_view import test_plan_text
     index = _Index(review)
     files = review["files"]
     lines = ["Q System Atlas · Change review", f'Base {review["base"]} → Head {review["head"]}',
@@ -561,6 +574,8 @@ def render_text(review: dict) -> str:
             lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
     lines.extend(render_startup_text(review.get("startup_changes", [])))
     lines.extend(render_queries_text(review.get("query_changes", [])))
+    if review.get("test_plan"):
+        lines.extend(test_plan_text(review["test_plan"]))
     if review.get("resolution_changes"):
         lines.extend(["", "Source resolution in unchanged callers", *_resolution_lines(review)])
     if "impact" in review and (review["impact"]["groups"] or review["impact"].get("skipped_changes") or review["impact"].get("truncated_groups")):
