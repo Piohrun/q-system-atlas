@@ -84,10 +84,15 @@ def orderbook(review, system, src):
     caller_source = (any(c["name"] == caller["name"] and c["line"] == 68 for c in changed["callers"])
                      and caller["path"] == path and caller["line"] <= 70 <= caller["end_line"]
                      and "res[`book;idx]" in caller["source"].splitlines()[70 - caller["line"]])
+    mapped_use = any(row["caller"] == caller["name"] and row["path"] == path and row["local"] == "res"
+                     and row["assignment"]["line"] == 68 and row["lookup"]["line"] == 70 and row["key"] == "book"
+                     and any(m["status"] == "listed" and m["key_site"]["line"] == 59 and m["expression"] == "book"
+                             for m in row["matches"])
+                     for row in changed["head"].get("return_key_consumers", []))
     return {
         "O1": ("source-assisted-exact" if source_available and (token_jump or exact_jump) else "source-assisted" if source_available else "missing"),
         "O2": ("indexed" if origin_link else "missing"),
-        "O3": ("source-assisted" if caller_source else "missing"),
+        "O3": ("indexed" if mapped_use and caller_source else "source-assisted" if caller_source else "missing"),
         "O4": ("unobserved" if (system["runtime"] is None and review["evidence"] == {"base": None, "head": None}
                                and review["observations"] == [] and review["measurement_changes"] == []) else "missing")
     }
