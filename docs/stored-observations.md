@@ -16,3 +16,16 @@ Each invocation attaches one observation category. Use `--junit FILE` for JUnit 
 The `observations` section has its own total, page of results and attachment receipts. Exact lookups include recorded test IDs and labels, function names, scenario names, trace topics and correlation IDs. A process filter matches recorded process instances. A test report that omitted a process remains unscoped. Dirty or unbound coverage stays visible as a reported hit with unresolved implementation. File/commit-attributable hits link to a source blob and span. For runtime markers the attached source site is the producer's observation point. Matched IPC endpoints retain the two process IDs and both sequence numbers. Profiles retain their method, units and denominators. For scenario state, the details preserve captured values and the producer's input digest when available.
 
 Source files, metadata and captured values can be sensitive. Keep the evidence store and original artifacts within the same access boundary as the application. Each attachment transaction commits as a unit. The raw artifact remains independently verifiable against its receipt.
+
+## Which foreign key did this process follow?
+
+Attach each original native capture while its Git revision is available. Analysts can then query the remote field or the function in a transferred, read-only store.
+
+```sh
+./qatlas attach --project risk --repo ./application --ref "$REV" --store atlas.sqlite \
+  --lookup-observation artifacts/synthetic-intraday.json
+./qatlas evidence fkPeopleA.desk --project risk --revision "$REV" --store atlas.sqlite
+./qatlas evidence .fk.desk --project risk --revision "$REV" --store atlas.sqlite --process "$INSTANCE"
+```
+
+A field query includes only observation windows whose sampled values agreed with the captured key lookup. Searching by source selector or function also returns windows that had no foreign key or insufficient evidence. Each answer retains the run, q instance, role, schema digests, sampled and matching row counts, original artifact receipt, and exact selector position in the committed blob. Different window numbers can establish different remote fields in one process. Conflicting claims about one window, overlapping windows and incompatible workload or process metadata for one stream fail the attachment as a unit. An exact replay of an artifact is idempotent. Equivalent windows delivered in differently encoded artifacts retain both receipts. [Collector and interpretation](../examples/foreign_keys/README.md) · [Concurrent attach and detached lookup check](../examples/foreign_keys/check_store.py)

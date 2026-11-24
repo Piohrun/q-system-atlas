@@ -110,9 +110,19 @@ def stack_rows(snap, report):
             yield row("sampled execution position", name, caret["status"], caret, site=anchor, **common)
 
 
-def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, trace=None, stack_samples=None):
-    if sum(p is not None for p in (report, junit, state, trace, stack_samples)) != 1 or (coverage and not report):
-        raise AtlasError("Attach one test report, JUnit file, state file, trace or native stack capture. Coverage belongs with a resQ report.")
+def lookup_rows(capture):
+    from .lookup_observations import lookup_terms
+    for window in capture["windows"]:
+        site = window["site"]
+        anchor = dict(scope="revision", path=site["path"], blob=site["blob"], sha256=site["source_sha256"],
+                      line=site["line"], column=site["column"])
+        yield row("foreign-key observation", site["function"], window["status"], window,
+                  site=anchor, process=capture["instance"], terms=(*lookup_terms(window), capture["run_id"]))
+
+
+def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, trace=None, stack_samples=None, lookup_observation=None):
+    if sum(p is not None for p in (report, junit, state, trace, stack_samples, lookup_observation)) != 1 or (coverage and not report):
+        raise AtlasError("Attach one test report, JUnit file, state file, trace, native stack capture or foreign-key observation. Coverage belongs with a resQ report.")
     receipts = {}
     if report or junit:
         run = load_evidence(report, coverage, snap.revision) if report else load_junit(junit, snap.revision)
@@ -131,6 +141,13 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
                             site=source_anchor(snap, snap.definitions[path, name]), terms=(scenario,)))
         summary = dict(limitations=["State describes the supplied scenarios and captured measurements."])
         category = "state"
+    elif lookup_observation:
+        from .lookup_observations import read_capture
+        capture = read_capture(lookup_observation, snap)
+        rows = list(lookup_rows(capture))
+        summary = {k: capture[k] for k in ("run_id", "instance", "process", "runtime", "workload_sha256", "collector")}
+        receipts = {"lookup_observation": capture["receipt"]}
+        category = "foreign-key lookup"
     elif stack_samples:
         from .stack_samples import load_stack_report
         capture = load_stack_report(stack_samples, snap)
@@ -151,6 +168,36 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
     return dict(attachment_id=attachment_id, category=category, receipts=receipts, **summary), rows
 
 
+def reserve_lookup_windows(conn, snapshot_id, attachment, rows):
+    """Keep one consistent process timeline even when separate producers attach concurrently."""
+    conn.execute("""CREATE TABLE IF NOT EXISTS observed_lookup_windows(
+        snapshot_id TEXT NOT NULL, instance TEXT NOT NULL, run_id TEXT NOT NULL, window INTEGER NOT NULL,
+        start TEXT NOT NULL, end TEXT NOT NULL, stream_sha256 TEXT NOT NULL, window_sha256 TEXT NOT NULL,
+        attachment_id TEXT NOT NULL, PRIMARY KEY(snapshot_id,instance,run_id,window),
+        FOREIGN KEY(snapshot_id,attachment_id) REFERENCES observed_artifacts) WITHOUT ROWID""")
+    key = snapshot_id, attachment["instance"], attachment["run_id"]
+    stream = sha256(encoded([attachment[k] for k in ("process", "runtime", "workload_sha256", "collector")]).encode()).hexdigest()
+    scan = " FROM observed_lookup_windows WHERE snapshot_id=? AND instance=? AND run_id=?"
+    existing = conn.execute("SELECT stream_sha256" + scan + " LIMIT 1", key).fetchone()
+    if existing and existing[0] != stream:
+        raise AtlasError("Conflicting process role, runtime, workload or collector for this lookup run and instance.")
+    for data, _ in rows:
+        w = data["details"]
+        position = (*key, w["window"])
+        digest = sha256(encoded(w).encode()).hexdigest()
+        previous = conn.execute("SELECT window_sha256" + scan + " AND window=?", position).fetchone()
+        if previous:
+            if previous[0] != digest:
+                raise AtlasError("Conflicting foreign-key observations for the same run, instance and window.")
+            continue
+        prev_end = conn.execute("SELECT end" + scan + " AND window<? ORDER BY window DESC LIMIT 1", position).fetchone()
+        next_start = conn.execute("SELECT start" + scan + " AND window>? ORDER BY window ASC LIMIT 1", position).fetchone()
+        if (prev_end and prev_end[0] > w["start"]) or (next_start and w["end"] > next_start[0]):
+            raise AtlasError("Foreign-key observation overlaps or is out of order with a stored window.")
+        conn.execute("INSERT INTO observed_lookup_windows VALUES (?,?,?,?,?,?,?,?,?)",
+                     (*position, w["start"], w["end"], stream, digest, attachment["attachment_id"]))
+
+
 def persist(conn, snapshot_id, attachment, rows):
     aid = attachment["attachment_id"]
     with conn:
@@ -162,6 +209,8 @@ def persist(conn, snapshot_id, attachment, rows):
             return False
         conn.execute("INSERT INTO observed_artifacts VALUES (?,?,?,?)",
                      (snapshot_id, aid, attachment["category"], encoded(attachment)))
+        if attachment["category"] == "foreign-key lookup":
+            reserve_lookup_windows(conn, snapshot_id, attachment, rows)
         for index, (data, terms) in enumerate(rows):
             conn.execute("INSERT INTO observed_rows VALUES (?,?,?,?,?)", (snapshot_id, aid, index, data["process"], encoded(data)))
             conn.executemany("INSERT INTO observed_terms VALUES (?,?,?,?)", ((snapshot_id, term, aid, index) for term in terms))
@@ -192,7 +241,7 @@ def command(args):
     from .cli import canonical
     from .evidence_store import open_store, select_snapshot
     from .workspace import snapshot
-    inputs = [p for p in (args.report, args.coverage, args.junit, args.state, args.trace, args.stack_samples) if p is not None]
+    inputs = [p for p in (args.report, args.coverage, args.junit, args.state, args.trace, args.stack_samples, args.lookup_observation) if p is not None]
     paths = [args.store, *([args.cache] if args.cache else []), *inputs]
     resolved = [p.resolve() for p in paths]
     inodes = [(s.st_dev, s.st_ino) for p in paths if p.exists() for s in [p.stat()]]
@@ -204,7 +253,7 @@ def command(args):
     snap = snapshot(args.repo, rev, args.cache)
     if stored["rules"] != snap.analyzer["rules_sha256"]:
         raise AtlasError("The installed analysis rules differ from this stored snapshot. Index the revision with the installed Atlas version.")
-    metadata, rows = collect(snap, args.repo, **{k: getattr(args, k) for k in ("report", "coverage", "junit", "state", "trace", "stack_samples")})
+    metadata, rows = collect(snap, args.repo, **{k: getattr(args, k) for k in ("report", "coverage", "junit", "state", "trace", "stack_samples", "lookup_observation")})
     with open_store(args.store, write=True) as conn:
         stored = select_snapshot(conn, args.project, rev, stored["rules"])
         created = persist(conn, stored["snapshot_id"], metadata, rows)
@@ -219,7 +268,7 @@ def add_commands(sub):
     cmd.add_argument("--store", type=Path, required=True)
     cmd.add_argument("--rules", help="Full rules fingerprint when several source indexes exist for this revision.")
     category = cmd.add_mutually_exclusive_group(required=True)
-    for name in ("report", "junit", "state", "trace", "stack-samples"):
+    for name in ("report", "junit", "state", "trace", "stack-samples", "lookup-observation"):
         category.add_argument("--"+name, type=Path)
     cmd.add_argument("--coverage", type=Path, help="Optional coverage from the same resQ report.")
     cmd.set_defaults(action=command)

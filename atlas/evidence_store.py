@@ -561,6 +561,11 @@ def evidence_command(args):
     obs = data["observations"]
     print(f'{obs["total"]} observations')
     for row in obs["rows"]:
+        if row["kind"] == "foreign-key observation":
+            from .lookup_observations import detail
+            print(safe_text(f'{row["process"]} · window {row["details"]["window"]} · {detail(row["details"])}'
+                            + f' · {row["site"]["path"]}:{row["site"]["line"]}:{row["site"]["column"]}'))
+            continue
         if row["kind"] == "dispatch observation":
             from .dispatch import describe
             print(safe_text(describe(row["details"])))

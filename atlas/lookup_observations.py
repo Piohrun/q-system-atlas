@@ -214,6 +214,14 @@ def read_capture(path, snap):
     return dict(summary, receipt=artifact_receipt(raw), windows=windows)
 
 
+def lookup_terms(row):
+    names = {row["table"], row["selector"], row["table"]+"."+row["selector"].split(".")[0], row["site"]["function"]}
+    if row.get("terminal"):
+        names.update((row["terminal"]["table"], row["terminal"]["table"]+"."+row["terminal"]["field"]))
+        names.update(hop["target"] for hop in row["hops"])
+    return names
+
+
 def reports(paths, snap, target):
     results = []
     seen = set()
@@ -230,11 +238,7 @@ def reports(paths, snap, target):
             key = report["instance"], report["run_id"], row["window"]
             require(key not in seen, "duplicate process/run/window across supplied captures")
             seen.add(key)
-            names = {row["table"], row["selector"], row["table"]+"."+row["selector"].split(".")[0], row["site"]["function"]}
-            if row.get("terminal"):
-                names.update((row["terminal"]["table"], row["terminal"]["table"]+"."+row["terminal"]["field"]))
-                names.update(hop["target"] for hop in row["hops"])
-            if target is None or target in names:
+            if target is None or target in lookup_terms(row):
                 kept.append(row)
         results.append(dict(report,windows=kept))
     for _, intervals in streams.values():
