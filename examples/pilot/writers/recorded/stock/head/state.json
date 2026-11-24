@@ -1,0 +1,19 @@
+{
+  "observations": [
+    {
+      "function": ".stock.receive",
+      "path": "src/receipt.q",
+      "scenario": "Receiving twelve with five reserved",
+      "source_sha256": "7011bf26a41a9e95162f64314f8301b7ada949cd6983928bb6fa37f34a12acb5",
+      "values": {
+        "returnedRows": 3,
+        "storedQuantities": [
+          3,
+          8,
+          7
+        ]
+      }
+    }
+  ],
+  "schema_version": 1
+}

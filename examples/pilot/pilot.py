@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from fixtures import CASES, HERE, materials, verify_native
-from grading import DECISION_RULES, PROTOCOL, add_commands as add_grading_commands, digest, encode
+from grading import DECISION_RULES, PROTOCOL, add_commands as add_grading_commands, digest, encode, file_receipt
 from local_materials import load_local
 
 QUESTIONS = {
@@ -79,8 +79,20 @@ def prepare(args):
         private.mkdir()
         (study / "returned").mkdir()
         if args.materials:
+            kind = "local materials"
             assets, rubrics, questions = load_local(args.materials.resolve(), out, QUESTIONS)
+        elif args.writers:
+            from writer_materials import PLAN, materials as writer_materials
+            kind = "synthetic changed writers"
+            rubrics = json.loads((HERE / "writers/rubric.json").read_bytes())
+            questions = PLAN["questions"]
+            assets = {}
+            for case in PLAN["cases"]:
+                work = root / case
+                work.mkdir()
+                assets[case] = writer_materials(case, work)
         else:
+            kind = "synthetic read changes"
             rubrics = json.loads((HERE / "rubric.json").read_bytes())
             questions = QUESTIONS
             assets = {}
@@ -92,9 +104,14 @@ def prepare(args):
         # Rerunning the same protocol against a newer Atlas build yields a separate study.
         content = {case: {name: hashlib.sha256(data).hexdigest() for name, data in sorted({**raw, **atlas}.items())}
                    for case, (raw, atlas) in assets.items()}
-        study_id = digest([PROTOCOL, args.cohort, args.participants, args.seconds, SEQUENCES, list(assets),
+        cohort_materials = dict(kind=kind,
+                                cases={name:json.loads(raw["revisions.json"]) for name,(raw, _) in assets.items()})
+        arm_instructions = [instructions(dict(period=period, condition=condition), args.seconds,
+                                         "response-ASSIGNED-ID.json", questions)
+                            for period in (1,2) for condition in ("source","atlas")]
+        study_id = digest([PROTOCOL, "archive-and-submission-receipts-v1", arm_instructions, cohort_materials, args.cohort, args.participants, args.seconds, SEQUENCES, list(assets),
                            questions, content, rubrics, DECISION_RULES])
-        roster = []
+        roster, receipts = [], {}
         for seat in range(1, args.participants + 1):
             for row in assignment(seat, list(assets)):
                 token = digest([study_id, row])[:16]
@@ -109,9 +126,11 @@ def prepare(args):
                     files.update(atlas)
                 seat_dir = packets / row["participant"]
                 seat_dir.mkdir(exist_ok=True)
-                zip_packet(seat_dir / f"period-{row['period']}.zip", files)
+                packet = seat_dir / f"period-{row['period']}.zip"
+                zip_packet(packet, files)
+                receipts[token] = file_receipt(packet)
         plan = {"protocol": PROTOCOL, "study": study_id, "cohort": args.cohort, "time_limit_seconds": args.seconds,
-                "roster": roster, "questions": questions, "decision_rules": DECISION_RULES, "rubric_sha256": digest(rubrics)}
+                "roster": roster, "materials": cohort_materials, "packet_receipts": receipts, "questions": questions, "decision_rules": DECISION_RULES, "rubric_sha256": digest(rubrics)}
         plan["plan_sha256"] = digest(plan)
         (private / "plan.json").write_bytes(encode(plan))
         (private / "rubric.json").write_bytes(encode(rubrics))
@@ -125,7 +144,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     prep = commands.add_parser("prepare", help="Create counterbalanced offline reviewer packets.")
-    prep.add_argument("--materials", type=Path, help="Optional local two-case materials manifest.")
+    inputs = prep.add_mutually_exclusive_group()
+    inputs.add_argument("--materials", type=Path, help="Optional local two-case materials manifest.")
+    inputs.add_argument("--writers", action="store_true", help="Use the changed writer, test and subscriber workload.")
     prep.add_argument("--out", required=True, type=Path)
     prep.add_argument("--participants", type=int, default=4)
     prep.add_argument("--cohort", default="pilot-1", help="Anonymous code to distinguish independent cohorts.")

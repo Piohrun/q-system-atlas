@@ -1,0 +1,33 @@
+{
+  "framework_commit": "a3a84159bff04d218b53fcec11b932de42072728",
+  "original_artifacts": {
+    "coverage.json": {
+      "bytes": 8077,
+      "sha256": "c45cd1498bb2d35431af29669744019ee5530cf5119075cfbe9683374470d928"
+    },
+    "test-results.json": {
+      "bytes": 22281,
+      "sha256": "1fe8543d79693e1e4f75ae86f9b1356ea00db6c8d5bed7efe721861f8c254ef9"
+    }
+  },
+  "original_state": {
+    "bytes": 42,
+    "sha256": "537e323027401f9f42ac9668ebecba561395a64edbd42ad28438dc567df1eb30"
+  },
+  "portable_artifacts": {
+    "coverage.json": {
+      "bytes": 3684,
+      "sha256": "3df218f67c603e7bfacbfb401e81388fbf472063ec3b0bebb86318f40b434ee3"
+    },
+    "state.json": {
+      "bytes": 378,
+      "sha256": "4b67dbb96972be1aa34d60e3b85085cc11ef4f0b5f40bb34d53d6a494dae9ddd"
+    },
+    "test-results.json": {
+      "bytes": 1836,
+      "sha256": "64713119653b9e02dee1ab3012f888235cdceff5bb0041c8a1fee91a2b8316a8"
+    }
+  },
+  "run_id": "run_c9b888d42c2486f6db2303df22e3388a",
+  "source_commit": "736c4526391e0a06493eb458f59e88d838472d25"
+}

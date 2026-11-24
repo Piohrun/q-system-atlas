@@ -111,7 +111,8 @@ def make_documents(participants, cohort, seconds):
     raw = {f"source/{phase}/{path}":code for phase, files in sources.items() for path, code in files.items()}
     raw["source/revisions.json"] = canonical(refs)
     roster = [f"P{i:03d}" for i in range(1, participants+1)]
-    plan = dict(protocol=PROTOCOL, cohort=cohort, seconds=seconds, seats=roster, revisions=refs, anchors=anchors,
+    instructions = TICKET + f"\nTime limit: {seconds} seconds. Source revisions are in the separate source folder.\n"
+    plan = dict(ticket_sha256=hash_bytes(instructions.encode()), protocol=PROTOCOL, cohort=cohort, seconds=seconds, seats=roster, revisions=refs, anchors=anchors,
                 criteria=CRITERIA, starting_manifest_sha256=hash_bytes(guide.encode()),
                 source_sha256={p:hash_bytes(data.encode()) for p,data in raw.items()},
                 starting_base=checks(guide.encode(), anchors["base"], "base"),
@@ -122,7 +123,7 @@ def make_documents(participants, cohort, seconds):
     docs["facilitator/starting.qatlas.json"] = guide
     for seat in roster:
         folder = f"packets/{seat}"
-        docs[f"{folder}/START.txt"] = TICKET + f"\nTime limit: {seconds} seconds. Source revisions are in the separate source folder.\n"
+        docs[f"{folder}/START.txt"] = instructions
         docs[f"{folder}/session.json"] = canonical(dict(study=study, seat=seat, revisions=refs, status=None, elapsed_seconds=None))
         docs[f"{folder}/.qatlas.json"] = guide
     return docs
@@ -139,6 +140,15 @@ def score(study_dir, returned):
     before = (study_dir / "facilitator/starting.qatlas.json").read_bytes()
     if hash_bytes(before) != plan["starting_manifest_sha256"]:
         raise ValueError("Starting manifest differs from the registered task.")
+    packet_count = 0
+    for seat in plan["seats"]:
+        packet = study_dir / "packets" / seat
+        if (packet / ".qatlas.json").is_file() and (packet / "START.txt").is_file():
+            if hash_bytes((packet / ".qatlas.json").read_bytes()) != plan["starting_manifest_sha256"]:
+                raise ValueError(f"{seat} packet's starting manifest differs from the registered task.")
+            if "ticket_sha256" in plan and hash_bytes((packet / "START.txt").read_bytes()) != plan["ticket_sha256"]:
+                raise ValueError(f"{seat} packet's instructions differ from the registered task.")
+            packet_count += 1
     results = []
     for folder in sorted(returned.iterdir()):
         if not folder.is_dir() or folder.name not in plan["seats"] or folder.is_symlink():
@@ -158,7 +168,8 @@ def score(study_dir, returned):
     complete = [r for r in results if r["status"] == "completed"]
     repaired = [r for r in complete if r["submitted"]["total"] == len(CRITERIA)]
     return dict(protocol=PROTOCOL, study=plan["study"], revisions=plan["revisions"], criteria=CRITERIA,
-                enrolled=len(plan["seats"]), missing=len(plan["seats"])-len(results), completed=len(complete),
+                enrolled=len(plan["seats"]), prepared_packets_present=packet_count,
+                missing=len(plan["seats"])-len(results), completed=len(complete),
                 timeouts=len(results)-len(complete), completed_full_repairs=len(repaired),
                 median_completed_seconds=median(r["elapsed_seconds"] for r in complete) if complete else None,
                 median_full_repair_seconds=median(r["elapsed_seconds"] for r in repaired) if repaired else None,

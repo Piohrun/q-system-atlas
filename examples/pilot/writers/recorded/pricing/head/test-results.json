@@ -1,0 +1,78 @@
+{
+  "completeness": {
+    "boundedFields": [],
+    "evidenceComplete": true,
+    "omittedSections": [],
+    "omittedTestFields": []
+  },
+  "diagnostics": [
+    {
+      "message": "Suite modified globals",
+      "phase": "cleanup",
+      "severity": "warning",
+      "type": "pollution"
+    },
+    {
+      "message": "Statement instrumentation is partial.",
+      "phase": "coverage",
+      "severity": "warning",
+      "type": "coverage"
+    }
+  ],
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "profile": "full",
+  "run": {
+    "completion": {
+      "complete": true,
+      "missingExecutionIds": [],
+      "reason": "completed",
+      "resultCount": 2,
+      "selectedTestCount": 2,
+      "state": "complete",
+      "truncated": false
+    },
+    "id": "run_c9b888d42c2486f6db2303df22e3388a",
+    "qRelease": "2026.05.01",
+    "qVersion": "4.1",
+    "vcs": {
+      "branch": "",
+      "dirty": false,
+      "sha": "736c4526391e0a06493eb458f59e88d838472d25",
+      "status": "ok"
+    }
+  },
+  "schemaVersion": 2,
+  "summary": {
+    "assertionCount": 2,
+    "duration": "0D00:00:00.002195348",
+    "durationSeconds": 0.002195348,
+    "errorCount": 0,
+    "failCount": 0,
+    "passCount": 2,
+    "skipCount": 0,
+    "suiteCount": 2,
+    "testCount": 2,
+    "testDurationSumSeconds": 0.002195348
+  },
+  "tests": [
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "retain the instrument label",
+      "file": "tests/test_format.q",
+      "status": "pass",
+      "suite": "Instrument labels",
+      "testId": "test_3cc0ffa00ee2a06928cdd3d29a850e0f"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "preserve the row count",
+      "file": "tests/test_pricing.q",
+      "status": "pass",
+      "suite": "Repricing",
+      "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc"
+    }
+  ]
+}

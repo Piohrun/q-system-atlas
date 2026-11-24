@@ -1,0 +1,78 @@
+{
+  "completeness": {
+    "boundedFields": [],
+    "evidenceComplete": true,
+    "omittedSections": [],
+    "omittedTestFields": []
+  },
+  "diagnostics": [
+    {
+      "message": "Suite modified globals",
+      "phase": "cleanup",
+      "severity": "warning",
+      "type": "pollution"
+    },
+    {
+      "message": "Statement instrumentation is partial.",
+      "phase": "coverage",
+      "severity": "warning",
+      "type": "coverage"
+    }
+  ],
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "profile": "full",
+  "run": {
+    "completion": {
+      "complete": true,
+      "missingExecutionIds": [],
+      "reason": "completed",
+      "resultCount": 2,
+      "selectedTestCount": 2,
+      "state": "complete",
+      "truncated": false
+    },
+    "id": "run_32bf8acf1c9f675d18df76295b23c757",
+    "qRelease": "2026.05.01",
+    "qVersion": "4.1",
+    "vcs": {
+      "branch": "",
+      "dirty": false,
+      "sha": "f03132ec623e5ac9cd52917e15cf2d353fcf5453",
+      "status": "ok"
+    }
+  },
+  "schemaVersion": 2,
+  "summary": {
+    "assertionCount": 2,
+    "duration": "0D00:00:00.003024137",
+    "durationSeconds": 0.003024137,
+    "errorCount": 0,
+    "failCount": 0,
+    "passCount": 2,
+    "skipCount": 0,
+    "suiteCount": 2,
+    "testCount": 2,
+    "testDurationSumSeconds": 0.003024137
+  },
+  "tests": [
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "retain the location code",
+      "file": "tests/test_code.q",
+      "status": "pass",
+      "suite": "Warehouse codes",
+      "testId": "test_9556b2acb8df017ab47ef5e7ccca02ab"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "append one receipt",
+      "file": "tests/test_receipt.q",
+      "status": "pass",
+      "suite": "Receipt quantities",
+      "testId": "test_7bcac4de5bef1f09ad8daa16d66cd8ed"
+    }
+  ]
+}
