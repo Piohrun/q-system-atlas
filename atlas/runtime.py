@@ -174,7 +174,9 @@ def _streams(doc, sources, limitations):
                     raise AtlasError("The same raw segment cannot close two distinct sequence intervals or processes.")
                 artifacts.add(digest)
             if not stream["complete"]:
-                limitations.add(f"{pid} ends at checkpoint #{stream['last_seq']}. Later attempts and losses are unknown.")
+                last_segment = stream["segments"][-1]["segment"]
+                limitations.add(f"{pid} ends at checkpoint {last_segment} (last attempted sequence {stream['last_seq']}). "
+                                "Later attempts and losses are unknown.")
     for pid, stream in streams.items():
         stream["missing"] = stream["last_seq"] - len(seen[pid])
         if stream["dropped"] > stream["missing"]:

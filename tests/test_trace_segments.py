@@ -77,6 +77,9 @@ class ClosedSegments(unittest.TestCase):
         for report in (render_runtime_document(view), render_runtime_text(view)):
             self.assertIn("Later attempts and losses are unknown", report)
         self.assertIn("3 missing, 2 producer-reported drops", render_runtime_document(view))
+        stream["segments"] = parts[:2]
+        prefix = validate_trace(self.capture(spec), self.revision)
+        self.assertIn("checkpoint 2 (last attempted sequence 3)", render_runtime_text(prefix))
 
     def test_mixed_single_log_and_segmented_process_and_deliberately_shortened_manifest(self):
         p, s = self.spec["streams"]
