@@ -189,7 +189,12 @@ class FunctionScan:
             fact["resolution"] = "invocation-namespace"
         self.facts.append(fact)
 
-    def table_input(self, table, write):
+    def table_input(self, table, write, query, verb):
+        from .disk_storage import handle_fact
+
+        if (disk := handle_fact(self, verb, query, [table])) is not None:
+            self.facts.append(disk)
+            return None
         name = regular_symbol(table)
         if name is not None:
             self.emit(table, "write-table-by-name" if write else "read-table-name", name, relative_symbol=not name.startswith("."))
@@ -293,7 +298,7 @@ class FunctionScan:
             self.emit(node, "unresolved-qsql", self.text(node))
             return
         self.query_calls(node)
-        name = self.table_input(table, verb in {"update", "delete"})
+        name = self.table_input(table, verb in {"update", "delete"}, node, verb)
         if name is None:
             return
         columns = field(node, "columns")
@@ -334,7 +339,7 @@ class FunctionScan:
                     "unresolved-write-specification": "unresolved-functional-write"}[row["effect"]]
             self.emit(issue, kind, self.text(issue))
             return
-        target = self.table_input(table, write)
+        target = self.table_input(table, write, node, "functional " + name)
         kinds = {"value": "read-column-name", "filter": "filter-column-name", "group": "group-column-name"}
         for col in row["columns"]:
             if target and write and col["output"] and col["role"] in {"value", "drop"}:
@@ -378,6 +383,7 @@ class FunctionScan:
 
     def application(self, node):
         from .lineage import unparen
+        from .disk_storage import READS, WRITES, handle_fact
         operator = field(node, "function")
         fn = unparen(operator)
         params = field(node, "parameters")
@@ -428,21 +434,17 @@ class FunctionScan:
                 self.facts.append(attr)
             else:
                 self.emit(fn, "unresolved-indirect-operation", self.text(args[0]))
+        elif (name not in self.bound and (name in READS or name in WRITES)
+              and (disk := handle_fact(self, name, node, args if params is not None else
+                                       [x for x in (left, right) if x is not None])) is not None):
+            self.facts.append(disk)
         elif name in DYNAMIC_PRIMITIVES and name not in self.bound:
-            arg = left if params is None else (args[0] if len(args) == 1 else None)
-            path = literal_file_path(arg) if name in {"get", "value"} else None
-            if path:
-                self.emit(arg, "file-read", path)
-            else:
-                self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
+            self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
         elif name in {"insert", "upsert", "set"} and name not in self.bound:
             dest = left if params is None else (args[0] if len(args) == 2 and all(a is not None for a in args) else None)
             if dest is not None:
                 target = regular_symbol(dest)
-                path = literal_file_path(dest) if name == "set" else None
-                if path:
-                    self.emit(dest, "file-write", path)
-                elif target:
+                if target:
                     kind = "replace-binding-by-name" if name == "set" else "write-table-by-name"
                     self.emit(dest, kind, target, relative_symbol=not target.startswith("."))
                 else:

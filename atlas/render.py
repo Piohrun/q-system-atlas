@@ -55,8 +55,15 @@ def fact_label(kind):
     return LABELS.get(kind, kind.replace("-", " ").capitalize())
 
 
-def site_label(site):
+def effect_label(site):
     label = fact_label(site["kind"])
+    if disk := site.get("file_operand"):
+        label += " (" + disk["operation"] + (", table literal" if disk.get("input_form") == "table literal" else "") + ")"
+    return label
+
+
+def site_label(site):
+    label = effect_label(site)
     if site.get("resolution") == "qsql-column-or-binding":
         label += " (input columns, locals and the invocation namespace determine lookup)"
     if site.get("guards"):
@@ -220,7 +227,7 @@ def _effects(change, index):
                 target = f'<a href="#{index.table_id[table]}">{target}</a>'
             groups.append(
                 f'<li class="effect {side}"><span class="effect-badge"><b aria-hidden="true">{marker}</b> '
-                f'{key.title()}</span><span>{_h(fact_label(fact["kind"]))} {target}</span>'
+                f'{key.title()}</span><span>{_h(effect_label(fact))} {target}</span>'
                 f'{_where(index, side, path, fact["line"], fact["column"], change["name"])}</li>'
             )
     if groups:
@@ -636,7 +643,7 @@ def render_text(review: dict) -> str:
                 continue
             lines.append(f'  {side.title()}  {_location(d["path"], d["line"])}')
             for fact in change.get(key, []):
-                lines.append(f'    {key.title()}  {fact_label(fact["kind"])} {fact["target"]}'
+                lines.append(f'    {key.title()}  {effect_label(fact)} {fact["target"]}'
                              f'  [{_location(d["path"], fact["line"])}:{fact["column"]}]')
             lines.extend(f"    {row}" for row in _construction_lines(d))
             changed_lines = sorted(altered[side])

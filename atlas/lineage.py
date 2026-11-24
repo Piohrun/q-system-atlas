@@ -39,7 +39,11 @@ class QueryScan:
         self.records = []
 
     def dataset(self, node):
+        from .analyze import literal_file_path
+
         node = unparen(node)
+        if literal_file_path(node) is not None:
+            return {"kind": "file-handle", "name": self.text(node)}
         literal = regular_symbol(node)
         if literal:
             table = {"kind": "named-table", "name": literal}
@@ -63,7 +67,11 @@ class QueryScan:
         row = dict(operation=operation, inputs=inputs, destination=destination, effect=effect,
                    syntax_sha256=syntax_encoding(self.source, node)[0],
                    columns=[], unknown=[], **position(node))
-        if write and effect == "binding-dependent":
+        if write and table["kind"] == "file-handle":
+            row["effect"] = "unverified-file-query-write"
+            row["destination"] = {"name": table["name"], "kind": "unverified-file-result"}
+            self.note(row, "The query names a file handle. Whether this specification changes persistent bytes requires an independent reader.")
+        elif write and effect == "binding-dependent" and operation not in {"insert", "upsert"}:
             row["unknown"].append("An update or delete through this input may receive a table value or a table-name symbol.")
         for item in inputs:
             if item.get("resolution") == "invocation-namespace":
@@ -124,7 +132,7 @@ class QueryScan:
                 self.note(row, "The source table for these fields is unresolved: " + ", ".join(input_names))
         col = dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
                    expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node))
-        if dataset["kind"] == "argument-or-local" and input_names:
+        if dataset["kind"] in {"argument-or-local", "file-handle"} and input_names:
             col["candidate_fields"] = list(dict.fromkeys(input_names))
         row["columns"].append(col)
 
@@ -273,14 +281,20 @@ class QueryScan:
 
     def row_write(self, node, name, args, dest):
         target = self.dataset(args[0])
-        row = self.record(node, name, [target], dest, write=True)
+        file_target = target["kind"] == "file-handle"
+        row = self.record(node, name, [target], target.copy() if file_target else dest, write=not file_target)
         payload = self.dataset(args[1])
         if payload["kind"] == "named-table":
             payload = {"name": self.text(args[1]), "kind": "literal"}
         row["inputs"].append(dict(payload, role="records"))
-        if target["kind"] != "named-table" and name == "insert":
+        if file_target:
+            row["effect"] = "file-write-candidate"
+            self.note(row, "A file handle can identify a table or another q object. Physical layout and write success require runtime evidence.")
+        elif target["kind"] != "named-table" and name == "insert":
             row["effect"] = "unresolved-named-write"
-            self.note(row, "insert requires a table-name symbol. The target may be computed or the operation may fail.")
+            self.note(row, "insert can receive a named binding or file handle. The computed operand and success are unresolved.")
+        elif target["kind"] in {"binding", "argument-or-local", "expression"}:
+            self.note(row, "upsert may receive a table value, a named binding or a file handle.")
         self.note(row, "Record layout and the target schema are needed to map inserted fields.")
 
     def walk(self, node, dest):
@@ -362,6 +376,7 @@ class QueryScan:
 
 
 def collect_lineage(snapshot, target=None, direction=None):
+    from .disk_storage import file_sites
     from .index import labels
     from .lineage_walk import walk
 
@@ -404,16 +419,20 @@ def collect_lineage(snapshot, target=None, direction=None):
         matching.update(traversed)
     data["operations"] = sorted((operations[i] for i in matching),
                                 key=lambda r: (r["path"], r["line"], r["column"], r["function"]))
+    data["file_sites"] = file_sites(snapshot, target)
     return data
 
 
 def display_inputs(col, op):
     local_table = op["inputs"][0]["name"]
     local = [f"{local_table}.{name} (function-local)" for name in col.get("local_inputs", [])]
-    return ", ".join([*col["inputs"], *local])
+    file_fields = ([name + " (candidate field in file operand)" for name in col.get("candidate_fields", [])]
+                   if op["inputs"][0]["kind"] == "file-handle" else [])
+    return ", ".join([*col["inputs"], *local, *file_fields])
 
 
 def render_lineage(data):
+    from .disk_storage import render_sites
     from .render import safe_text
 
     def e(value):
@@ -450,6 +469,7 @@ def render_lineage(data):
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
         rows.append("</details>")
+    rows.append(render_sites(data.get("file_sites", [])))
     return "".join(rows) or "<p>No matching operations were recognized at this revision.</p>"
 
 
@@ -508,7 +528,15 @@ def run(args):
                 print(safe_text(f'  {c["role"]}  {output_label(c) or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))
-        if not data["operations"]:
+        from .disk_storage import SCOPE, summary
+        if data["file_sites"]:
+            print("File access in source")
+            print(SCOPE)
+            for site in data["file_sites"]:
+                print(safe_text(summary(site)))
+                if "layout_hint" in site:
+                    print("  " + site["layout_hint"])
+        if not data["operations"] and not data["file_sites"]:
             print("No matching operations were recognized at this revision.")
         for diagnostic in data["diagnostics"]:
             print(safe_text(f'{diagnostic["path"]}:{diagnostic["line"]}  {diagnostic["message"]}'))
@@ -516,7 +544,7 @@ def run(args):
 
 def add_commands(sub):
     command = sub.add_parser("lineage", help="Trace query field inputs, filters, grouping and named writes.")
-    command.add_argument("target", nargs="?", help="Exact dataset, column, destination or qualified function.")
+    command.add_argument("target", nargs="?", help="Exact dataset, column, file operand, destination or qualified function.")
     command.add_argument("--repo", type=Path, default=Path("."))
     command.add_argument("--ref", default="HEAD")
     command.add_argument("--direction", choices=("upstream", "downstream"), help="Follow source-supported candidates from the target.")

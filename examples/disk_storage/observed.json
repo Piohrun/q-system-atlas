@@ -1,0 +1,377 @@
+{
+  "fresh_query_reader": {
+    ".disk.functional[]": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    },
+    ".disk.prices[]": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        2,
+        4,
+        6,
+        9
+      ]
+    },
+    ".disk.queryGet[]": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    },
+    ".disk.query[]": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    }
+  },
+  "fresh_reader": {
+    "get `.disk.mem": {
+      "error": ".disk.mem",
+      "status": "error"
+    },
+    "get `:book": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    },
+    "get `:chosen": {
+      "qtype": -7,
+      "status": "ok",
+      "value": 73
+    },
+    "get `:newbook": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 7
+        }
+      ]
+    },
+    "get `:note.txt": {
+      "error": "note.txt",
+      "status": "error"
+    },
+    "get `:numbers": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        2,
+        4,
+        6,
+        9
+      ]
+    },
+    "get `:setting": {
+      "qtype": -7,
+      "status": "ok",
+      "value": 41
+    },
+    "get `:tree/": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    },
+    "read0 `:note.txt": {
+      "qtype": 0,
+      "status": "ok",
+      "value": [
+        "abc",
+        "def"
+      ]
+    },
+    "read1 `:bytes": {
+      "qtype": 4,
+      "status": "ok",
+      "value": [
+        "01",
+        "02",
+        "ff"
+      ]
+    },
+    "read1 `:note.txt": {
+      "qtype": 4,
+      "status": "ok",
+      "value": [
+        "61",
+        "62",
+        "63",
+        "0a",
+        "64",
+        "65",
+        "66",
+        "0a"
+      ]
+    },
+    "value `:tree": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 9
+        }
+      ]
+    }
+  },
+  "other_working_directory": {
+    "fresh_reader": {
+      "get `:book": {
+        "qtype": -7,
+        "status": "ok",
+        "value": 123
+      }
+    },
+    "writer": {
+      "`:book set 123": {
+        "qtype": -11,
+        "status": "ok",
+        "value": ":book"
+      },
+      "get `:book": {
+        "error": "book. OS reports: No such file or directory",
+        "status": "error"
+      }
+    }
+  },
+  "persisted_file_sha256": {
+    "book": "98feae8bb9f76e84c6c3b9eb7f74b9d52e274c42da7bf574961af364158c3c52",
+    "bytes": "0526d0e18ea19dfaad9d79166bec1e18d6221ef6b1830385fe9bf67022ed5f96",
+    "chosen": "9d52c9d7f02a8adb4ac157f3dc07fc70fb66293a14c9faf87a6d5041429d4595",
+    "newbook": "e91808a2bfda088ed729188d1e06380b14f99f6257584fec386675748ceb96de",
+    "note.txt": "924d391c158a46409fdff363063d718ea0bc00b14556f129984942af91233bbe",
+    "numbers": "c4e056a76ee83eeb29c8582433e63184d49b3ac7786e4aa4591bef8f0d377014",
+    "setting": "77092fc72dcb4743505bb76561f3ab7718305c01476822239d2ce76c96f555bf",
+    "tree/.d": "07f6e09039b7a01d431768a7734e96947768abb364e01954ad4e820953fd907c",
+    "tree/v": "c4e056a76ee83eeb29c8582433e63184d49b3ac7786e4aa4591bef8f0d377014"
+  },
+  "rejected": {
+    ".disk.absent[]": {
+      "error": "missing. OS reports: No such file or directory",
+      "status": "error"
+    },
+    ".disk.bad[]": {
+      "error": "type",
+      "status": "error"
+    },
+    ".disk.directDelete[]": {
+      "error": ":tree",
+      "status": "error"
+    },
+    ".disk.directUpdate[]": {
+      "error": "length",
+      "status": "error"
+    },
+    ".disk.functionalUpdate[]": {
+      "error": "length",
+      "status": "error"
+    },
+    ".disk.keyed[]": {
+      "error": "type",
+      "status": "error"
+    },
+    ".disk.unsafeSymbols[]": {
+      "error": "type",
+      "status": "error"
+    }
+  },
+  "rejected_writes_preserved_all_bytes": true,
+  "runtime": {
+    "platform": "l64",
+    "release": "2026.05.01",
+    "version": 4.1
+  },
+  "schema_version": 1,
+  "source_sha256": "69a54e16dab2c1d9218aa232aa2054aec007590856c4316f013e2935042008d3",
+  "writer": {
+    ".disk.appendTree[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":tree/"
+    },
+    ".disk.append[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":book"
+    },
+    ".disk.byValue[.disk.mem]": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        },
+        {
+          "v": 8
+        }
+      ]
+    },
+    ".disk.computed[`chosen;73]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":chosen"
+    },
+    ".disk.create[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":newbook"
+    },
+    ".disk.extendVector[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":numbers"
+    },
+    ".disk.flat[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":book"
+    },
+    ".disk.insertTree[]": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        3
+      ]
+    },
+    ".disk.insertVector[]": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        3
+      ]
+    },
+    ".disk.insert[]": {
+      "qtype": 7,
+      "status": "ok",
+      "value": [
+        3
+      ]
+    },
+    ".disk.mem": {
+      "qtype": 98,
+      "status": "ok",
+      "value": [
+        {
+          "v": 2
+        },
+        {
+          "v": 4
+        },
+        {
+          "v": 6
+        }
+      ]
+    },
+    ".disk.named[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ".disk.mem"
+    },
+    ".disk.rawBytes[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":bytes"
+    },
+    ".disk.raw[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":note.txt"
+    },
+    ".disk.scalar[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":setting"
+    },
+    ".disk.splay[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":tree/"
+    },
+    ".disk.vector[]": {
+      "qtype": -11,
+      "status": "ok",
+      "value": ":numbers"
+    }
+  }
+}

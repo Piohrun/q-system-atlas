@@ -52,3 +52,5 @@ git -C "$sample" add .
 git -C "$sample" -c user.name=Atlas -c user.email=atlas@example.invalid -c commit.gpgsign=false commit -qm 'Synthetic deployment'
 ./qatlas deployment --repo "$sample" --format html > deployment.html
 ```
+
+The deployment view also lists literal q file operands and explicitly computed `hsym` handles for the selected process. Each site carries its source Git blob, byte coordinates, operation and phase. File paths have no implicit mapping to authored table-storage labels. The native example shows two processes opening the same relative spelling in different working directories and reading different objects. [Disk storage experiment](../examples/disk_storage/README.md)

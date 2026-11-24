@@ -11,10 +11,13 @@ from .comparison import captured_projection, move_candidates, resolution_diff, s
 
 def difference(facts, other):
     """Preserve repeated sites but ignore locations that merely shifted between revisions."""
-    counts = Counter((f["kind"], f["target"]) for f in other)
+    def identity(fact):
+        disk = fact.get("file_operand", {})
+        return fact["kind"], fact["target"], disk.get("operation"), disk.get("input_form")
+    counts = Counter(identity(f) for f in other)
     result = []
     for fact in facts:
-        key = (fact["kind"], fact["target"])
+        key = identity(fact)
         if counts[key]:
             counts[key] -= 1
         else:

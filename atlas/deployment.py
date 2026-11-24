@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 from .analyze import COMPOUND_NAME, SIMPLE_NAME
+from .disk_storage import SCOPE, render_sites, summary
 from .index import APPLICATION_KINDS, labels
 from .lineage import collect_lineage
 from .repository import AtlasError
@@ -103,7 +104,8 @@ def build_deployment(snapshot, *, base=None, process=None, binding=None, service
                 attach("tables", labels(path, snapshot.config["processes"]), table["name"], path, "<top level>",
                        table["line"], table["column"], "literal table declaration")
 
-    for op in collect_lineage(snapshot)["operations"]:
+    lineage = collect_lineage(snapshot)
+    for op in lineage["operations"]:
         inputs = [(item, "query input") for item in op["inputs"] if item.get("role") != "records"]
         output = op["destination"]
         if output["kind"] == "named-table":
@@ -149,9 +151,12 @@ def build_deployment(snapshot, *, base=None, process=None, binding=None, service
     changes = [] if base is None else [row for row in deployment_changes(base, snapshot)
                                        if any(_matches(dict(row, **side), filters) for side in
                                               (row["before"], row["after"]) if side is not None)]
+    # Author-provided storage labels refer to q table bindings. A path spelling cannot establish that mapping.
+    paths = [] if any(v is not None for v in (binding, service, storage, peer)) else [
+        s for s in lineage["file_sites"] if process is None or process in s["processes"]]
     return dict(schema_version=1, basis="authored deployment declarations with static source candidates",
                 revision=snapshot.revision, base=base.revision if base else None,
-                declarations=rows, declaration_changes=changes, unresolved_peers=sorted(
+                declarations=rows, declaration_changes=changes, file_sites=paths, unresolved_peers=sorted(
                     gaps, key=lambda r: (r["path"], r["line"], r["column"], r["process"] or "", r["function"])),
                 diagnostics=sorted(snapshot.diagnostics, key=lambda r: (r["path"], r["line"], r["message"])))
 
@@ -190,6 +195,11 @@ def _lines(data):
             yield "  " + change_description(row)
         if not data["declaration_changes"]:
             yield "  No matching declaration changes."
+    if data.get("file_sites"):
+        yield "File access in source"
+        yield SCOPE
+        for site in data["file_sites"]:
+            yield summary(site)
     for site in data["unresolved_peers"]:
         yield f'{site["path"]}:{site["line"]}:{site["column"]}  {site["expression"]} · {site["reason"]}'
     for d in data["diagnostics"]:
@@ -221,6 +231,7 @@ def render_deployment_document(data):
                        f'<pre>{e(json.dumps(change["before"], sort_keys=True))} → {e(json.dumps(change["after"], sort_keys=True))}</pre>')
         if not data["declaration_changes"]:
             out.append('<p>No matching declaration changes.</p>')
+    out.append(render_sites(data.get("file_sites", [])))
     if data["unresolved_peers"]:
         out.append('<h2>Unresolved peer expressions</h2>')
         for site in data["unresolved_peers"]:
