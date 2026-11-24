@@ -1,0 +1,508 @@
+{
+  "firefox_parity": {
+    "analyzer": {
+      "atlas_version": "0.5.0-dev.3",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+    },
+    "answers_sha256": "d8e0411b3bd1e3050abca115069557524b4923c5ee78ec64bd6c265d18544933",
+    "budgets": [
+      {
+        "depth": 6,
+        "visits": 2000
+      },
+      {
+        "depth": 1,
+        "visits": 2000
+      },
+      {
+        "depth": 2,
+        "visits": 1
+      }
+    ],
+    "compared_fields": [
+      "status",
+      "visited",
+      "examined",
+      "alternative_shortest",
+      "gap_count",
+      "limits",
+      "directed_citations",
+      "gap_citations"
+    ],
+    "compared_queries": 1500,
+    "exact_matches": 1500,
+    "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b"
+  },
+  "native_synthetic": "THREE SOURCE CONTROLS PASSED 4.1 2026.05.01",
+  "product_commit": "ea63e61aaa3b8b59ceaa77583820644ffab996c7",
+  "public": {
+    "browser": {
+      "additional_results": {},
+      "back_restored": true,
+      "hops": [
+        ".u.sub \u2192 .u.add \u00b7 tick/u.q:16:58\n\none indexed source candidate",
+        ".u.add \u2192 .u.sel \u00b7 tick/u.q:14:105\n\none indexed source candidate \u00b7 $ true (99=type v:value x)"
+      ],
+      "source": {
+        "column": "105",
+        "line": "14",
+        "path": "tick/u.q",
+        "side": "head"
+      }
+    },
+    "reverse": "no supported source path",
+    "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+    "route": {
+      "alternative_shortest": false,
+      "analyzer": {
+        "atlas_version": "0.5.0-dev.3",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+      },
+      "destination": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 1,
+        "line": 10,
+        "name": ".u.sel",
+        "path": "tick/u.q"
+      },
+      "examined_sites": 13,
+      "gap_count": 10,
+      "gaps": [
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 16,
+            "name": ".u.sub",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "projection constructed at this site",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 14,
+            "end_column": null,
+            "end_line": null,
+            "line": 16,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.sub"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 16,
+            "name": ".u.sub",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "unresolved-computed-application",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 47,
+            "end_column": 53,
+            "end_line": 16,
+            "line": 16,
+            "path": "tick/u.q"
+          },
+          "subject": "del[x]"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 8,
+            "name": ".u.del",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "no indexed function",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 6,
+            "end_column": 7,
+            "end_line": 8,
+            "line": 8,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 8,
+            "name": ".u.del",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "projection constructed at this site",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 12,
+            "end_column": null,
+            "end_line": null,
+            "line": 8,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "no indexed function",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 15,
+            "end_column": 16,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "projection constructed at this site",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 22,
+            "end_column": null,
+            "end_line": null,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "unresolved-indirect-operation",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 35,
+            "end_column": 36,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": "`.u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "no indexed function",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 60,
+            "end_column": 61,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": ".u.w"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "unresolved-value",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 97,
+            "end_column": 102,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": "x"
+        },
+        {
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "candidate_count": 0,
+          "candidates": [],
+          "other_bindings": [],
+          "reason": "unresolved-computed-application",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 105,
+            "end_column": 111,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          },
+          "subject": "sel[v]"
+        }
+      ],
+      "hops": [
+        {
+          "basis": "one indexed source candidate",
+          "callee": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 16,
+            "name": ".u.sub",
+            "path": "tick/u.q"
+          },
+          "guards": [],
+          "kind": "application-candidate",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 58,
+            "end_column": 61,
+            "end_line": 16,
+            "line": 16,
+            "path": "tick/u.q"
+          }
+        },
+        {
+          "basis": "one indexed source candidate",
+          "callee": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 10,
+            "name": ".u.sel",
+            "path": "tick/u.q"
+          },
+          "caller": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 1,
+            "line": 14,
+            "name": ".u.add",
+            "path": "tick/u.q"
+          },
+          "guards": [
+            {
+              "branch": "true",
+              "column": 87,
+              "end_column": 104,
+              "end_line": 14,
+              "expression": "99=type v:value x",
+              "form": "$",
+              "line": 14,
+              "syntax_sha256": "cca993802c07a80ed7fd0916a324fe1620b893741c9900633a140946c8608e2d",
+              "truncated": false
+            }
+          ],
+          "kind": "application-candidate",
+          "site": {
+            "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+            "column": 105,
+            "end_column": 108,
+            "end_line": 14,
+            "line": 14,
+            "path": "tick/u.q"
+          }
+        }
+      ],
+      "limits": [],
+      "manifest_blob": null,
+      "origin": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 1,
+        "line": 16,
+        "name": ".u.sub",
+        "path": "tick/u.q"
+      },
+      "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+      "scope": {
+        "kind": "file",
+        "name": "tick/u.q"
+      },
+      "source_coverage": {
+        "fully_indexed": 3,
+        "prefix_indexed": 0,
+        "tracked": 3,
+        "withheld": 0
+      },
+      "status": "source path found",
+      "visited": 4
+    }
+  },
+  "synthetic": {
+    "browser": {
+      "additional_results": {
+        "collision": "no supported source path",
+        "competing": "no supported source path",
+        "dictionary": "no supported source path",
+        "guarded": "source path found",
+        "inactive": "no supported source path",
+        "literal": "no supported source path",
+        "table": "no supported source path"
+      },
+      "back_restored": true,
+      "hops": [
+        ".risk.approve \u2192 .risk.left \u00b7 risk.q:1:23\n\none indexed source candidate",
+        ".risk.left \u2192 .shared.finish \u00b7 risk.q:2:58\n\none indexed source candidate"
+      ],
+      "source": {
+        "column": "58",
+        "line": "2",
+        "path": "risk.q",
+        "side": "head"
+      }
+    },
+    "reverse": "no supported source path",
+    "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+    "route": {
+      "alternative_shortest": true,
+      "analyzer": {
+        "atlas_version": "0.5.0-dev.3",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "7158ce88a7eaec7e24ed05d8de1543976731156775b5ed2e888ead7da0f17d36"
+      },
+      "destination": {
+        "blob": "3c6daf9f49e2ed9eb1d2aab4b58e137907925cfe",
+        "column": 1,
+        "line": 1,
+        "name": ".shared.finish",
+        "path": "shared.q"
+      },
+      "examined_sites": 5,
+      "gap_count": 0,
+      "gaps": [],
+      "hops": [
+        {
+          "basis": "one indexed source candidate",
+          "callee": {
+            "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+            "column": 1,
+            "line": 2,
+            "name": ".risk.left",
+            "path": "risk.q"
+          },
+          "caller": {
+            "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+            "column": 1,
+            "line": 1,
+            "name": ".risk.approve",
+            "path": "risk.q"
+          },
+          "guards": [],
+          "kind": "call-candidate",
+          "site": {
+            "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+            "column": 23,
+            "end_column": 33,
+            "end_line": 1,
+            "line": 1,
+            "path": "risk.q"
+          }
+        },
+        {
+          "basis": "one indexed source candidate",
+          "callee": {
+            "blob": "3c6daf9f49e2ed9eb1d2aab4b58e137907925cfe",
+            "column": 1,
+            "line": 1,
+            "name": ".shared.finish",
+            "path": "shared.q"
+          },
+          "caller": {
+            "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+            "column": 1,
+            "line": 2,
+            "name": ".risk.left",
+            "path": "risk.q"
+          },
+          "guards": [],
+          "kind": "application-candidate",
+          "site": {
+            "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+            "column": 58,
+            "end_column": 72,
+            "end_line": 2,
+            "line": 2,
+            "path": "risk.q"
+          }
+        }
+      ],
+      "limits": [],
+      "manifest_blob": "cecda3ab81cea8d087c57584d2d5960e664a84e6",
+      "origin": {
+        "blob": "1a79e993aad4130a016b75d0707987daeaf1882e",
+        "column": 1,
+        "line": 1,
+        "name": ".risk.approve",
+        "path": "risk.q"
+      },
+      "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+      "scope": {
+        "kind": "process",
+        "name": "risk"
+      },
+      "source_coverage": {
+        "fully_indexed": 6,
+        "prefix_indexed": 0,
+        "tracked": 6,
+        "withheld": 0
+      },
+      "status": "source path found",
+      "visited": 4
+    }
+  }
+}

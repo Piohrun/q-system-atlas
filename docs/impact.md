@@ -6,6 +6,8 @@ The same section lists possible consumers of changed named writes. For a write t
 
 Unqualified table-name symbols resolve in the invocation namespace. A write through the symbol named `trade` could target the root table or a table in the active namespace. Direct leads include matching qualified readers in the same process and identify the condition under which they share a dataset. The native oracle exercises the same function under root and `.desk` namespaces. Fully qualified name symbols identify their namespace in source.
 
+To start with two specific source functions in one revision, use the directed call-path finder. It also opens the exact application token for each hop. [Point-to-point call paths](call-paths.md)
+
 ## What is covered
 
 - The walker follows named application and call candidates in reverse from the changed function. It keeps one shortest source path per caller and declared process. It recognizes named iterator operands and applications in the bodies of supported explicit-parameter projections. Recursion, duplicate sites and diamonds terminate naturally. A source application can index a value at runtime. Computed functions, runtime-installed hooks and IPC peers can still require a trace.
