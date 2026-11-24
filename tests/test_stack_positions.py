@@ -79,3 +79,6 @@ class NativeCaretTests(unittest.TestCase):
             self.assertEqual([(r["site"]["line"],r["site"]["column"],r["details"]["inclusive"]) for r in points],
                              [(9,21,5),(10,12,5)])
             self.assertTrue(all(r["site"]["blob"]==self.snap.blobs["worker.q"] for r in points))
+            text = subprocess.check_output([*cmd,"evidence",".sample.branch",*params,"--revision", self.rev],
+                                           env=dict(os.environ,PATH=""),cwd=tmp,text=True)
+            self.assertIn("worker.q:10:12 · 0 self / 5 inclusive snapshots", text)

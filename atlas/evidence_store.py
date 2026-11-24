@@ -565,14 +565,14 @@ def evidence_command(args):
             continue
         anchor = row.get("site") or {}
         loc = f' · {anchor["path"]}:{anchor.get("line") or "?"}' if anchor.get("path") else ""
+        if anchor.get("column"):
+            loc += f':{anchor["column"]}'
         proc = f' · {row["process"]}' if row.get("process") else ""
         count = ""
         if row["kind"] in {"sampled frame", "sampled execution position"}:
             count = f' · {row["details"]["self"]} self / {row["details"]["inclusive"]} inclusive snapshots'
         print(safe_text(f'{row["kind"]} · {row["subject"]} · {row["basis"]}{proc}{loc}{count}'))
 
-        if anchor.get("column"):
-            loc += f':{anchor["column"]}'
 
 def add_commands(sub):
     cmd = sub.add_parser("index",help="Persist immutable source evidence from one or more Git revisions.")
