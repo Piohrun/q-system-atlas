@@ -1,0 +1,27 @@
+{
+  "caller_symbols_zero_based": [
+    [
+      ".desk.indirect",
+      1
+    ],
+    [
+      ".desk.run",
+      0
+    ]
+  ],
+  "definition_on_implicit_x_in_value_x": null,
+  "direct_target": {
+    "path": "src/calc.q",
+    "range_zero_based": {
+      "end": {
+        "character": 18,
+        "line": 0
+      },
+      "start": {
+        "character": 0,
+        "line": 0
+      }
+    }
+  },
+  "wheel_sha256": "ba66c1896921e6378e280035199b9d732a6a13dae1f8492b3b30c67e09d217d6"
+}

@@ -1,0 +1,90 @@
+{
+  "observed": {
+    "codecharta": {
+      "dangling_edge_warnings": 1,
+      "dangling_edges_kept": 0,
+      "resolved_endpoints": [
+        [
+          "/src/publish.q",
+          "/src/write.q"
+        ]
+      ],
+      "scalar_metrics": {
+        "q_functions": 1
+      }
+    },
+    "codemap": {
+      "default": {
+        "edges": [
+          [
+            "worker.py",
+            "calc.py"
+          ]
+        ],
+        "files": [
+          "calc.py",
+          "worker.py"
+        ]
+      },
+      "q_extension_added": {
+        "edges": [
+          [
+            "worker.py",
+            "calc.py"
+          ]
+        ],
+        "files": [
+          "calc.py",
+          "calc.q",
+          "worker.py",
+          "worker.q"
+        ]
+      }
+    },
+    "structurizr": {
+      "containers": [
+        "feed",
+        "rdb"
+      ],
+      "deployment_relationships": 0,
+      "logical_relationships": 1,
+      "rdb_components": [
+        "write"
+      ],
+      "rdb_instances": 2
+    },
+    "understand_anything": {
+      "reversed_titles": [
+        "Data Layer",
+        "Core",
+        "Background Tasks"
+      ],
+      "steps": [
+        [
+          "Background Tasks",
+          [
+            "file:workers/publish.q"
+          ]
+        ],
+        [
+          "Core",
+          [
+            "file:rdb/monitor.q"
+          ]
+        ],
+        [
+          "Data Layer",
+          [
+            "file:db/write.q"
+          ]
+        ]
+      ]
+    }
+  },
+  "source_revisions": {
+    "codecharta": "fff099cb5ff4c68e078dd6a2c0de2c23b69cf292",
+    "codemap": "996b1fde065f61750017fa23ea0b53affa882926",
+    "structurizr": "ad34036c5a1227535fc9adea9a0f97de5962189d",
+    "understand_anything": "8ec75de1de8c9d2eef685d8d6cbc50782ad31fbb"
+  }
+}
