@@ -1,0 +1,11 @@
+{
+  "question": "A reviewer has a raw qprof .prof.data export and the application revision. Which statements completed in a measured process, what units do the two times have and where are the actual expressions in the committed q file?",
+  "upstream_profiler": "https://github.com/LeslieGoldsmith/qprof/tree/4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "plan": [
+    "Use the unchanged public profiler in a fresh licensed q process on an authored isolated workload. Retain original stdout and a byte receipt for the .prof.data export, metadata captured before rewriting the functions, native units and q version. Compare business outputs before profiling, during profiling and after restoring the original functions.",
+    "Include a multiline function with an argument list, multiline expression, early return, more than one statement on one physical line, an inline comment, repeated source prefixes, and an unexecuted branch. Determine the actual meaning of qprof Line from source and native examples before defining source-mapping rules.",
+    "Preserve direct qprof line-completion counts, aggregate elapsed time and own elapsed time independently. Do not treat a line count as a function call count, a missing row as proof of an unexecuted inner expression, a sampled metric as elapsed time, or a displayed percentage as an extra timing.",
+    "Use file, revision and exact original lambda identity together. Compare an altered file, a replaced function with the original file on disk, an absent or ambiguous binding, a missing source mapping and a short colliding label. Keep the original measurements readable when source attribution is withheld.",
+    "Regenerate under a second native q process. Check the reproducibility of deterministic reading from fixed inputs separately from differences between native timing readings. Exercise the ordinary reviewer workflow and verify source links on the actual offline viewer."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "ambiguous_rules_rejected": true,
+  "analyst_application_binary": "/usr/bin/python3",
+  "analyst_path": "",
+  "analyst_store_read_only": true,
+  "checkout_and_captures_mounted": false,
+  "distinct_native_processes": 10,
+  "legacy_frame_counts_only_withheld": true,
+  "mixed_rules_withheld": true,
+  "raw_report_sha256": "deaa50b08fc815ae9c45d0573f2092abfd8472cf223d8ebd3d0893a02ac592b4",
+  "sampled_snapshots": 100,
+  "source_revisions": {
+    "base": "0f89b08aca4c4ac1748488cefbad3908e85219b1",
+    "head": "c83eab16582a4157e209f7b967271d643912d8eb"
+  },
+  "sqlite_bytes": 1634304,
+  "sqlite_sha256": "eeb185283e8c02d21917d8d2d75bf21a7abab567140e1eb2cbe27bc65993a79b",
+  "workload_sha256": "2033751de3e238c2d1f12e6d5c1c7822d00e8c3a1406f2e8308ad551fcfdf224",
+  "writer_results": {
+    "current": {
+      "limitations": [],
+      "report_sha256": "deaa50b08fc815ae9c45d0573f2092abfd8472cf223d8ebd3d0893a02ac592b4",
+      "retained_captures": 10,
+      "routes": 6
+    },
+    "rc1": {
+      "limitations": [
+        "Base \u00b7 route-base-1: the stored capture has no verifiable process role.",
+        "Base \u00b7 route-base-1: the stored capture has no verified record of adjacent-frame coverage.",
+        "Base \u00b7 route-base-2: the stored capture has no verifiable process role.",
+        "Base \u00b7 route-base-2: the stored capture has no verified record of adjacent-frame coverage.",
+        "Base \u00b7 route-base-3: the stored capture has no verifiable process role.",
+        "Base \u00b7 route-base-3: the stored capture has no verified record of adjacent-frame coverage.",
+        "Base \u00b7 route-base-4: the stored capture has no verifiable process role.",
+        "Base \u00b7 route-base-4: the stored capture has no verified record of adjacent-frame coverage.",
+        "Base \u00b7 route-base-5: the stored capture has no verifiable process role.",
+        "Base \u00b7 route-base-5: the stored capture has no verified record of adjacent-frame coverage.",
+        "Head \u00b7 route-head-1: the stored capture has no verifiable process role.",
+        "Head \u00b7 route-head-1: the stored capture has no verified record of adjacent-frame coverage.",
+        "Head \u00b7 route-head-2: the stored capture has no verifiable process role.",
+        "Head \u00b7 route-head-2: the stored capture has no verified record of adjacent-frame coverage.",
+        "Head \u00b7 route-head-3: the stored capture has no verifiable process role.",
+        "Head \u00b7 route-head-3: the stored capture has no verified record of adjacent-frame coverage.",
+        "Head \u00b7 route-head-4: the stored capture has no verifiable process role.",
+        "Head \u00b7 route-head-4: the stored capture has no verified record of adjacent-frame coverage.",
+        "Head \u00b7 route-head-5: the stored capture has no verifiable process role.",
+        "Head \u00b7 route-head-5: the stored capture has no verified record of adjacent-frame coverage."
+      ],
+      "report_sha256": "9044dfee7133504ea410849d9c88b9059eb381e55c4a0841219894bc3984056b",
+      "retained_captures": 10,
+      "routes": 0
+    },
+    "rc2": {
+      "limitations": [],
+      "report_sha256": "deaa50b08fc815ae9c45d0573f2092abfd8472cf223d8ebd3d0893a02ac592b4",
+      "retained_captures": 10,
+      "routes": 6
+    }
+  },
+  "writer_revisions": {
+    "current": "d32c18ee8f71ac6c7e5395b98d6af772b51c0875",
+    "rc1": "29e5b244a88a3b8eb024c696fad53d5d9ab02afa",
+    "rc2": "8b5627a199e74aa9acb4ff172221be7389799d51"
+  },
+  "writer_rules": {
+    "current": "726b5b43f8c20754e0a0da6802de5802c03ad4004ba6c98bbd6079cb6f350bfb",
+    "rc1": "2b3c21e6b79d5f8cc3141da3f9e475fae275aed33e8e8001de4ad982cc06bde3",
+    "rc2": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  }
+}

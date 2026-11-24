@@ -36,3 +36,5 @@ To collect fresh samples supply a separately licensed Linux q executable. The co
 ```sh
 python3 examples/stack_routes/capture.py --q /path/to/q --out /tmp/new-route-samples
 ```
+
+The same comparison works from one transferred SQLite store, with both the Git checkout and raw captures absent. The three-writer check attached the ten captures independently through the released RC1 writer, the RC2 candidate and the later writer. In a fresh filesystem containing only Python, system libraries, Atlas and the read-only database, the RC2 and later observations reproduced the entire raw comparison, including all six pairs, every denominator, every source site and all ten capture receipts. Selecting RC1 kept all ten run identities and yielded no recorded adjacency. Mixing RC1 and current rows left the historical numerators unknown. [Detached CLI instructions](../../docs/stored-observations.md) · [Frozen controls](detached-comparison-protocol.json) · [Executable reproduction](compare_store.py) · [Results](detached-cohorts.json)
