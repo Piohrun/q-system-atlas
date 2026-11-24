@@ -142,7 +142,7 @@ function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrows
   if (result.gapCount) {
     const detail=el("details"); detail.append(el("summary", result.gapCount+" unresolved or excluded sites in the examined frontier"));
     for (const gap of result.gaps) {
-      const row=el("p", gap.fact.target+" · "+gap.reason+" · ");row.append(cite(db.functions[gap.owner],gap.fact));
+      const row=el("p", gap.fact.target+" · "+(gap.fact.label ? gap.fact.label+" · " : "")+gap.reason+" · ");row.append(cite(db.functions[gap.owner],gap.fact));
       for (const target of gap.ids.slice(0,8)) row.append(" · ",a(db.functions[target].path,"function/"+target));
       for (const item of gap.other) row.append(" · "+item[0]+" ("+item[1]+")");
       detail.append(row);

@@ -13,6 +13,9 @@ def attach_guards(source, body, facts):
     if not pending:
         return
     def visit(node, guards):
+        # Application facts from a named body exclude the bodies of nested lambda values.
+        if node.tag == "func_definition":
+            return
         if guards:
             for fact in pending.get((int(node.get("srow"))+1, int(node.get("scol"))+1), ()):
                 if len(guards) >= len(fact.get("guards", ())):

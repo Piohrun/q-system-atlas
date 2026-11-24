@@ -3,6 +3,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 import json
 
+from .analyze import DYNAMIC_PRIMITIVES
 from .impact import scopes
 from .index import APPLICATION_KINDS, candidate_definitions, labels
 from .repository import AtlasError
@@ -14,7 +15,8 @@ MAX_VISITS = 2_000
 MAX_STEPS = 20_000
 MAX_GAPS = 12
 DYNAMIC = {"unresolved-apply-or-index", "unresolved-computed-application", "unresolved-nested-scope",
-           "unresolved-indirect-operation", "unresolved-peer", "unresolved-system", "unresolved-qsql-operator"}
+           "unresolved-indirect-operation", "unresolved-peer", "unresolved-qsql-operator"} | {
+               "unresolved-" + op for op in DYNAMIC_PRIMITIVES}
 
 
 def other_bindings(snapshot):
@@ -102,13 +104,15 @@ def graph(snapshot, functions):
                 item[1]["line"], item[1]["column"], item[1]["kind"], item[1]["target"]))
             for fact_id, fact in ordered_sites:
                 kind, target = fact["kind"], fact["target"]
-                if kind not in APPLICATION_KINDS and kind not in DYNAMIC:
+                if kind not in APPLICATION_KINDS and kind not in DYNAMIC and kind != "projection-candidate":
                     continue
                 if used >= MAX_INDEX_ROWS:
                     output["limited"] = True
                     return output
                 if kind in DYNAMIC:
                     decision = (kind, (), ())
+                elif kind == "projection-candidate":
+                    decision = ("projection constructed at this site", (), ())
                 elif fact.get("inactive_branch"):
                     decision = ("inactive literal branch", (), ())
                 elif fact.get("resolution") == "qsql-column-or-binding":
