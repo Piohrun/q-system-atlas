@@ -208,6 +208,16 @@
       review.href = "review.html#investigate-" + fn.review_change;
       card.append(review);
     }
+    if (fn.eod_cases?.length) {
+      const group = el("details");
+      group.append(el("summary", "End-of-day persistence · " + fn.eod_cases.length + " source sites"));
+      for (const item of fn.eod_cases) {
+        const link = el("a", item.helper + " at line " + item.line + " · " + item.windows + " captured windows", "action");
+        link.href = "eod.html#" + item.id;
+        group.append(link);
+      }
+      card.append(group);
+    }
     if (fn.lookup_case) {
       const link = el("a", "Foreign-key lookup observations · " + fn.lookup_case.status, "action");
       link.href = "lookups.html#" + fn.lookup_case.id;

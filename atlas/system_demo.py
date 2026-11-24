@@ -47,11 +47,12 @@ def build_bundle(args):
         if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
             raise AtlasError("Use separate paths for native stack inputs, parse cache and output bundle.")
     lookup_files = {side: getattr(args, f"{side}_lookup_observation", None) or [] for side in ("base","head")}
-    for paths in lookup_files.values():
+    eod_files = {side: getattr(args, f"{side}_eod_observation", None) or [] for side in ("base","head")}
+    for paths in [*lookup_files.values(), *eod_files.values()]:
         for path in paths:
             src, dest = path.resolve(), args.out.resolve()
             if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
-                raise AtlasError("Use separate paths for lookup captures, parse cache and output bundle.")
+                raise AtlasError("Use separate paths for observation inputs, parse cache and output bundle.")
     review, indexed, trace = review_context(args)
     base, head = indexed
     from .runtime_activity import compare_writes
@@ -83,6 +84,13 @@ def build_bundle(args):
         for side, reports in lookup_model["captures"].items():
             for index, observation in enumerate(reports, 1):
                 review["artifacts"][side][f"Lookup capture {index} · {observation['run_id']}"] = observation["receipt"]
+    from .eod_view import build as build_eod
+    eod_model = build_eod(indexed, eod_files, lineage["eod_sites"])
+    for side, captures_by_side in eod_model["captures"].items():
+        for i, capture in enumerate(captures_by_side, 1):
+            review["artifacts"][side][f'EOD capture {i} · {capture["run_id"]}'] = capture["receipt"]
+    if eod_model["captures"]["head"]:
+        lineage["eod_observations"] = eod_model["captures"]["head"]
     links.append(dict(title="Change review", href="review.html"))
     capture_pages = []
     links.append(dict(title="Source browser", href="source.html"))
@@ -158,6 +166,10 @@ def build_bundle(args):
     project["related"] = links
     from .investigation import build_investigations
     investigations = build_investigations(review, project, capture_pages)
+    if eod_model["cases"]:
+        from .eod_view import connect as connect_eod, document as eod_document
+        connect_eod(eod_model, project, investigations)
+        report("End-of-day persistence", "eod", eod_model, eod_document)
     if route_model:
         from .stack_routes_view import connect as connect_routes
         connect_routes(route_model, investigations)
@@ -245,6 +257,8 @@ def add_commands(sub):
     real.add_argument("--history-kind", choices=["function", "table", "field"])
     real.add_argument("--history-limit", type=int, help="Maximum number of history transitions to allow.")
     for side in ("base", "head"):
+        real.add_argument(f"--{side}-eod-observation", action="append", type=Path, metavar="CAPTURE",
+                          help=f"Attach a partition directory observation from the {side} revision.")
         real.add_argument(f"--{side}-lookup-observation", action="append", type=Path, metavar="FILE",
                           help=f"Attach a process-local foreign-key observation to the {side} revision. Repeat for more captures.")
         real.add_argument(f"--{side}-run", nargs="+", action="extend", type=Path, metavar="FILE",

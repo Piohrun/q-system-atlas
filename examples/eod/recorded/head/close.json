@@ -1,0 +1,136 @@
+{
+  "instance": "isolated-q-head-close",
+  "kind": "qatlas-eod-observation",
+  "process": "EOD writer",
+  "revision": "be667df15acd6a6abe0e5fe3035634efa83ff602",
+  "root": {
+    "basis": "The harness selected the db directory under this writer\u2019s fresh working directory.",
+    "directory": "db",
+    "id": "desk-hdb"
+  },
+  "run_id": "synthetic-head-close",
+  "schema_version": 1,
+  "windows": [
+    {
+      "after": {
+        "files": {
+          "2025.02.04/trade/.d": {
+            "bytes": 25,
+            "sha256": "a7106a9f5678f341e9042a82057a0e1beff6e73524eef0db74464e2a361c4190"
+          },
+          "2025.02.04/trade/px": {
+            "bytes": 40,
+            "sha256": "8e664d349088bc9b8d5a146cdc7bee328f19cb1312479b65f677f928043745ae"
+          },
+          "2025.02.04/trade/qty": {
+            "bytes": 40,
+            "sha256": "b82dfeb3b4422ee894d21c3098e8c1837ed543835555fb346659aae0da602215"
+          },
+          "2025.02.04/trade/sym": {
+            "bytes": 4120,
+            "sha256": "90ff1c7699359685aa0a7b1f85a2e0bbc612cbddb5d7ba10cc5d49e8ca2ec769"
+          },
+          "2025.02.04/trade/venue": {
+            "bytes": 4120,
+            "sha256": "5a163cca4965fe9ced81253bc4d9bef7ce013ef923b00a94107a7df94212939b"
+          },
+          "deskdomain": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "tables": [
+          {
+            "partition": "2025.02.04",
+            "physical_columns": [
+              {
+                "attribute": "",
+                "enum_domain": null,
+                "name": "px",
+                "q_type": 7
+              },
+              {
+                "attribute": "",
+                "enum_domain": "deskdomain",
+                "name": "sym",
+                "q_type": 20
+              },
+              {
+                "attribute": "",
+                "enum_domain": null,
+                "name": "qty",
+                "q_type": 7
+              },
+              {
+                "attribute": "",
+                "enum_domain": "deskdomain",
+                "name": "venue",
+                "q_type": 20
+              }
+            ],
+            "row_count": 3,
+            "samples": [
+              {
+                "px": 101,
+                "qty": 10,
+                "sym": "B",
+                "venue": "X"
+              },
+              {
+                "px": 202,
+                "qty": 20,
+                "sym": "A",
+                "venue": "Y"
+              },
+              {
+                "px": 303,
+                "qty": 30,
+                "sym": "B",
+                "venue": "X"
+              }
+            ],
+            "status": "readable",
+            "table": "trade",
+            "virtual_columns": [
+              "date"
+            ]
+          }
+        ]
+      },
+      "before": {
+        "files": {},
+        "tables": [
+          {
+            "partition": "2025.02.04",
+            "reason": "The watched partition table directory was absent.",
+            "status": "absent",
+            "table": "trade"
+          }
+        ]
+      },
+      "domains": [
+        "sym",
+        "deskdomain"
+      ],
+      "id": "bounded-write",
+      "outcome": {
+        "detail": ":db/2025.02.04/trade",
+        "status": "returned"
+      },
+      "site": {
+        "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+        "column": 15,
+        "helper": ".Q.dpts",
+        "line": 1,
+        "path": "src/eod.q",
+        "source_sha256": "2b2b5860a039bdf017254c05dfe72ee06ab77a95ada1347a568c9e738081613b"
+      },
+      "watch": [
+        {
+          "partition": "2025.02.04",
+          "table": "trade"
+        }
+      ]
+    }
+  ]
+}

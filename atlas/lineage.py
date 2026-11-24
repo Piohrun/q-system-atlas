@@ -511,6 +511,8 @@ def collect_lineage(snapshot, target=None, direction=None):
     from .amend import sites as amend_sites
     data["amend_sites"] = amend_sites(snapshot, target)
     data["file_sites"] = file_sites(snapshot, target)
+    from .eod import sites as eod_sites
+    data["eod_sites"] = eod_sites(snapshot, target)
     return data
 
 
@@ -565,6 +567,8 @@ def render_lineage(data):
     from .lookup_observations import render as render_lookups
     from .amend import render as render_amend
     rows.append(render_amend(data.get("amend_sites", [])))
+    from .eod_view import lineage_section
+    rows.append(lineage_section(data))
     rows.append(render_sites(data.get("file_sites", [])))
     rows.append(render_lookups(data.get("lookup_observations", [])))
     return "".join(rows) or "<p>No matching operations were recognized at this revision.</p>"
@@ -595,13 +599,18 @@ def run(args):
     if args.html and args.cache and args.html.resolve() == args.cache.resolve():
         raise AtlasError("Use different files for the HTML output and parse cache.")
     paths = getattr(args, "lookup_observation", [])
-    if any(path.resolve() in {p.resolve() for p in (args.cache, args.html) if p} for path in paths):
-        raise AtlasError("Use different files for lookup observations, HTML output and parse cache.")
+    eod_paths = getattr(args, "eod_observation", [])
+    if any(path.resolve() in {p.resolve() for p in (args.cache, args.html) if p} for path in [*paths,*eod_paths]):
+        raise AtlasError("Use different files for observation inputs, HTML output and parse cache.")
     snap = snapshot(args.repo, args.ref, getattr(args, "cache", None))
     data = collect_lineage(snap, args.target, args.direction)
     if paths:
         from .lookup_observations import reports
         data["lookup_observations"] = reports(paths, snap, args.target)
+    if eod_paths:
+        from .eod_observation import reports as eod_reports
+        from .eod_view import subset
+        data["eod_observations"] = subset(eod_reports(eod_paths, snap), data["eod_sites"], args.target)
     if args.html:
         write_file(args.html, render_lineage_document(data))
     if args.format == "json":
@@ -641,6 +650,11 @@ def run(args):
                 for description in lines(report):
                     print(safe_text(description))
         from .disk_storage import SCOPE, summary
+        if data["eod_sites"] or data.get("eod_observations"):
+            from .eod_view import lines as eod_lines
+            print("End-of-day persistence")
+            for description in eod_lines(data):
+                print(safe_text(description))
         if data["file_sites"]:
             print("File access in source")
             print(SCOPE)
@@ -670,4 +684,6 @@ def add_commands(sub):
     command.add_argument("--html", type=Path, metavar="FILE")
     command.add_argument("--lookup-observation", type=Path, action="append", default=[], metavar="CAPTURE",
                          help="Show separately recorded q foreign-key evidence for this revision. Repeat for more runs.")
+    command.add_argument("--eod-observation", type=Path, action="append", default=[], metavar="CAPTURE",
+                         help="Include a revision-bound partition directory capture.")
     command.set_defaults(action=run)

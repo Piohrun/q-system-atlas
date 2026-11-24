@@ -396,6 +396,10 @@ class FunctionScan:
         right = field(node, "parameter2")
         name = self.text(fn)
         args = parts(params) if params is not None else []
+        if params is not None and name.startswith(".Q."):
+            from .eod import ROLES as eod_helpers, fact as eod_fact
+            if name in eod_helpers:
+                self.facts.append(eod_fact(self.source, fn, node, args))
         if name not in self.bound and name in ASOF | {"lj", "ljf"}:
             operands = args if params is not None else [arg for arg in (left, right) if arg is not None]
             arity = 3 if name in ASOF else 2
@@ -785,6 +789,9 @@ def extract(data, root, *, initial_namespace="."):
             bound = local_names(source, body, field(fn, "parameters"))
             scan = FunctionScan(source, namespace, arities, bound)
             scan.visit(body)
+            if any("eod" in f for f in scan.facts):
+                from .eod import attach_function_guards
+                attach_function_guards(source, body, scan.facts)
             # Keep the possible application as well. The declaration may have
             # been replaced before this function runs, including in another file.
             table_indexes = [dict(f, kind="index-table-binding", declaration=table_literals[f["target"]],

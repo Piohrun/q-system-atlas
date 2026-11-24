@@ -133,3 +133,7 @@ Use `qatlas lineage .fk.desk --repo /path/to/commit --lookup-observation capture
 ### Amend and indexed assignment
 
 For a changed `@`, `.` or indexed assignment, the lineage command and function review show the operand, selector, supplied value and surrounding guards. A literal column on a qualified table binding links to an earlier same-file declaration when the shape supports it. The same symbol can also select a dictionary key or namespace member. A variable can supply a table value or a name symbol with different effects. The experiment checks these cases, file appends and rejected operations against 50 fresh native cases and eight pinned public source locations. [Measured cases and reproduction](../examples/amend_sites/README.md)
+
+## Follow an end-of-day save
+
+Select a native partition-save expression to see its source operands, then attach before/after filesystem evidence to inspect changed files, independent physical schema and old column files that remained on disk. [End-of-day persistence](eod-persistence.md)

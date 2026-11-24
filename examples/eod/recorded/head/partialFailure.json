@@ -1,0 +1,84 @@
+{
+  "instance": "isolated-q-head-partialFailure",
+  "kind": "qatlas-eod-observation",
+  "process": "EOD writer",
+  "revision": "be667df15acd6a6abe0e5fe3035634efa83ff602",
+  "root": {
+    "basis": "The harness selected the db directory under this writer\u2019s fresh working directory.",
+    "directory": "db",
+    "id": "desk-hdb"
+  },
+  "run_id": "synthetic-head-partialFailure",
+  "schema_version": 1,
+  "windows": [
+    {
+      "after": {
+        "files": {
+          "2025.02.03/trade/px": {
+            "bytes": 40,
+            "sha256": "ff7de1f4889d71f346519210511a6dcff0bb0c80f7bb231b8c51e10458755fb2"
+          },
+          "2025.02.03/trade/qty/marker": {
+            "bytes": 19,
+            "sha256": "fcdab8d88bf6906497c094cfb1a010743a7eba33e3785999f74baf544a219539"
+          },
+          "2025.02.03/trade/sym": {
+            "bytes": 4240,
+            "sha256": "77bca995633925a537e8970cb6ea5c8eace313a5f6eae750a811d6f2a0cb8198"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "561e19fe08eb390e6f78f42b3268e7c979be92f6aa5b468c76d36844e6a71db1"
+          }
+        },
+        "tables": [
+          {
+            "partition": "2025.02.03",
+            "reason": "The cold reader could not establish the partition table and .d metadata.",
+            "status": "unavailable",
+            "table": "trade"
+          }
+        ]
+      },
+      "before": {
+        "files": {
+          "2025.02.03/trade/qty/marker": {
+            "bytes": 19,
+            "sha256": "fcdab8d88bf6906497c094cfb1a010743a7eba33e3785999f74baf544a219539"
+          }
+        },
+        "tables": [
+          {
+            "partition": "2025.02.03",
+            "reason": "The cold reader could not establish the partition table and .d metadata.",
+            "status": "unavailable",
+            "table": "trade"
+          }
+        ]
+      },
+      "domains": [
+        "sym",
+        "deskdomain"
+      ],
+      "id": "bounded-write",
+      "outcome": {
+        "detail": "type",
+        "status": "error"
+      },
+      "site": {
+        "blob": "a9de315849f2857bfd6b1bd44012ce4cd56aacaa",
+        "column": 24,
+        "helper": ".Q.dpft",
+        "line": 3,
+        "path": "src/eod.q",
+        "source_sha256": "2b2b5860a039bdf017254c05dfe72ee06ab77a95ada1347a568c9e738081613b"
+      },
+      "watch": [
+        {
+          "partition": "2025.02.03",
+          "table": "trade"
+        }
+      ]
+    }
+  ]
+}

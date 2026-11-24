@@ -94,6 +94,10 @@ class StartupScan(FunctionScan):
         lhs, rhs = field(node, "parameter1"), field(node, "parameter2")
         if any(a is None for a in args):
             # Construction evaluates supplied arguments; it does not apply the projected operator.
+            if op.startswith(".Q."):
+                from .eod import ROLES, fact
+                if op in ROLES:
+                    self.facts.append(fact(self.source, fn, node, args))
             for arg in args:
                 self.visit(arg)
             return
