@@ -97,7 +97,7 @@ Explorer, the lineage CLI and the stored query evidence expose the candidates. A
 
 ### Join and predicate acceptance evidence
 
-Eighteen agent-authored questions were frozen before checking Atlas answers. Fifteen use an original synthetic script validated by q. Three use immutable TorQ and KX source locations. The first run on `c1c835c` answered ten, explicitly left seven unresolved and incorrectly presented a symbol operand to `ej` as a successful field read. It claimed zero false named writes. The corrected analyzer answers all eighteen when the frozen cases are rerun as regressions. The same corpus measures the fix and does not provide an independent accuracy estimate. [Frozen questions and native outputs](../examples/acceptance_joins/expected.json) · [Preserved first run](../examples/acceptance_joins/first-run.json)
+Eighteen agent-authored questions were frozen before checking Atlas answers. Fifteen use an original synthetic script validated by q. Three use immutable TorQ and KX source locations. The first run on `c1c835c` answered ten, explicitly left seven unresolved and incorrectly presented a symbol operand to `ej` as a successful field read. It claimed zero false named writes. The corrected analyzer answers all eighteen when the frozen cases are rerun as regressions. The same corpus measures the fix and does not provide an independent accuracy estimate. [Frozen questions and native outputs](../examples/acceptance_joins/expected.json) · [Preserved first run](../examples/acceptance_joins/first-run.json) · [Versioned regression and native controls](../examples/acceptance_joins/regression.json)
 
 ```sh
 python3 examples/acceptance_joins/check.py --torq /staged/TorQ.git \

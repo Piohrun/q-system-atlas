@@ -1,0 +1,172 @@
+{
+  "atlas_commit": "8d3ddc7f678e95ad4ad758b3b57983a65caa05c4",
+  "classification": "Regression on previously graded questions",
+  "expectations_sha256": "86bb19f82052afdecb1e0d3c0e4379dba2c8e4b410bb8d5b67c92a604cfce8d7",
+  "native_edge_checks": [
+    "right symbol rejected by ej",
+    "two symbol operands rejected by ej",
+    "two-argument aj is a projection",
+    "two-argument ej is a projection",
+    "bare aj uses q's built-in despite same namespace spelling",
+    "bare ej uses q's built-in despite same namespace spelling",
+    "fully qualified custom function remains distinct",
+    "aj takes matched null and retains unmatched left value",
+    "ajf retains left value on null or no match",
+    "ajf0 uses matched right time and unmatched left time"
+  ],
+  "native_output": [
+    "version 4.1 2026.05.01",
+    "left by value 80 22",
+    "left unchanged 1b",
+    "left name return `.j.left",
+    "left name effect 80 22",
+    "left dynamic value 80 22",
+    "left dynamic symbol returns `.j.left",
+    "filter ,160",
+    "equi px 80 81 90",
+    "equi by name \"type\"",
+    "equi left 1b",
+    "asof time 10 20",
+    "asof0 time 9 14",
+    "asof name return `.j.left",
+    "asof name effect 80 90",
+    "asof parameters value 80 90",
+    "asof parameters name `.j.left",
+    "asof projection type 104h",
+    "filter threshold ,2",
+    "filter collision ,2",
+    "ljf px 80 22",
+    "lj matched null 0N 22",
+    "ljf matched null 11 22",
+    "aj0 unmatched 9 20"
+  ],
+  "offline_source_results_equal": true,
+  "runs": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-dev",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "c2ccf1938737faf95baf6e6222b65a24593b9489542b0c0752c87cba06f6cbfb"
+      },
+      "corpus": "synthetic",
+      "revision": "37a356dd04a349225867ab986987b6d5c007188b",
+      "rows": [
+        {
+          "id": "J01",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J02",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J03",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J04",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J05",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J06",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J07",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J08",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J09",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J10",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J11",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J12",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J13",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J14",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J15",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-dev",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "c2ccf1938737faf95baf6e6222b65a24593b9489542b0c0752c87cba06f6cbfb"
+      },
+      "corpus": "torq",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "rows": [
+        {
+          "id": "J16",
+          "reason": null,
+          "status": "correct"
+        },
+        {
+          "id": "J17",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-dev",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "c2ccf1938737faf95baf6e6222b65a24593b9489542b0c0752c87cba06f6cbfb"
+      },
+      "corpus": "kx",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "rows": [
+        {
+          "id": "J18",
+          "reason": null,
+          "status": "correct"
+        }
+      ]
+    }
+  ],
+  "totals": {
+    "correct": 18
+  }
+}
