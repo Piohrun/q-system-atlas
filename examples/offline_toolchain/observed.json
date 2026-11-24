@@ -1,0 +1,75 @@
+{
+  "atlas_revision": "fa5428d6e09945a16c943cdcb14a0f4ee22ef2d7",
+  "atlas_source_sha256": "d2e931059e0d36c5fbff939d404e2abec3797da219909011d1f329c8fd51c99f",
+  "comparison": "all five standard command outputs matched byte for byte",
+  "diagnostic_source_rpm": "rust-ansi_colours-1.2.3-5.fc45.src.rpm",
+  "fedora_buildroot_log_sha256": "7d55f6c0bb3647b1105fe0dd60f8e046e7858ab8c352e13f8d564929f8ebe0bb",
+  "fedora_dependency_license_entries": 117,
+  "identical_network_denied_stagings": 2,
+  "installed": {
+    "installed_sha256": {
+      "bin/tree-sitter": "56651a68cdd1369add9cfe4e42653433bd349bc5ac68b38950fc7fdd6d421f52",
+      "notices/Fedora-dependencies.txt": "3b99d8d1d105244cc5e56e4b4a4b9531fa391f966c1fbb7478d6afdd0afbf990",
+      "notices/GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "notices/ansi_colours-LGPL-3.0.txt": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118",
+      "notices/tree-sitter-MIT.txt": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78"
+    },
+    "platform": "Fedora 45 x86_64",
+    "publisher_key_fingerprint": "4f50a6114cd5c6976a7f1179655a4b02f577861e",
+    "supplier_packages": {
+      "GPL-3.0.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "RPM-GPG-KEY-fedora-45-primary": "846912c73a910dab32da8ef0c0d68cb89d11ff514f598d2d1dd96d04d58b2425",
+      "rust-ansi_colours-1.2.3-5.fc45.src.rpm": "0cc4b3c846d1f133b48f889b514299c2546f4d2a4c9d4403800830a008e58a8c",
+      "rust-tree-sitter-cli-0.26.11-1.fc45.src.rpm": "b38ad2c9a8b0368e072a833b4baaf7efea3e1903434ea76fd889dbbbcbf1ff0d",
+      "tree-sitter-cli-0.26.11-1.fc45.x86_64.rpm": "e3f8aa765d31b0bfd17dca0c35b7ba5da00c5a94156c4e682664056765a87509"
+    },
+    "version": "tree-sitter 0.26.11"
+  },
+  "parser_archive_sha256": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69",
+  "python_platform_zstd_decoded_identically": true,
+  "results": {
+    "analyst_uid_nonzero": true,
+    "base": "fe89fc4a9be8d5645ffc9748b4f00205bcaac6fc",
+    "changed_files": [
+      {
+        "path": "tick/c.q",
+        "status": "modified"
+      }
+    ],
+    "cli_version": "tree-sitter 0.26.11",
+    "git": "git version 2.56.1",
+    "head": "c98a5c14ee47cd466b0fb08b11633e851c5cc11f",
+    "initially_absent": [
+      "cc",
+      "gcc",
+      "clang",
+      "rustc",
+      "cargo",
+      "q",
+      "node",
+      "rpm",
+      "rpmkeys",
+      "unzip",
+      "tree-sitter"
+    ],
+    "missing_cli_failed": true,
+    "network_interfaces": [
+      "lo"
+    ],
+    "products": {
+      "evidence": "0e285cacc468289e5cce3837041db2c1162864a1996c0881e1912005024502a9",
+      "index": "64c836211dc91de53acb16b90e0af6ec1d11e908347d9cb9f85281f37897e41f",
+      "lineage": "fcb081b1511d6d27871efefc2540cffeba3a3a259617a773c78fadc41dfa710e",
+      "review": "5eaf659b7a09948e5cd4d48712279f31122dfe2ad884794d2185a0866e0950ba",
+      "review_warm": "5eaf659b7a09948e5cd4d48712279f31122dfe2ad884794d2185a0866e0950ba"
+    },
+    "python": "3.15.2",
+    "revision": "c98a5c14ee47cd466b0fb08b11633e851c5cc11f",
+    "rule_sha256": "97cdd72ecc773da90df68778d401556124ff7704453eb98948320ad3b04e0f21"
+  },
+  "rpm6_verified_signatures_and_payloads": 3,
+  "schema_version": 1,
+  "transfer_bytes": 2836485,
+  "transfer_sha256": "cec89418facc8f115320d859dce5417983f7797992731b3eef7ae1c17ebb1760",
+  "transport_preserves_five_original_inputs": true
+}

@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -45,13 +46,16 @@ def qualify(release,transfer,repo):
         if sha256((release/name).read_bytes()).hexdigest()!=manifest['artifacts'][name]['sha256']:
             raise ValueError(name+' differs from the release manifest')
     with TemporaryDirectory(prefix='qatlas-analyst-roots-') as td:
+        passwd=Path(td)/'passwd'
+        passwd.write_text(f'analyst:x:{os.getuid()}:{os.getgid()}:Analyst:/work:/bin/false\n')
         results={}
         for mode in ('reference','staged'):
             work=Path(td)/mode
             work.mkdir()
             reference=['--ro-bind',shutil.which('tree-sitter'),'/reference/tree-sitter'] if mode=='reference' else []
             cmd=['bwrap','--unshare-all','--die-with-parent','--new-session','--clearenv','--tmpfs','/',
-                 '--proc','/proc','--dev','/dev','--tmpfs','/tmp','--dir','/inputs',*mounts,*reference,
+                 '--proc','/proc','--dev','/dev','--tmpfs','/tmp','--dir','/inputs','--dir','/etc',
+                 '--ro-bind',str(passwd),'/etc/passwd',*mounts,*reference,
                  '--ro-bind',str(repo.resolve()),'/repo','--ro-bind',str(HERE/'analyst.py'),'/qualify.py',
                  '--bind',str(work),'/work','--chdir','/work','--setenv','PATH','/usr/bin',
                  '--setenv','LC_ALL','C','--setenv','PYTHONDONTWRITEBYTECODE','1','--setenv','GIT_CONFIG_NOSYSTEM','1',
