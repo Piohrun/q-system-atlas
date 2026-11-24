@@ -1,0 +1,7 @@
+{
+  "reason": "The first three captures on each side reproduced the four registered edge counts. The existing repeated-profile comparison requires five independent runs per side before reporting a median difference. Use its threshold for adjacent stack frames too.",
+  "additional_runs_per_side": 2,
+  "repeat_order": [["head", "base"], ["base", "head"]],
+  "planned_checks": "Compare each eligible run's percentage using equal run weights. Retain all individual numerators, actually observed denominators, empty stacks and failed or missing attempts. A three-run subset keeps its readings without publishing a median difference.",
+  "first_capture_ids": ["route-base-1", "route-head-1", "route-head-2", "route-base-2", "route-base-3", "route-head-3"]
+}
