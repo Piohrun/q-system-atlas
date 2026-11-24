@@ -1,0 +1,8 @@
+.proc.cp:{[]2031.08.12D12:34:56.000000000};
+.proc.cd:{[]2031.08.12};
+flushqueryloginterval:0D00:15:00;
+.probe.registrations:();
+.timer.repeat:{[start;finish;period;job;description].probe.registrations,:enlist `job`start`period_ns!(string first job;string start;`long$period);::};
+PROBE_SOURCE
+-1 .j.j .probe.registrations;
+exit 0

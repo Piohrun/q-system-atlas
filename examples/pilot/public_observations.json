@@ -1,0 +1,140 @@
+{
+  "cases": {
+    "Gateway": {
+      "base": {
+        "blob_sha256": "14947ef526c8f0e8868de63580558a1952ea7b1996f9f9ef5b7bad20a5838a25",
+        "excerpt_sha256": "cc6add6773d1b620edafa558fb262bec50f95c4acdda22cc52a51ef9385a3757",
+        "lines": [
+          532,
+          540
+        ],
+        "path": "code/processes/gateway.q",
+        "revision": "c7ab3674234bc34247f74a4211652ca81e66b8a2",
+        "script_sha256": {
+          "disabled": "89d8f4286dd88eb9c07e57640474b4ffd144934791b3b0c3040bd02008c328d4",
+          "enabled": "69873babb62d2f170f2bd374e962a880e3af3db662ad90a3564b06952b0834ae"
+        },
+        "values": {
+          "disabled": {
+            "lookups": 2,
+            "requested_sleeps": [
+              5
+            ],
+            "retry_calls": 1,
+            "startup_calls": 2
+          },
+          "enabled": {
+            "lookups": 2,
+            "requested_sleeps": [
+              5
+            ],
+            "retry_calls": 1,
+            "startup_calls": 2
+          }
+        }
+      },
+      "head": {
+        "blob_sha256": "cd12f923b7d90ec7f32d5c250281e4cc98410ed692d45b0d7107531574adb5cd",
+        "excerpt_sha256": "1029455f95de7a7c92bbfe886992ea57e7a50867b787f87bfc5b3803d2c42e47",
+        "lines": [
+          532,
+          540
+        ],
+        "path": "code/processes/gateway.q",
+        "revision": "c52c9673d1a2e0777af9b6d1c8c01e9c3c9fbb9a",
+        "script_sha256": {
+          "disabled": "8c44b1409739cbbd46dc83619c3904e360252aa9e7f3fa7da3ba6f3b421e1a77",
+          "enabled": "b55eec03f2870178d9d4ce2fca374642cacf0003682687f35aa9959271875d27"
+        },
+        "values": {
+          "disabled": {
+            "lookups": 1,
+            "requested_sleeps": [],
+            "retry_calls": 0,
+            "startup_calls": 1
+          },
+          "enabled": {
+            "lookups": 2,
+            "requested_sleeps": [
+              5
+            ],
+            "retry_calls": 1,
+            "startup_calls": 2
+          }
+        }
+      }
+    },
+    "Reporter": {
+      "base": {
+        "blob_sha256": "6bd4fa9fa03ab962fd1f1b535b1460e1085e0b23f2f214d64c83020db8743e2c",
+        "excerpt_sha256": "e597d37e03ffae77263286b165da186557c82e5c9f9fde24c6bdf578a0246805",
+        "lines": [
+          315,
+          317
+        ],
+        "path": "code/processes/reporter.q",
+        "revision": "d354ba13bd6891dacc25e5f901ce737d19ddb7cf",
+        "script_sha256": {
+          "fixed-clock": "6dad9dd6612e65bd2ee3fbb158ecd697a57ebee54e6bc21b08bb1d8d439b20c0"
+        },
+        "values": {
+          "fixed-clock": [
+            {
+              "job": "datecheck",
+              "period_ns": 20000000000,
+              "start": "2031.08.12D12:34:56.000000000"
+            },
+            {
+              "job": "checktimeout",
+              "period_ns": 5000000000,
+              "start": "2031.08.12D12:34:56.000000000"
+            },
+            {
+              "job": "flushquerylogs",
+              "period_ns": 120000000000,
+              "start": "2031.08.12D12:34:56.000000000"
+            }
+          ]
+        }
+      },
+      "head": {
+        "blob_sha256": "c11949d3d44fca8cbf618395c4a69535617e30327293d74ce126fab083b6a743",
+        "excerpt_sha256": "91e11224bbd534d0f2d45bf2214433201700995aab66a0e462fcc1739d786546",
+        "lines": [
+          315,
+          317
+        ],
+        "path": "code/processes/reporter.q",
+        "revision": "df6a81e29fa59dd8de138760fc6f76f8a2bb0103",
+        "script_sha256": {
+          "fixed-clock": "acc0e4cceccbeed8d564703152e0d44855bd22294a5dcd2368fbdfca6ecd0102"
+        },
+        "values": {
+          "fixed-clock": [
+            {
+              "job": "datecheck",
+              "period_ns": 86400000000000,
+              "start": "2031.08.12D00:00:00.000000000"
+            },
+            {
+              "job": "checktimeout",
+              "period_ns": 5000000000,
+              "start": "2031.08.12D12:34:56.000000000"
+            },
+            {
+              "job": "flushquerylogs",
+              "period_ns": 120000000000,
+              "start": "2031.08.12D12:34:56.000000000"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "kind": "torq-startup-fragment-observations",
+  "q": [
+    "4.1",
+    "2026.05.01",
+    "l64"
+  ]
+}

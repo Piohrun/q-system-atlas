@@ -1,0 +1,12 @@
+.probe.lookups:0;
+.probe.starts:0;
+.probe.retries:0;
+.probe.sleeps:`long$();
+.servers.DISCOVERYREGISTER:PROBE_REGISTER;
+.servers.startup:{[].probe.starts+:1;::};
+.servers.retrydiscovery:{[].probe.retries+:1;::};
+.servers.getservers:{[a;b;c;d;e].probe.lookups+:1;$[.probe.retries;enlist 101;`long$()]};
+.os.sleep:{[s].probe.sleeps,:enlist s;::};
+PROBE_SOURCE
+-1 .j.j `lookups`startup_calls`retry_calls`requested_sleeps!(.probe.lookups;.probe.starts;.probe.retries;.probe.sleeps);
+exit 0

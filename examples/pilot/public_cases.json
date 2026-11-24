@@ -1,0 +1,162 @@
+{
+  "repository": "https://github.com/DataIntellectTech/TorQ",
+  "questions": {
+    "behavior": "What changed in the startup decision or requested schedule? Identify its before and after operands and cite both source revisions.",
+    "consumer": "Follow the changed operation into the relevant helper and an unchanged startup action. What does the source show each can do?",
+    "test": "Which observed values distinguish the revisions, which control stays the same, and what did the supplied probe replace?",
+    "unknown": "Give one consequential deployment outcome that these observations leave unresolved. Identify the data missing and an observation that would settle it."
+  },
+  "cases": [
+    {
+      "name": "Gateway",
+      "key": "gateway",
+      "base": "c7ab3674234bc34247f74a4211652ca81e66b8a2",
+      "head": "c52c9673d1a2e0777af9b6d1c8c01e9c3c9fbb9a",
+      "path": "code/processes/gateway.q",
+      "lines": [
+        532,
+        540
+      ],
+      "brief": "A gateway startup review asks how discovery configuration affects the wait for service registration. Investigate the startup sequence and its dependency on the server registry.",
+      "rubric": {
+        "behavior": "Old gateway.q:535 loops while the discovery lookup is empty. Head gateway.q:535 also requires .servers.DISCOVERYREGISTER to be true. An empty discovery result with registration disabled skips the loop body only at head. Cite both revisions.",
+        "consumer": "gateway.q:532 still starts connections before the loop. The body at 537–540 requests a 5-second sleep, repeats startup and calls .servers.retrydiscovery. In code/handlers/trackservers.q:158–165 the helper selects nonlive discovery rows, retries them and only sends a registration for live handles if registration is enabled. Accept equivalent pinned lines. Distinguish the initial startup call from its retry.",
+        "test": "For registration disabled the base capture records 2 lookups, 2 startup calls, 1 retry and a requested 5-second sleep; head records 1 lookup, 1 startup, 0 retries and no sleep. For registration enabled, both follow the base sequence. Cite both gateway JSON captures and the probe template or generated script. The probe replaces server actions, lookup and sleep; it changes the lookup to a single synthetic result after the first retry.",
+        "unknown": "No actual sleeping, network registration or discovery endpoint availability was measured. Deployed flags, service registry rows or live handles can differ. Cite the stub and the runtime dependency at trackservers.q:75–81 or 158–165; a correlated actual retry/registration and receipt with peer identity, or an observed startup trace with the configured flag and lookup results, could resolve the stated outcome."
+      },
+      "citations": {
+        "behavior": [
+          [
+            "base",
+            "code/processes/gateway.q",
+            535
+          ],
+          [
+            "head",
+            "code/processes/gateway.q",
+            535
+          ]
+        ],
+        "consumer": [
+          [
+            "head",
+            "code/processes/gateway.q",
+            532
+          ],
+          [
+            "head",
+            "code/processes/gateway.q",
+            537
+          ],
+          [
+            "head",
+            "code/handlers/trackservers.q",
+            158
+          ]
+        ],
+        "test": [
+          [
+            "base",
+            "code/processes/gateway.q",
+            535
+          ],
+          [
+            "head",
+            "code/processes/gateway.q",
+            535
+          ]
+        ],
+        "unknown": [
+          [
+            "head",
+            "code/handlers/trackservers.q",
+            75
+          ],
+          [
+            "head",
+            "code/handlers/trackservers.q",
+            163
+          ]
+        ]
+      }
+    },
+    {
+      "name": "Reporter",
+      "key": "reporter",
+      "base": "d354ba13bd6891dacc25e5f901ce737d19ddb7cf",
+      "head": "df6a81e29fa59dd8de138760fc6f76f8a2bb0103",
+      "path": "code/processes/reporter.q",
+      "lines": [
+        315,
+        317
+      ],
+      "brief": "A reporter startup review asks when its date-check callback is scheduled and which other startup paths use it. Investigate the registration boundary and the conditions for actual execution.",
+      "rubric": {
+        "behavior": "At reporter.q:315 the datecheck registration changes from the current timestamp and a 20-second period to midnight on the process date and a one-day period. The end remains open (0Wp). Cite the base and head registration, distinguishing requested start from an actual first firing.",
+        "consumer": "code/common/timer.q:47 projects repeat onto rep, whose lines 38–40 write the timer entry and calculate the next eligible run. reporter.q:320 still explicitly calls datecheck during startup. Its body at lines 61–63 flushes timers and applies runreport to active reports. Credit citations to the helper and the independent direct startup call.",
+        "test": "For the fixed 2031-08-12 clock, the datecheck start changed from 12:34:56 to 00:00:00 and its period from 20,000,000,000 to 86,400,000,000,000 ns. Both controls keep the same requested start and intervals (checktimeout, 5 s; flushquerylogs, 120 s). Cite both registration captures and the probe. The probe records arguments to a substitute repeat function with fixed process date/time; it never dispatches the callback.",
+        "unknown": "A particular deployed callback firing, report production or delivery is unobserved. Actual timer state, clock and active configuration matter. Cite the substituted registration in the probe and code/common/timer.q:38–40 or reporter.q:61–63. Timestamped callback dispatch plus the relevant timer row or a report-specific observation would resolve the chosen question. Calling the registered job at midnight was not measured."
+      },
+      "citations": {
+        "behavior": [
+          [
+            "base",
+            "code/processes/reporter.q",
+            315
+          ],
+          [
+            "head",
+            "code/processes/reporter.q",
+            315
+          ]
+        ],
+        "consumer": [
+          [
+            "head",
+            "code/common/timer.q",
+            38
+          ],
+          [
+            "head",
+            "code/common/timer.q",
+            47
+          ],
+          [
+            "head",
+            "code/processes/reporter.q",
+            320
+          ],
+          [
+            "head",
+            "code/processes/reporter.q",
+            61
+          ]
+        ],
+        "test": [
+          [
+            "base",
+            "code/processes/reporter.q",
+            315
+          ],
+          [
+            "head",
+            "code/processes/reporter.q",
+            317
+          ]
+        ],
+        "unknown": [
+          [
+            "head",
+            "code/common/timer.q",
+            55
+          ],
+          [
+            "head",
+            "code/processes/reporter.q",
+            63
+          ]
+        ]
+      }
+    }
+  ]
+}

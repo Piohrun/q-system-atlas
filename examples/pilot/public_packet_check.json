@@ -1,0 +1,48 @@
+{
+  "cases": {
+    "Gateway": {
+      "analyzer": {
+        "atlas_version": "0.5.0-dev",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "91ef7650882279d85075a0f55bf09166a9e4b4faff3029684bbecb93302c68f9"
+      },
+      "packets": {
+        "atlas": 2,
+        "source": 2
+      },
+      "raw_materials_sha256": "1740cd7933a60a51c62a879ac67f0965f3630bd09bd085b798d937d4f5b37f92",
+      "revision": {
+        "base": "c7ab3674234bc34247f74a4211652ca81e66b8a2",
+        "head": "c52c9673d1a2e0777af9b6d1c8c01e9c3c9fbb9a"
+      },
+      "source_files": {
+        "base": 215,
+        "head": 215
+      }
+    },
+    "Reporter": {
+      "analyzer": {
+        "atlas_version": "0.5.0-dev",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "91ef7650882279d85075a0f55bf09166a9e4b4faff3029684bbecb93302c68f9"
+      },
+      "packets": {
+        "atlas": 2,
+        "source": 2
+      },
+      "raw_materials_sha256": "8dacf857d2c12939d9154673d88b1279a5da62ae3a829c56d7f13577390f846f",
+      "revision": {
+        "base": "d354ba13bd6891dacc25e5f901ce737d19ddb7cf",
+        "head": "df6a81e29fa59dd8de138760fc6f76f8a2bb0103"
+      },
+      "source_files": {
+        "base": 204,
+        "head": 204
+      }
+    }
+  },
+  "empty_forms": true,
+  "protocol": "q-atlas-comprehension-v2",
+  "source_parity": true,
+  "study": "cb6a5a4e0344aaaec7b7e4bba77a8f344f547d7baddc27c94a61185959285a72"
+}
