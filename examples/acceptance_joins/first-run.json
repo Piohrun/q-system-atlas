@@ -1,0 +1,1050 @@
+{
+  "analyzer_commit": "c1c835c",
+  "expectations_sha256": "86bb19f82052afdecb1e0d3c0e4379dba2c8e4b410bb8d5b67c92a604cfce8d7",
+  "false_named_writes": 0,
+  "grades_origin": "Agent grading against frozen questions. A join-key row alone does not establish which side supplies a returned time.",
+  "rows": [
+    {
+      "facts": [
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [],
+      "id": "J01",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "return",
+            "name": ".j.leftValue"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "Both binding operands are ordered and the record has no named destination.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [],
+      "id": "J02",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "named-table",
+            "name": ".j.left"
+          },
+          "effect": "version-dependent-write",
+          "inputs": [
+            {
+              "kind": "named-table",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "q versions supporting this in-place join update the left named table."
+          ]
+        }
+      ],
+      "reason": "The left symbol is the version-dependent named target.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [],
+      "id": "J03",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "return",
+            "name": ".j.leftDynamic"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "argument-or-local",
+              "name": "t"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The left input is argument-or-local, the right is explicit, and the note preserves the symbol/value distinction.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "unresolved-table-input",
+          "target": "(.j.left lj .j.keyed)"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-table-input",
+          "(.j.left lj .j.keyed)"
+        ]
+      ],
+      "id": "J04",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "px*lots",
+              "inputs": [],
+              "output": "cost",
+              "role": "value"
+            },
+            {
+              "expression": "px>25",
+              "inputs": [],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.joinFilter"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "expression",
+              "name": ".j.left lj .j.keyed"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "The source table for these fields is unresolved: px, lots",
+            "The source table for these fields is unresolved: px"
+          ]
+        },
+        {
+          "columns": [],
+          "destination": {
+            "kind": "intermediate",
+            "name": ".j.joinFilter"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The select names px and both join operands. It withholds px ownership without using the two source declarations.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "unresolved-table-input",
+          "target": "(.j.left lj .j.keyed)"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-table-input",
+          "(.j.left lj .j.keyed)"
+        ]
+      ],
+      "id": "J05",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "px*lots",
+              "inputs": [],
+              "output": "cost",
+              "role": "value"
+            },
+            {
+              "expression": "px>25",
+              "inputs": [],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.joinFilter"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "expression",
+              "name": ".j.left lj .j.keyed"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "The source table for these fields is unresolved: px, lots",
+            "The source table for these fields is unresolved: px"
+          ]
+        },
+        {
+          "columns": [],
+          "destination": {
+            "kind": "intermediate",
+            "name": ".j.joinFilter"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The select names lots and cost. It withholds the input field source.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "ej"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.equi"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "ej"
+        ]
+      ],
+      "id": "J06",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`id",
+              "inputs": [
+                ".j.left.id",
+                ".j.equi.id"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.equiValue"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.equi"
+            }
+          ],
+          "operation": "ej",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs."
+          ]
+        }
+      ],
+      "reason": "Both table operands contribute id to the join-key row. The destination is a return.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "ej"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.equi"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "ej"
+        ]
+      ],
+      "id": "J07",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`id",
+              "inputs": [
+                ".j.left.id",
+                ".j.equi.id"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.equiNamed"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "named-table",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.equi"
+            }
+          ],
+          "operation": "ej",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs."
+          ]
+        }
+      ],
+      "reason": "The native type error is presented as a read returning a value. The symbol is entered as a named-table input with .j.left.id lineage.",
+      "status": "wrong"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "aj"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.asof"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "aj"
+        ]
+      ],
+      "id": "J08",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`id",
+              "inputs": [
+                ".j.left.id",
+                ".j.asof.id"
+              ],
+              "output": null,
+              "role": "join-key"
+            },
+            {
+              "expression": "`ts",
+              "inputs": [
+                ".j.left.ts",
+                ".j.asof.ts"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.asofValue"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.asof"
+            }
+          ],
+          "operation": "aj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The generic join-key record lists both columns. Returned fields remain withheld, including which time aj uses.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "aj0"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.asof"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "aj0"
+        ]
+      ],
+      "id": "J09",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`id",
+              "inputs": [
+                ".j.left.id",
+                ".j.asof.id"
+              ],
+              "output": null,
+              "role": "join-key"
+            },
+            {
+              "expression": "`ts",
+              "inputs": [
+                ".j.left.ts",
+                ".j.asof.ts"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.asofActual"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.asof"
+            }
+          ],
+          "operation": "aj0",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The generic join-key record lists both columns without the matched or unmatched aj0 time sources.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "aj"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.asof"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "aj"
+        ]
+      ],
+      "id": "J10",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`id",
+              "inputs": [
+                ".j.left.id",
+                ".j.asof.id"
+              ],
+              "output": null,
+              "role": "join-key"
+            },
+            {
+              "expression": "`ts",
+              "inputs": [
+                ".j.left.ts",
+                ".j.asof.ts"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "named-table",
+            "name": ".j.left"
+          },
+          "effect": "version-dependent-write",
+          "inputs": [
+            {
+              "kind": "named-table",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.asof"
+            }
+          ],
+          "operation": "aj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "q versions supporting this in-place join update the left named table."
+          ]
+        }
+      ],
+      "reason": "The second argument is the version-dependent named target.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "aj"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.asof"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "aj"
+        ]
+      ],
+      "id": "J11",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "return",
+            "name": ".j.asofDynamic"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "argument-or-local",
+              "name": "t"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.asof"
+            }
+          ],
+          "operation": "aj",
+          "unknown": [
+            "Join keys are computed: kc",
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The computed key list, argument-or-local left input and right binding are all visible.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "projection-candidate",
+          "target": "aj"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.asof"
+        }
+      ],
+      "gaps": [],
+      "id": "J12",
+      "operations": [],
+      "reason": "The facts identify the projection and its right binding. There is no join result or named write.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "read-column-name",
+          "target": ".j.left.id"
+        },
+        {
+          "kind": "read-table-binding",
+          "target": ".j.left"
+        },
+        {
+          "kind": "filter-column-name",
+          "target": ".j.left.px"
+        }
+      ],
+      "gaps": [],
+      "id": "J13",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "id",
+              "inputs": [
+                ".j.left.id"
+              ],
+              "output": "id",
+              "role": "value"
+            },
+            {
+              "expression": "px>threshold",
+              "inputs": [
+                ".j.left.px"
+              ],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.filterParameter"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "threshold may resolve to an input column or the local binding. Its field lineage is unresolved."
+          ]
+        }
+      ],
+      "reason": "The filter attributes px to the input and notes that threshold may be a local or a column.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "read-column-name",
+          "target": ".j.left.id"
+        },
+        {
+          "kind": "read-table-binding",
+          "target": ".j.left"
+        }
+      ],
+      "gaps": [],
+      "id": "J14",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "id",
+              "inputs": [
+                ".j.left.id"
+              ],
+              "output": "id",
+              "role": "value"
+            },
+            {
+              "expression": "px>15",
+              "inputs": [],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".j.filterCollision"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "px may resolve to an input column or the local binding. Its field lineage is unresolved."
+          ]
+        }
+      ],
+      "reason": "The source is .j.left and the filter note explicitly preserves the possible column and local readings of px.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "binding-reference",
+          "target": ".j.left"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".j.keyed"
+        }
+      ],
+      "gaps": [],
+      "id": "J15",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "return",
+            "name": ".j.fillRight"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".j.left"
+            },
+            {
+              "kind": "binding",
+              "name": ".j.keyed"
+            }
+          ],
+          "operation": "ljf",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "The join recognizes both inputs but withholds all returned column origins including the null-fill case.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": ".gw.aj"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          ".gw.aj"
+        ]
+      ],
+      "id": "J16",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "`clienth",
+              "inputs": [
+                ".gw.queryqueue.clienth",
+                ".gw.clients.clienth"
+              ],
+              "output": null,
+              "role": "join-key"
+            },
+            {
+              "expression": "`time",
+              "inputs": [
+                ".gw.queryqueue.time",
+                ".gw.clients.time"
+              ],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": ".gw.queryandclients"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".gw.queryqueue"
+            },
+            {
+              "kind": "binding",
+              "name": ".gw.clients"
+            }
+          ],
+          "operation": "aj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        }
+      ],
+      "reason": "Both names and ordered keys are present. Neither key comparison nor final time ownership is distinguished; the primitive is additionally shown as an unresolved .gw.aj.",
+      "status": "explicitly_unresolved"
+    },
+    {
+      "facts": [
+        {
+          "kind": "read-table-binding",
+          "target": ".gw.servers"
+        },
+        {
+          "kind": "filter-column-name",
+          "target": ".gw.servers.active"
+        },
+        {
+          "kind": "binding-reference",
+          "target": ".servers.SERVERS"
+        }
+      ],
+      "gaps": [],
+      "id": "J17",
+      "operations": [
+        {
+          "columns": [],
+          "destination": {
+            "kind": "return",
+            "name": ".gw.activeservers"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "expression",
+              "name": "select from .gw.servers where active"
+            },
+            {
+              "kind": "expression",
+              "name": "`handle xcol `w xkey .servers.SERVERS"
+            }
+          ],
+          "operation": "lj",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs.",
+            "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written."
+          ]
+        },
+        {
+          "columns": [
+            {
+              "expression": "active",
+              "inputs": [
+                ".gw.servers.active"
+              ],
+              "output": null,
+              "role": "filter"
+            }
+          ],
+          "destination": {
+            "kind": "intermediate",
+            "name": ".gw.activeservers"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "binding",
+              "name": ".gw.servers"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "Row operation or implicit columns. A schema is needed for field-by-field mapping."
+          ]
+        }
+      ],
+      "reason": "The join retains both source expressions, the right binding fact and an active filter only on the left .gw.servers.",
+      "status": "correct"
+    },
+    {
+      "facts": [
+        {
+          "kind": "application-candidate",
+          "target": "ej"
+        },
+        {
+          "kind": "unresolved-table-input",
+          "target": "ej[`a;`row`a`v xcol x;`a xcol y]"
+        }
+      ],
+      "gaps": [
+        [
+          "unresolved-application",
+          "ej"
+        ],
+        [
+          "unresolved-table-input",
+          "ej[`a;`row`a`v xcol x;`a xcol y]"
+        ]
+      ],
+      "id": "J18",
+      "operations": [
+        {
+          "columns": [
+            {
+              "expression": "sum val*v",
+              "inputs": [],
+              "output": "val",
+              "role": "value"
+            },
+            {
+              "expression": "row",
+              "inputs": [],
+              "output": "row",
+              "role": "group"
+            },
+            {
+              "expression": "col",
+              "inputs": [],
+              "output": "col",
+              "role": "group"
+            }
+          ],
+          "destination": {
+            "kind": "return",
+            "name": "mm"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "expression",
+              "name": "ej[`a;`row`a`v xcol x;`a xcol y]"
+            }
+          ],
+          "operation": "select",
+          "unknown": [
+            "The source table for these fields is unresolved: val, v",
+            "The source table for these fields is unresolved: row",
+            "The source table for these fields is unresolved: col"
+          ]
+        },
+        {
+          "columns": [
+            {
+              "expression": "`a",
+              "inputs": [],
+              "output": null,
+              "role": "join-key"
+            }
+          ],
+          "destination": {
+            "kind": "intermediate",
+            "name": "mm"
+          },
+          "effect": "read",
+          "inputs": [
+            {
+              "kind": "expression",
+              "name": "`row`a`v xcol x"
+            },
+            {
+              "kind": "expression",
+              "name": "`a xcol y"
+            }
+          ],
+          "operation": "ej",
+          "unknown": [
+            "Input schemas and key metadata are needed to assign returned columns to join inputs."
+          ]
+        }
+      ],
+      "reason": "The outer query reports an unresolved input. The ej exposes key a and both operand expressions, without classifying their renamed local inputs.",
+      "status": "explicitly_unresolved"
+    }
+  ],
+  "totals": {
+    "correct": 10,
+    "explicitly_unresolved": 7,
+    "wrong": 1
+  }
+}
