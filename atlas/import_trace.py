@@ -42,8 +42,12 @@ def _read_stream(path, pid, sites):
                     for k in ("peer", "correlation", "rows", "span", "within", "dispatch_result_type", "timer"):
                         if row.get(k) is not None:
                             event[k] = row[k]
+                    if "connection" in row:
+                        event["connection"] = row["connection"]
                     loc = _source_site(row, sites)
                     site = sites[row["site"]]
+                    if "write" in site:
+                        event["write"] = site["write"]
                     if "implementation" in site:
                         declared = site["implementation"]
                         event["implementation"] = {k: _required(declared, k, "Declared implementation")

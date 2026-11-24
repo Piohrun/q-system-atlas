@@ -98,6 +98,10 @@ def _streams(doc, sources, limitations):
         event = dict(process=pid, seq=n, kind=kind, topic=_text(row, "topic"),
                      peer=_text(row, "peer", optional=True),
                      correlation=_text(row, "correlation", optional=True), **_location(row, sources))
+        if "connection" in row:
+            if kind not in {"send", "receive", "filter", "reject", "insert", "update"}:
+                raise AtlasError("A connection generation belongs to a message or subscriber outcome marker.")
+            event["connection"] = _text(row, "connection")
         if row.get("rows") is not None:
             event["rows"] = _int(row, "rows")
         if "write" in row:
@@ -160,6 +164,16 @@ def _streams(doc, sources, limitations):
     return streams, sorted(events, key=lambda r: (r["process"], r["seq"]))
 
 
+def connection_pairs(events):
+    """Directed peer pairs whose producers supplied at least one connection generation."""
+    pairs = set()
+    for event in events:
+        if event.get("connection") and event.get("peer"):
+            a, b = event["process"], event["peer"]
+            pairs.add((a, b) if event["kind"] in {"send", "filter"} else (b, a))
+    return pairs
+
+
 def _deliveries(events, streams, limitations):
     groups = defaultdict(lambda: {"send": [], "receive": []})
     for event in events:
@@ -171,12 +185,18 @@ def _deliveries(events, streams, limitations):
             limitations.add(f"{p} #{event['seq']} has no known peer or propagated correlation ID.")
             continue
         sender, recipient = (p, peer) if k == "send" else (peer, p)
-        groups[(sender, recipient, token)][k].append(event)
+        groups[(sender, recipient, token, event.get("connection", ""))][k].append(event)
+    scoped = connection_pairs(events)
+    missing = {(s, r, t) for s, r, t, c in groups if not c and (s, r) in scoped}
     rows = []
-    for (sender, recipient, token), group in sorted(groups.items()):
+    for (sender, recipient, token, connection), group in sorted(groups.items()):
         sent, received = group["send"], group["receive"]
         label = f"{sender} → {recipient}, ID {token}"
-        if len(sent) > 1 or len(received) > 1:
+        if connection:
+            label += f", connection {connection}"
+        if (sender, recipient, token) in missing:
+            limitations.add(f"{sender} → {recipient}, ID {token} has a missing connection generation on this peer pair. Its endpoints are ambiguous.")
+        elif len(sent) > 1 or len(received) > 1:
             limitations.add(f"{label} has a reused message identity; its endpoints are ambiguous.")
         elif not sent or not received:
             limitations.add(f"{label} has an unmatched {'send' if sent else 'receive'}.")
@@ -188,7 +208,8 @@ def _deliveries(events, streams, limitations):
             limitations.add(f"{label} contradicts its local sequence order.")
         else:
             rows.append(dict(sender=sender, recipient=recipient, correlation=token, topic=sent[0]["topic"],
-                             send_seq=sent[0]["seq"], receive_seq=received[0]["seq"]))
+                             send_seq=sent[0]["seq"], receive_seq=received[0]["seq"],
+                             **({"connection": connection} if connection else {})))
     # Local sequences and cross-process deliveries must admit a causal order.
     # Kahn's remainder may include downstream sites as well as the cycle itself.
     outgoing = defaultdict(list)

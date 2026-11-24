@@ -152,7 +152,7 @@ def _message_paths_html(data, anchors):
         return ""
     sites = data["write_comparison"]["sites"]
     out = ['<h3 id="message-paths">Publisher and subscriber outcomes</h3>',
-           '<p>Follow the send and receive for a propagated message ID on one pair of process instances. '
+           '<p>Follow a propagated message ID between two process instances in its reported connection generation. '
            'A linked write also requires a later subscriber postmark naming a matching q statement in this revision. '
            'A rejection requires an explicit subscriber marker. Each group describes this replay only.</p><ol>']
     for path in paths:
@@ -208,6 +208,8 @@ def render_runtime(data):
                 out.append(f' · {h(e["span"]["phase"])} span #{e["span"]["id"]}')
             if "rows" in e:
                 out.append(f' · {e["rows"]} row(s)')
+            if e.get("connection"):
+                out.append(f'<small>Connection {h(e["connection"])}</small>')
             if e["correlation"]:
                 out.append(f'<small>Message ID {h(e["correlation"])}</small>')
             if key in links:
@@ -283,10 +285,12 @@ def render_runtime_text(data):
         for e in data["events"]:
             if e["process"] == p["id"]:
                 token = f' · ID {e["correlation"]}' if e["correlation"] else ''
-                lines.append(f'  #{e["seq"]}  {e.get("boundary", e["kind"])}  {e["topic"]}{token}')
+                connection = " · connection " + e["connection"] if e.get("connection") else ""
+                lines.append(f'  #{e["seq"]}  {e.get("boundary", e["kind"])}  {e["topic"]}{token}{connection}')
     lines.append(f'\nCorrelated deliveries · {len(data["deliveries"])}')
     for e in data["deliveries"]:
-        lines.append(f'  {e["sender"]} #{e["send_seq"]} → {e["recipient"]} #{e["receive_seq"]} · {e["topic"]} · {e["correlation"]}')
+        connection = " · connection " + e["connection"] if e.get("connection") else ""
+        lines.append(f'  {e["sender"]} #{e["send_seq"]} → {e["recipient"]} #{e["receive_seq"]} · {e["topic"]} · {e["correlation"]}{connection}')
     if paths := _message_paths(data):
         lines.append("Publisher and subscriber outcomes")
         for path in paths:

@@ -1,0 +1,79 @@
+{
+  "producer": "Synthetic negotiated q connection protocol",
+  "revision": "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8",
+  "run_id": "three-connections-1",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Same q processes reconnect twice",
+  "schema_version": 1,
+  "sites": {
+    "received": {
+      "line": 8,
+      "source": "subscriber-probe.q"
+    },
+    "released": {
+      "line": 15,
+      "source": "subscriber-probe.q"
+    },
+    "sent": {
+      "line": 5,
+      "source": "publisher-probe.q"
+    },
+    "written": {
+      "line": 10,
+      "source": "subscriber-probe.q",
+      "write": {
+        "phase": "after-success",
+        "statement": {
+          "column": 2,
+          "line": 17,
+          "source": "subscriber.q"
+        }
+      }
+    }
+  },
+  "sources": [
+    {
+      "id": "probe.q",
+      "path": "probe.q",
+      "scope": "revision",
+      "sha256": "fadbd45eb13bc16c5c65e3cc62ad0286e6fd91e30fb347a7cff6a8c74c15b2dc"
+    },
+    {
+      "id": "publisher-probe.q",
+      "path": "publisher-probe.q",
+      "scope": "revision",
+      "sha256": "414af0355cfcb3dcde74998d72cb01550e1415ee1629e89534f4d9bd9b1900df"
+    },
+    {
+      "id": "publisher.q",
+      "path": "publisher.q",
+      "scope": "revision",
+      "sha256": "589bb4247a34a1cfdcd63dcd5650438062eda47e590f474c5d92049fd2ccee13"
+    },
+    {
+      "id": "subscriber-probe.q",
+      "path": "subscriber-probe.q",
+      "scope": "revision",
+      "sha256": "3c420ce5b8e37a387ee9c54189b3ff823fa02f4efee16e85f06f6872f40f5189"
+    },
+    {
+      "id": "subscriber.q",
+      "path": "subscriber.q",
+      "scope": "revision",
+      "sha256": "12b5b312f5f32eac88953b6171beda8da432e883c6e692d129d8532c95134dc3"
+    }
+  ],
+  "streams": [
+    {
+      "id": "publisher@1",
+      "label": "publisher",
+      "log": "publisher.jsonl"
+    },
+    {
+      "id": "subscriber@1",
+      "label": "subscriber",
+      "log": "subscriber.jsonl"
+    }
+  ],
+  "workload_sha256": "334b929abe7d0e799a9fc43c321104121da16ee9e76cfe83b1e7e1f429f380bd"
+}

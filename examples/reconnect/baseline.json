@@ -1,0 +1,99 @@
+{
+  "capture_sha256": "d5427eca6dc6dd6c828132f4bb2610afe8b10a2e68fd3299a5ab989a84f51c2c",
+  "checks": {
+    "all_producer_markers": true,
+    "orphan_lookup": false,
+    "searchable_generations": false,
+    "source_matched_writes": false,
+    "sqlite": false,
+    "sqlite_write_deliveries": false,
+    "trace": false,
+    "write_deliveries": false
+  },
+  "fixture_revision": "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8",
+  "limits": [
+    "publisher@1 \u2192 subscriber@1, ID dup has a reused message identity; its endpoints are ambiguous.",
+    "publisher@1 \u2192 subscriber@1, ID repeat has a reused message identity; its endpoints are ambiguous."
+  ],
+  "linked_writes": [],
+  "orphan_lookup_kinds": [
+    "IPC delivery",
+    "event insert",
+    "event insert",
+    "event receive",
+    "event send"
+  ],
+  "rules_sha256": "b1c69f5868849fc7590f108c4e30007994cacfcd0e8eab32425c1373e37064ff",
+  "source_statuses": [
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only",
+    "marker only"
+  ],
+  "sqlite_attachment_id": "f5a19d6f5853467ecb057cd7bcd80d7baa487ae930808d3f036dc6b3d21d1412",
+  "sqlite_linked_writes": [],
+  "sqlite_marker_count": 25,
+  "sqlite_matches_per_generation": {
+    "epoch-1": 0,
+    "epoch-2": 0,
+    "epoch-3": 0
+  },
+  "stored": [
+    {
+      "correlation": "gap",
+      "declared": null,
+      "receive_seq": 14,
+      "receiver_generation": null,
+      "send_seq": 7,
+      "sender_generation": "epoch-3"
+    },
+    {
+      "correlation": "orphan",
+      "declared": null,
+      "receive_seq": 7,
+      "receiver_generation": "epoch-1",
+      "send_seq": 3,
+      "sender_generation": "epoch-2"
+    },
+    {
+      "correlation": "single",
+      "declared": null,
+      "receive_seq": 16,
+      "receiver_generation": "epoch-3",
+      "send_seq": 8,
+      "sender_generation": "epoch-3"
+    }
+  ],
+  "trace": [
+    {
+      "correlation": "gap",
+      "declared": null,
+      "receive_seq": 14,
+      "receiver_generation": null,
+      "send_seq": 7,
+      "sender_generation": "epoch-3"
+    },
+    {
+      "correlation": "orphan",
+      "declared": null,
+      "receive_seq": 7,
+      "receiver_generation": "epoch-1",
+      "send_seq": 3,
+      "sender_generation": "epoch-2"
+    },
+    {
+      "correlation": "single",
+      "declared": null,
+      "receive_seq": 16,
+      "receiver_generation": "epoch-3",
+      "send_seq": 8,
+      "sender_generation": "epoch-3"
+    }
+  ],
+  "workload_sha256": "334b929abe7d0e799a9fc43c321104121da16ee9e76cfe83b1e7e1f429f380bd"
+}

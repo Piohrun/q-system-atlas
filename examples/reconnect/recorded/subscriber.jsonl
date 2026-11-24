@@ -1,0 +1,18 @@
+{"connection": "epoch-1", "correlation": "repeat", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 1, "site": "received", "topic": "trade"}
+{"connection": "epoch-1", "correlation": "repeat", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 2, "site": "written", "topic": "trade"}
+{"connection": "epoch-1", "correlation": "orphan", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 3, "site": "written", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "repeat", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 4, "site": "received", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "repeat", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 5, "site": "written", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "orphan", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 6, "site": "written", "topic": "trade"}
+{"connection": "epoch-1", "correlation": "orphan", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 7, "site": "released", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 8, "site": "received", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 9, "site": "written", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 10, "site": "received", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 11, "site": "written", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "repeat", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 12, "site": "received", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "repeat", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 13, "site": "written", "topic": "trade"}
+{"correlation": "gap", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 14, "site": "received", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "gap", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 15, "site": "written", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "single", "kind": "receive", "peer": "publisher@1", "record": "event", "seq": 16, "site": "received", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "single", "kind": "insert", "peer": "publisher@1", "record": "event", "rows": 1, "seq": 17, "site": "written", "topic": "trade"}
+{"dropped": 0, "last_seq": 17, "record": "finish"}

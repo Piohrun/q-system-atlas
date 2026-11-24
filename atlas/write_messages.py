@@ -5,9 +5,11 @@ GROUP_FIELDS = {"send": "sends", "receive": "receives", "filter": "filters", "re
 
 
 def message_paths(trace, comparison):
-    """A peer-pair and propagated ID can be compared across markers within this one capture."""
+    """Group markers by directed peers, propagated message ID and any reported connection generation."""
+    from .runtime import connection_pairs
+    scoped = connection_pairs(trace["events"])
     processes = {p["id"] for p in trace["processes"]}
-    verified = {(d["sender"], d["recipient"], d["correlation"]): d for d in trace["deliveries"]}
+    verified = {(d["sender"], d["recipient"], d["correlation"], d.get("connection", "")): d for d in trace["deliveries"]}
     markers = {(w["process"], w["seq"]): w for w in comparison["markers"]}
     groups = {}
     for event in trace["events"]:
@@ -19,10 +21,12 @@ def message_paths(trace, comparison):
             continue
         sender, recipient = (pid, peer) if kind in {"send", "filter"} else (peer, pid)
         # Missing identities get a private row. Topic and event adjacency cannot merge these records.
-        key = (sender or "", recipient or "", token or "", "", 0) if peer in processes and token else (
-            sender or "", recipient or "", token or "", pid, seq)
+        connection = event.get("connection", "")
+        identity = (sender or "", recipient or "", token or "", connection)
+        key = (*identity, "", 0) if peer in processes and token else (*identity, pid, seq)
         if key not in groups:
             groups[key] = dict(publisher=sender, subscriber=recipient, correlation=token,
+                               **({"connection": connection} if connection else {}),
                                **{name: [] for name in sorted(set(GROUP_FIELDS.values()))})
         group = groups[key]
         item = dict(process=pid, seq=seq, topic=event["topic"], kind=kind)
@@ -33,10 +37,12 @@ def message_paths(trace, comparison):
 
     paths = []
     for key, group in sorted(groups.items()):
-        pair = verified.get(key[:3]) if not key[3] else None
+        pair = verified.get(key[:4]) if not key[4] else None
         send, receive, filters = group["sends"], group["receives"], group["filters"]
-        if key[3]:
+        if key[4]:
             transport = "unknown peer instance or missing propagated ID"
+        elif not key[3] and key[:2] in scoped:
+            transport = "missing connection generation on this peer pair"
         elif len(send) > 1 or len(receive) > 1:
             transport = "reused ID with multiple endpoints on this peer pair"
         elif pair:
@@ -81,6 +87,8 @@ def text_summary(path):
     else:
         actors = f'Reported publisher {path["publisher"] or "(unknown)"} · subscriber {path["subscriber"] or "(unknown)"}'
     key = f'{actors} · ID {path["correlation"] or "(missing)"}'
+    if path.get("connection"):
+        key += " · connection " + path["connection"]
     outcomes = [f'{item["kind"]} #{item["seq"]} · {item["status"]}' for item in [*path["writes"], *path["rejections"]]]
     if path["delivery"] and not outcomes:
         outcomes.append("no write or rejection marker for this delivery")

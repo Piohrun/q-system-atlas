@@ -1,0 +1,9 @@
+{"connection": "epoch-1", "correlation": "repeat", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 1, "site": "sent", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "repeat", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 2, "site": "sent", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "orphan", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 3, "site": "sent", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 4, "site": "sent", "topic": "trade"}
+{"connection": "epoch-2", "correlation": "dup", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 5, "site": "sent", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "repeat", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 6, "site": "sent", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "gap", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 7, "site": "sent", "topic": "trade"}
+{"connection": "epoch-3", "correlation": "single", "kind": "send", "peer": "subscriber@1", "record": "event", "seq": 8, "site": "sent", "topic": "trade"}
+{"dropped": 0, "last_seq": 8, "record": "finish"}

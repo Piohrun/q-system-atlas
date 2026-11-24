@@ -1,0 +1,212 @@
+{
+  "control": {
+    "publisher": {
+      "closes": [
+        4,
+        4,
+        4
+      ],
+      "opens": [
+        {
+          "epoch": "epoch-1",
+          "remoteSocket": 5,
+          "socket": 4
+        },
+        {
+          "epoch": "epoch-2",
+          "remoteSocket": 5,
+          "socket": 4
+        },
+        {
+          "epoch": "epoch-3",
+          "remoteSocket": 5,
+          "socket": 4
+        }
+      ],
+      "replies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "subscriber": {
+      "book": [
+        {
+          "epoch": "epoch-1",
+          "price": 101,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-1",
+          "price": 102,
+          "request": "orphan",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 201,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 202,
+          "request": "orphan",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 203,
+          "request": "dup",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 204,
+          "request": "dup",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 301,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 302,
+          "request": "gap",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 303,
+          "request": "single",
+          "socket": 5
+        }
+      ],
+      "closes": [
+        5,
+        5,
+        5
+      ],
+      "opens": [
+        5,
+        5,
+        5
+      ]
+    }
+  },
+  "instrumented": {
+    "publisher": {
+      "closes": [
+        4,
+        4,
+        4
+      ],
+      "opens": [
+        {
+          "epoch": "epoch-1",
+          "remoteSocket": 5,
+          "socket": 4
+        },
+        {
+          "epoch": "epoch-2",
+          "remoteSocket": 5,
+          "socket": 4
+        },
+        {
+          "epoch": "epoch-3",
+          "remoteSocket": 5,
+          "socket": 4
+        }
+      ],
+      "replies": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "subscriber": {
+      "book": [
+        {
+          "epoch": "epoch-1",
+          "price": 101,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-1",
+          "price": 102,
+          "request": "orphan",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 201,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 202,
+          "request": "orphan",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 203,
+          "request": "dup",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-2",
+          "price": 204,
+          "request": "dup",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 301,
+          "request": "repeat",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 302,
+          "request": "gap",
+          "socket": 5
+        },
+        {
+          "epoch": "epoch-3",
+          "price": 303,
+          "request": "single",
+          "socket": 5
+        }
+      ],
+      "closes": [
+        5,
+        5,
+        5
+      ],
+      "opens": [
+        5,
+        5,
+        5
+      ]
+    }
+  }
+}

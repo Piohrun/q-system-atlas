@@ -69,7 +69,7 @@ def trace_rows(snap, trace):
     for event in trace["events"]:
         fields = {k: v for k, v in event.items() if k not in {"source", "line", "process"}}
         yield row("event " + event.get("boundary", event["kind"]), event["topic"], "producer marker", fields,
-                  site=anchor(event), process=event["process"], terms=(event.get("correlation"), event.get("peer")))
+                  site=anchor(event), process=event["process"], terms=(event.get("correlation"), event.get("peer"), event.get("connection")))
     from .dispatch import correlate
     for observation in correlate(trace, snap)["observations"]:
         gap = observation["gap"]
@@ -83,7 +83,25 @@ def trace_rows(snap, trace):
                   observation["basis"], observation, site=observation["caller"], process=observation["process"], terms=terms)
     for delivery in trace["deliveries"]:
         yield row("IPC delivery", delivery["topic"], "matched send and receive", delivery, process=delivery["recipient"],
-                  terms=(delivery["correlation"], delivery["sender"], delivery["recipient"]))
+                  terms=(delivery["correlation"], delivery["sender"], delivery["recipient"], delivery.get("connection")))
+    if trace["deliveries"] and any(w["statement"] and w["phase"] == "after-success" for w in trace["write_observations"]):
+        from .runtime_activity import compare_writes
+        comparison = compare_writes(trace, snap)
+        for path in comparison["message_paths"]["paths"]:
+            delivery = path["delivery"]
+            for write in path["writes"]:
+                if not write["delivery_match"]:
+                    continue
+                source = comparison["sites"][write["site"]]
+                scope = source["path"]
+                site = dict(scope="revision", path=scope, blob=snap.blobs[scope], sha256=snap.hashes[scope],
+                            line=source["line"], column=source["column"], verified=True)
+                detail = dict(delivery, write_seq=write["seq"], phase=write["phase"],
+                              function=source["function"], operation=source["operation"])
+                terms = (delivery["correlation"], delivery["sender"], delivery["recipient"], delivery.get("connection"),
+                         source["function"], source["input"]["name"])
+                yield row("IPC subscriber write", delivery["topic"], "matched delivery and later source-matched write marker",
+                          detail, site=site, process=delivery["recipient"], terms=terms)
     for measurement in trace["profiles"]:
         fields = {k: v for k, v in measurement.items() if k not in {"source", "line", "process", "function"}}
         site = anchor(measurement)
