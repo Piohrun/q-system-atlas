@@ -1,0 +1,10 @@
+{
+  "purpose": "Frozen after observing A01–A42. Their three nonempty file paths failed. Test the empty-path append special case, a missing-path control and a table-valued global used by value. No Atlas results consulted for these cases.",
+  "cases": [
+    ["A43","flatAppend","{[] .[`:flat;();,;([]sym:enlist `c;qty:enlist 70)]}","[]","empty-path append to serialized table; check bytes and independently reopened contents"],
+    ["A44","vecAppend","{[] .[`:vec;();,;30 40]}","[]","same empty-path append syntax on a serialized vector; no table guaranteed"],
+    ["A45","splayAppend","{[] .[`:splay/;();,;([]qty:enlist 70;side:enlist 2)]}","[]","empty-path append on splayed table; check on-disk rows and columns"],
+    ["A46","missingFile","{[] .[`:missing;();,;30 40]}","[]","check file creation on missing append operand"],
+    ["A47","byValueTable","{[] @[.am.tbl;`qty;+;1]}","[]","table declaration apparent in source but current value decides amend semantics"]
+  ]
+}
