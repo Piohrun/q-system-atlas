@@ -5,6 +5,7 @@ from hashlib import sha256
 from itertools import combinations
 
 from .analyze import Source, analyze_file, field, named_callable, syntax_bytes
+from .clone_statements import segments as outer_statements
 from .repository import AtlasError
 from .workspace import grammar
 
@@ -53,20 +54,9 @@ class StatementIndex:
             if body is None:
                 continue
             segment = Segment(definition, [], [], [0])
-            separated = False
-            for node in body:
-                if node.tag in {"comment", "comment_block", "newline_extra"}:
-                    continue
-                if node.tag == "semicolon":
-                    # An empty expression is not a source match across its neighbours.
-                    if separated:
-                        self.finish(segment)
-                        segment = Segment(definition, [], [], [0])
-                    separated = True
-                    continue
-                separated = False
-                if any(n.tag == "func_definition" for n in node.iter()):
-                    self.barriers += 1
+            for node, nested in outer_statements(body):
+                if node is None:
+                    self.barriers += int(nested)
                     self.finish(segment)
                     segment = Segment(definition, [], [], [0])
                     continue

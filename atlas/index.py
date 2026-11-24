@@ -25,6 +25,8 @@ class Snapshot:
     table_shapes: dict = field(default_factory=dict)
     top_level: dict = field(default_factory=dict)
     timer_sites: dict = field(default_factory=dict)
+    clone_statements: dict = field(default_factory=dict)
+    clone_omissions: set = field(default_factory=set)
     load_sites: dict = field(default_factory=dict)
     runtime_bindings: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
@@ -144,6 +146,9 @@ def index(repo, revision, library, read, cache, *, persist=None):
         if parsed.get("withheld"):
             snap.unavailable.add(path)
         snap.table_shapes[path] = parsed.get("table_shapes", [])
+        for name, segments in parsed.get("clone_statements", {}).items():
+            snap.clone_statements[path, name] = segments
+        snap.clone_omissions.update((path,name) for name in parsed.get("clone_omissions", []))
         if parsed.get("timer_sites"):
             snap.timer_sites[path] = parsed["timer_sites"]
         snap.top_level[path] = parsed.get("top_level", [])

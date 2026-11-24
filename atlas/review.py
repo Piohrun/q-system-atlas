@@ -204,6 +204,16 @@ def compare(base, head, evidence, states):
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
     from .guide_changes import changes as guide_changes
+    from .clone_changes import compare as clone_changes
+    clone_delta = clone_changes(base, head, evidence)
+    if clone_delta:
+        references = defaultdict(list)
+        for i, group in enumerate(clone_delta["groups"]):
+            for site in group["members"]:
+                references[site["path"],site["name"]].append(dict(group=i, label=group["change"]))
+        for change in changes:
+            if related := references.get((change["path"], change["name"])):
+                change["matching_source"] = related
     from .timers import changes as timer_changes
     from .deployment import deployment_changes
     from .guarded import changes as guarded_changes
@@ -215,6 +225,7 @@ def compare(base, head, evidence, states):
                 source_coverage=dict(base=source_coverage(base), head=source_coverage(head)),
                 partial_sources=dict(base=base.partial_sources, head=head.partial_sources),
                 amend_declaration_changes=amend_declarations, guarded_changes=guarded_changes(base, head), guide_changes=guide_changes(base, head),
+                **({"clone_changes": clone_delta} if clone_delta is not None else {}),
                 impact=impact, test_plan=build_test_plan(changes, base, head, evidence, impact, callers=callers),
                 startup_changes=startup_changes(base, head, changed_files), timer_changes=timer_changes(base, head, changed_files),
                 query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),

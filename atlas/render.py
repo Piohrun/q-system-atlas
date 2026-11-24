@@ -362,6 +362,9 @@ def _change_html(change, i, index, investigation=None):
     for label, values in _refs(change):
         if values:
             details.append(f'<p class="meta"><strong>{label}</strong> {_h(", ".join(values))}</p>')
+    if groups := change.get("matching_source"):
+        links = [f'<a href="#clone-change-{r["group"]}">{_h(r["label"])} (group {r["group"]+1})</a>' for r in groups]
+        details.append('<p>Inspect matching source · ' + " · ".join(links) + '</p>')
     if change.get("basis"):
         details.append(f'<p class="meta">{_h(change["basis"])}</p>')
     headline = _headline(change, html=True)
@@ -566,6 +569,8 @@ def render_html(review: dict, investigations=None) -> str:
     nav = [("changes", "Functions")]
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
+    if review.get("clone_changes"):
+        nav.append(("clone-changes", "Matching source"))
     if review.get("guide_changes"):
         nav.append(("guide-changes", "Guides"))
     if review.get("deployment_changes"):
@@ -608,6 +613,8 @@ def render_html(review: dict, investigations=None) -> str:
                       _list(_h(change_description(row)) for row in review["deployment_changes"]) + '</section>')
     from .guide_changes import render_html as guide_html
     pieces.append(guide_html(review.get("guide_changes", [])))
+    from .clone_changes_view import render as render_clone_changes
+    pieces.append(render_clone_changes(review.get("clone_changes")))
     from .timers import render_html as render_timers
     pieces.append(render_timers(review.get("timer_changes", [])))
     pieces.append(render_startup_html(review.get("startup_changes", [])))
@@ -766,6 +773,8 @@ def render_text(review: dict) -> str:
         from .guide_changes import summary as guide_summary
         lines.extend(["", "Capabilities and walkthroughs to review", *(guide_summary(r) for r in review["guide_changes"])])
     from .timers import text_lines as timer_text
+    from .clone_changes_view import text as clone_change_text
+    lines.extend(clone_change_text(review.get("clone_changes")))
     lines.extend(timer_text(review.get("timer_changes", [])))
     lines.extend(render_startup_text(review.get("startup_changes", [])))
     if changes := review.get("amend_declaration_changes"):

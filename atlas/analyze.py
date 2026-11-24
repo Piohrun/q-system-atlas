@@ -773,6 +773,8 @@ def extract(data, root, *, initial_namespace="."):
     for name in conditional_names & arities.keys():
         arities[name] = None
     definitions = []
+    from .clone_statements import MAX_FILE as clone_file_limit, capture as clone_statements
+    clone_rows, clone_omissions, clone_budget = {}, [], clone_file_limit
     for name, namespace, lhs, fn, rhs, projection in pending:
         body = field(fn, "body")
         facts = []
@@ -798,6 +800,13 @@ def extract(data, root, *, initial_namespace="."):
                             "source": source.span(lhs, rhs), "digest": digest, "facts": facts, "lineage": lineage,
                             **fingerprints(source, rhs)})
         if rhs.tag == "func_definition" and body is not None:
+            if counts[name] == 1:
+                segments, omitted = clone_statements(source, body, clone_budget)
+                if omitted:
+                    clone_omissions.append(name)
+                elif segments:
+                    clone_rows[name] = segments
+                    clone_budget -= sum(map(len, segments))
             definitions[-1].update(return_key_records(source, namespace, fn, body, bound, facts))
             if sites := amend.scan(source, body, namespace, bound):
                 definitions[-1]["amend_sites"] = sites
@@ -828,7 +837,7 @@ def extract(data, root, *, initial_namespace="."):
     from .dotted_columns import annotate_declarations
     annotate_declarations(definitions, top_level, shapes)
     return {"definitions": definitions, "diagnostics": [], "top_level": top_level, "timer_sites": timer_sites,
-            "table_shapes": shapes,
+            "clone_statements": clone_rows, "clone_omissions": clone_omissions, "table_shapes": shapes,
             "load_sites": scan_loads(source, root), "withheld": False}
 
 
