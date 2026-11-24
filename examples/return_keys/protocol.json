@@ -1,0 +1,23 @@
+{
+  "purpose": "When q returns a dictionary, identify the literal keys visible at a specific return site and the caller expressions that use them. Distinguish possible source paths from a recorded value.",
+  "scope": "Synthetic semantic controls and one previously inspected public AI-assisted refactor. Engineering qualification, no human comprehension measurement.",
+  "synthetic_cases": [
+    ["R1","A final literal pair of symbol keys maps to two expressions in matching positions. Keep source byte columns for both key and expression."],
+    ["R2","Changing one key and leaving the caller text alone surfaces a possible missing key at that unchanged caller. Native q may yield a typed null for a missing key."],
+    ["R3","Changing a value expression with the same keys and order keeps the returned key names stable. Explain value syntax change separately."],
+    ["R4","Preserve the distinction between an early guarded return and the final return. Never imply that all invocations return a dictionary when another branch returns a scalar."],
+    ["R5","A computed key sequence, a duplicate symbol key or unequal key/value counts cannot establish a unique output field mapping."],
+    ["R6","A literal symbol used as the first index of a local assigned a direct application can be shown as a source lookup. Numeric indices and a variable key are distinct."],
+    ["R7","Rebinding the local before a lookup, or assigning it in a conditional branch, prevents a unique call-to-consumer attribution."],
+    ["R8","Same-name possible callees in different process scopes stay distinct. A projection, dictionary-bound operator or unknown external definition cannot establish a confirmed result contract."],
+    ["R9","An unused local assignment and a dictionary constructed and discarded inside a function are not returned named fields."],
+    ["R10","A key in a nested lambda cannot be presented as a return of the enclosing callable."]
+  ],
+  "external_case": {
+    "revision":"fb5b268c7d9ab0b36d622485df7cd8ce9e0d3e41",
+    "owner":"submartingle/orderbook-sim-q",
+    "path":"refactor-claude-2026-05/ob_mosim.q",
+    "evidence":"The changed function constructs a four-key return dictionary at 59. The unchanged runScenario body assigns its result to res at 68, then uses a literal book key at 70. No runtime inputs or outcomes for this public project were supplied.",
+    "known_before_implementation":true
+  }
+}
