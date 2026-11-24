@@ -1,0 +1,44 @@
+# Run Atlas on Enterprise Linux 9
+
+Two offline builds of the upstream Tree-sitter 0.26.11 CLI produced the same 11,250,216-byte x86-64 executable in a Red Hat Universal Base Image 9.8 userland. On that userland with glibc 2.34, Python 3.11.13 and Git 2.52.0, a non-root analyst generated three complete Atlas bundles. Each of their 27 files matched the Fedora reference byte for byte, including the source links, diagnostics and JSON. A second analyst process with a fresh output directory and independently built CLI reproduced all 27 files. Only loopback was visible, and Rust and the C compiler were absent from the analyst's executable path. [Frozen protocol](protocol.json) · [Environment and output hashes](qualified.json)
+
+The prebuilt upstream Linux executable reports missing GLIBC_2.35 and GLIBC_2.39 on the tested system. EPEL 9's signed 0.25.10-3 CLI lacks the explicit grammar-loading option that Atlas uses. On the preparation host we built the upstream 0.26.11 CLI with the native parser features and transferred that executable to the analyst environment. The prepared q grammar from the Fedora reference worked unchanged. These checks cover this CPU architecture, userland, build of Atlas and set of inputs. [Upstream release](https://github.com/tree-sitter/tree-sitter/releases/tag/v0.26.11) · [EPEL 9 CLI](https://packages.fedoraproject.org/pkgs/rust-tree-sitter-cli/tree-sitter-cli/epel-9.html) · [Exact UBI image manifest](https://registry.access.redhat.com/v2/ubi9/python-311/manifests/sha256:7b6cb58d3ff034df7b300800bd89a469d9bd2f739d43250d76b9c9e805307ab5)
+
+## Prepare the CLI once
+
+Use an operator-controlled staging directory. Supply the upstream Git repository at `$TREE_SITTER_SRC` and an x86-64 Linux Rust toolchain at `$RUST_TOOLCHAIN`. The recorded build used rustc 1.99.0, Cargo 1.99.0 and the image's GCC 11.5. Set `$STAGE` to an empty absolute directory. Fetch locked crate inputs on an acquisition host or from an approved mirror.
+
+```sh
+mkdir -p "$STAGE/source" "$STAGE/cargo" "$STAGE/target"
+git -C "$TREE_SITTER_SRC" archive 64402de2857cc197ecc4ca3bc144ea91fda7e72e > "$STAGE/upstream.tar"
+tar -xf "$STAGE/upstream.tar" -C "$STAGE/source"
+CARGO_HOME="$STAGE/cargo" "$RUST_TOOLCHAIN/bin/cargo" fetch --locked \
+  --manifest-path "$STAGE/source/Cargo.toml" --target x86_64-unknown-linux-gnu
+```
+
+The recorded archive SHA-256 is `a4668bc777ca5b6e24a4cb39da4c5df894fa1cb3019fdcaf48486871aad72f1c`. Retain the upstream source, Cargo.lock, original crate archives and their notices with the operator's build inputs. The native build selects eight workspace packages and 134 registry packages. The input inventory records the package versions, declared license expressions, and the archive digests checked against the upstream lockfile. Atlas's own distribution contains the application and grammar. The separately built CLI remains under its upstream and dependency terms. [Input inventory](build-inputs.json) · [Upstream license](https://github.com/tree-sitter/tree-sitter/blob/64402de2857cc197ecc4ca3bc144ea91fda7e72e/LICENSE)
+
+Stage this image by its amd64 manifest digest on the preparation host, then use it offline. Here `$UBI_IMAGE` is the already staged name or image ID corresponding to that digest. The image and Rust toolchain are only build prerequisites.
+
+```sh
+podman run --rm --pull=never --network=none --read-only --cap-drop=all \
+  --userns=keep-id --user "$(id -u):$(id -g)" --security-opt label=disable \
+  -v "$STAGE/source:/src:ro" -v "$STAGE/cargo:/stage/cargo:rw" \
+  -v "$STAGE/target:/stage/target:rw" -v "$RUST_TOOLCHAIN:/opt/rust:ro" \
+  -e PATH=/opt/rust/bin:/usr/bin:/bin -e CARGO_HOME=/stage/cargo \
+  -e CARGO_TARGET_DIR=/stage/target -e CARGO_NET_OFFLINE=true -e CARGO_INCREMENTAL=0 \
+  -w /src --entrypoint /opt/rust/bin/cargo "$UBI_IMAGE" \
+  build --locked --offline --release -j 4 -p tree-sitter-cli --bin tree-sitter --no-default-features
+sha256sum "$STAGE/target/release/tree-sitter"
+```
+
+Both recorded builds yielded `5b92a3f29ca39dc79c8c8f15364e3008a232987df6f8dca38bcdb6d835ee7f0d`. A different toolchain or compiler options can change the resulting executable. Transfer the locally approved executable to a user-owned `bin` directory and preserve its executable bit. For ordinary analysis, put that directory on PATH and set `QATLAS_PARSER_DIR` to the absolute path of the matching prepared grammar. [Offline parser setup](../../docs/offline-parser.md)
+
+## Check an installation
+
+Use a clean checkout of the Atlas analysis commit `1bb1e6f` to reproduce the recorded hashes. Supply local clones of the public tickerplant and order-book repositories. The checker creates a third, synthetic Git history with a deliberately incomplete lambda, verifies that the source was withheld, and hashes the entire output of each ordinary CLI bundle. Use a new output directory on each run. Compare the `products` objects with the recorded receipt. Python, Git and the CLI versions describe the host and are recorded separately. [Public input revisions](../public_changes_05/questions.json)
+
+```sh
+python3 examples/enterprise_linux/check.py --atlas "$ATLAS" --timer "$TIMER" \
+  --orderbook "$ORDERBOOK" --out "$STAGE/analyst-run"
+```

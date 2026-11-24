@@ -1,0 +1,119 @@
+{
+  "analysis_commit": "1bb1e6f",
+  "analyst": [
+    {
+      "build_tools_on_path": {
+        "cargo": false,
+        "cc": false,
+        "gcc": false,
+        "rustc": false
+      },
+      "cli": "tree-sitter 0.26.11",
+      "git": "git version 2.52.0",
+      "libc": [
+        "glibc",
+        "2.34"
+      ],
+      "network_devices": [
+        "lo"
+      ],
+      "python": "3.11.13"
+    },
+    {
+      "build_tools_on_path": {
+        "cargo": false,
+        "cc": false,
+        "gcc": false,
+        "rustc": false
+      },
+      "cli": "tree-sitter 0.26.11",
+      "git": "git version 2.52.0",
+      "libc": [
+        "glibc",
+        "2.34"
+      ],
+      "network_devices": [
+        "lo"
+      ],
+      "python": "3.11.13"
+    }
+  ],
+  "base_image_manifest": "sha256:7b6cb58d3ff034df7b300800bd89a469d9bd2f739d43250d76b9c9e805307ab5",
+  "cc": "gcc 11.5.0 20240719 (Red Hat 11.5.0-14)",
+  "cli_builds": [
+    "pinned checkout",
+    "archive of pinned Git tree"
+  ],
+  "cli_bytes": 11250216,
+  "cli_sha256": "5b92a3f29ca39dc79c8c8f15364e3008a232987df6f8dca38bcdb6d835ee7f0d",
+  "comparison": "all bytes identical in Fedora reference and two separate Enterprise Linux 9 analyst processes",
+  "epel_cli": "0.25.10-3.el9, no --lib-path",
+  "epel_cli_sha256": "85918b955f8e25d9fc6e068ebe7db0ba57ee5b318a35b79d33d4a5e51ce102f4",
+  "epel_verified_signer": "FF8AD1344597106ECE813B918A3872BF3228467C",
+  "image_id": "sha256:c04750c4c98c0502dccd173dba00d6b2bb0a027a8f74e6260b9b850ba06266bb",
+  "official_cli_missing_versions": [
+    "GLIBC_2.35",
+    "GLIBC_2.39"
+  ],
+  "product_counts": {
+    "orderbook": 9,
+    "syntax": 9,
+    "timer": 9
+  },
+  "products": {
+    "orderbook": {
+      "data/duplicates.json": "d599fc1ed68b7be048067a6a947ca17f7eec547807bdc3de377008b4f73925cf",
+      "data/lineage.json": "11f033fcaa8f0e68e6941f1940f3617567b3d30513f0bbef1cd392354a540086",
+      "data/review.json": "00f70a5fbc8144e82e2dfb2aa9c194cb12c7edc422bc168b05ebab4d8b10c6a4",
+      "data/system.json": "2a0b0c943c65439e6e40cdd1b2eb3300f3d229fcd486e46210fed43a48e72718",
+      "duplicates.html": "d05c3462befff4a7bb8f295abd5173bfe6d099eeb6872faf336f20670fda694b",
+      "index.html": "05fb83b06da2c3de77c190327727c401cef0f81517b3b9aaf30a0eaf6c8e1697",
+      "lineage.html": "62ebffb254195b219655d13c30d6e92d41b03b931ac36f2e69d603ed88836388",
+      "review.html": "0e45e1fa4548fb32eaf46d97f9c7d52f1f9b5080a9624536451a1b77ffe19dd4",
+      "source.html": "0c495f48f62cff4369daaccf783e2effb40c45180c444628f9999d2ed054c695"
+    },
+    "syntax": {
+      "data/duplicates.json": "553df615e4030c4d897aedb4c1ad2a2504749bd949a036c57fee93b71899f873",
+      "data/lineage.json": "10ffbd1c6b5a2b84546c82f2d425e343d3eeeaacf8eebd55d270f4bbfbf201a8",
+      "data/review.json": "82c8721c122dc4cb0fc4e6b430b2d29ab0b1d2368d46c7ba41e789622ed8e01d",
+      "data/system.json": "354f7001a2e61f53d56309db1be77a5bde860c6d5cde42f4dadded891d1053db",
+      "duplicates.html": "0890e26380445339aac6bf213051549aae7501d5f12636d6976fd52b29976453",
+      "index.html": "f7f63a33167a50619b315959172b35223e9ff40c955ed575213c6d2bc92c1e10",
+      "lineage.html": "52f4fc962f1293deb0b4d0c1227f1cca6c098f3dee93b9c0d9ef9ec2a69a7db0",
+      "review.html": "97d1b362d284c53b99efb8f8b9e2634d7b5a9532db42d4d6e83805d45f605c7c",
+      "source.html": "83614179ae3bfe12ba14b9a0317c4689f2e45f6fc99c96bd38de99910fe1c622"
+    },
+    "timer": {
+      "data/duplicates.json": "d6005bbe459ad1cb4f5ac5400d16e5efe74cac9a2e7a1fd8ec28101e6190539e",
+      "data/lineage.json": "73d55f9d7390fd810d39b665ebcd132453928f2a204975b1b3e0098aa8c75e18",
+      "data/review.json": "e1cbbd3545a3a5b6ec3464cb9c3d1e4bb5680c1efad5a33ce7c713d1af16264b",
+      "data/system.json": "5217d4094af4868d1641533b42c7e64d8d30f22fd3f82668cd58ebfc88cb294a",
+      "duplicates.html": "656b16014cc01be18250cec9f2cff163ec5b868342e31e0e0c8e10ed0935efaa",
+      "index.html": "5f70aa358459f17f6dc103ab4d325c79ae7c79faf29f6113a7b78e27af7ca53a",
+      "lineage.html": "5aded97fb475aed1f17068e1f908c94a54feb020d9b53510802f5120852cd7e2",
+      "review.html": "70640827fdc4e16f528e83249d0816fac258ca28383882d47edcc7a929c87cf3",
+      "source.html": "237c7a3cf497def212a08aac08c44e11face60d592ac19c4f7899cb5f3422680"
+    }
+  },
+  "reference": {
+    "build_tools_on_path": {
+      "cargo": true,
+      "cc": true,
+      "gcc": true,
+      "rustc": true
+    },
+    "cli": "tree-sitter 0.26.11",
+    "git": "git version 2.56.1",
+    "libc": [
+      "glibc",
+      "2.44"
+    ],
+    "network_devices": [
+      "lo"
+    ],
+    "python": "3.15.2"
+  },
+  "registries_verified": 134,
+  "rust": "rustc 1.99.0 (b940084d7 2026-09-28)",
+  "upstream_prebuilt_elf_sha256": "82b19d122364c93c5ea2c918027be03a3a3597c705115241049f2fad85c3c715"
+}
