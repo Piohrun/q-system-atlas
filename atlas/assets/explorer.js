@@ -240,6 +240,19 @@
     relation(refs, "Possible callers", fn.callers, true);
     relation(refs, "Possible calls from here", fn.calls, false);
     card.append(refs);
+    if (fn.return_key_evidence?.length) {
+      const body = el("div");
+      body.append(el("p", "Return sites and possible lookups from source. The caller's actual value depends on execution.", "hint"));
+      list(body, fn.return_key_evidence.map(record => {
+        const item = el("span", record.label);
+        for (const dest of record.links) {
+          const route = "function/" + dest.id + "/" + dest.line + "/" + dest.column;
+          item.append(" · ", a(dest.label + " " + dest.line + ":" + dest.column, route));
+        }
+        return item;
+      }));
+      disclosure(card, "Returned dictionary keys and possible caller uses", body);
+    }
     if (fn.construction_inputs?.length) {
       const inputs = el("div");
       for (const arg of fn.construction_inputs) {

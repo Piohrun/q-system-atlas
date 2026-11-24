@@ -182,6 +182,8 @@ def index(repo, revision, library, read, cache, *, persist=None):
             first = definitions[0]
             snap.note(first["path"], first["line"], f"{name} has multiple source definitions. Use file-specific evidence to distinguish them.")
     resolve_applications(snap)
+    from .return_keys import resolve as resolve_return_keys
+    resolve_return_keys(snap)
     if config.get("load_contexts"):
         from .load_context import model_contexts
         snap.load_contexts = model_contexts(snap, read, library)

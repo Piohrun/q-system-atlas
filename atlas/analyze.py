@@ -650,6 +650,7 @@ def extract(data, root, *, initial_namespace="."):
     from .guarded import collect as collect_guarded
     from .startup_facts import collect as collect_startup, view_expression, view_record
     from .schema_literals import literal_declaration
+    from .return_keys import source_records as return_key_records
     from .lineage import QueryScan, position
 
     source = Source(data)
@@ -793,6 +794,8 @@ def extract(data, root, *, initial_namespace="."):
                             "column": int(lhs.attrib["scol"]) + 1, "end_column": int(rhs.attrib["ecol"]) + 1,
                             "source": source.span(lhs, rhs), "digest": digest, "facts": facts, "lineage": lineage,
                             **fingerprints(source, rhs)})
+        if rhs.tag == "func_definition" and body is not None:
+            definitions[-1].update(return_key_records(source, namespace, fn, body, bound, facts))
         if rhs.tag == "func_definition":
             definitions[-1]["lambda_location"] = dict(line=line(rhs), column=int(rhs.attrib["scol"]) + 1)
         if name in rebound_names:

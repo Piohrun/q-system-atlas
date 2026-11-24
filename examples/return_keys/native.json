@@ -1,0 +1,38 @@
+{
+    "runtime": 4.1,
+    "date": "2026.05.01",
+    "keys": [
+        "book",
+        "total"
+    ],
+    "values": [
+        3,
+        4
+    ],
+    "namedLookup": 3,
+    "missingIsNull": true,
+    "missingType": -7,
+    "changedBook": 6,
+    "earlyIsNull": true,
+    "finalBook": 3,
+    "computedKeys": [
+        "alpha",
+        "beta"
+    ],
+    "duplicateKeys": [
+        "book",
+        "book"
+    ],
+    "duplicateFirst": 3,
+    "unequalError": "length",
+    "numericError": "type",
+    "computedLookup": 4,
+    "rebound": 8,
+    "conditionalTaken": 8,
+    "conditionalSkipped": 3,
+    "projectedLookup": 3,
+    "discardResult": 3,
+    "nestedResult": 3,
+    "conditionalScalar": 3,
+    "conditionalError": -1
+}

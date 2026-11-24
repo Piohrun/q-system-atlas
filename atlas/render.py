@@ -376,6 +376,16 @@ def _change_html(change, i, index, investigation=None):
         if rows:
             details.append('<details class="context"><summary>' + side.title() + ' projection construction</summary>' +
                            _list(_h(row) for row in rows) + '</details>')
+    from .return_keys import delta_labels, evidence_lines as return_key_lines
+    results = [_h(label) for label in delta_labels(change.get("return_key_changes"))]
+    for side in SIDES:
+        for label, points in return_key_lines(change.get(side)):
+            refs = [f'{_h(p["label"])} {_where(index, side, p["path"], p["line"], p["column"], p["name"])}' for p in points]
+            results.append(_h(side.title() + " · " + label) + (" · " + " · ".join(refs) if refs else ""))
+    if results:
+        details.append('<details class="context"><summary>Returned dictionary keys and possible caller uses</summary>'
+                       '<p>Each mapping belongs to a particular return site. Execution and the value received by a caller require a capture.</p>'
+                       + _list(results) + '</details>')
     details.append(_effects(change, index))
     details.extend(_observation_html(obs) for obs in index.observations[(change["path"], change["name"])])
     if change.get("callers"):
@@ -705,6 +715,12 @@ def render_text(review: dict) -> str:
                 lines.append("    Another assignment in the same file makes the active binding uncertain.")
             elif d.get("ambiguous"):
                 lines.append("    Multiple definitions share this name. Only file-specific hits can be attributed here.")
+        from .return_keys import delta_labels, evidence_lines as return_key_lines
+        lines.extend("  " + label for label in delta_labels(change.get("return_key_changes")))
+        for side in SIDES:
+            for label, points in return_key_lines(change.get(side)):
+                refs = ", ".join(f'{p["label"]} {p["path"]}:{p["line"]}:{p["column"]}' for p in points)
+                lines.append(f'    {side.title()} · {label}' + (" · " + refs if refs else ""))
         for caller in change.get("callers", []):
             side = caller.get("side", "head" if change.get("head") else "base").title()
             lines.append(f'  Possible caller  {side}  {caller["name"]}  {_location(caller["path"], caller["line"])}')

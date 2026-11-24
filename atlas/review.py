@@ -163,7 +163,13 @@ def compare(base, head, evidence, states):
                             capabilities=preferred["capabilities"], processes=preferred["processes"]))
     bt, ht = table_sites(base, "base"), table_sites(head, "head")
     tables = [dict(name=name, sites=bt.get(name, []) + ht.get(name, [])) for name in sorted(bt.keys() | ht.keys())]
+    from .return_keys import compare_fields, evidence_lines as return_key_lines
     sites = {(r["side"], r["path"], r["line"]) for r in diagnostics}
+    for change in changes:
+        for side in ("base", "head"):
+            for _, points in return_key_lines(change[side]):
+                sites.update((side, p["path"], p["line"]) for p in points
+                             if (p["path"], p["name"]) != (change["path"], change["name"]))
     sites.update((c["side"], c["path"], c["line"]) for d in changes for c in d["callers"])
     sites.update((s["side"], s["path"], s["line"]) for t in tables for s in t["sites"])
     unresolved = unresolved_sites(head, "head")
@@ -183,6 +189,8 @@ def compare(base, head, evidence, states):
             if change[side]:
                 edits[side + "_blob"] = snap.blobs.get(change[side]["path"])
         change["source_edits"] = edits
+        if fields := compare_fields(change["base"], change["head"]):
+            change["return_key_changes"] = fields
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
     from .guide_changes import changes as guide_changes

@@ -12,6 +12,7 @@ from .index import facts_with_application_gaps
 from .render import fact_label, safe_text, site_label
 from .repository import AtlasError
 from .review import callers_by_definition, table_sites
+from .return_keys import evidence_lines as return_key_lines
 
 
 def build_explorer(snap, evidence=None, runtime=None):
@@ -81,6 +82,13 @@ def build_explorer(snap, evidence=None, runtime=None):
         })
     for key in keys:
         definition = snap.definitions[key]
+        rows = []
+        for label, points in return_key_lines(definition):
+            links = [dict(label=p["label"], id=identifiers[(p["path"], p["name"])], line=p["line"], column=p["column"])
+                     for p in points]
+            rows.append(dict(label=label, links=links))
+        if rows:
+            functions[identifiers[key]]["return_key_evidence"] = rows
         if "construction_inputs" in definition:
             caller = functions[identifiers[key]]
             caller["construction_inputs"] = []
