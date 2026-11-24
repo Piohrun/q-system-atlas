@@ -178,6 +178,8 @@ def _project(args):
         from .runtime import load_trace
         runtime = load_trace(args.trace, snap.revision, repo=args.repo)
         from .runtime_activity import compare_writes
+        from .dispatch import enrich
+        enrich(runtime, snap)
         runtime["write_comparison"] = compare_writes(runtime, snap)
     return build_explorer(snap, evidence, runtime)
 

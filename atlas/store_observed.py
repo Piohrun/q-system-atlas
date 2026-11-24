@@ -66,8 +66,19 @@ def trace_rows(snap, trace):
 
     for event in trace["events"]:
         fields = {k: v for k, v in event.items() if k not in {"source", "line", "process"}}
-        yield row("event " + event["kind"], event["topic"], "producer marker", fields,
+        yield row("event " + event.get("boundary", event["kind"]), event["topic"], "producer marker", fields,
                   site=anchor(event), process=event["process"], terms=(event.get("correlation"), event.get("peer")))
+    from .dispatch import correlate
+    for observation in correlate(trace, snap)["observations"]:
+        gap = observation["gap"]
+        impl = observation["implementation"]
+        terms = [observation["run_id"]]
+        if gap:
+            terms.extend([gap["id"], gap["name"], gap["target"]])
+        if observation["selection"] == "function":
+            terms.append(impl["name"])
+        yield row("dispatch observation", gap["id"] if gap else observation["declared_rule"],
+                  observation["basis"], observation, site=observation["caller"], process=observation["process"], terms=terms)
     for delivery in trace["deliveries"]:
         yield row("IPC delivery", delivery["topic"], "matched send and receive", delivery, process=delivery["recipient"],
                   terms=(delivery["correlation"], delivery["sender"], delivery["recipient"]))

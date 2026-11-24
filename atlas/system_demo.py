@@ -44,6 +44,8 @@ def build_bundle(args):
     base, head = indexed
     from .runtime_activity import compare_writes
     if trace:
+        from .dispatch import enrich
+        enrich(trace, head)
         trace["write_comparison"] = compare_writes(trace, head)
     project = build_explorer(head, review["evidence"]["head"], trace)
     lineage = collect_lineage(head)
@@ -75,9 +77,14 @@ def build_bundle(args):
             if capture["run_id"] in seen:
                 raise AtlasError(f'Repeated replay run ID {capture["run_id"]!r}. Each capture must identify a distinct run.')
             seen.add(capture["run_id"])
+            from .dispatch import enrich
+            enrich(capture, head)
             capture["write_comparison"] = compare_writes(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
             capture_pages.append((f"replay-{i}.html", capture))
+    if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
+        from .dispatch_view import index as dispatch_index, render as render_dispatch
+        report("Dynamic applications by source site", "dispatch", dispatch_index(capture_pages), render_dispatch)
     stack_reports = [build_stack_report(doc, head) for doc in stack_docs]
     run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]
     if len(set(run_keys)) != len(run_keys):

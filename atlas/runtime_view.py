@@ -28,6 +28,12 @@ def _source_label(source, line):
     return h(f'{source["path"]}:{line}')
 
 
+def _span_name(span):
+    if "dispatch_site" in span:
+        return "Dynamic application · " + span["topic"]
+    return span["function"]
+
+
 def _span_details(span):
     detail = span["outcome"] or "endpoints unresolved"
     if span["duration_ns"] is not None:
@@ -38,14 +44,15 @@ def _span_details(span):
 def _spans_html(spans, anchors, sources):
     ids = {(s["process"], s["id"]): f"at-span-{i}" for i, s in enumerate(spans)}
     depths = {}
-    out = ['<h3>Recorded call spans</h3><p>Open an endpoint to inspect its source. '
+    title = "Recorded application spans" if any("dispatch_site" in s for s in spans) else "Recorded call spans"
+    out = [f'<h3>{title}</h3><p>Open an endpoint to inspect its source. '
            'A parent link requires an explicitly recorded token and enclosing local sequence positions.</p><ol>']
     for s in spans:
         pid = s["process"]
         depth = 1 + depths[pid, s["parent"]] if s["parent"] is not None else 0
         depths[pid, s["id"]] = depth
         out.append(f'<li id="{ids[pid, s["id"]]}" style="margin-left:{min(depth, 4)}em">'
-                   f'<strong>{h(s["function"])}</strong> · {h(pid)} #{s["id"]}'
+                   f'<strong>{h(_span_name(s))}</strong> · {h(pid)} #{s["id"]}'
                    f' · {h(_span_details(s))}<small>Probe location · {_source_label(sources[s["source"]], s["line"])}</small>')
         if impl := s.get("implementation"):
             out.append(f'<small>Harness-declared implementation · {_source_label(sources[impl["source"]], impl["line"])}</small>')
@@ -58,6 +65,37 @@ def _spans_html(spans, anchors, sources):
             out.append(f' · <a href="#{anchors[pid, n]}">Message #{n}</a>')
         out.append('</li>')
     return "".join(out) + '</ol>'
+
+
+def _dispatch_html(report, event_links):
+    out = ['<h3 id="dispatch">Dynamic applications in this replay</h3>',
+           '<p>The harness reports the operand type and the source it associated with this event. '
+           'Each result applies to this process and replay. The caller remains a source-analysis gap.</p>']
+    if artifact := report.get("artifact"):
+        out.append(f'<p>Capture SHA-256 <code>{h(artifact["sha256"])}</code></p>')
+
+    def loc(ref):
+        name = f'{ref["path"]}:{ref["line"]}' + (f':{ref["column"]}' if "column" in ref else "")
+        return citation("head", ref["path"], ref["line"], name) if ref["source_match"] else h(name)
+
+    for i, row in enumerate(report["observations"]):
+        gap = row["gap"]
+        event = event_links[row["process"], row["enter_seq"]]
+        result = f' · result type {row["result_q_type"]}' if row["result_q_type"] is not None else ""
+        out.append(f'<article id="dispatch-{i}"><strong>{h(gap["name"] if gap else row["declared_rule"])}</strong> · {loc(row["caller"])}'
+                   f' · <a href="#{event}">{h(row["process"])} #{row["enter_seq"]}</a>'
+                   f'<p>{h(row["status"])} · q operand type {row["q_type"]}{result} · {h(row["outcome"] or "no paired exit")}</p>')
+        if row["selection"] == "index":
+            out.append('<p>The harness recorded indexing at this source gap.</p>')
+        elif row["implementation"]:
+            impl = row["implementation"]
+            out.append(f'<p>Harness-declared implementation · {h(impl.get("name", "unnamed"))} · {loc(impl)}</p>')
+        if gap:
+            out.append(f'<small>Source gap {h(gap["kind"])} · <code>{h(gap["id"])}</code></small>')
+        out.append(f'<small>Probe {loc(row["probe"])}</small></article>')
+    if not report["observations"]:
+        out.append("<p>This capture has no declared dispatch entries.</p>")
+    return "".join(out)
 
 
 def _activity_sections(data):
@@ -122,13 +160,15 @@ def render_runtime(data):
            '<h3>Process lanes</h3><p>Read each lane from top to bottom. Linked endpoints share a '
            'propagated message ID and explicit sender and recipient. Vertical position across lanes has no timing meaning.</p>',
            '<div class="at-lanes">']
+    if data.get("dispatch", {}).get("observations"):
+        out.insert(3, '<p><a href="#dispatch">Inspect dynamic applications in this replay</a></p>')
     for stream in data["processes"]:
         pid = stream["id"]
         out.append(f'<section class="at-lane"><h4>{h(stream["label"])}</h4><small>Process instance {h(pid)}</small><ol>')
         for e in events_by_process[pid]:
             key = (pid, e["seq"])
             src = sources[e["source"]]
-            out.append(f'<li id="{anchors[key]}"><strong>#{e["seq"]} {h(e["kind"])}</strong> · '
+            out.append(f'<li id="{anchors[key]}"><strong>#{e["seq"]} {h(e.get("boundary", e["kind"]))}</strong> · '
                        f'<code>{h(e["topic"])}</code>')
             if "span" in e:
                 out.append(f' · {h(e["span"]["phase"])} span #{e["span"]["id"]}')
@@ -147,6 +187,8 @@ def render_runtime(data):
     out.append('</div>')
     if data.get("spans"):
         out.append(_spans_html(data["spans"], anchors, sources))
+    if "dispatch" in data:
+        out.append(_dispatch_html(data["dispatch"], anchors))
     for title, items in _activity_sections(data):
         out.append(f'<h3>{h(title)}</h3><ul>')
         for description, refs in items:
@@ -195,7 +237,7 @@ def render_runtime_text(data):
         for e in data["events"]:
             if e["process"] == p["id"]:
                 token = f' · ID {e["correlation"]}' if e["correlation"] else ''
-                lines.append(f'  #{e["seq"]}  {e["kind"]}  {e["topic"]}{token}')
+                lines.append(f'  #{e["seq"]}  {e.get("boundary", e["kind"])}  {e["topic"]}{token}')
     lines.append(f'\nCorrelated deliveries · {len(data["deliveries"])}')
     for e in data["deliveries"]:
         lines.append(f'  {e["sender"]} #{e["send_seq"]} → {e["recipient"]} #{e["receive_seq"]} · {e["topic"]} · {e["correlation"]}')
@@ -203,13 +245,17 @@ def render_runtime_text(data):
     for s in data.get("spans", []):
         parent = f' · parent #{s["parent"]}' if s["parent"] is not None else ""
         messages = " · message events " + ", ".join(f"#{v}" for v in s["messages"]) if s["messages"] else ""
-        lines.append(f'Span · {s["process"]} #{s["id"]} · {s["function"]} · {_span_details(s)}{parent}{messages}')
+        lines.append(f'Span · {s["process"]} #{s["id"]} · {_span_name(s)} · {_span_details(s)}{parent}{messages}')
         if impl := s.get("implementation"):
             lines.append(f'  Harness-declared implementation · {sources[impl["source"]]["path"]}:{impl["line"]}')
     for p in data["profiles"]:
         duration = f' · {p["duration_ns"]} ns ({p["clock"]})' if "duration_ns" in p else ""
         sampling = f' / {p["samples_taken"]} snapshots at {p["interval_ns"]} ns' if "samples_taken" in p else ""
         lines.append(f'Profile · {p["function"]} · {p["method"]} · {p["count"]}{sampling}{duration}')
+    if "dispatch" in data:
+        from .dispatch import describe
+        lines.append("Dynamic applications in this replay")
+        lines.extend(describe(r) for r in data["dispatch"]["observations"])
     for title, items in _activity_sections(data):
         lines.append(title)
         for description, refs in items:

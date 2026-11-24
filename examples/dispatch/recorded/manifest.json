@@ -1,0 +1,114 @@
+{
+  "producer": "Atlas synthetic dispatch harness",
+  "revision": "894f6de1b0d3a56c5379a63bbb0f3933c4fdca13",
+  "run_id": "native-dispatch-example",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Two lambdas and a dictionary at one q application",
+  "schema_version": 1,
+  "sites": {
+    "binary": {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "implementation": {
+        "column": 1,
+        "line": 5,
+        "name": ".dyn.combine",
+        "source": "app"
+      },
+      "line": 10,
+      "source": "harness"
+    },
+    "finish": {
+      "line": 13,
+      "source": "harness"
+    },
+    "lookup": {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "line": 10,
+      "source": "harness"
+    },
+    "plus": {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "implementation": {
+        "column": 1,
+        "line": 2,
+        "name": ".dyn.add",
+        "source": "app"
+      },
+      "line": 10,
+      "source": "harness"
+    },
+    "times": {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "implementation": {
+        "column": 1,
+        "line": 3,
+        "name": ".dyn.scale",
+        "source": "app"
+      },
+      "line": 10,
+      "source": "harness"
+    },
+    "unknown": {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "line": 10,
+      "source": "harness"
+    }
+  },
+  "sources": [
+    {
+      "id": "app",
+      "path": "src/app.q",
+      "scope": "revision",
+      "sha256": "0263b5929b473edf92c45b92aa45b47ee103918bcd6e90808d6cbacfd2683fcc"
+    },
+    {
+      "id": "harness",
+      "path": "examples/dispatch/harness.q",
+      "scope": "harness",
+      "sha256": "fec5a982c79c7e43f5455eeeb4c12833ccca562a3524f11f6b28223014ee0abe"
+    }
+  ],
+  "streams": [
+    {
+      "id": "worker-1",
+      "label": "worker",
+      "log": "worker.jsonl"
+    }
+  ],
+  "workload_sha256": "be4cf865563a9852e614cd181e71e48fe0cfc551f1ad32f89d1fa44b90f525bf"
+}

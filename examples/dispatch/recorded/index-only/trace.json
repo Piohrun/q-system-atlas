@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "dispatch_site": {
+        "column": 36,
+        "line": 1,
+        "owner": ".dyn.route",
+        "q_type": 99,
+        "rule": "unresolved-apply-or-index",
+        "source": "app",
+        "subject": "operand"
+      },
+      "kind": "call",
+      "line": 10,
+      "process": "worker-1",
+      "seq": 1,
+      "source": "harness",
+      "span": {
+        "id": 1,
+        "phase": "enter"
+      },
+      "topic": "apply"
+    },
+    {
+      "dispatch_result_type": -7,
+      "kind": "call",
+      "line": 13,
+      "process": "worker-1",
+      "seq": 2,
+      "source": "harness",
+      "span": {
+        "id": 1,
+        "phase": "return"
+      },
+      "topic": "apply"
+    }
+  ],
+  "kind": "atlas-trace",
+  "processes": [
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "worker-1",
+      "label": "worker",
+      "last_seq": 2
+    }
+  ],
+  "producer": "Atlas synthetic dispatch harness",
+  "profiles": [],
+  "revision": "894f6de1b0d3a56c5379a63bbb0f3933c4fdca13",
+  "run_id": "native-index-only",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Dictionary lookup only",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "app",
+      "path": "src/app.q",
+      "scope": "revision",
+      "sha256": "0263b5929b473edf92c45b92aa45b47ee103918bcd6e90808d6cbacfd2683fcc"
+    },
+    {
+      "id": "harness",
+      "path": "examples/dispatch/harness.q",
+      "scope": "harness",
+      "sha256": "fec5a982c79c7e43f5455eeeb4c12833ccca562a3524f11f6b28223014ee0abe"
+    }
+  ],
+  "workload_sha256": "7cc4babab9cad136e628e8f8250decb5b43f72235d1f14bfee2816d6921fbeee"
+}

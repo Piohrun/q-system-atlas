@@ -1,0 +1,3 @@
+{"record":"event","seq":1,"kind":"call","topic":"apply","site":"lookup","span":{"id":1,"phase":"enter"},"q_type":99,"dispatch_result_type":null}
+{"record":"event","seq":2,"kind":"call","topic":"apply","site":"finish","span":{"id":1,"phase":"return"},"q_type":null,"dispatch_result_type":-7}
+{"record":"finish","last_seq":2,"dropped":0}

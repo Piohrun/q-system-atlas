@@ -50,6 +50,9 @@ def _pair(pid, n, endpoints, complete):
     gaps = row["limitations"]
     if enter and "implementation" in enter:
         row["implementation"] = enter["implementation"]
+    if enter and "dispatch_site" in enter:
+        row.update(dispatch_site=enter["dispatch_site"], span_kind="dynamic-application", topic=who["topic"], function=None,
+                   dispatch_result_type=end.get("dispatch_result_type") if end else None)
     if not enter:
         gaps.append("Missing span entry.")
     if not exits:

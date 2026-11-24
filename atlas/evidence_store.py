@@ -538,6 +538,10 @@ def evidence_command(args):
     obs = data["observations"]
     print(f'{obs["total"]} observations')
     for row in obs["rows"]:
+        if row["kind"] == "dispatch observation":
+            from .dispatch import describe
+            print(safe_text(describe(row["details"])))
+            continue
         anchor = row.get("site") or {}
         loc = f' · {anchor["path"]}:{anchor.get("line") or "?"}' if anchor.get("path") else ""
         proc = f' · {row["process"]}' if row.get("process") else ""

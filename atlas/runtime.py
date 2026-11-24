@@ -120,10 +120,37 @@ def _streams(doc, sources, limitations):
         if "implementation" in row:
             if event.get("span", {}).get("phase") != "enter":
                 raise AtlasError("A declared implementation belongs to a span entry")
-            impl = _location(_object(row["implementation"], "Declared implementation"), sources)
+            raw_impl = _object(row["implementation"], "Declared implementation")
+            impl = _location(raw_impl, sources)
+            if "name" in raw_impl:
+                impl["name"] = _text(raw_impl, "name")
+            if "column" in raw_impl:
+                impl["column"] = _int(raw_impl, "column", 1)
             if sources[impl["source"]]["scope"] != "revision":
                 raise AtlasError("A declared implementation must reference revision-scoped source")
             event["implementation"] = impl
+        if "dispatch_result_type" in row:
+            typ = row["dispatch_result_type"]
+            if event.get("span", {}).get("phase") != "return" or type(typ) is not int or not -32768 <= typ <= 32767:
+                raise AtlasError("A dispatch result type must be a signed q type on a span return.")
+            event["dispatch_result_type"] = typ
+        if "dispatch_site" in row:
+            from .dispatch import CALL_RULES
+            if event.get("span", {}).get("phase") != "enter":
+                raise AtlasError("A dispatch site belongs to a span entry.")
+            site = _object(row["dispatch_site"], "Dispatch site")
+            if set(site) - {"source", "line", "column", "rule", "owner", "subject", "q_type"}:
+                raise AtlasError("Unsupported dispatch site metadata.")
+            loc = _location(site, sources)
+            if sources[loc["source"]]["scope"] != "revision" or _text(site, "rule") not in CALL_RULES:
+                raise AtlasError("A dispatch site requires revision-scoped source and a compatible application gap rule.")
+            typ = site.get("q_type")
+            if type(typ) is not int or not -32768 <= typ <= 32767:
+                raise AtlasError("A dispatch site requires the signed q type code observed on its operand.")
+            names = {k: _text(site, k) for k in ("owner", "subject") if k in site}
+            if any(len(value.encode()) > 512 for value in names.values()):
+                raise AtlasError("Dispatch owner and subject are limited to 512 UTF-8 bytes each.")
+            event["dispatch_site"] = dict(loc, column=_int(site, "column", 1), rule=site["rule"], q_type=typ, **names)
         events.append(event)
     for pid, stream in streams.items():
         stream["missing"] = stream["last_seq"] - len(seen[pid])
@@ -226,8 +253,13 @@ def load_trace(path: Path, revision: str, *, repo: Path | None = None, receipts=
     from .evidence import artifact_receipt
     raw = Path(path).read_bytes()
     result = validate_trace(json.loads(raw), revision, repo=repo)
-    if receipts is not None:
-        receipts["trace"] = artifact_receipt(raw)
+    has_dispatch = any("dispatch_site" in e for e in result["events"])
+    if has_dispatch or receipts is not None:
+        receipt = artifact_receipt(raw)
+        if has_dispatch:
+            result["dispatch_artifact"] = receipt
+        if receipts is not None:
+            receipts["trace"] = receipt
     return result
 
 
@@ -242,6 +274,10 @@ def validate_trace(document, revision, *, repo=None):
     streams, events = _streams(doc, sources, limitations)
     deliveries = _deliveries(events, streams, limitations)
     spans = reconcile_spans(events, streams, limitations)
+    applications = {(s["process"], s["id"]) for s in spans if "dispatch_site" in s}
+    for event in events:
+        if "span" in event and (event["process"], event["span"]["id"]) in applications:
+            event["boundary"] = "dynamic application"
     if "workload_sha256" in doc and (not isinstance(doc["workload_sha256"], str) or not DIGEST.fullmatch(doc["workload_sha256"])):
         raise AtlasError("workload_sha256 must be a lowercase SHA-256 digest")
     from .runtime_activity import subscription_activity, write_observations
@@ -258,15 +294,25 @@ def validate_trace(document, revision, *, repo=None):
 def command(args):
     from .cli import canonical, write_file
     from .runtime_view import render_runtime_document, render_runtime_text
+    paths = [p for p in (args.file, args.html, args.cache) if p is not None]
+    inodes = [(p.stat().st_dev, p.stat().st_ino) for p in paths if p.exists()]
+    if len({p.resolve() for p in paths}) != len(paths) or len(set(inodes)) != len(inodes):
+        raise AtlasError("Use different files for input capture, cache and output HTML.")
     revision = resolve(args.repo, args.ref)
-    data = load_trace(args.file, revision, repo=args.repo)
-    if args.compare_writes:
-        from .runtime_activity import compare_writes
+    receipts = {}
+    data = load_trace(args.file, revision, repo=args.repo, receipts=receipts)
+    if args.compare_dispatch:
+        data["dispatch_artifact"] = receipts["trace"]
+    if args.compare_writes or args.compare_dispatch:
         from .workspace import snapshot
-        data["write_comparison"] = compare_writes(data, snapshot(args.repo, revision, args.cache))
+        snap = snapshot(args.repo, revision, args.cache)
+        if args.compare_writes:
+            from .runtime_activity import compare_writes
+            data["write_comparison"] = compare_writes(data, snap)
+        if args.compare_dispatch:
+            from .dispatch import correlate
+            data["dispatch"] = correlate(data, snap)
     if args.html:
-        if args.html.resolve() == args.file.resolve():
-            raise AtlasError("Use different files for input capture and output HTML")
         write_file(args.html, render_runtime_document(data))
     if args.format == "json":
         print(canonical(data), end="")
@@ -283,5 +329,6 @@ def add_commands(sub):
     trace.add_argument("--ref", default="HEAD")
     trace.add_argument("--format", choices=("text", "json", "html"), default="text")
     trace.add_argument("--html", type=Path, metavar="FILE")
+    trace.add_argument("--compare-dispatch", action="store_true", help="Match declared dispatch sites and implementations against this revision.")
     trace.add_argument("--compare-writes", action="store_true", help="Compare reported write markers with recognized q statements in cited Git source.")
     trace.set_defaults(action=command)

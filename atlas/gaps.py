@@ -58,7 +58,7 @@ def _with_source(snap, site):
                 processes=labels(path, snap.config["processes"]), capabilities=labels(site["name"], snap.config["capabilities"]))
 
 
-def inventory(snap, *, side="head", path=None, process=None, kind=None, phase=None):
+def inventory(snap, *, side="head", path=None, process=None, kind=None, phase=None, site_id=None):
     from .review import unresolved_sites
     sites = []
     for row in unresolved_sites(snap, side):
@@ -66,7 +66,7 @@ def inventory(snap, *, side="head", path=None, process=None, kind=None, phase=No
             continue
         if (path is None or path == row["path"]) and (kind is None or kind == row["kind"]):
             resolved = _with_source(snap, row)
-            if process is None or process in resolved["processes"]:
+            if (process is None or process in resolved["processes"]) and (site_id is None or site_id == resolved["id"]):
                 sites.append(resolved)
     sites.sort(key=lambda s: (s["path"], s["line"], s["column"], s["kind"], s["id"]))
     scope = {p for p in snap.blobs if (path is None or p == path)
@@ -103,10 +103,44 @@ def command(args):
     from .cli import canonical
     from .render import safe_text
     from .workspace import iter_snapshots
+    if args.cache and any(args.cache.resolve() == file.resolve() or
+                          args.cache.exists() and file.exists() and args.cache.samefile(file) for file in args.replay or []):
+        from .repository import AtlasError
+        raise AtlasError("Use different files for the parser cache and replay input.")
     revisions = [resolve(args.repo, ref) for ref in ([args.base, args.ref] if args.base else [args.ref])]
     sides = ("base", "head") if args.base else ("head",)
-    reports = [inventory(snap, side=side, path=args.path, process=args.process, kind=args.kind, phase=args.phase)
-               for side, snap in zip(sides, iter_snapshots(args.repo, revisions, args.cache))]
+    reports = []
+    for side, snap in zip(sides, iter_snapshots(args.repo, revisions, args.cache)):
+        report = inventory(snap, side=side, path=args.path, process=args.process, kind=args.kind,
+                           phase=args.phase, site_id=args.site_id)
+        reports.append(report)
+        if side == "head" and args.replay:
+            from .dispatch import CALL_RULES, correlate
+            from .repository import AtlasError
+            from .runtime import load_trace
+            replays = []
+            ids = set()
+            filtered = {s["id"] for s in report["sites"]}
+            eligible = {s["id"] for s in report["sites"] if s["kind"] in CALL_RULES}
+            full = inventory(snap)["sites"] if any((args.path, args.kind, args.phase, args.site_id, args.process)) else report["sites"]
+            for file in args.replay:
+                receipts = {}
+                trace = load_trace(file, snap.revision, repo=args.repo, receipts=receipts)
+                trace["dispatch_artifact"] = receipts["trace"]
+                if trace["run_id"] in ids:
+                    raise AtlasError("Each supplied replay must have a distinct run ID.")
+                ids.add(trace["run_id"])
+                replay = correlate(trace, snap, full)
+                replay["observations"] = [r for r in replay["observations"]
+                    if any(g["id"] in filtered for g in r["gap_candidates"]) or
+                    (r["gap"] is None and not args.site_id and not args.phase and
+                     (not args.path or r["caller"]["path"] == args.path) and
+                     (not args.kind or r["declared_rule"] == args.kind) and
+                     (not args.process or r["process_label"] == args.process))]
+                touched = {g["id"] for r in replay["observations"] for g in r["gap_candidates"]}
+                replay["sites_without_marker"] = sorted(eligible - touched)
+                replays.append(replay)
+            report["replays"] = sorted(replays, key=lambda r: r["run_id"])
     head = reports[-1]
     output = dict(schema_version=1, head=head)
     if args.base:
@@ -124,6 +158,11 @@ def command(args):
     for site in head["sites"]:
         lines.extend([f'{site["path"]}:{site["line"]}:{site["column"]} · {site["name"]} · {site["kind"]} · {site["target"]}',
                       "  " + site["source_excerpt"]])
+    for replay in head.get("replays", []):
+        from .dispatch import describe
+        lines.append(f'Replay {replay["run_id"]} · {len(replay["observations"])} dispatch marker(s) in scope · '
+                     f'{len(replay["sites_without_marker"])} eligible source site(s) without a marker')
+        lines.extend("  " + describe(r) for r in replay["observations"])
     for row in output.get("count_changes", []):
         lines.append(f'{row["path"]} · {row["name"]} · {row["kind"]} · base {len(row["base_sites"])} → head {len(row["head_sites"])}')
     print(safe_text("\n".join(lines)))
@@ -134,6 +173,8 @@ def add_commands(sub):
     parser.add_argument("--repo", type=Path, default=Path("."))
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--base", help="Compare unresolved counts against this earlier revision")
+    parser.add_argument("--replay", type=Path, action="append", help="Compare a head-revision capture with source gaps. Repeat for distinct runs.")
+    parser.add_argument("--site-id", help="Exact revision-scoped gap ID from the JSON inventory.")
     parser.add_argument("--path", help="Exact repository-relative q file")
     parser.add_argument("--process", help="Exact declared process name")
     parser.add_argument("--kind", help="Exact source rule, for example unresolved-peer")

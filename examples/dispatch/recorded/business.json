@@ -1,0 +1,64 @@
+{
+  "control": {
+    "business": [
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 12
+      },
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 20
+      },
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 40
+      },
+      {
+        "phase": "error",
+        "result_type": null,
+        "value": "type"
+      },
+      {
+        "phase": "return",
+        "result_type": 104,
+        "value": "projection"
+      }
+    ],
+    "combine_calls": 0,
+    "runtime": "q 4.1 2026.05.01"
+  },
+  "instrumented": {
+    "business": [
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 12
+      },
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 20
+      },
+      {
+        "phase": "return",
+        "result_type": -7,
+        "value": 40
+      },
+      {
+        "phase": "error",
+        "result_type": null,
+        "value": "type"
+      },
+      {
+        "phase": "return",
+        "result_type": 104,
+        "value": "projection"
+      }
+    ],
+    "combine_calls": 0,
+    "runtime": "q 4.1 2026.05.01"
+  }
+}

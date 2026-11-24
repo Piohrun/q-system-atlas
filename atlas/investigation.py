@@ -22,7 +22,7 @@ def replay_links(runs, bindings):
         sources = {s["id"]: s for s in run["sources"]}
         for i, span in enumerate(run.get("spans", [])):
             impl = span.get("implementation")
-            if not impl:
+            if not impl or "dispatch_site" in span:
                 continue
             source = sources[impl["source"]]
             key = source["path"], span["function"]
@@ -35,6 +35,17 @@ def replay_links(runs, bindings):
             result[key].append(link(label, f"{page}#at-span-{i}"))
         comparison = run.get("write_comparison", {})
         events = _anchors(run)
+        for i, observed in enumerate(run.get("dispatch", {}).get("observations", [])):
+            from .dispatch import describe
+            address = f'{page}#dispatch-{i}'
+            gap = observed["gap"]
+            keys = {(gap["path"], gap["name"])} if gap else set()
+            if observed["selection"] == "function":
+                impl = observed["implementation"]
+                keys.add((impl["path"], impl["name"]))
+            for key in sorted(keys):
+                if key in bindings:
+                    result[key].append(link(describe(observed), address))
         for marker in comparison.get("markers", []):
             if marker["status"] != "declared statement matches source" or marker["site"] is None:
                 continue

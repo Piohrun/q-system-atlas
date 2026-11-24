@@ -39,7 +39,7 @@ def _read_stream(path, pid, sites):
                     if type(event["seq"]) is not int or event["seq"] <= last:
                         raise AtlasError("Expected increasing positive process-local sequence numbers")
                     last = event["seq"]
-                    for k in ("peer", "correlation", "rows", "span", "within"):
+                    for k in ("peer", "correlation", "rows", "span", "within", "dispatch_result_type"):
                         if row.get(k) is not None:
                             event[k] = row[k]
                     loc = _source_site(row, sites)
@@ -48,6 +48,14 @@ def _read_stream(path, pid, sites):
                         declared = site["implementation"]
                         event["implementation"] = {k: _required(declared, k, "Declared implementation")
                                                    for k in ("source", "line")}
+                        event["implementation"].update({k: declared[k] for k in ("name", "column") if k in declared})
+                    if "dispatch_site" in site:
+                        declared = site["dispatch_site"]
+                        if not isinstance(declared, dict) or "q_type" in declared:
+                            raise AtlasError("The dispatch map declares a source anchor. Supply the observed q_type on the event.")
+                        event["dispatch_site"] = dict(declared, q_type=_required(row, "q_type", "Dispatch event"))
+                    elif row.get("q_type") is not None:
+                        raise AtlasError("A measured dispatch operand type needs a declared dispatch site.")
                     events.append(dict(event, process=pid, **loc))
                 elif kind == "profile":
                     profile = {k: row[k] for k in ("method", "function", "count", "duration_ns", "clock",
