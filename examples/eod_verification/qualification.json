@@ -1,0 +1,321 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-dev.3",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "e041ea057304d027a99f8b4ea68c272baccaf7e2147941f4f437267cdab79c4d"
+  },
+  "native_sha256": "5287fb018da9ff95258749effafb5d6e43162643904ab70fc4b4bf6c979e1b0f",
+  "negative_controls": {
+    "blob": {
+      "diagnostic": "qatlas: EOD observation source hashes differ from the indexed Git blob.",
+      "exit_code": 1
+    },
+    "borrowed-prototype": {
+      "diagnostic": "qatlas: A readable EOD table requires an observed .d receipt.",
+      "exit_code": 1
+    },
+    "column": {
+      "diagnostic": "qatlas: EOD helper, path and source position do not identify exactly one indexed site.",
+      "exit_code": 1
+    },
+    "defer": {
+      "diagnostic": "qatlas: EOD helper, path and source position do not identify exactly one indexed site.",
+      "exit_code": 1
+    },
+    "duplicate-scope": {
+      "diagnostic": "qatlas: EOD capture identities must be unique within the capture.",
+      "exit_code": 1
+    },
+    "helper": {
+      "diagnostic": "qatlas: EOD helper, path and source position do not identify exactly one indexed site.",
+      "exit_code": 1
+    },
+    "other": {
+      "diagnostic": "qatlas: EOD helper, path and source position do not identify exactly one indexed site.",
+      "exit_code": 1
+    },
+    "plan": {
+      "diagnostic": "qatlas: Only fully supplied bracket expressions can anchor an EOD observation.",
+      "exit_code": 1
+    },
+    "process": {
+      "diagnostic": "qatlas: EOD writer is outside the source file's declared process scope.",
+      "exit_code": 1
+    },
+    "revision": {
+      "diagnostic": "qatlas: EOD observation revision differs from the selected Git commit.",
+      "exit_code": 1
+    },
+    "skipped": {
+      "diagnostic": "qatlas: An EOD expression in a statically inactive source branch cannot identify a writer window.",
+      "exit_code": 1
+    },
+    "source_sha256": {
+      "diagnostic": "qatlas: EOD observation source hashes differ from the indexed Git blob.",
+      "exit_code": 1
+    },
+    "text": {
+      "diagnostic": "qatlas: EOD helper, path and source position do not identify exactly one indexed site.",
+      "exit_code": 1
+    }
+  },
+  "protocol_sha256": "264696797a8cbeb3dc1b11f851e9741ae52be412e9d5a3c833491ae861d2944a",
+  "questions": {
+    "EV1": {
+      "passed": true,
+      "source_anchors": {
+        ".ev.dynamic": [
+          3,
+          35,
+          56,
+          ".Q.dpt"
+        ],
+        ".ev.literal": [
+          2,
+          17,
+          54,
+          ".Q.dpft"
+        ],
+        ".ev.long": [
+          11,
+          23,
+          65,
+          ".Q.dpfts"
+        ],
+        ".ev.multi": [
+          10,
+          29,
+          57,
+          ".Q.hdpf"
+        ],
+        ".ev.unsorted": [
+          12,
+          27,
+          63,
+          ".Q.dpts"
+        ]
+      }
+    },
+    "EV10": {
+      "passed": true,
+      "public": {
+        "EVP1": {
+          "blob": "6da4c4bfaf64fb2521e985c01588bcd9d074253c",
+          "column": 51,
+          "form": "fully supplied bracket expression",
+          "function": ".u.end",
+          "guards": [],
+          "helper": ".Q.hdpf",
+          "line": 12,
+          "line_sha256": "9ea2f79ed0c82c224adbe09706bbf95567075ba9e5788df26a4b7a79bb70a21d",
+          "observation_count": 0,
+          "operands": {
+            "directory": "literal file handle",
+            "notification": "runtime expression",
+            "partition": "runtime expression",
+            "sort_field": "literal symbol"
+          },
+          "passed": true,
+          "path": "tick/r.q",
+          "project": "KxSystems/kdb-tick",
+          "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+          "source_sha256": "c492dffbc5dfdc65955db4ff763b5b38dce6987745858e6827324af6893a30b0",
+          "table_selection": "runtime root-table selection"
+        },
+        "EVP2": {
+          "blob": "fe26586806e06a1211347155d8d5d491025d58dc",
+          "column": 4,
+          "form": "fully supplied bracket expression",
+          "function": ".replay.replaylog",
+          "guards": [
+            [
+              "basicmode",
+              "true"
+            ]
+          ],
+          "helper": ".Q.hdpf",
+          "line": 216,
+          "line_sha256": "669bb737fb6ac1bea4fc849b4e9a3721a93fbb2b63418b9801cb7a01a4d53942",
+          "observation_count": 0,
+          "operands": {
+            "directory": "runtime expression",
+            "notification": "literal local notification operand",
+            "partition": "runtime expression",
+            "sort_field": "literal symbol"
+          },
+          "passed": true,
+          "path": "code/processes/tickerlogreplay.q",
+          "project": "AquaQAnalytics/TorQ",
+          "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+          "source_sha256": "18ea3fdd133f64d8c26a11c75986052d1b99af3b064abede5d7d7f4d85b86319",
+          "table_selection": "runtime root-table selection"
+        }
+      }
+    },
+    "EV2": {
+      "capture_rejections": {
+        "defer": true,
+        "other": true,
+        "plan": true,
+        "skipped": true,
+        "text": true
+      },
+      "inactive_source": true,
+      "native_types": [
+        104,
+        100,
+        -11,
+        10,
+        -11
+      ],
+      "passed": true
+    },
+    "EV3": {
+      "passed": true,
+      "rejected": {
+        "blob": true,
+        "bundle_side": true,
+        "column": true,
+        "helper": true,
+        "process": true,
+        "revision": true,
+        "source_sha256": true
+      }
+    },
+    "EV4": {
+      "duplicate_scope_rejected": true,
+      "passed": true,
+      "readbacks": {
+        "root-a": [
+          "writer-3",
+          "desk-A",
+          "end-of-day",
+          "1",
+          41
+        ],
+        "root-a-restarted": [
+          "writer-4",
+          "desk-A",
+          "end-of-day",
+          "1",
+          56
+        ],
+        "root-b": [
+          "writer-3",
+          "desk-B",
+          "end-of-day",
+          "1",
+          87
+        ]
+      }
+    },
+    "EV5": {
+      "added": [
+        "2040.01.02/trades/qty",
+        "2040.01.02/trades/sym",
+        "sym"
+      ],
+      "outcome": {
+        "detail": "type",
+        "status": "error"
+      },
+      "passed": true,
+      "reader": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+    },
+    "EV6": {
+      "current_fields": [
+        "sym",
+        "qty"
+      ],
+      "current_rows": [
+        {
+          "qty": 4,
+          "sym": "CHF"
+        }
+      ],
+      "passed": true,
+      "present_outside_schema": "2040.01.02/trades/retired",
+      "receipt": {
+        "bytes": 32,
+        "sha256": "38435fbf1219b8c4119937ab355705470fec8fb98655a2704e550233e9573b49"
+      }
+    },
+    "EV7": {
+      "borrowed_readback_rejected": true,
+      "early_watched_files": [],
+      "logical_fields": [
+        "date",
+        "prototype",
+        "unrelated"
+      ],
+      "logical_row_count": 0,
+      "passed": true
+    },
+    "EV8": {
+      "checked_windows": 6,
+      "passed": true,
+      "sorted_physical": [
+        [
+          "sym",
+          20,
+          "p",
+          "sym"
+        ],
+        [
+          "qty",
+          7,
+          "",
+          null
+        ]
+      ],
+      "sorted_rows": [
+        {
+          "qty": 7,
+          "sym": "EUR"
+        },
+        {
+          "qty": 12,
+          "sym": "GBP"
+        }
+      ],
+      "virtual": [
+        "date"
+      ]
+    },
+    "EV9": {
+      "bundle_windows": {
+        "base/.ev.dynamic": 1,
+        "base/.ev.literal": 0,
+        "head/.ev.dynamic": 4,
+        "head/.ev.literal": 2
+      },
+      "original_file_sha256": [
+        "01b8ef9de90ee52baf21b4324f3189a1ec80dd3fa805998ae4ad0f1c63689e67",
+        "286e2d222c58097b90767b1c11f11fbc6c765615a601d36f1848381f07622692",
+        "3defa061131f4e76f322622824e03f36c8589af1f05d2567e21a168f8f360a22",
+        "4b9ce056f73a3fc6f560cb3c8afcb87fa908ec8d67f78e216eaa5d019a12fc3a",
+        "a40a488bf6ba9d86add4cc8da82a3b78bfc9abc25ca3c0970ed79cfe49b90c1c",
+        "a845bcc57ca4ce5be929aa26adedbf1d89364a24bf44bd7fb4418a16de859aa6",
+        "ef234d6ea6234be7b8aea625653c9f9af6dd60551fd20248d75ddf73e7b9fdaa"
+      ],
+      "passed": true,
+      "standalone": {
+        "html": true,
+        "text": true
+      }
+    }
+  },
+  "scope": "Independent technical checks on synthetic q disk effects and two immutable public sources. Human outcomes are unmeasured.",
+  "source_revisions": {
+    "base": {
+      "blob": "1ab395a331af347ecf6d38bab50f352a23cd56fd",
+      "revision": "b5db7550b45f663578fa0e74a4c47feb1cb71958",
+      "source_sha256": "a67346b19f1f8418a702837c3dc56180eb654e1d9f2770e3e915779784b15461"
+    },
+    "head": {
+      "blob": "8a2a8c323caab0902ac81a374bb2c3d12f8ba6f3",
+      "revision": "6e580226c6d767236515eebfe8afbe4b59e26508",
+      "source_sha256": "685454d730f7dec31f2e67f1cd538613c423650db870054fb9f4a4b95423f857"
+    }
+  }
+}

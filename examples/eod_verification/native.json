@@ -1,0 +1,1603 @@
+{
+  "cases": {
+    "absent": {
+      "direct": {
+        "error": "./2040.01.02/trades/prototype. OS reports: No such file or directory"
+      },
+      "early": {
+        "directory_columns": {
+          "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+        },
+        "physical": {
+          "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+        },
+        "raw": {
+          "error": "db/2040.01.02/trades/. OS reports: No such file or directory"
+        }
+      },
+      "files": {
+        "2040.01.02/anchor/.d": {
+          "bytes": 10,
+          "sha256": "b4a96dede678aec868174bc5df8b4b992fadecd50813ea993e2a7513a4753e98"
+        },
+        "2040.01.02/anchor/n": {
+          "bytes": 24,
+          "sha256": "05d98e5b400de047abe9648f95d3607acdf9aac507ae8cb9699e7c366d50e9d7"
+        },
+        "2040.01.03/anchor/.d": {
+          "bytes": 10,
+          "sha256": "b4a96dede678aec868174bc5df8b4b992fadecd50813ea993e2a7513a4753e98"
+        },
+        "2040.01.03/anchor/n": {
+          "bytes": 24,
+          "sha256": "0060cd15ffae0b470ebd301dbada101d0d29853590af8a8c4584090c8fdb72a4"
+        },
+        "2040.01.03/trades/.d": {
+          "bytes": 28,
+          "sha256": "713823e2571e3dbc4094e6ba51c735e820a0c252dacf2f10ae53bd5e42a048d6"
+        },
+        "2040.01.03/trades/prototype": {
+          "bytes": 24,
+          "sha256": "ada7c30a70eb97f9e98d6ac4f879f9dcb8c0e853511a282023160ccf4d96eed4"
+        },
+        "2040.01.03/trades/unrelated": {
+          "bytes": 24,
+          "sha256": "338ba1c9c040d73876dc30617427440b3bf7afa298b074c80a6c2ecc77c4066c"
+        }
+      },
+      "late": {
+        "directory_columns": {
+          "ok": [
+            "prototype",
+            "unrelated"
+          ]
+        },
+        "physical": {
+          "ok": [
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "prototype",
+              "qtype": 7
+            },
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "unrelated",
+              "qtype": 7
+            }
+          ]
+        },
+        "raw": {
+          "ok": {
+            "cols": [
+              "prototype",
+              "unrelated"
+            ],
+            "meta": [
+              {
+                "a": "",
+                "c": "prototype",
+                "f": "",
+                "t": "j"
+              },
+              {
+                "a": "",
+                "c": "unrelated",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "prototype": 47,
+                "unrelated": 99
+              }
+            ],
+            "type": 98
+          }
+        }
+      },
+      "virtual": {
+        "ok": {
+          "cols": [
+            "date",
+            "prototype",
+            "unrelated"
+          ],
+          "count": 0,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "prototype",
+              "f": "",
+              "t": "j"
+            },
+            {
+              "a": "",
+              "c": "unrelated",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": []
+        }
+      },
+      "writes": [
+        {
+          "ok": {
+            "qtype": -11,
+            "text": ":db/2040.01.02/anchor"
+          }
+        },
+        {
+          "ok": {
+            "qtype": -11,
+            "text": ":db/2040.01.03/anchor"
+          }
+        },
+        {
+          "ok": {
+            "qtype": -11,
+            "text": ":db/2040.01.03/trades"
+          }
+        }
+      ]
+    },
+    "base-native": {
+      "before": {
+        "files": {},
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "db/2040.01.02/trades/. OS reports: No such file or directory"
+          }
+        }
+      },
+      "files": {
+        "2040.01.02/trades/.d": {
+          "bytes": 16,
+          "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+        },
+        "2040.01.02/trades/qty": {
+          "bytes": 24,
+          "sha256": "df0aa5cff8ca8d8a1220bfe74c81413546e01ac2196e022568ef610dbc3b977b"
+        },
+        "2040.01.02/trades/sym": {
+          "bytes": 4104,
+          "sha256": "782f4ef07ff6a836d13e06cd0d74d6fa00c3f6c95ab14d88bd35833fcb72b668"
+        },
+        "sym": {
+          "bytes": 12,
+          "sha256": "36430909686c6258604c5ca6aaa936a984830d7d9b1afb8ed02d30de9b9aacee"
+        }
+      },
+      "hdb": {
+        "ok": {
+          "cols": [
+            "date",
+            "sym",
+            "qty"
+          ],
+          "count": 1,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "sym",
+              "f": "",
+              "t": "s"
+            },
+            {
+              "a": "",
+              "c": "qty",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": [
+            {
+              "date": "2040-01-02",
+              "qty": 33,
+              "sym": "OLD"
+            }
+          ]
+        }
+      },
+      "outcome": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "reader": {
+        "directory_columns": {
+          "ok": [
+            "sym",
+            "qty"
+          ]
+        },
+        "physical": {
+          "ok": [
+            {
+              "attribute": "",
+              "domain": "sym",
+              "name": "sym",
+              "qtype": 20
+            },
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "qty",
+              "qtype": 7
+            }
+          ]
+        },
+        "raw": {
+          "ok": {
+            "cols": [
+              "sym",
+              "qty"
+            ],
+            "meta": [
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "qty": 33,
+                "sym": "OLD"
+              }
+            ],
+            "type": 98
+          }
+        }
+      }
+    },
+    "blocked-column": {
+      "after": {
+        "files": {
+          "2040.01.02/trades/qty": {
+            "bytes": 32,
+            "sha256": "686360d7aeea349aba4454911bdbc5cddc6ef3069a0a40174ef62489feece8b5"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4232,
+            "sha256": "558ba928aa1c086e531af9f2973e99085da830641c63867829b5257c29033c98"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "3f58ca238bfa21a18568a54e5e93c789b4209ed671e9255905daf05e074c616e"
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "type"
+          }
+        }
+      },
+      "before": {
+        "files": {},
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "type"
+          }
+        }
+      },
+      "outcome": {
+        "error": "type"
+      }
+    },
+    "inert": {
+      "actual": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "after": {},
+      "before": {},
+      "outcome": {
+        "ok": {
+          "member_types": [
+            104,
+            100,
+            -11,
+            10,
+            -11
+          ],
+          "qtype": 0
+        }
+      },
+      "sorted_after": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 16,
+            "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 32,
+            "sha256": "2057673e0f3d1bdd49f9aec39fe7950a9365d44407bde3b64ea3782aa18a73e9"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4232,
+            "sha256": "c192d0db1c211370e75e69ff3a2562071311c460b48e284c10eb13e3a34cf9e3"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "8ead0a5bd47c306f608791a7dfaa5ea60610068735aedff2ce5b76b514d5c898"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty"
+            ],
+            "count": 2,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "p",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "date": "2040-01-02",
+                "qty": 7,
+                "sym": "EUR"
+              },
+              {
+                "date": "2040-01-02",
+                "qty": 12,
+                "sym": "GBP"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "p",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty"
+              ],
+              "meta": [
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "rows": [
+                {
+                  "qty": 7,
+                  "sym": "EUR"
+                },
+                {
+                  "qty": 12,
+                  "sym": "GBP"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      },
+      "sorted_result": {
+        "ok": {
+          "qtype": -11,
+          "text": "trades"
+        }
+      },
+      "written": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 16,
+            "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 32,
+            "sha256": "b8ff3539b88294c9d88979484c6eef31b3f25d817f2bbe8ca5568a821b5c02da"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "8ead0a5bd47c306f608791a7dfaa5ea60610068735aedff2ce5b76b514d5c898"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty"
+            ],
+            "count": 2,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "date": "2040-01-02",
+                "qty": 12,
+                "sym": "GBP"
+              },
+              {
+                "date": "2040-01-02",
+                "qty": 7,
+                "sym": "EUR"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "rows": [
+                {
+                  "qty": 12,
+                  "sym": "GBP"
+                },
+                {
+                  "qty": 7,
+                  "sym": "EUR"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      }
+    },
+    "nested": {
+      "after": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 20,
+            "sha256": "933246f9243abbd6a2e0a314259fd69938b6e9bedd2a3218c1b1543aa4a18531"
+          },
+          "2040.01.02/trades/bad": {
+            "bytes": 4112,
+            "sha256": "5a52266fecbf3d124a3dc987fff95baac3c64f4cd167f1450390ced5fe8ad29d"
+          },
+          "2040.01.02/trades/bad#": {
+            "bytes": 4171,
+            "sha256": "76edc8de6748bfc4a6429af620cd0759e30e4f0115ca0c9eea3460eacc1ccf25"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 32,
+            "sha256": "686360d7aeea349aba4454911bdbc5cddc6ef3069a0a40174ef62489feece8b5"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4232,
+            "sha256": "558ba928aa1c086e531af9f2973e99085da830641c63867829b5257c29033c98"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "3f58ca238bfa21a18568a54e5e93c789b4209ed671e9255905daf05e074c616e"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty",
+              "bad"
+            ],
+            "count": 2,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "p",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              },
+              {
+                "a": "",
+                "c": "bad",
+                "f": "",
+                "t": "J"
+              }
+            ],
+            "rows": [
+              {
+                "bad": [
+                  1
+                ],
+                "date": "2040-01-02",
+                "qty": 4,
+                "sym": "EUR"
+              },
+              {
+                "bad": [
+                  1,
+                  [
+                    2,
+                    3
+                  ]
+                ],
+                "date": "2040-01-02",
+                "qty": 5,
+                "sym": "GBP"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty",
+              "bad"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "p",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "bad",
+                "qtype": 77
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty",
+                "bad"
+              ],
+              "meta": [
+                {
+                  "a": "p",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "bad",
+                  "f": "",
+                  "t": "J"
+                }
+              ],
+              "rows": [
+                {
+                  "bad": [
+                    1
+                  ],
+                  "qty": 4,
+                  "sym": "EUR"
+                },
+                {
+                  "bad": [
+                    1,
+                    [
+                      2,
+                      3
+                    ]
+                  ],
+                  "qty": 5,
+                  "sym": "GBP"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      },
+      "before": {
+        "files": {},
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "db/2040.01.02/trades/. OS reports: No such file or directory"
+          }
+        }
+      },
+      "outcome": {
+        "ok": {
+          "qtype": -11,
+          "text": "trades"
+        }
+      }
+    },
+    "overwrite": {
+      "after": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 16,
+            "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 24,
+            "sha256": "36a5125496e9b8616813e48a9105354c09d8c25ffa200e4ae799720ff801ebf1"
+          },
+          "2040.01.02/trades/retired": {
+            "bytes": 32,
+            "sha256": "38435fbf1219b8c4119937ab355705470fec8fb98655a2704e550233e9573b49"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4104,
+            "sha256": "80c3e38e4f5a5f32b397822df89e12b46f91fb90521f214c07ed9f2b57a7e1b8"
+          },
+          "sym": {
+            "bytes": 20,
+            "sha256": "8805705b6098b075f543f25bacff95a3d3846216ce6bc466d4968ecc5354a3f5"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty"
+            ],
+            "count": 1,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "date": "2040-01-02",
+                "qty": 4,
+                "sym": "CHF"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "rows": [
+                {
+                  "qty": 4,
+                  "sym": "CHF"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      },
+      "before": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 24,
+            "sha256": "33ff11c35e9bee0129bebd9271d298dea0d49c359d50d7eb33d8b7f7e704e73b"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 32,
+            "sha256": "49c88c74632981eaeea307172cbedd051ba07f5d3654f92576187e20e4b3f6ee"
+          },
+          "2040.01.02/trades/retired": {
+            "bytes": 32,
+            "sha256": "38435fbf1219b8c4119937ab355705470fec8fb98655a2704e550233e9573b49"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4112,
+            "sha256": "31dab23d3ffbe4ba42d689435d25a41ef25e837453d770b88884828c81f0a082"
+          },
+          "sym": {
+            "bytes": 16,
+            "sha256": "3f58ca238bfa21a18568a54e5e93c789b4209ed671e9255905daf05e074c616e"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty",
+              "retired"
+            ],
+            "count": 2,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              },
+              {
+                "a": "",
+                "c": "retired",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "date": "2040-01-02",
+                "qty": 1,
+                "retired": 8,
+                "sym": "EUR"
+              },
+              {
+                "date": "2040-01-02",
+                "qty": 2,
+                "retired": 9,
+                "sym": "GBP"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty",
+              "retired"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "retired",
+                "qtype": 7
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty",
+                "retired"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                },
+                {
+                  "a": "",
+                  "c": "retired",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "rows": [
+                {
+                  "qty": 1,
+                  "retired": 8,
+                  "sym": "EUR"
+                },
+                {
+                  "qty": 2,
+                  "retired": 9,
+                  "sym": "GBP"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      },
+      "first": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "hdb": {
+        "ok": {
+          "cols": [
+            "date",
+            "sym",
+            "qty"
+          ],
+          "count": 1,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "sym",
+              "f": "",
+              "t": "s"
+            },
+            {
+              "a": "",
+              "c": "qty",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": [
+            {
+              "date": "2040-01-02",
+              "qty": 4,
+              "sym": "CHF"
+            }
+          ]
+        }
+      },
+      "second": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      }
+    },
+    "root-a": {
+      "before": {
+        "files": {},
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "db/2040.01.02/trades/. OS reports: No such file or directory"
+          }
+        }
+      },
+      "files": {
+        "2040.01.02/trades/.d": {
+          "bytes": 16,
+          "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+        },
+        "2040.01.02/trades/qty": {
+          "bytes": 24,
+          "sha256": "72b35e19a8a9593e5232be896d70f1c8118bb1f40ca62795c049ce116ebd295e"
+        },
+        "2040.01.02/trades/sym": {
+          "bytes": 4104,
+          "sha256": "782f4ef07ff6a836d13e06cd0d74d6fa00c3f6c95ab14d88bd35833fcb72b668"
+        },
+        "sym": {
+          "bytes": 12,
+          "sha256": "2c8d21c746df0e6722a371b9de17d69c1296ed632f4f1e2f21c9753d10efbe64"
+        }
+      },
+      "hdb": {
+        "ok": {
+          "cols": [
+            "date",
+            "sym",
+            "qty"
+          ],
+          "count": 1,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "sym",
+              "f": "",
+              "t": "s"
+            },
+            {
+              "a": "",
+              "c": "qty",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": [
+            {
+              "date": "2040-01-02",
+              "qty": 41,
+              "sym": "USD"
+            }
+          ]
+        }
+      },
+      "outcome": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "reader": {
+        "directory_columns": {
+          "ok": [
+            "sym",
+            "qty"
+          ]
+        },
+        "physical": {
+          "ok": [
+            {
+              "attribute": "",
+              "domain": "sym",
+              "name": "sym",
+              "qtype": 20
+            },
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "qty",
+              "qtype": 7
+            }
+          ]
+        },
+        "raw": {
+          "ok": {
+            "cols": [
+              "sym",
+              "qty"
+            ],
+            "meta": [
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "qty": 41,
+                "sym": "USD"
+              }
+            ],
+            "type": 98
+          }
+        }
+      }
+    },
+    "root-a-restarted": {
+      "before": {
+        "files": {
+          "2040.01.02/trades/.d": {
+            "bytes": 16,
+            "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+          },
+          "2040.01.02/trades/qty": {
+            "bytes": 24,
+            "sha256": "72b35e19a8a9593e5232be896d70f1c8118bb1f40ca62795c049ce116ebd295e"
+          },
+          "2040.01.02/trades/sym": {
+            "bytes": 4104,
+            "sha256": "782f4ef07ff6a836d13e06cd0d74d6fa00c3f6c95ab14d88bd35833fcb72b668"
+          },
+          "sym": {
+            "bytes": 12,
+            "sha256": "2c8d21c746df0e6722a371b9de17d69c1296ed632f4f1e2f21c9753d10efbe64"
+          }
+        },
+        "hdb": {
+          "ok": {
+            "cols": [
+              "date",
+              "sym",
+              "qty"
+            ],
+            "count": 1,
+            "meta": [
+              {
+                "a": "",
+                "c": "date",
+                "f": "",
+                "t": "d"
+              },
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "date": "2040-01-02",
+                "qty": 41,
+                "sym": "USD"
+              }
+            ]
+          }
+        },
+        "reader": {
+          "directory_columns": {
+            "ok": [
+              "sym",
+              "qty"
+            ]
+          },
+          "physical": {
+            "ok": [
+              {
+                "attribute": "",
+                "domain": "sym",
+                "name": "sym",
+                "qtype": 20
+              },
+              {
+                "attribute": "",
+                "domain": "",
+                "name": "qty",
+                "qtype": 7
+              }
+            ]
+          },
+          "raw": {
+            "ok": {
+              "cols": [
+                "sym",
+                "qty"
+              ],
+              "meta": [
+                {
+                  "a": "",
+                  "c": "sym",
+                  "f": "",
+                  "t": "s"
+                },
+                {
+                  "a": "",
+                  "c": "qty",
+                  "f": "",
+                  "t": "j"
+                }
+              ],
+              "rows": [
+                {
+                  "qty": 41,
+                  "sym": "USD"
+                }
+              ],
+              "type": 98
+            }
+          }
+        }
+      },
+      "files": {
+        "2040.01.02/trades/.d": {
+          "bytes": 16,
+          "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+        },
+        "2040.01.02/trades/qty": {
+          "bytes": 24,
+          "sha256": "8173dcdddf7af71eafedda9a3738b958077120eb814847c874f485dc31e39968"
+        },
+        "2040.01.02/trades/sym": {
+          "bytes": 4104,
+          "sha256": "782f4ef07ff6a836d13e06cd0d74d6fa00c3f6c95ab14d88bd35833fcb72b668"
+        },
+        "sym": {
+          "bytes": 12,
+          "sha256": "2c8d21c746df0e6722a371b9de17d69c1296ed632f4f1e2f21c9753d10efbe64"
+        }
+      },
+      "hdb": {
+        "ok": {
+          "cols": [
+            "date",
+            "sym",
+            "qty"
+          ],
+          "count": 1,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "sym",
+              "f": "",
+              "t": "s"
+            },
+            {
+              "a": "",
+              "c": "qty",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": [
+            {
+              "date": "2040-01-02",
+              "qty": 56,
+              "sym": "USD"
+            }
+          ]
+        }
+      },
+      "outcome": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "reader": {
+        "directory_columns": {
+          "ok": [
+            "sym",
+            "qty"
+          ]
+        },
+        "physical": {
+          "ok": [
+            {
+              "attribute": "",
+              "domain": "sym",
+              "name": "sym",
+              "qtype": 20
+            },
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "qty",
+              "qtype": 7
+            }
+          ]
+        },
+        "raw": {
+          "ok": {
+            "cols": [
+              "sym",
+              "qty"
+            ],
+            "meta": [
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "qty": 56,
+                "sym": "USD"
+              }
+            ],
+            "type": 98
+          }
+        }
+      }
+    },
+    "root-b": {
+      "before": {
+        "files": {},
+        "reader": {
+          "directory_columns": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "physical": {
+            "error": "db/2040.01.02/trades/.d. OS reports: No such file or directory"
+          },
+          "raw": {
+            "error": "db/2040.01.02/trades/. OS reports: No such file or directory"
+          }
+        }
+      },
+      "files": {
+        "2040.01.02/trades/.d": {
+          "bytes": 16,
+          "sha256": "459b19d4ca263bcd30a2fb6a6c940426b78dc7624b93eb8f210b8c58762f0326"
+        },
+        "2040.01.02/trades/qty": {
+          "bytes": 24,
+          "sha256": "ef499fd185285d2033debd6170391b234aa1d00d2238c05a5dc71ce06430b256"
+        },
+        "2040.01.02/trades/sym": {
+          "bytes": 4104,
+          "sha256": "782f4ef07ff6a836d13e06cd0d74d6fa00c3f6c95ab14d88bd35833fcb72b668"
+        },
+        "sym": {
+          "bytes": 12,
+          "sha256": "2c8d21c746df0e6722a371b9de17d69c1296ed632f4f1e2f21c9753d10efbe64"
+        }
+      },
+      "hdb": {
+        "ok": {
+          "cols": [
+            "date",
+            "sym",
+            "qty"
+          ],
+          "count": 1,
+          "meta": [
+            {
+              "a": "",
+              "c": "date",
+              "f": "",
+              "t": "d"
+            },
+            {
+              "a": "",
+              "c": "sym",
+              "f": "",
+              "t": "s"
+            },
+            {
+              "a": "",
+              "c": "qty",
+              "f": "",
+              "t": "j"
+            }
+          ],
+          "rows": [
+            {
+              "date": "2040-01-02",
+              "qty": 87,
+              "sym": "USD"
+            }
+          ]
+        }
+      },
+      "outcome": {
+        "ok": {
+          "qtype": -11,
+          "text": ":db/2040.01.02/trades"
+        }
+      },
+      "reader": {
+        "directory_columns": {
+          "ok": [
+            "sym",
+            "qty"
+          ]
+        },
+        "physical": {
+          "ok": [
+            {
+              "attribute": "",
+              "domain": "sym",
+              "name": "sym",
+              "qtype": 20
+            },
+            {
+              "attribute": "",
+              "domain": "",
+              "name": "qty",
+              "qtype": 7
+            }
+          ]
+        },
+        "raw": {
+          "ok": {
+            "cols": [
+              "sym",
+              "qty"
+            ],
+            "meta": [
+              {
+                "a": "",
+                "c": "sym",
+                "f": "",
+                "t": "s"
+              },
+              {
+                "a": "",
+                "c": "qty",
+                "f": "",
+                "t": "j"
+              }
+            ],
+            "rows": [
+              {
+                "qty": 87,
+                "sym": "USD"
+              }
+            ],
+            "type": 98
+          }
+        }
+      }
+    }
+  },
+  "protocol_sha256": "264696797a8cbeb3dc1b11f851e9741ae52be412e9d5a3c833491ae861d2944a",
+  "runtime": {
+    "date": "2026.05.01",
+    "version": 4.1
+  },
+  "source_revisions": {
+    "base": {
+      "blob": "1ab395a331af347ecf6d38bab50f352a23cd56fd",
+      "revision": "b5db7550b45f663578fa0e74a4c47feb1cb71958",
+      "source_sha256": "a67346b19f1f8418a702837c3dc56180eb654e1d9f2770e3e915779784b15461"
+    },
+    "head": {
+      "blob": "8a2a8c323caab0902ac81a374bb2c3d12f8ba6f3",
+      "revision": "6e580226c6d767236515eebfe8afbe4b59e26508",
+      "source_sha256": "685454d730f7dec31f2e67f1cd538613c423650db870054fb9f4a4b95423f857"
+    }
+  },
+  "source_sha256": "685454d730f7dec31f2e67f1cd538613c423650db870054fb9f4a4b95423f857"
+}

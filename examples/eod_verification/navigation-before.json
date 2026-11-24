@@ -1,0 +1,24 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-dev.3",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "3a26774de86834dfb4407f1560647b4978e7ef06078afb6eb5b0bb96a0b32ca7"
+  },
+  "failed_step": "Control missing: nav.related a[href=\"eod.html\"], None",
+  "network_interfaces": [
+    "lo"
+  ],
+  "scope": "Pre-integration worktree; direct report link from bundle home, checked after the source-byte and Back/reload steps.",
+  "source_revisions": {
+    "base": {
+      "blob": "1ab395a331af347ecf6d38bab50f352a23cd56fd",
+      "revision": "b5db7550b45f663578fa0e74a4c47feb1cb71958",
+      "source_sha256": "a67346b19f1f8418a702837c3dc56180eb654e1d9f2770e3e915779784b15461"
+    },
+    "head": {
+      "blob": "8a2a8c323caab0902ac81a374bb2c3d12f8ba6f3",
+      "revision": "6e580226c6d767236515eebfe8afbe4b59e26508",
+      "source_sha256": "685454d730f7dec31f2e67f1cd538613c423650db870054fb9f4a4b95423f857"
+    }
+  }
+}

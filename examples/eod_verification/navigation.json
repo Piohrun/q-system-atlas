@@ -1,0 +1,33 @@
+{
+  "base": "b5db7550b45f663578fa0e74a4c47feb1cb71958",
+  "browser": "Firefox/160.0",
+  "head": "6e580226c6d767236515eebfe8afbe4b59e26508",
+  "navigation": [
+    "bundle home",
+    "change review",
+    "selected head literal save",
+    "q error",
+    "three added files",
+    "unavailable readback",
+    "old column survivor and digest",
+    "head source byte marker",
+    "Back",
+    "reload",
+    "bundle home related artifacts",
+    "end-of-day report",
+    "unchanged function permalink",
+    "observed head save"
+  ],
+  "network_interfaces": [
+    "lo"
+  ],
+  "original_capture_sha256": "01b8ef9de90ee52baf21b4324f3189a1ec80dd3fa805998ae4ad0f1c63689e67",
+  "surviving_file_sha256": "38435fbf1219b8c4119937ab355705470fec8fb98655a2704e550233e9573b49",
+  "utf8_source": {
+    "blob": "8a2a8c323caab0902ac81a374bb2c3d12f8ba6f3",
+    "column": 35,
+    "helper": ".Q.dpt",
+    "line": 3,
+    "path": "sites.q"
+  }
+}
