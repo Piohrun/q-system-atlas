@@ -16,16 +16,17 @@ from atlas.stack_samples import build_stack_report
 from atlas.workspace import snapshot
 
 
-def make_repo(repo):
+def make_repo(repo, positions=False):
     git = fixture_git(repo)
     for name in ("worker.q", "sampler.q"):
-        shutil.copyfile(HERE / name, repo / name)
+        src = HERE / "positions" / name if positions and name == "worker.q" else HERE / name
+        shutil.copyfile(src, repo / name)
     git("add", ".")
-    git("commit", "-qm", "Native stack sample workload")
+    git("commit", "-qm", "Observe carets at two UTF-8 caller sites" if positions else "Native stack sample workload")
     return git("rev-parse", "HEAD")
 
 
-def collect(repo, q, revision, run_id):
+def collect(repo, q, revision, run_id, positions=False):
     q = shutil.which(q)
     if not q:
         raise ValueError("The synthetic collector requires a locally licensed Linux q binary.")
@@ -65,7 +66,7 @@ def collect(repo, q, revision, run_id):
                              text=True, check=True, timeout=5).stdout.strip()
     digest = sha256(worker.read_bytes()).hexdigest()
     return dict(kind="atlas-q-stacks", schema_version=1, revision=revision, run_id=run_id,
-                scenario="Two callers share a q workload", runtime="q " + version, producer="Atlas synthetic .Q.prf0 sampler",
+                scenario="Two call sites in a UTF-8 q function" if positions else "Two callers share a q workload", runtime="q " + version, producer="Atlas synthetic .Q.prf0 sampler",
                 process="worker-1", label="synthetic-worker", workload_sha256=digest, requested=10, interval_ns=10_000_000,
                 sources=[dict(file="/fixture/worker.q", path="worker.q", sha256=digest)], samples=samples)
 
@@ -76,14 +77,15 @@ if __name__ == "__main__":
     parser.add_argument("--fixture-only", action="store_true", help="Only reconstruct the committed q source for offline analysis.")
     parser.add_argument("--q", default="q")
     parser.add_argument("--run-id", default="native-stack-fixture-1", help="Distinct run identity for repeated captures.")
+    parser.add_argument("--positions", action="store_true", help="Sample two call sites in one multibyte source file.")
     args = parser.parse_args()
     args.out.mkdir()
     repo = args.out / "repo"
-    rev = make_repo(repo)
+    rev = make_repo(repo, args.positions)
     if args.fixture_only:
         print(rev)
     else:
-        capture = collect(repo, args.q, rev, args.run_id)
+        capture = collect(repo, args.q, rev, args.run_id, args.positions)
         report = build_stack_report(capture, snapshot(repo,rev))
         verified = {f["function"] for f in report["frames"] if f.get("function")}
         if not {".sample.left", ".sample.right", ".sample.spin"} <= verified:

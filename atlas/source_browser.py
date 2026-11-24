@@ -84,29 +84,32 @@ def bundle_citations(model):
         linked_sources.reset(token)
 
 
-def source_target(side, path, line):
-    return "source.html#" + urlencode({"side": side, "path": path, "line": line})
+def source_target(side, path, line, column=None):
+    params = dict(side=side, path=path, line=line)
+    if column is not None:
+        params["column"] = column
+    return "source.html#" + urlencode(params)
 
 
-def available_link(side, path, line):
+def available_link(side, path, line, column=None):
     model = linked_sources.get()
     if model is None or type(line) is not int:
         return None
     version = model["paths"].get(path, {}).get(side)
     if version and not version["unavailable"] and 1 <= line <= len(model["blobs"][version["oid"]]["lines"]):
-        return source_target(side, path, line)
+        return source_target(side, path, line, column)
     return None
 
 
-def citation(side, path, line, label=None):
+def citation(side, path, line, label=None, *, column=None):
     from .render import safe_text
     text = escape(safe_text(f"{path}:{line}" if label is None else str(label)))
-    url = available_link(side, path, line)
+    url = available_link(side, path, line, column)
     return f'<a href="{escape(url, quote=True)}">{text}</a>' if url else text
 
 
 def render_source(model):
-    script = (ASSETS / "source.js").read_text(encoding="utf-8")
+    script = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("source_position.js", "source.js"))
     style = (ASSETS / "source.css").read_text(encoding="utf-8")
     digest = base64.b64encode(sha256(script.encode()).digest()).decode()
     data = json.dumps(model, ensure_ascii=True, sort_keys=True, separators=(",", ":")).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")

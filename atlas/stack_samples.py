@@ -1,5 +1,5 @@
 """Import ordered native q call stacks and count per-snapshot self/inclusive appearances."""
-from collections import Counter
+from collections import Counter, defaultdict
 from hashlib import sha256
 from html import escape
 import json
@@ -7,6 +7,7 @@ from pathlib import Path, PurePosixPath
 import re
 
 from .repository import AtlasError
+from .stack_positions import locate as locate_positions
 
 HEX = re.compile(r"[0-9a-f]{64}")
 MAX_BYTES = 32 * 1024 * 1024
@@ -112,6 +113,7 @@ def build_stack_report(doc, snapshot):
         raise AtlasError(f"At most {MAX_SAMPLES} sample attempts per capture.")
     sources = _source_maps(doc["sources"], snapshot)
     observed, failures, paths, inclusive, own = set(), [], Counter(), Counter(), Counter()
+    positions = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     nframes = 0
     for sample in doc["samples"]:
         if not isinstance(sample, dict) or ("frames" in sample) == ("error" in sample):
@@ -130,6 +132,13 @@ def build_stack_report(doc, snapshot):
         if nframes > MAX_FRAMES:
             raise AtlasError(f"Capture exceeds {MAX_FRAMES} total frames.")
         path = tuple(_frame(f) for f in frames)
+        carets = [(key, _integer(f["pos"], "native execution position", -1) if f.get("pos") is not None else -1)
+                  for key, f in zip(path, frames)]
+        for key, caret in set(carets):
+            positions[key][caret][0] += 1
+        if carets:
+            key, caret = carets[-1]
+            positions[key][caret][1] += 1
         paths[path] += 1
         inclusive.update(set(path))
         if path:
@@ -137,7 +146,9 @@ def build_stack_report(doc, snapshot):
     frames, ids = [], {}
     for key in sorted(inclusive):
         ids[key] = len(frames)
-        frames.append(dict(_binding(key, sources, snapshot), id=ids[key], inclusive=inclusive[key], self=own[key]))
+        binding = _binding(key, sources, snapshot)
+        frames.append(dict(binding, id=ids[key], inclusive=inclusive[key], self=own[key],
+                           positions=locate_positions(binding, positions[key], snapshot)))
     sampled = sum(paths.values())
     return dict(schema_version=1, kind="atlas-stack-report", revision=snapshot.revision, **meta,
                 interval_ns=interval, requested=requested, observed=sampled, empty=paths[()], failed=sorted(failures, key=lambda r: r["seq"]),
@@ -182,6 +193,14 @@ def render_report(report, html):
     if not html:
         lines = ["Native q stack samples", head, coverage, "Self / inclusive snapshots"]
         lines.extend(f'{f["self"]} / {f["inclusive"]}  {_label(f)} · {f["status"]}' for f in frames[:40])
+        lines.append("Recorded execution carets · self / inclusive snapshots")
+        for f in frames[:40]:
+            if f.get("function"):
+                for pos in f["positions"][:40]:
+                    where = (f'{f["path"]}:{pos["line"]}:{pos["column"]}' if "line" in pos else pos["status"])
+                    lines.append(f'{pos["self"]} / {pos["inclusive"]}  {f["function"]} · {where}')
+                if len(f["positions"]) > 40:
+                    lines.append("Additional carets in JSON and HTML.")
         lines.append("Sampled paths · outermost to leaf")
         lines.extend(f'{p["count"]} × ' + (" → ".join(_label(report["frames"][i]) for i in p["frames"]) or "(empty)") for p in paths[:40])
         if len(frames) > 40 or len(paths) > 40:
@@ -207,6 +226,14 @@ def render_report(report, html):
             source = e(f["source_excerpt"]) + (" …" if f["source_truncated"] else "")
             location = citation("head", f["path"], f["definition_line"])
             note += f'<details><summary>{location}</summary><pre>{source}</pre></details>'
+            entries = []
+            for point in f["positions"]:
+                text = e(point["status"])
+                if "line" in point:
+                    text = citation("head", f["path"], point["line"], f'{f["path"]}:{point["line"]}:{point["column"]}', column=point["column"])
+                    text += f' <code>{e(point["before"])}<mark>{e(point["at"])}</mark>{e(point["after"])}</code>'
+                entries.append(f'<li>{point["self"]} self / {point["inclusive"]} inclusive · {text}</li>')
+            note += '<details><summary>Recorded execution carets</summary><ul>' + "".join(entries) + '</ul></details>'
         counts = "".join(f'<td>{f[k]}<progress aria-label="{k} snapshots" value="{f[k]}" max="{report["observed"]}"></progress></td>'
                          for k in ("self", "inclusive"))
         output.append(f'<tr id="f{f["id"]}"><td><code>{e(_label(f))}</code></td>{counts}<td>{note}</td></tr>')
@@ -222,12 +249,21 @@ def render_report(report, html):
     return "".join(output) + "</main></html>\n"
 
 
-def read_stack_input(path):
+def read_stack_input(path, *, with_receipt=False):
     with Path(path).open("rb") as stream:
         blob = stream.read(MAX_BYTES + 1)
     if len(blob) > MAX_BYTES:
         raise AtlasError("Native stack input exceeds 32 MiB.")
-    return json.loads(blob)
+    doc = json.loads(blob)
+    if with_receipt:
+        from .evidence import artifact_receipt
+        return doc, artifact_receipt(blob)
+    return doc
+
+
+def load_stack_report(path, snapshot):
+    doc, receipt = read_stack_input(path, with_receipt=True)
+    return dict(build_stack_report(doc, snapshot), artifact=receipt)
 
 
 def command(args):
@@ -236,8 +272,7 @@ def command(args):
     paths = [p.resolve() for p in (args.file, args.cache, args.trace_output) if p]
     if len(set(paths)) != len(paths):
         raise AtlasError("Use distinct paths for raw samples, trace output and parse cache.")
-    doc = read_stack_input(args.file)
-    report = build_stack_report(doc, snapshot(args.repo, args.ref, args.cache))
+    report = load_stack_report(args.file, snapshot(args.repo, args.ref, args.cache))
     if args.trace_output:
         write_file(args.trace_output, canonical(as_profile_capture(report)))
     print(canonical(report) if args.format == "json" else render_report(report, args.format == "html"), end="")

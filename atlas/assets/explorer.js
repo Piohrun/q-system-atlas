@@ -9,9 +9,11 @@
   const guarded = db.guarded_bindings || [];
   const capIndex = new Map(db.catalog.map((c, i) => [c.name, i]));
   const hasSourceBrowser = (db.related || []).some(r => r.href === "source.html");
-  function fileLink(path, line) {
+  function fileLink(path, line, column) {
     const link = el("a", "Open full file", "context");
-    link.href = "source.html#" + new URLSearchParams({side:"head", path, line}).toString();
+    const params = new URLSearchParams({side:"head", path, line});
+    if (column) params.set("column", column);
+    link.href = "source.html#" + params.toString();
     return link;
   }
   function unresolvedFacts(fn) {
@@ -73,7 +75,7 @@
       el("h3", "Source"),
       el("p", fn.path + " · lines " + fn.line + "–" + fn.end_line, "context mono"),
     );
-    if (hasSourceBrowser) parent.append(fileLink(fn.path, targetLine || fn.line));
+    if (hasSourceBrowser) parent.append(fileLink(fn.path, targetLine || fn.line, column));
     const box = el("div", undefined, "listing");
     box.tabIndex = 0;
     box.setAttribute("aria-label", "q source");
@@ -84,22 +86,7 @@
       const label = a(n, lineRoute(n), "num");
       label.setAttribute("aria-label", "Line " + n);
       const code = el("code", lines[i]);
-      if (n === targetLine && column && (i > 0 || fn.column)) {
-        let byte = i === 0 ? fn.column : 1;
-        let offset = 0;
-        const encoder = new TextEncoder();
-        for (const char of lines[i]) {
-          if (byte === column) {
-            const mark = el("mark", char);
-            mark.title = "UTF-8 byte column " + column;
-            code.replaceChildren(lines[i].slice(0, offset), mark, lines[i].slice(offset + char.length));
-            break;
-          }
-          byte += encoder.encode(char).length;
-          offset += char.length;
-          if (byte > column) break;
-        }
-      }
+      if (n === targetLine) highlightSourceColumn(code, i === 0 ? fn.column : 1, column);
       line.append(label, code);
       box.append(line);
     }

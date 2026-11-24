@@ -93,9 +93,26 @@ def trace_rows(snap, trace):
                   fields, site=site, process=measurement["process"])
 
 
-def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, trace=None):
-    if sum(p is not None for p in (report, junit, state, trace)) != 1 or (coverage and not report):
-        raise AtlasError("Attach one test report, JUnit file, state file or trace. Coverage belongs with a resQ report.")
+def stack_rows(snap, report):
+    for frame in report["frames"]:
+        name = frame.get("function") or frame["name"] or "(unnamed frame)"
+        site = None
+        if frame.get("path"):
+            site = source_anchor(snap, snap.definitions[frame["path"], name])
+        common = dict(process=report["process"], terms=(report["run_id"],))
+        detail = {k: frame[k] for k in ("file", "line", "col", "text_sha256", "self", "inclusive", "status")}
+        yield row("sampled frame", name, frame["status"], detail, site=site, **common)
+        for caret in frame["positions"]:
+            anchor = None
+            if site and "line" in caret:
+                anchor = {k: site[k] for k in ("scope", "path", "blob", "sha256")}
+                anchor.update(line=caret["line"], column=caret["column"])
+            yield row("sampled execution position", name, caret["status"], caret, site=anchor, **common)
+
+
+def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, trace=None, stack_samples=None):
+    if sum(p is not None for p in (report, junit, state, trace, stack_samples)) != 1 or (coverage and not report):
+        raise AtlasError("Attach one test report, JUnit file, state file, trace or native stack capture. Coverage belongs with a resQ report.")
     receipts = {}
     if report or junit:
         run = load_evidence(report, coverage, snap.revision) if report else load_junit(junit, snap.revision)
@@ -114,6 +131,14 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
                             site=source_anchor(snap, snap.definitions[path, name]), terms=(scenario,)))
         summary = dict(limitations=["State describes the supplied scenarios and captured measurements."])
         category = "state"
+    elif stack_samples:
+        from .stack_samples import load_stack_report
+        capture = load_stack_report(stack_samples, snap)
+        rows = list(stack_rows(snap, capture))
+        summary = {k: capture[k] for k in ("producer", "runtime", "run_id", "scenario", "process", "interval_ns",
+                                           "requested", "observed", "empty", "failed", "missing", "workload_sha256") if k in capture}
+        receipts = {"stack_samples": capture["artifact"]}
+        category = "stack samples"
     else:
         from .runtime import load_trace
         capture = load_trace(trace, snap.revision, repo=repo, receipts=receipts)
@@ -167,7 +192,7 @@ def command(args):
     from .cli import canonical
     from .evidence_store import open_store, select_snapshot
     from .workspace import snapshot
-    inputs = [p for p in (args.report, args.coverage, args.junit, args.state, args.trace) if p is not None]
+    inputs = [p for p in (args.report, args.coverage, args.junit, args.state, args.trace, args.stack_samples) if p is not None]
     paths = [args.store, *([args.cache] if args.cache else []), *inputs]
     resolved = [p.resolve() for p in paths]
     inodes = [(s.st_dev, s.st_ino) for p in paths if p.exists() for s in [p.stat()]]
@@ -179,7 +204,7 @@ def command(args):
     snap = snapshot(args.repo, rev, args.cache)
     if stored["rules"] != snap.analyzer["rules_sha256"]:
         raise AtlasError("The installed analysis rules differ from this stored snapshot. Index the revision with the installed Atlas version.")
-    metadata, rows = collect(snap, args.repo, **{k: getattr(args, k) for k in ("report", "coverage", "junit", "state", "trace")})
+    metadata, rows = collect(snap, args.repo, **{k: getattr(args, k) for k in ("report", "coverage", "junit", "state", "trace", "stack_samples")})
     with open_store(args.store, write=True) as conn:
         stored = select_snapshot(conn, args.project, rev, stored["rules"])
         created = persist(conn, stored["snapshot_id"], metadata, rows)
@@ -194,7 +219,7 @@ def add_commands(sub):
     cmd.add_argument("--store", type=Path, required=True)
     cmd.add_argument("--rules", help="Full rules fingerprint when several source indexes exist for this revision.")
     category = cmd.add_mutually_exclusive_group(required=True)
-    for name in ("report", "junit", "state", "trace"):
+    for name in ("report", "junit", "state", "trace", "stack-samples"):
         category.add_argument("--"+name, type=Path)
     cmd.add_argument("--coverage", type=Path, help="Optional coverage from the same resQ report.")
     cmd.set_defaults(action=command)

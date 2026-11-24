@@ -11,7 +11,7 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 
 def render_explorer(project):
     style = (ASSETS / "explorer.css").read_text(encoding="utf-8")
-    script = (ASSETS / "explorer.js").read_text(encoding="utf-8")
+    script = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in ("source_position.js", "explorer.js"))
     trace = ""
     if project.get("runtime") is not None:
         from .runtime_view import render_runtime, RUNTIME_STYLE

@@ -160,7 +160,12 @@
       const num = link(i, side, path, i);
       num.setAttribute("aria-label", "Line " + i);
       if (i === line) num.setAttribute("aria-current", "location");
-      r.append(num, el("code", content.lines[i-1]));
+      const code = el("code", content.lines[i-1]);
+      if (i === line && n === line && p.has("column")) {
+        if (!highlightSourceColumn(code, 1, Number(p.get("column"))))
+          message.textContent = "The requested byte column does not start a character on this line.";
+      }
+      r.append(num, code);
       listing.append(r);
     }
     view.append(listing);

@@ -39,7 +39,7 @@ def build_bundle(args):
         src, dest = file.resolve(), args.out.resolve()
         if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
             raise AtlasError("Use separate paths for native stack input, parse cache and output bundle.")
-        stack_docs.append(read_stack_input(file))
+        stack_docs.append(read_stack_input(file, with_receipt=True))
     review, indexed, trace = review_context(args)
     base, head = indexed
     from .runtime_activity import compare_writes
@@ -85,7 +85,7 @@ def build_bundle(args):
     if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
         from .dispatch_view import index as dispatch_index, render as render_dispatch
         report("Dynamic applications by source site", "dispatch", dispatch_index(capture_pages), render_dispatch)
-    stack_reports = [build_stack_report(doc, head) for doc in stack_docs]
+    stack_reports = [dict(build_stack_report(doc, head), artifact=receipt) for doc, receipt in stack_docs]
     run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]
     if len(set(run_keys)) != len(run_keys):
         raise AtlasError("Each native stack input needs a distinct run and process pair.")
