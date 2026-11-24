@@ -114,3 +114,26 @@ python3 examples/acceptance_static/check_schema.py \
 ```
 
 The scorer exits nonzero for a wrong answer. Add `--strict` to require every answer to be correct. The frozen expectations have SHA-256 `87b732e242af946b915be18bcafa4d77b4bc6080abe45e72b33fa989683f6d5b`. [Scoring code](../examples/acceptance_static/check_schema.py)
+
+After the two unresolved labels were used for development, the six-pair schema regression scored 14/14. The fallback now has a guard indicating that the protected call raised an error. The later scorer reads the structured error guard. Replaying it against the original raw output gave the exact archived first-run answers. [Regression result](../examples/acceptance_static/history-regression.json)
+
+## Timed q source and whole-file withholding
+
+Two of the original three KX exclusions used valid timing commands. The updated grammar accepts a simple repetition variable and semicolon-separated expressions on the same timed line. Running all 256 upstream grammar fixtures produced 256 passing results. Rebuilding the generated C file from the pinned upstream checkout and two patches gave identical bytes. [Grammar revision and regeneration instructions](../vendor/q-grammar/UPSTREAM) · [Patch](../vendor/q-grammar/timing.patch)
+
+| Public snapshot | q files | Indexed before | Indexed after |
+|---|---:|---:|---:|
+| [TorQ e901a32](https://github.com/DataIntellectTech/TorQ/tree/e901a32e044f14b7d3b3a6a117119ed8c6b36f99) | 218 | 218 | 218 |
+| [Finance 50fcd5a](https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack/tree/50fcd5ad6d8e50fcd71965010ce38a1fccdad87b) | 24 | 24 | 24 |
+| [KX 1daebf7](https://github.com/KxSystems/kdb/tree/1daebf73349199b1318649fc2c5656cab2b4a7f2) | 46 | 43 | 45 |
+
+Every q file in the table was tested against both parsers. The new KX inventory includes three definitions from `comb.q` and two from `tq.q`. In a previously indexable file, `tick/test.q`, the second call after the semicolon is now inside its timed command. The other previously indexable files produced the same extraction when the Python rules were held fixed and only the parser changed. The UTF-8 text rule still excludes `e/c.q`. No public program was executed.
+
+For a change affecting a timing command, Atlas shows the full statement and its source location in the startup gaps. The repeat count and effects need execution evidence. A simple numeric timer interval is distinct from a timed q expression. The native fixture checks that both calls run three times under `\t:n` and `\ts:n`, and that a zero count performs neither assignment. A malformed subexpression still withholds its file. [Native oracle](../tests/fixtures/q_timing.q) · [Parser and gaps tests](../tests/test_q_timing.py)
+
+```sh
+q tests/fixtures/q_timing.q -q </dev/null
+python3 -m unittest discover -s tests -p test_q_timing.py
+./qatlas gaps --repo /path/to/kdb --ref 1daebf73349199b1318649fc2c5656cab2b4a7f2 \
+  --kind unresolved-timed-expression
+```

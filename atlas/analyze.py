@@ -10,6 +10,10 @@ from collections import Counter
 from pathlib import Path
 
 
+SIMPLE_NAME = r"[A-Za-z][A-Za-z0-9_]*"
+COMPOUND_NAME = rf"{SIMPLE_NAME}(?:\.{SIMPLE_NAME})*"
+
+
 def field(node, name):
     return None if node is None else node.find(f"./*[@field='{name}']")
 
@@ -34,13 +38,13 @@ def parts(node):
 
 
 def identifier(name):
-    return re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name) is not None
+    return re.fullmatch(SIMPLE_NAME, name) is not None
 
 
 def regular_symbol(node):
     if node is not None and node.tag == "symbol" and len(node) == 1 and node[0].tag == "regular_symbol":
         raw = node[0].text or ""
-        if re.fullmatch(r"`\.?[A-Za-z][A-Za-z0-9.]*", raw):
+        if re.fullmatch(rf"`\.?{COMPOUND_NAME}", raw):
             return raw[1:]
     return None
 
@@ -76,7 +80,7 @@ class Source:
 
 def local_names(source, body, params):
     if params is None:
-        names = {"x", "y", "z"}
+        names = set(("x", "y", "z")[:implicit_arity(source, body)])
     else:
         names = {source.text(arg) for arg in parts(params) if arg is not None}
     # In a q lambda, a local assignment shadows a global throughout the body.
@@ -100,14 +104,10 @@ PASSIVE_LITERALS = {"number", "string", "symbol", "char", "number_list", "tempor
                     "byte_list", "temporal_list"}
 
 
-def literal_arity(source, fn):
-    formals = field(fn, "parameters")
-    if formals is not None:
-        return len(parts(formals))
+def implicit_arity(source, body):
     # q implicitly binds x, then y and z when referenced. A template's column
     # expressions compile to parse trees. Its table expression is an argument.
     rank = 1
-    body = field(fn, "body")
     pending = list(body) if body is not None else []
     while pending:
         node = pending.pop()
@@ -122,6 +122,11 @@ def literal_arity(source, fn):
             rank = max(rank, {"y": 2, "z": 3}.get(source.text(node), 1))
         pending.extend(node)
     return rank
+
+
+def literal_arity(source, fn):
+    formals = field(fn, "parameters")
+    return len(parts(formals)) if formals is not None else implicit_arity(source, field(fn, "body"))
 
 
 def iterator_application(source, node, bound):
@@ -606,12 +611,23 @@ def extract(data, root, *, initial_namespace="."):
     table_literals = {}
     assignment_counts = Counter()
     conditional_inputs = []
+    conditional_names = set()
     for statement in root:
         if statement.tag == "system_command":
             text = source.text(statement)
-            top_level.append({"line": line(statement), "text": text})
-            if source.text(field(statement, "command")) == "\\d":
-                match = re.fullmatch(r"\\d\s+(\.|\.[A-Za-z][\w.]*)\s*", text)
+            entry = {"line": line(statement), "text": text}
+            top_level.append(entry)
+            command = source.text(field(statement, "command"))
+            if command in {r"\t", r"\ts"} and not re.fullmatch(r"\\t(?:\s+[0-9]+i?)?\s*", text):
+                entry["startup_gaps"] = [dict(kind="unresolved-timed-expression", target=command, **position(statement))]
+                # The timing command may evaluate its body repeatedly, including zero times.
+                # A later path-and-name-only function hit cannot identify a timed replacement.
+                for child in statement:
+                    lhs = field(child, "parameter1")
+                    if source.text(field(child, "function")) in {":", "::"} and lhs is not None and lhs.tag == "variable":
+                        conditional_names.add(qualify(namespace, source.text(lhs)))
+            if command == r"\d":
+                match = re.fullmatch(rf"\\d\s+(\.|\.{COMPOUND_NAME})\s*", text)
                 if match:
                     namespace = match[1]
                 elif text.strip() != "\\d":
@@ -669,7 +685,6 @@ def extract(data, root, *, initial_namespace="."):
             arities[name] = None
         else:
             arities[name] = len(projection["remaining"]) if projection is not None else len(parts(params))
-    conditional_names = set()
     for entry, expr, context in conditional_inputs:
         rows = collect_guarded(source, expr, context, arities)
         if rows:

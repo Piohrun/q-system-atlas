@@ -58,6 +58,10 @@ def unresolved_sites(snapshot, side):
         sites.extend(dict(f, **loc) for f in facts_with_application_gaps(d) if f["kind"].startswith("unresolved-"))
         for arg in d.get("construction_inputs", []):
             sites.extend(dict(f, phase=arg["phase"], **loc) for f in arg["facts"] if f["kind"].startswith("unresolved-"))
+    for path, statements in sorted(snapshot.top_level.items()):
+        for entry in statements:
+            sites.extend(dict(f, side=side, name="<top level>", path=path, phase="startup")
+                         for f in entry.get("startup_gaps", []))
     for (path, name), rows in sorted(grouped(snapshot).items()):
         for row in rows:
             loc = dict(side=side, path=path, name=name, guards=row["guards"])

@@ -1,0 +1,57 @@
+diff --git a/grammar.js b/grammar.js
+index 2d80a51..8c19e7c 100644
+--- a/grammar.js
++++ b/grammar.js
+@@ -662,30 +662,15 @@ module.exports = grammar({
+         $.glob,
+         $.glob
+       ),
+-      // timer
++      // Timer interval or timed evaluation. The repeat count may be a q name.
+       seq(
+         field("command", alias(token.immediate(prec(0, '\\t')), $.command)),
+-        optional(
+-          choice(
+-            alias($._integer, $.number), // set timer interval
+-            seq(
+-              optional(
+-                seq(token.immediate(':'),
+-                  alias(token.immediate(/[0-9]+i?/), $.number)
+-                )
+-              ),
+-              $._subexpression)))),
+-      // time and space
++        optional(choice(alias($._integer, $.number), $._timed_expression))
++      ),
++      // Time and space
+       seq(
+         field("command", alias(token.immediate(prec(0, '\\ts')), $.command)),
+-        seq(
+-          optional(
+-            seq(token.immediate(':'),
+-              alias(token.immediate(/[0-9]+i?/), $.number)
+-            )
+-          ),
+-          $._subexpression
+-        )
++        $._timed_expression
+       ),
+       // ignore everything after command
+       seq(
+@@ -696,6 +681,16 @@ module.exports = grammar({
+       field("command", $.shell_command)
+     ),
+ 
++    _timed_expression: $ => prec.right(seq(
++      optional(seq(token.immediate(':'), choice(
++        alias(token.immediate(/[0-9]+i?/), $.number),
++        alias(token.immediate(/[A-Za-z][A-Za-z0-9_]*/), $.identifier)
++      ))),
++      $._subexpression,
++      repeat(seq(alias(';', $.semicolon), $._expression)),
++      optional(alias(';', $.semicolon))
++    )),
++
+     shell_command: $ => seq(
+       choice(
+         token.immediate(prec(0, /\\[a-zA-Z]+/)),

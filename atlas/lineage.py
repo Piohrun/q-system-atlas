@@ -86,7 +86,8 @@ class QueryScan:
                 return []
         if not functional and tag == "variable" and identifier(raw):
             if raw in self.bound:
-                self.note(row, f"Resolve {raw} against the input schema and the local binding.")
+                self.note(row, f"{raw} may resolve to an input column or the local binding. Its field lineage is unresolved.")
+                return []
             if raw == "i":
                 self.note(row, "i may denote q's virtual row index.")
                 return []

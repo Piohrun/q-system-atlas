@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 import re
 
+from .analyze import COMPOUND_NAME, SIMPLE_NAME
 from .index import APPLICATION_KINDS, labels
 from .lineage import collect_lineage
 from .repository import AtlasError
 
-Q_NAME = re.compile(r"(?:[.][A-Za-z][A-Za-z0-9]*(?:[.][A-Za-z][A-Za-z0-9]*)*|[A-Za-z][A-Za-z0-9]*)")
+Q_NAME = re.compile(rf"(?:\.{COMPOUND_NAME}|{SIMPLE_NAME})")
 SECTIONS = ("tables", "ipc_aliases")
 
 

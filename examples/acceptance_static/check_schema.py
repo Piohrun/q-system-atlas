@@ -54,8 +54,10 @@ def answer_side(case, field, expected, inventory, side):
     provenance = {k: decl.get(k) for k in ("table", "function", "scope", "line")}
     if scope.startswith("inside ") and decl["function"] != scope.removeprefix("inside "):
         return "wrong", provenance
-    if scope == "conditional-fallback" and "fallback" not in str(decl.get("scope", "")).lower():
-        return "explicitly_unresolved", provenance
+    if scope == "conditional-fallback":
+        guards = [g for g in decl.get("guards", []) if g.get("form") == "@" and g.get("branch") == "error"]
+        if not guards:
+            return "explicitly_unresolved", provenance
     col = next((c for c in decl["columns"] if c["name"] == field), None)
     if col is None:
         return ("absent" if expected is None and decl["complete_columns"] else "missed"), provenance
