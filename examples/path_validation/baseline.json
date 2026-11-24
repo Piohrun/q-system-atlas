@@ -1,0 +1,127 @@
+{
+  "cli_sha256": "66d245aa7ea1073f50ca332a8f0df251c44ff688cef01bc9467c5dfef2db8869",
+  "fixture_revision": "7af4ddc008fbc512b685b446074801a2f74262b8",
+  "followup_freeze": "2931a38",
+  "native_runs": 2,
+  "primary": [
+    {
+      "gaps": [
+        "unresolved-apply-or-index",
+        "projection constructed at this site"
+      ],
+      "name": "bare",
+      "native_calls": 0,
+      "native_result": "type",
+      "site": null,
+      "status": "no supported source path"
+    },
+    {
+      "gaps": [],
+      "name": "brackets",
+      "native_calls": 1,
+      "native_result": "7",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 23,
+        "end_column": 30,
+        "end_line": 4,
+        "line": 4,
+        "path": "worker.q"
+      },
+      "status": "source path found"
+    },
+    {
+      "gaps": [
+        "projection constructed at this site"
+      ],
+      "name": "constructed",
+      "native_calls": 0,
+      "native_result": "{[left;right].pathcheck.hits+:1;left+right}[2;]",
+      "site": null,
+      "status": "no supported source path"
+    },
+    {
+      "gaps": [
+        "projection constructed at this site",
+        "unresolved-computed-application"
+      ],
+      "name": "curried",
+      "native_calls": 1,
+      "native_result": "7",
+      "site": null,
+      "status": "no supported source path"
+    },
+    {
+      "gaps": [],
+      "name": "eachBoth",
+      "native_calls": 2,
+      "native_result": "11 22",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 28,
+        "end_column": 35,
+        "end_line": 7,
+        "line": 7,
+        "path": "worker.q"
+      },
+      "status": "source path found"
+    },
+    {
+      "gaps": [],
+      "name": "eachBrackets",
+      "native_calls": 2,
+      "native_result": "11 22",
+      "site": {
+        "blob": "56fef55ae37d04071c1d446f28adb1da5f5f3094",
+        "column": 27,
+        "end_column": 34,
+        "end_line": 8,
+        "line": 8,
+        "path": "worker.q"
+      },
+      "status": "source path found"
+    },
+    {
+      "gaps": [
+        "unresolved-apply-or-index"
+      ],
+      "name": "shadowEach",
+      "native_calls": 0,
+      "native_result": "-9 -18",
+      "site": null,
+      "status": "no supported source path"
+    }
+  ],
+  "product": "a14833262fb1b04fb9095748bc7bd2ecff9c31ee",
+  "public": [
+    {
+      "callee": ".u.add",
+      "site": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 58,
+        "end_column": 61,
+        "end_line": 16,
+        "line": 16,
+        "path": "tick/u.q"
+      }
+    },
+    {
+      "callee": ".u.sel",
+      "site": {
+        "blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+        "column": 105,
+        "end_column": 108,
+        "end_line": 14,
+        "line": 14,
+        "path": "tick/u.q"
+      }
+    }
+  ],
+  "research_freeze": "cbd27bc",
+  "score": {
+    "correct_native_positive": 3,
+    "correct_negative": 3,
+    "missed_native_positive": 1
+  },
+  "source_sha256": "1041260bf26cb8e581bd1ca38d28d195fddd5ce552200f982b26fc2f0fb98e60"
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "anonymous": 1,
+    "function": "returnedFunction",
+    "maker": 1,
+    "ok": true,
+    "target": 0,
+    "type": -7,
+    "value": "10"
+  },
+  {
+    "anonymous": 0,
+    "function": "storedOnly",
+    "maker": 0,
+    "ok": true,
+    "target": 0,
+    "type": -7,
+    "value": "5"
+  },
+  {
+    "anonymous": 0,
+    "function": "unfilled",
+    "maker": 0,
+    "ok": true,
+    "target": 1,
+    "type": -7,
+    "value": "7"
+  },
+  {
+    "anonymous": 0,
+    "function": "stillShort",
+    "maker": 0,
+    "ok": true,
+    "target": 0,
+    "type": 104,
+    "value": "{[a;b].bound.targetHits+:1;a+b}[;][2]"
+  },
+  {
+    "anonymous": 0,
+    "function": "afterTwo",
+    "maker": 0,
+    "ok": true,
+    "target": 1,
+    "type": -7,
+    "value": "7"
+  }
+]

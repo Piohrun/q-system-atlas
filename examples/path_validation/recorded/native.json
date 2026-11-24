@@ -1,0 +1,79 @@
+[
+  {
+    "error": "",
+    "hits": 1,
+    "load_error": "",
+    "loaded": true,
+    "name": "brackets",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "7",
+    "result_type": -7
+  },
+  {
+    "error": "",
+    "hits": 1,
+    "load_error": "",
+    "loaded": true,
+    "name": "curried",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "7",
+    "result_type": -7
+  },
+  {
+    "error": "type",
+    "hits": 0,
+    "load_error": "",
+    "loaded": true,
+    "name": "bare",
+    "ok": false,
+    "q_release": "2026.05.01",
+    "result": "",
+    "result_type": 10
+  },
+  {
+    "error": "",
+    "hits": 2,
+    "load_error": "",
+    "loaded": true,
+    "name": "eachBoth",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "11 22",
+    "result_type": 7
+  },
+  {
+    "error": "",
+    "hits": 2,
+    "load_error": "",
+    "loaded": true,
+    "name": "eachBrackets",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "11 22",
+    "result_type": 7
+  },
+  {
+    "error": "",
+    "hits": 0,
+    "load_error": "",
+    "loaded": true,
+    "name": "shadowEach",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "-9 -18",
+    "result_type": 7
+  },
+  {
+    "error": "",
+    "hits": 0,
+    "load_error": "",
+    "loaded": true,
+    "name": "constructed",
+    "ok": true,
+    "q_release": "2026.05.01",
+    "result": "{[left;right].pathcheck.hits+:1;left+right}[2;]",
+    "result_type": 104
+  }
+]
