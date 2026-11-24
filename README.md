@@ -4,7 +4,7 @@ Q System Atlas is an offline code browser and change-review tool for kdb+/q. A r
 
 A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
 
-The 0.5 release candidate connects a changed subscriber write to its recorded send and receive, shows the exact source character reported by the native q profiler, and retains revision-bound evidence after a build checkout disappears. A walkthrough can follow a specific named write as its line changes. [Subscriber replay](examples/replay_matrix/README.md) · [Native profile positions](docs/stack-samples.md) · [Portable evidence](docs/evidence-store.md) · [Walkthrough anchors](docs/explorer.md)
+In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
 
 ## Try one review
 
