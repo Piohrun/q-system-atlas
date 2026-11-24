@@ -119,6 +119,11 @@ function atlasChangeNavigator(screen, model, syncHash) {
       a.title = source.anchor + " · " + source.blob;
       navigation.append(a);
     }
+    if (entry.possible_move?.line) {
+      const m = entry.possible_move, loc = new URLSearchParams({side:m.side,path:m.path,line:m.line});
+      if (m.column) loc.set("column",m.column);
+      navigation.append(link("Possible move · matching " + m.side + " definition in " + m.path, "source.html#" + loc));
+    }
     if (entry.review) navigation.append(link("Full review","review.html#" + entry.review));
     const showScope = Boolean(settings.get("process") || settings.get("capability")) ||
       (entry.base && entry.head && JSON.stringify([entry.base.processes,entry.base.capabilities]) !== JSON.stringify([entry.head.processes,entry.head.capabilities]));

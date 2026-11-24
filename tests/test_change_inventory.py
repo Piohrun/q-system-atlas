@@ -76,3 +76,23 @@ class ChangeInventoryTests(unittest.TestCase):
         self.assertEqual(first["statements"]["head"],dict(total=125,omitted=5))
         self.assertEqual(final["statements"]["base"],dict(total=1,omitted=1))
         self.assertEqual([final[s]["line"] for s in ("base","head")],[127,127])
+
+
+    def test_possible_path_move_keeps_both_actual_statuses_and_source_identities(self):
+        with TemporaryDirectory() as tmp:
+            repo=Path(tmp)/"app"
+            git=fixture_git(repo)
+            before,after=(repo/name for name in ("desk.q","archive.q"))
+            before.write_text(".desk.curve:{[n]10*n}\n")
+            git("add",".")
+            git("commit","-qm","Old path")
+            before.rename(after)
+            git("add","--all")
+            git("commit","-qm","Move unchanged q definition")
+            model,_=self.bundle(repo,"HEAD~","HEAD",Path(tmp)/"out")
+        rows={r["status"]:r for r in model["rows"]}
+        self.assertEqual(set(rows),{"added","removed"})
+        for lhs,other,side in (("removed","added","head"),("added","removed","base")):
+            move=rows[lhs]["possible_move"]
+            self.assertEqual((move["side"],move["path"],move["line"],move["column"],move["blob"]),
+                             (side,rows[other]["path"],1,1,rows[other][side]["blob"]))

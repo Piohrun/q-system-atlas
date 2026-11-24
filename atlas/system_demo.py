@@ -94,18 +94,18 @@ def build_bundle(args):
                 raise AtlasError(f'Repeated replay run ID {capture["run_id"]!r}. Each capture must identify a distinct run.')
             seen.add(capture["run_id"])
             from .dispatch import enrich
-            enrich(capture, head)
-            capture["write_comparison"] = compare_writes(capture, head)
             from .timer_delivery import match_source
             match_source(capture, head)
+            enrich(capture, head)
+            capture["write_comparison"] = compare_writes(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
             capture_pages.append((f"replay-{i}.html", capture))
-    if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
-        from .dispatch_view import index as dispatch_index, render as render_dispatch
     if review.get("timer_changes") and capture_pages:
         from .timer_delivery import connect_changes
         connect_changes(review["timer_changes"], capture_pages)
     docs["data/review.json"] = canonical(review)
+    if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
+        from .dispatch_view import index as dispatch_index, render as render_dispatch
         report("Dynamic applications by source site", "dispatch", dispatch_index(capture_pages), render_dispatch)
     stack_reports = [dict(build_stack_report(doc, head), artifact=receipt) for doc, receipt in stack_docs]
     run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]

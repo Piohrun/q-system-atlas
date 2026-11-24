@@ -8,10 +8,12 @@ from statistics import median
 import subprocess
 import sys
 from time import perf_counter_ns
+from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from examples.browser_scale.firefox import launch
+from atlas.demo import fixture_git
 
 HERE=Path(__file__).resolve().parent
 
@@ -55,7 +57,7 @@ def browse(folder,repo,model):
             assert n<=50
             return n
         def wait_count(n):
-            text=f"{n} matching changes"
+            text=f"{n} matching changes" if n else "No changes match"
             browser.wait("document.querySelector('#change-count')?.textContent.startsWith(arguments[0])",(text,))
             dom_count()
         def choose(key,value,expected):
@@ -99,6 +101,8 @@ def browse(folder,repo,model):
         wait_count(len(model["rows"]))
         choose("process","Archive pricing",2)
         choose("capability","Retired curves",2)
+        choose("side","head",0)
+        choose("side","base",2)
         choose("status","removed",1)
         retired=next(r for r in model["rows"] if r["symbol"]==".old.retire")
         assert not browser.js("return !!document.querySelector('#change-results a[data-side=head]')")
@@ -162,6 +166,45 @@ def browse(folder,repo,model):
     return dict(filter_ms=durations,source_jump_ms=jumps,source_links=samples,peak_visible_rows=max_rows)
 
 
+def browse_path_move():
+    """Supplementary two-path control, separate from the predeclared wide change."""
+    with TemporaryDirectory() as tmp:
+        root=Path(tmp)
+        repo=root/"project"
+        git=fixture_git(repo)
+        old_path,new_path="desk.q","archive.q"
+        content=".desk.curve:{[n]10*n}\n"
+        (repo/old_path).write_text(content)
+        git("add",".")
+        git("commit","-qm","Define curve at original path")
+        (repo/old_path).rename(repo/new_path)
+        git("add","--all")
+        git("commit","-qm","Move definition")
+        folder=root/"bundle"
+        subprocess.run([ROOT/"qatlas","bundle","--repo",repo,"--base","HEAD~","--head","HEAD","--out",folder],
+                       check=True,capture_output=True)
+        rows=json.loads((folder/"data/system.json").read_bytes())["change_inventory"]["rows"]
+        samples=[]
+        with launch() as browser:
+            for status,path,side,revision in (("removed",new_path,"head","HEAD"),("added",old_path,"base","HEAD~")):
+                row=next(r for r in rows if r["status"]==status)
+                route=(folder/"index.html").as_uri()+"#changes?item="+row["id"]
+                browser.command("Navigate",{"url":route})
+                browser.wait("document.querySelector('#change-results li') !== null")
+                browser.click("#change-results a",f"Possible move · matching {side} definition in {path}")
+                browser.wait("document.querySelector('.source-line.current mark') !== null")
+                hit=browser.js("""const loc=new URLSearchParams(location.hash.slice(1)), line=document.querySelector('.source-line.current');
+                    return [loc.get('side'),loc.get('path'),loc.get('line'),loc.get('column'),line.querySelector('mark').textContent]""")
+                assert hit==[side,path,"1","1","."],hit
+                blob=git("rev-parse",f"{revision}:{path}")
+                assert blob==row["possible_move"]["blob"] and git("cat-file","blob",blob)==content.strip()
+                browser.command("Back")
+                browser.wait("document.querySelector('#change-results li') !== null")
+                assert browser.js("return location.href")==route
+                samples.append(dict(from_status=status,side=side,path=path,blob=blob,line=1,byte_column=1))
+        return samples
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bundle",type=Path,required=True)
@@ -174,6 +217,7 @@ if __name__=="__main__":
     runs=[browse(args.bundle.resolve(),args.repo.resolve(),model) for _ in range(args.repetitions)]
     result=dict(base=model["base"],head=model["head"],analyzer=review["analyzer"],counts=model["counts"],rows=len(model["rows"]),
                 changed_q_files=model["changed_q_files"],changed_functions=model["function_records"],runs=runs,
+                supplementary_move=browse_path_move(),
                 median_filter_ms=median(ms for run in runs for ms in run["filter_ms"]),
                 median_source_jump_ms=median(ms for run in runs for ms in run["source_jump_ms"]),
                 max_visible_rows=max(run["peak_visible_rows"] for run in runs))

@@ -126,6 +126,17 @@ def file_row(path, snapshots, source_path):
 
 def inventory(review, snapshots, source):
     rows = [definition_row(change,i,snapshots) for i,change in enumerate(review["changes"])]
+    by_binding = {(row["path"],row["symbol"]):row for row in rows}
+    for move in review.get("source_moves", ()):
+        name = move["name"]
+        for side,other in (("base","head"),("head","base")):
+            here = by_binding.get((move[side+"_path"],name))
+            there = by_binding.get((move[other+"_path"],name))
+            if here is not None and there is not None and there[other]:
+                point = there[other]
+                here["possible_move"] = dict(side=other,path=there["path"],symbol=name,blob=point["blob"],
+                                             line=point.get("line"),column=point.get("column"),
+                                             shape_digest=move["shape_digest"])
     represented = {r["path"] for r in rows}
     hunks = defaultdict(list)
     for i,entry in enumerate(review["startup_changes"]):
