@@ -1,0 +1,78 @@
+{
+  "agent_processes_requested": 0,
+  "asset_license_sha256": {
+    "LICENSE": "65a06a9dab105cd5a2b713a41a020a442bd431e6e19631182ed3889fd1672faf",
+    "skills/floorplan/assets/vendor/elkjs-LICENSE.md": "89591d4578fb1ebd91501312a3d25f021bd865a2e436641c1cf7b1bc7e3c1617",
+    "skills/floorplan/assets/vendor/fonts/inter-LICENSE.txt": "3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345",
+    "skills/floorplan/assets/vendor/fonts/jetbrains-mono-LICENSE.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
+  },
+  "atlas": {
+    "atlas_version": "0.5.0-rc.2",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+  },
+  "atlas_named_write": {
+    "column": 10,
+    "kind": "write-column-by-name",
+    "line": 2,
+    "resolution": "invocation-namespace",
+    "target": "trade.px"
+  },
+  "atlas_possible_readers": [
+    ".desk.mark",
+    ".risk.exposure",
+    ".risk.latest"
+  ],
+  "atlas_projection": {
+    "build_edge_labels": [
+      "possible reader at analytics/exposure.q:2:33",
+      "possible write at src/pricing.q:2:13"
+    ],
+    "field": "trade.px",
+    "invocation_namespace": true,
+    "path_includes_edge_labels": false,
+    "path_kinds": [
+      "data",
+      "data"
+    ],
+    "scope": "Intraday RDB"
+  },
+  "authored_path": [
+    {
+      "from": {
+        "description": "Price updates",
+        "id": "n:prices",
+        "name": "Price updates",
+        "type": "module"
+      },
+      "to": {
+        "description": "Risk reports",
+        "id": "n:risk",
+        "name": "Risk reports",
+        "type": "module"
+      },
+      "via": "data"
+    }
+  ],
+  "base": "22b2e08a21eb1fcc2a1067d7d66ad70c60dbc5c4",
+  "default_q_file_cards": 0,
+  "detected_edits": {
+    "python": 1,
+    "q": 0
+  },
+  "export_tour_stops": [
+    "Price update",
+    "Risk reports",
+    "Checks"
+  ],
+  "head": "e0f05b4f70cd65a30a2daea514091ced84843f0a",
+  "node": "v22.23.1",
+  "opted_in_q_file_cards": 7,
+  "q_cards_with_fingerprints": 0,
+  "q_files": 7,
+  "q_symbols_found": 0,
+  "resolved_python_imports": 1,
+  "reverse_path_found": false,
+  "standalone_export_bytes": 2169138,
+  "upstream_revision": "94f81b463b7617e06d873ac71323ce71644c8399"
+}
