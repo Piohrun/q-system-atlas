@@ -1,11 +1,10 @@
 """Validate an Atlas runtime capture and reconcile explicit IPC observations."""
 from collections import defaultdict, deque
-import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import re
 
-from .repository import AtlasError, git, resolve
+from .repository import AtlasError, resolve
 from .runtime_spans import reconcile_spans, span_fields
 
 KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call"}
@@ -43,7 +42,7 @@ def _int(obj, field, minimum=0):
 
 
 def _source_map(doc, revision, repo):
-    sources = {}
+    sources, files = {}, {}
     for row in _list(doc, "sources"):
         key = _text(row, "id")
         path = _text(row, "path")
@@ -56,18 +55,13 @@ def _source_map(doc, revision, repo):
             raise AtlasError(f"Capture source must be a relative POSIX path: {path}")
         result = {"id": key, "scope": scope, "path": path, "sha256": digest, "verified": False}
         if scope == "revision" and repo is not None:
-            data = git(repo, "cat-file", "blob", f"{revision}:{path}")
-            if hashlib.sha256(data).hexdigest() != digest:
+            from .capture_sources import inspect
+            if path not in files:
+                files[path] = inspect(repo, revision, path)
+            actual, checked = files[path]
+            if actual != digest:
                 raise AtlasError(f"The source digest disagrees with {path} at {revision[:12]}")
-            result["verified"] = True
-            result["lines"] = len(data.splitlines())
-            if path.endswith(".q") and len(data) <= 4 * 1024 * 1024:
-                from .script_text import read_q_text
-                _, partial = read_q_text(data)
-                if partial:
-                    oid = git(repo, "rev-parse", "--verify", f"{revision}:{path}").decode().strip()
-                    result["partial_source"] = dict(partial, oid=oid)
-                    result["lines"] = partial["terminator_line"]
+            result.update(checked)
         sources[key] = result
     return sources
 
@@ -270,7 +264,7 @@ def validate_trace(document, revision, *, repo=None):
     if not SHA.fullmatch(revision) or _text(doc, "revision") != revision:
         raise AtlasError("Trace revision differs from the selected full Git revision")
     sources = _source_map(doc, revision, repo)
-    limitations = set()
+    limitations = {f'{s["path"]} · {s["verification_note"]}' for s in sources.values() if "verification_note" in s}
     streams, events = _streams(doc, sources, limitations)
     deliveries = _deliveries(events, streams, limitations)
     spans = reconcile_spans(events, streams, limitations)
