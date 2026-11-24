@@ -1,0 +1,144 @@
+{
+  "archive": {
+    "filename": "candidate2-artifacts.zip",
+    "files": 9,
+    "sha256": "ebb1168dfe5420ee5aac419d1dfc6454200be18635513b40a314969859ff53a0"
+  },
+  "jenkins": {
+    "agent": "separate local remoting JVM",
+    "build_number": 1,
+    "controller": "2.580.2",
+    "controller_executors": 0,
+    "fixture": "existing application checkout plus fresh native resQ artifacts or deliberate failing JUnit XML",
+    "jobs": {
+      "atlas-junit-fail": {
+        "agent": "fixture-worker",
+        "analyzer": {
+          "atlas_version": "0.5.0-dev",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "91ef7650882279d85075a0f55bf09166a9e4b4faff3029684bbecb93302c68f9"
+        },
+        "archives": {
+          "review.html": "e346c5213e3b5dd5923556b00878b6bae6cf8070ed520fea5fcb16796f4c3204",
+          "review.json": "4ed6f408882203973f6242e40b51c15dd4c6e33dd4edd79580bd9069913d7b80",
+          "review.txt": "14d417a562bd578ab08d41cd121a8950644141dc8911eae0131109fdc64af526"
+        },
+        "junit_failures": 1,
+        "result": "FAILURE",
+        "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+      },
+      "atlas-junit-pass": {
+        "agent": "fixture-worker",
+        "analyzer": {
+          "atlas_version": "0.5.0-dev",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "91ef7650882279d85075a0f55bf09166a9e4b4faff3029684bbecb93302c68f9"
+        },
+        "archives": {
+          "review.html": "eb5f943af9b34742d2dbda706ff48cdbb7ccf70ee6e19d56b18e019b0d3624da",
+          "review.json": "8427bf4cc7a6b21a8a0562619db61762e126e40ebd1b975d784935d043370910",
+          "review.txt": "ad8c021c44d51669df9236d2841193b771811eb6d0ca574caf993a877d330bdc"
+        },
+        "junit_failures": 0,
+        "result": "SUCCESS",
+        "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+      },
+      "atlas-resq-pass": {
+        "agent": "fixture-worker",
+        "analyzer": {
+          "atlas_version": "0.5.0-dev",
+          "parser_cli": "tree-sitter 0.26.11",
+          "rules_sha256": "91ef7650882279d85075a0f55bf09166a9e4b4faff3029684bbecb93302c68f9"
+        },
+        "archives": {
+          "review.html": "d866db6f05823eeebad0fd5ab8c0f1f16583294872fb90aa4bc40c82da04bdf7",
+          "review.json": "ff96f76c60f13703b0f4ce2fd46cf1d8ab4ec6572e1721301374550f14a0b620",
+          "review.txt": "1e0307fa0162bf55e48f26e27ca3e219a001c8f5b853d182c653e06d0bb2a555"
+        },
+        "junit_failures": null,
+        "result": "SUCCESS",
+        "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+      }
+    },
+    "network": "loopback only in separate network namespace",
+    "node_label": "atlas-linux",
+    "plugin_count": 39
+  },
+  "measured_on": "2026-11-24",
+  "resq": {
+    "resq_validators": {
+      "validate_coverage.py": "d9983272b50259e090901081d4f5eb550b58b15fbd8288bd794ef29ad36023a0",
+      "validate_report.py": "2fb4d5e1fcc204cb22ed209f5448f11dd082931e18b561666ca89a4d0c80f9a0"
+    },
+    "runs": {
+      "base": {
+        "case_id": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+        "clean": true,
+        "file": "src/pricing.q",
+        "framework": "resQ",
+        "framework_version": "2.3.0",
+        "joined_run_ids": true,
+        "junit_passing_cases": 1,
+        "producer_coverage_validator": true,
+        "producer_report_validator": true,
+        "raw_sha256": {
+          "coverage.json": "e56287fa1e9264405462a6837b540d5f6f7f57d3bfa342f3861deed427b43a5c",
+          "test-results.json": "7de264f6402c365360975d01cc32c4d1610de694f930749f4c36a3e38c0af3c2",
+          "test-results.junit.xml": "3f0ce1cd29dbae89325c2c537344a856a4339875956649f2e08176c14128eef7"
+        },
+        "returned_rows": 2,
+        "revision": "e1f22efea4f431851cf82a894753d91c10687fce",
+        "revision_binding": "resq-commit",
+        "run_id": "run_ee09be2753384549fe7d10940179ec6d",
+        "schema_version": 2,
+        "stored_prices": [
+          10,
+          20
+        ],
+        "tested_function": ".desk.reprice",
+        "verdict": "pass"
+      },
+      "head": {
+        "case_id": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+        "clean": true,
+        "file": "src/pricing.q",
+        "framework": "resQ",
+        "framework_version": "2.3.0",
+        "joined_run_ids": true,
+        "junit_passing_cases": 1,
+        "producer_coverage_validator": true,
+        "producer_report_validator": true,
+        "raw_sha256": {
+          "coverage.json": "eeb3614d7d22776860f352bce5ae13df0bbd1a7081e2ce70e3a2fdcfbffed8f6",
+          "test-results.json": "08af9d8ee52fca2d15571c1e11ed790dee72aef9e65dad664b7fb76147cd18f7",
+          "test-results.junit.xml": "8fb770e097760ea81201ab43d63d9ac9216ebd634c7d452993209650f29db483"
+        },
+        "returned_rows": 2,
+        "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+        "revision_binding": "resq-commit",
+        "run_id": "run_f5a24c90f496f741ae11a3fd22715d32",
+        "schema_version": 2,
+        "stored_prices": [
+          20,
+          40
+        ],
+        "tested_function": ".desk.reprice",
+        "verdict": "pass"
+      }
+    },
+    "source_commits": {
+      "atlas": "20b0f1a0a6667fc2ce035214dab519dc1b8e8fa7",
+      "resq": "a3a84159bff04d218b53fcec11b932de42072728"
+    },
+    "synthetic_source": {
+      "base": "e1f22efea4f431851cf82a894753d91c10687fce",
+      "head": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+    }
+  },
+  "runtime": {
+    "platform": "l64",
+    "release": "2026.05.01",
+    "version": "4.1"
+  },
+  "schema_version": 1
+}

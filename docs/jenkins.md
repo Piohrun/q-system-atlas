@@ -67,6 +67,12 @@ The shipped Jenkinsfile ran on Jenkins LTS 2.580.2 with OpenJDK 25.0.5 and JUnit
 
 The controller’s artifact endpoint returned `review.html`, `review.json` and `review.txt` for each build. Every JSON report identified synthetic commit `2c333c8d3f7023b5a2528136f4d741a8e8aab8e7`. The source checkout, controller and agent were disposable. A separate [shell integration test](../tests/test_ci_recipe.py) exercises incorrect revision binding, runner exit status, retries and source-only review.
 
+### Frozen Atlas candidate and fresh public resQ reports
+
+On 2026-11-24 the three jobs above ran again against Atlas commit `20b0f1a0a6667fc2ce035214dab519dc1b8e8fa7` in a new loopback-only Jenkins controller and separate worker. Each build produced three downloadable reviews. The deliberately failing JUnit case remained visible in Jenkins test history. The archived JSON from all three jobs carried the candidate’s independently computed analysis rules digest.
+
+Public resQ 2.3.0 ran the synthetic suite on each clean revision with native q 4.1 (2026.05.01). Both the public report validator and the coverage validator with its matching report passed on each pair. The archived resQ review preserved the exact raw artifact hashes, test ID, passing verdict and attributed source path on both revisions. Independent table observations recorded two returned rows both times and stored prices of `10 20` at base and `20 40` at head. Run IDs and raw hashes identify these individual executions. [Machine-readable receipt](../examples/jenkins/observed/candidate2.json) · [Nine original review artifacts](../examples/jenkins/observed/candidate2-artifacts.zip)
+
 ## Identifying the q runner
 
 The tested public q framework is `Piohrun/resq` at commit `a3a84159bff04d218b53fcec11b932de42072728`. A public repository-name search on 2026-11-24 identified a separate exact-name `resqkit` project whose README describes a TypeScript emergency-call backend. We could not verify a distinct public q test reporter under that name. An internal distribution can use the Atlas integration through the actual resQ v2 or JUnit contract it emits. [Pinned q reporter contract](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/docs/REPORTING.md) · [Separate ResQKit project](https://github.com/RosogaMatei/resqkit/blob/main/README.md)
