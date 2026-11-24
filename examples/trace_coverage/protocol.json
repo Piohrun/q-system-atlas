@@ -1,0 +1,10 @@
+{
+  "question": "After a q worker is interrupted, can an analyst with only the SQLite store find a run by its known ID and tell what was captured, even when it retained zero events or two manifests cover the same prefix?",
+  "baseline": "Try the ordinary evidence query against the frozen e5b8ac9 implementation before adding a reader. Use the original crashed worker manifest and the later restarted-worker manifest, then supply a distinct synthetic drop-only stream with no marker rows.",
+  "controls": [
+    "The first checkpoint from book@1 appears in both native manifests. A useful answer must link both input receipts and count its two attempts only once for this process. Report its unknown suffix. A restarted book@2 has its own attempted sequence, completion flag and intervals.",
+    "A drop-only stream has positive attempts and zero retained markers. A zero-attempt checkpoint has neither a record nor a reported drop. Each needs an inspectable status and original receipts, even when a lookup for a business topic has no rows.",
+    "Compatible shorter and longer recordings may arrive in either order; conflicts at the same ordinal, mismatching capture conditions and incomplete legacy summaries cannot be silently combined. Repeat the lookup after moving the closed SQLite copy away from the application, raw captures, q and parser.",
+    "Check existing genuine single-log v1/v2 and old-release SQLite attachments. Ordinary evidence and individual artifact histories must stay available. A missing stored segment index means per-segment provenance is unavailable."
+  ]
+}
