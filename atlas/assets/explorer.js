@@ -203,7 +203,7 @@
       el("h2", fn.name, "fn-title mono"),
       a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
     );
-    if (db.call_path_index) card.append(a("Find a path from this function", "call-paths/" + fn.id, "action"));
+    if (db.call_path_index) card.append(a("Find a path from this function", "call-paths/" + fn.id + "///" + db.revision, "action"));
     if (Number.isInteger(fn.review_change)) {
       const review = el("a", "Investigate this change", "action");
       review.href = "review.html#investigate-" + fn.review_change;

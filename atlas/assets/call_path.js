@@ -55,6 +55,11 @@ function atlasCallPath(db, start, end, scopeId, depth = 6, visitLimit = 2000) {
 function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrowser}) {
   const graph = db.call_path_index;
   screen.append(el("h1", "Call paths"), el("p", "Follow named q applications from a caller to a callee in this revision.", "sub"));
+  if (parts[4] && parts[4] !== db.revision) {
+    screen.append(el("p", "This saved path belongs to a different Git revision.", "hint"),
+      a("Choose functions in this revision", "call-paths"));
+    return;
+  }
   if (!graph || !graph.scopes.length) { screen.append(el("p", "No indexed functions in this revision.")); return; }
   const inputGroup = el("section", undefined, "panel");
   const options = new Map();
@@ -119,7 +124,7 @@ function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrows
       message.textContent="Select one indexed function and source file for each endpoint."; return;
     }
     if (!scopeSelect.value) { message.textContent=scopeSelect.options.length ? "Choose one shared process or source file." : "These functions share no declared process or unassigned source file."; return; }
-    location.hash = "call-paths/" + s + "/" + t + "/" + scopeSelect.value;
+    location.hash = "call-paths/" + s + "/" + t + "/" + scopeSelect.value + "/" + db.revision;
   });
   if (!/^\d+$/.test(parts[1] || "") || !/^\d+$/.test(parts[2] || "") || !/^\d+$/.test(parts[3] || "")) return;
   const result = atlasCallPath(db,Number(parts[1]),Number(parts[2]),Number(parts[3]));

@@ -54,7 +54,11 @@ def check_browser(bundle, start, end, source, line, column, same_length):
                 browser.click(".call-path-form button")
                 browser.wait("document.querySelector('#call-path-result')?.textContent.includes(arguments[0])",[phrase])
                 controls[alias]=browser.js("return document.querySelector('#call-path-result h2').textContent")
-        return dict(hops=labels, source=params, back_restored=True, additional_results=controls)
+        assert hash_at_result.endswith("/"+browser.js("return JSON.parse(document.querySelector('#project').textContent).revision"))
+        stale = hash_at_result.rsplit("/",1)[0]+"/"+"0"*40
+        browser.command("Navigate", {"url":(bundle/"index.html").resolve().as_uri()+stale})
+        browser.wait("document.querySelector('#content').textContent.includes('different Git revision') && !document.querySelector('#call-path-result')")
+        return dict(hops=labels, source=params, back_restored=True, stale_revision_rejected=True, additional_results=controls)
 
 
 
