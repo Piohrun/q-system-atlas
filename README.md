@@ -4,6 +4,8 @@ Q System Atlas is an offline code browser and change-review tool for kdb+/q. A r
 
 A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
 
+The 0.5 release candidate connects a changed subscriber write to its recorded send and receive, shows the exact source character reported by the native q profiler, and retains revision-bound evidence after a build checkout disappears. A walkthrough can follow a specific named write as its line changes. [Subscriber replay](examples/replay_matrix/README.md) · [Native profile positions](docs/stack-samples.md) · [Portable evidence](docs/evidence-store.md) · [Walkthrough anchors](docs/explorer.md)
+
 ## Try one review
 
 From the Atlas directory, run:
@@ -103,7 +105,7 @@ The duplicate finder groups whole functions by their concrete syntax, ignoring l
 
 On Linux, provide Python 3.10+, Git (2.29+ for reconstructing the example), `cc` with C11 support and the Tree-sitter CLI. The tested CLI is **0.26.11** with `parse --lib-path --lang-name q --xml` support. Copy this source and pre-stage those system tools using your normal software distribution. Run `./qatlas --help` for all commands. Python uses only its standard library. The pinned grammar and C headers are included. Static analysis, replay and rendering use no network, models, embeddings or API keys.
 
-By default Atlas compiles its grammar in a temporary directory once per indexing invocation. For compiler-free analyst machines, an administrator runs `./qatlas prepare-parser --out ./parser` once on a compatible host and distributes that directory. Set `QATLAS_PARSER_DIR` to its absolute path. Git, Python and the matching Tree-sitter CLI remain prerequisites for analysis. [Offline deployment guide](docs/offline-parser.md)
+By default Atlas compiles its grammar in a temporary directory once per indexing invocation. For compiler-free analyst machines, an administrator runs `./qatlas prepare-parser --out ./parser` once on a compatible host and distributes that directory. Set `QATLAS_PARSER_DIR` to its absolute path. Git, Python and the matching Tree-sitter CLI remain prerequisites for analysis. [Offline deployment guide](docs/offline-parser.md) · [Stage the CLI and parser for an analyst host with Python and Git](docs/toolchain.md)
 
 The optional SQLite cache stores parse results keyed by Git blob identity and the implementation/tool version. Each revision still resolves declarations, paths and relationships separately. Static report data includes the Atlas version, parser CLI version and a fingerprint of the analysis implementation. The HTML, JSON and optional cache can contain application source. Store them with the same access controls as the repository. A browser can read the HTML without the analysis toolchain. Fresh runtime capture requires an instrumented test process and a locally licensed q installation.
 

@@ -1,7 +1,7 @@
 """Check and time revision-specific evidence in a copied, read-only SQLite database."""
 import argparse
 from collections import defaultdict
-from hashlib import file_digest
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -24,7 +24,10 @@ PROTOCOL = Path(__file__).with_name("protocol.json")
 
 def digest(path):
     with path.open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
+        value = sha256()
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(chunk)
+        return value.hexdigest()
 
 
 def verify(case, result, oid):
