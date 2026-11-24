@@ -352,6 +352,14 @@
         db.processes.filter((p) => !p.unassigned).length +
         " declared processes",
     );
+    if (!inspected && !parts[1]) {
+      if ((db.related || []).some(item => item.href === "review.html")) {
+        const review = el("a", "Review changes", "architecture-review");
+        review.href = "review.html";
+        screen.append(review);
+      }
+      if (db.ipc_topology) atlasProcessMap(screen, db, [], {el, a, fileLink, hasSourceBrowser}, true);
+    }
     if (!db.processes.length) {
       screen.append(el("p", "No named functions or declared process groups were found.", "hint"));
       return;
@@ -898,6 +906,10 @@
       return;
     }
     switch (view) {
+      case "topology":
+        if (db.ipc_topology) atlasProcessMap(screen, db, parts.slice(1), {el, a, fileLink, hasSourceBrowser}, false);
+        else architecture([], false);
+        break;
       case "call-paths":
         atlasCallPathScreen(screen, db, parts, {el,a,fileLink,hasSourceBrowser});
         break;

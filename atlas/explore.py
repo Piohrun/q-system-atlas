@@ -147,7 +147,8 @@ def build_explorer(snap, evidence=None, runtime=None):
     guarded = [dict(r, path=path, facts=[dict(f, label=site_label(f)) for f in r["facts"]])
                for (path, _), rows in sorted(guarded_groups(snap).items()) for r in rows]
     from .call_path import graph as call_path_graph
-    return {"call_path_index": call_path_graph(snap,functions), "schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "source_coverage": source_coverage(snap), "functions": functions,
+    from .explorer_topology import source_topology
+    return {"ipc_topology": source_topology(snap, functions), "call_path_index": call_path_graph(snap,functions), "schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "source_coverage": source_coverage(snap), "functions": functions,
             "guarded_bindings": guarded,
             "processes": processes, "load_contexts": snap.load_contexts, "gap_guidance": gap_guidance, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
             "evidence": evidence, "diagnostics": snap.diagnostics}
