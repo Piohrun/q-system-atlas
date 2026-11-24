@@ -28,3 +28,5 @@ python3 examples/history_audit/qualify_derived.py compare \
 Repeat with the TorQ repository and corpus name `torq`. To exercise just the registered smoke, append `--ref <slice-head> --last 2` to both platform runs. All generated raw reports and SQLite files can stay in scratch. The compact compressed rows and summary allow offline verification. Earlier historical receipts remain under their original names.
 
 [Existing auditor](../history_audit.py) · [Original static acceptance](../../docs/static-acceptance.md) · [EL9 parser and CLI qualification](../enterprise_linux/README.md)
+
+To check a saved pair without Git, Atlas or tree-sitter, run `python3 examples/history_audit/verify_derived.py --summary kx-derived-summary.json --rows kx-derived.json.gz`. The verifier rebuilds both inventory digests, all traversal digests, totals, endpoints, revision count and fresh selection from the retained rows. A matching receipt establishes reproducibility for these inputs. It cannot identify unreported source sites or validate human understanding.
