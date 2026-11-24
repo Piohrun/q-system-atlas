@@ -7,8 +7,8 @@ import subprocess
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
-def create_demo(repo: Path, *, system: bool = False) -> tuple[str, str]:
-    fixture = EXAMPLES / "pricing"
+def fixture_git(repo: Path):
+    """Initialize a reproducible synthetic Git repository and return its local Git runner."""
     repo.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     for role in ("AUTHOR", "COMMITTER"):
@@ -23,6 +23,12 @@ def create_demo(repo: Path, *, system: bool = False) -> tuple[str, str]:
         ).strip()
 
     git("init", "-q", "--template=", "--object-format=sha1", "--initial-branch=demo")
+    return git
+
+
+def create_demo(repo: Path, *, system: bool = False) -> tuple[str, str]:
+    fixture = EXAMPLES / "pricing"
+    git = fixture_git(repo)
     shutil.copytree(fixture / "common", repo, dirs_exist_ok=True)
     if system:
         shutil.copytree(EXAMPLES / "system/sources", repo, dirs_exist_ok=True)
