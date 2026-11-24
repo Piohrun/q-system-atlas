@@ -1,0 +1,10 @@
+{
+  "baseline_release": "v0.5.0-rc.1",
+  "baseline_commit": "29e5b244a88a3b8eb024c696fad53d5d9ab02afa",
+  "generation_aware_v1_commit": "1d5a4730e99814284326326fe19255648b550e43",
+  "historical_fixture_revision": "165bbf3a98e66c8a4026ed0117a4fe64fb3e7bb8",
+  "unprotected": "Run the actual earlier readers on the immutable raw fixture and the generation-aware v1 normalized capture. Check the downstream bundle and SQLite orphan lookup.",
+  "wire": "A normalized trace or manifest carrying connection generations requires schema_version 2. Every v2 raw event uses event-v2. The current reader rejects v1 records containing a connection, v1-manifest/event-v2 and v2-manifest/event. For v2 transport, two matching generation labels are mandatory even when an entire peer pair reports none.",
+  "qualify": "Run actual tagged RC1 on the new raw manifest, an old manifest interposed over new raw event records, and the protected normalized capture via trace, bundle and attachment. All must reject before publishing a delivery. Verify SQLite stays empty and bundle output is absent. Current reader must preserve all four positive and orphan-negative answers via generic import, trace, bundle and SQLite, and still process a genuinely legacy v1 capture. Retain SHA-256 receipts for inputs, normalized captures and the prior binary identity.",
+  "archive": "Keep the original control, native source revision, logs and prior reports. Provide a separate protected envelope for the original measured records and run the revised native producer separately."
+}
