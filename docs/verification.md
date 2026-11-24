@@ -97,3 +97,16 @@ Two runs on Linux q 4.1, release 2026.05.01, produced identical results. All 88 
 The isolated source at `29e5b24` passed 280 tests on both Python 3.10.20 and 3.15.2 with external networking disabled. The same source passed the frozen 48 public/synthetic questions, 20 KX questions, 14 paired schema questions, 18 join questions, 22 mutation-site checks and 566 generated qSQL result-label checks. Those are regression scores on disclosed examples. The initial scores remain in the individual studies. Eleven optional fixtures independently checked 88 assertions in native q 4.1. [Counts, corpus identities and release manifest](../examples/distribution/rc1/regressions.json) · [Native results](../examples/distribution/rc1/native-q.json)
 
 Two independent offline builds produced identical source, prepared parser, demo, manifest and checksum files. Installing both the previous package and this candidate exercised fresh and cached review, retention of indexed evidence under both analyzers, and rollback. The pinned TorQ and 1,024-file synthetic workloads met their cold/warm budgets. [Upgrade and rollback](../examples/distribution/rc1/offline-upgrade.json) · [TorQ time and memory](../examples/distribution/rc1/torq-thresholds.json) · [Many-module timings](../examples/distribution/rc1/many-modules-thresholds.json) · [One large q module](../examples/large_module/README.md)
+
+## Run the q semantic regressions on a staged installation
+
+Use the checker from the Atlas version under evaluation. Supply local Git repositories for TorQ, its Finance Starter Pack, KX's public kdb samples, kdb+tick and the public order-book simulator. Include the historical branches and blobs pinned in the cases. All public application code is read from Git objects. The qSQL and mutation comparisons use the bundled native labels, so this command can run without a q license.
+
+```sh
+python3 examples/distribution/check_semantics.py \
+  --torq /staged/TorQ.git --finance /staged/TorQ-Finance-Starter-Pack.git \
+  --kx-samples /staged/kdb.git --tick /staged/kdb-tick.git \
+  --orderbook /staged/orderbook-sim-q.git --out /tmp/atlas-semantic-results
+```
+
+The eight checks retain each original result, error output if present, its digest and the overall decision in `summary.json`. A missing Git object gives a failing exit while other independent checks still run. A run against commit `2580d38` with one TorQ staging mirror lacked a historical query-tracker blob. Its other seven checks passed. Supplying the complete staged objects passed all eight, including 22 mutation sites with zero false named targets and zero mismatches among 566 qSQL result shapes. These measurements cover the frozen cases. The human comprehension and upkeep measurements have their own acceptance record. [Frozen question design](static-acceptance.md) · [Human acceptance record](acceptance.md)
