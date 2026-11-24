@@ -1,0 +1,262 @@
+{
+  "controls": [
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "timer missing closing brace",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "timer complete before comment",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "loader mixed indentation",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "loader indented commands",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "flush-left comment, indented live command",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "indented comment, flush-left live command",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "indented source without explicit separators",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "EOF before closing brace",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "complete at EOF",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "appended partial expression",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "clean expression ending",
+      "native_accepted": true
+    },
+    {
+      "atlas_accepted": false,
+      "expected_accepted": false,
+      "name": "appended partial string",
+      "native_accepted": false
+    },
+    {
+      "atlas_accepted": true,
+      "expected_accepted": true,
+      "name": "clean string list ending",
+      "native_accepted": true
+    }
+  ],
+  "historical_blobs": [
+    {
+      "blob": "2f7b68762dc235f8c7e92e94cb751cc6ee88b8c8",
+      "corpus": "torq",
+      "diagnostics": [
+        {
+          "line": 126,
+          "message": "Grammar recovery (MISSING) at byte column 58; file definitions withheld."
+        }
+      ],
+      "file_revisions": 1,
+      "first": "be154a99882593a4eebbaae5eba113f93f555e1d",
+      "last": "be154a99882593a4eebbaae5eba113f93f555e1d",
+      "next_indexed_revision": "260c254762f49adceb6385cc95df2f8209901cbe",
+      "next_indexed_sha256": "48006664d5db78d78e4b03a0164bb76b5ac4b3b78cd72944a4b9d5eb4b8ce0a1",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "code/common/dataloader.q",
+      "sha256": "e5d81aefebbc02b87bef54aa9b9183db6ac15cda381f9b04d302cb864ca58a6f"
+    },
+    {
+      "blob": "90448ec77bf13fdefc0bea6b68da2be18e897164",
+      "corpus": "torq",
+      "diagnostics": [
+        {
+          "line": 42,
+          "message": "Grammar recovery (MISSING) at byte column 23; file definitions withheld."
+        }
+      ],
+      "file_revisions": 1,
+      "first": "c11048d940a648a76851180ce0e7e9cb88f38808",
+      "last": "c11048d940a648a76851180ce0e7e9cb88f38808",
+      "next_indexed_revision": "d1a45998b6a363efbff19cb5e7a5e11c40b1f8fd",
+      "next_indexed_sha256": "a5e5907d033a117a5c4e4737c9f739cd9c87947694697183a8edbc833d690c5d",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "code/common/timer.q",
+      "sha256": "ba955117c504b0e32489ba3b02018f137f87ddbcbbe8aba86ee6b2414dbb41ff"
+    },
+    {
+      "blob": "098759b363da870f0bed51ecd3930eae8e2708b6",
+      "corpus": "torq",
+      "diagnostics": [
+        {
+          "line": 10,
+          "message": "Grammar recovery (MISSING) at byte column 12; file definitions withheld."
+        }
+      ],
+      "file_revisions": 2,
+      "first": "4effb7cfa49bf41e30f1932b53922b28bc07e37a",
+      "last": "2531fd692429172184418fef1c90010335d357c1",
+      "next_indexed_revision": "bd3e7c6d2473c5fd9a6a650c541282b774455b0a",
+      "next_indexed_sha256": "18fc220846291b431d1133f3f64faddba1baf3e0f9bb8c928e6e196aa07f140a",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "code/dqc/refdatacheck.q",
+      "sha256": "adafd7a9dd1d353e838b2223e5a5177b3a0da7baa87a2dff4bd86812081c46d7"
+    },
+    {
+      "blob": "ba1c2b0f3f0addd82478149d3c9b0f9359c980c4",
+      "corpus": "kx",
+      "diagnostics": [
+        {
+          "line": 283,
+          "message": "Grammar recovery (MISSING) at byte column 14; file definitions withheld."
+        }
+      ],
+      "file_revisions": 2,
+      "first": "f91028ce8274cbb8aa0a36e6973fc13359c8d2cf",
+      "last": "fc972069a632beb9b2f59109ae6aaee32956705e",
+      "next_indexed_revision": "9ca703d07eff491ac4c089ff10deed658141be2b",
+      "next_indexed_sha256": "10efd67880e5931b6d5305a5af28a3e7dc1f8addbf40f6781e7e5db9d4ca67be",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "d/help.q",
+      "sha256": "1ab33c13f8b943fbbe8a70b5dbd5a1a7b36a7aaf4c8ed09d7d6dd00e0767c0e8"
+    },
+    {
+      "blob": "f469d6810374714c2b4c8fc8d447a0ee4f282952",
+      "corpus": "kx",
+      "diagnostics": [
+        {
+          "line": 283,
+          "message": "Grammar recovery (MISSING) at byte column 14; file definitions withheld."
+        }
+      ],
+      "file_revisions": 7,
+      "first": "8fa4b0ef24d9feb923b9412321d4a55f0f492933",
+      "last": "760aee2aa4b970c1ed07ff16ebe8826bef5f223b",
+      "next_indexed_revision": "9ca703d07eff491ac4c089ff10deed658141be2b",
+      "next_indexed_sha256": "10efd67880e5931b6d5305a5af28a3e7dc1f8addbf40f6781e7e5db9d4ca67be",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "d/help.q",
+      "sha256": "90e1afe0d6b4413611ae6af442875fa9f05b2abeebb5b993e5d2e865b18a33e0"
+    },
+    {
+      "blob": "eec49b095d5b5605b47d3489a134b0de9035c591",
+      "contains_nul": true,
+      "corpus": "kx",
+      "file_revisions": 1,
+      "first": "d6386c1bd76c1b1c908fe06492ce12663d151ec8",
+      "invalid_utf8": true,
+      "last": "d6386c1bd76c1b1c908fe06492ce12663d151ec8",
+      "outcome": "outside text contract",
+      "path": "e/._csvguess.q",
+      "sha256": "a0c4252fcb998d1110fbae1fd13908c41581f872d2da19868552a6421fbd6179"
+    },
+    {
+      "blob": "42f6ca4c9afad4ab83fe2efcbe342ba473a3eaaf",
+      "contains_nul": false,
+      "corpus": "kx",
+      "file_revisions": 15,
+      "first": "68067ee9242171369eddd7204701c41a79b82798",
+      "invalid_utf8": true,
+      "last": "f786f9c5f57438c72941502f212326c3bd3274bc",
+      "outcome": "outside text contract",
+      "path": "e/c.q",
+      "sha256": "2b105fc479bf5659c101be6bf5753af9760e341c3bd2d8f3a3840167f29fa1f2"
+    },
+    {
+      "blob": "58198d1b4db54e5472e8c97d60a14752631e3549",
+      "contains_nul": false,
+      "corpus": "kx",
+      "file_revisions": 5,
+      "first": "1de391b8646384057d2561acd01e70f156e3b625",
+      "invalid_utf8": true,
+      "last": "534993ecc5449280a278c403e02d0335b48d467d",
+      "outcome": "outside text contract",
+      "path": "e/c.q",
+      "sha256": "c5b1f787b7a0b7992930d11a9cc4660a10505b314ae18013727b3d022402e7ac"
+    },
+    {
+      "blob": "64398c0876326c5b41851641a08a1e1dbdef0609",
+      "contains_nul": false,
+      "corpus": "kx",
+      "file_revisions": 513,
+      "first": "f7e66197d12f985e15fd0074c813bce404ca4bad",
+      "invalid_utf8": true,
+      "last": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "outcome": "outside text contract",
+      "path": "e/c.q",
+      "sha256": "a15108589e7107f814fb16f0114da3ded406e883d2f207089a911f0e28a31da2"
+    },
+    {
+      "blob": "731740eb228a196acecfa5955cfecfa839e844ae",
+      "contains_nul": false,
+      "corpus": "kx",
+      "file_revisions": 38,
+      "first": "edde0b83b3e107dc37577c58a1c270702d6cf077",
+      "invalid_utf8": true,
+      "last": "5a65954dedc32dac129bd53ba3611623f27b619f",
+      "outcome": "outside text contract",
+      "path": "e/c.q",
+      "sha256": "ddb932ba284a3582ad6bf30493a9cd4af9301be7448e824f510a8ddbb11dfedf"
+    },
+    {
+      "blob": "45daa5c5d2cbcbc67495b2c09905128f53825ffc",
+      "corpus": "kx",
+      "diagnostics": [
+        {
+          "line": 95,
+          "message": "Grammar recovery (ERROR) at byte column 36; file definitions withheld."
+        }
+      ],
+      "file_revisions": 1,
+      "first": "650411a4fc6e45ca0d633a38a08376f12b1d96b5",
+      "last": "650411a4fc6e45ca0d633a38a08376f12b1d96b5",
+      "next_indexed_revision": "439b90c3228e6b16e281cb1a108c26d1124013f9",
+      "next_indexed_sha256": "1a49c276d77dd981d95473c095653dd327755f1975e7deaeb5675da739c7e300",
+      "next_indexes_now": true,
+      "outcome": "grammar recovery",
+      "path": "e/csvutil.q",
+      "sha256": "d050910354b1bd69530258ed8d2a6df8194131c164118c2df5c08f4b5900a8ee"
+    }
+  ],
+  "native_versions": [
+    "4.1 2026.05.01"
+  ],
+  "rules_sha256": "8be9cad10e63900becfc74f1da9c3361bc0300e9365c4304dc5a64929ebd6744"
+}
