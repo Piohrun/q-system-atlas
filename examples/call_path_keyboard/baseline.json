@@ -1,0 +1,25 @@
+{
+  "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+  "views": {
+    "1280": {
+      "bookmark": "#call-paths/6/22/1/c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+      "content_width": 1268,
+      "invalid_button_or_enter": "Select one indexed function and source file for each endpoint.",
+      "invalid_enter_message": "",
+      "valid_using_enter": null,
+      "viewport": 1280,
+      "visible_after_edit": "source path found",
+      "visible_after_invalid": "source path found"
+    },
+    "500": {
+      "bookmark": "#call-paths/6/22/1/c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+      "content_width": 488,
+      "invalid_button_or_enter": "Select one indexed function and source file for each endpoint.",
+      "invalid_enter_message": "",
+      "valid_using_enter": null,
+      "viewport": 500,
+      "visible_after_edit": "source path found",
+      "visible_after_invalid": "source path found"
+    }
+  }
+}

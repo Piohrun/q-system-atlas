@@ -1,0 +1,45 @@
+{
+  "revision": "c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+  "views": {
+    "1280": {
+      "back_to_original": true,
+      "bookmark": "#call-paths/6/22/1/c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+      "citation": {
+        "column": "23",
+        "line": "1",
+        "path": "risk.q",
+        "side": "head"
+      },
+      "content_width": 1280,
+      "direct_bookmark": "source path found",
+      "invalid_button_or_enter": "Select one indexed function and source file for each endpoint.",
+      "invalid_enter_message": "Select one indexed function and source file for each endpoint.",
+      "reverse": "no supported source path",
+      "stale_revision_refused": true,
+      "valid_using_enter": "source path found",
+      "viewport": 1280,
+      "visible_after_edit": null,
+      "visible_after_invalid": null
+    },
+    "500": {
+      "back_to_original": true,
+      "bookmark": "#call-paths/6/22/1/c03f5329d6d5c21e8d54bd75de5a49b42bbc316b",
+      "citation": {
+        "column": "23",
+        "line": "1",
+        "path": "risk.q",
+        "side": "head"
+      },
+      "content_width": 500,
+      "direct_bookmark": "source path found",
+      "invalid_button_or_enter": "Select one indexed function and source file for each endpoint.",
+      "invalid_enter_message": "Select one indexed function and source file for each endpoint.",
+      "reverse": "no supported source path",
+      "stale_revision_refused": true,
+      "valid_using_enter": "source path found",
+      "viewport": 500,
+      "visible_after_edit": null,
+      "visible_after_invalid": null
+    }
+  }
+}

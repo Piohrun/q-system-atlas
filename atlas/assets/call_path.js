@@ -61,7 +61,8 @@ function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrows
     return;
   }
   if (!graph || !graph.scopes.length) { screen.append(el("p", "No indexed functions in this revision.")); return; }
-  const inputGroup = el("section", undefined, "panel");
+  const inputGroup = el("form", undefined, "panel");
+  let panel = null;
   const options = new Map();
   for (const f of db.functions) options.set(f.name + " · " + f.path, f.id);
   const chooser = (label, id, reference) => {
@@ -87,15 +88,20 @@ function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrows
     hints.replaceChildren(...items);
   }
   for (const field of [from,to]) {
-    field.addEventListener("input", () => { suggestions(field); updateScopes(); });
+    field.addEventListener("input", () => { suggestions(field); updateScopes(); clearResult(); });
     field.addEventListener("focus", () => suggestions(field));
   }
   inputGroup.append(hints);
   const label = el("label", "Process or source file"); label.htmlFor = "call-scope";
   const scopeSelect = el("select"); scopeSelect.id = "call-scope"; inputGroup.append(label, scopeSelect);
-  const button = el("button", "Find path"); button.type = "button"; inputGroup.append(button);
+  const button = el("button", "Find path"); button.type = "submit"; inputGroup.append(button);
   const message = el("p", undefined, "hint"); message.setAttribute("role", "status"); inputGroup.append(message);
   inputGroup.classList.add("call-path-form"); screen.append(inputGroup);
+  function clearResult() {
+    panel?.remove();
+    message.textContent = "";
+  }
+  scopeSelect.addEventListener("change", clearResult);
   function id(field) {
     if (options.has(field.value)) return options.get(field.value);
     const names = db.functions.filter(f => f.name === field.value);
@@ -118,18 +124,38 @@ function atlasCallPathScreen(screen, db, parts, {el, a, fileLink, hasSourceBrows
   }
   updateScopes();
   if (parts[3] && [...scopeSelect.options].some(o => o.value === parts[3])) scopeSelect.value=parts[3];
-  button.addEventListener("click", () => {
+  inputGroup.addEventListener("submit", (event) => {
+    event.preventDefault();
     const s = id(from), t = id(to);
     if (s === undefined || t === undefined) {
-      message.textContent="Select one indexed function and source file for each endpoint."; return;
+      clearResult();
+      message.textContent="Select one indexed function and source file for each endpoint.";
+      (s === undefined ? from : to).focus();
+      return;
     }
-    if (!scopeSelect.value) { message.textContent=scopeSelect.options.length ? "Choose one shared process or source file." : "These functions share no declared process or unassigned source file."; return; }
-    location.hash = "call-paths/" + s + "/" + t + "/" + scopeSelect.value + "/" + db.revision;
+    if (!scopeSelect.value) {
+      clearResult();
+      message.textContent=scopeSelect.options.length ? "Choose one shared process or source file." : "These functions share no declared process or unassigned source file.";
+      scopeSelect.focus();
+      return;
+    }
+    const destination = "#call-paths/" + s + "/" + t + "/" + scopeSelect.value + "/" + db.revision;
+    const focusResult = () => screen.querySelector("#call-path-result h2")?.focus();
+    if (location.hash === destination && panel) {
+      message.textContent = "";
+      screen.append(panel);
+      focusResult();
+    } else {
+      window.addEventListener("hashchange", focusResult, {once: true});
+      location.hash = destination;
+    }
   });
   if (!/^\d+$/.test(parts[1] || "") || !/^\d+$/.test(parts[2] || "") || !/^\d+$/.test(parts[3] || "")) return;
   const result = atlasCallPath(db,Number(parts[1]),Number(parts[2]),Number(parts[3]));
-  const panel = el("section", undefined, "panel"); panel.id = "call-path-result"; screen.append(panel);
-  panel.append(el("h2", result.status), el("p", result.hops.length + " hops · " + result.visited + " definitions visited · " + result.examined + " application sites examined", "meta"));
+  panel = el("section", undefined, "panel"); panel.id = "call-path-result"; screen.append(panel);
+  const heading = el("h2", result.status);
+  heading.tabIndex = -1;
+  panel.append(heading, el("p", result.hops.length + " hops · " + result.visited + " definitions visited · " + result.examined + " application sites examined", "meta"));
   const cite = (fn, fact) => {
     const link = hasSourceBrowser ? fileLink(fn.path,fact.line,fact.column) : a("", "function/"+fn.id+"/"+fact.line+"/"+fact.column);
     link.textContent=fn.path+":"+fact.line+":"+fact.column; return link;
