@@ -112,7 +112,8 @@ class LookupObservationsTests(unittest.TestCase):
             original = b"{[]select v:trader.desk from .fk.rows}"
             changed = b"{[]select v:trader.desk from .fk.rows where qty>0}"
             source.write_bytes(source.read_bytes().replace(original, changed))
-            subprocess.run(["git","-C",repo,"commit","-qam","All synthetic rows pass this filter"],check=True)
+            subprocess.run(["git", "-C", repo, "-c", "user.name=Atlas fixture", "-c", "user.email=fixture@example.invalid",
+                            "-c", "commit.gpgsign=false", "commit", "-qam", "All synthetic rows pass this filter"], check=True)
             snap = snapshot(repo,"HEAD")
             packet = deepcopy(self.data)
             packet["revision"] = snap.revision
