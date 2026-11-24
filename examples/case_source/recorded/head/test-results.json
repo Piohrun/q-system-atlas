@@ -1,0 +1,175 @@
+{
+  "completeness": {
+    "boundedFields": [],
+    "evidenceComplete": true,
+    "omittedSections": [],
+    "omittedTestFields": []
+  },
+  "diagnostics": [
+    {
+      "message": "Suite leaked namespace members",
+      "phase": "cleanup",
+      "severity": "warning",
+      "type": "pollution"
+    }
+  ],
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "profile": "full",
+  "run": {
+    "completion": {
+      "complete": true,
+      "missingExecutionIds": [],
+      "reason": "completed",
+      "resultCount": 11,
+      "selectedTestCount": 11,
+      "state": "complete",
+      "truncated": false
+    },
+    "id": "run_333c90b4e2e042de4f1230868cbed496",
+    "qRelease": "2026.05.01",
+    "qVersion": "4.1",
+    "vcs": {
+      "branch": "",
+      "dirty": false,
+      "sha": "8634436653d39f4ce2f76d554823cc7117bee9a3",
+      "status": "ok"
+    }
+  },
+  "schemaVersion": 2,
+  "summary": {
+    "assertionCount": 11,
+    "duration": "0D00:00:00.003072340",
+    "durationSeconds": 0.00307234,
+    "errorCount": 0,
+    "failCount": 0,
+    "passCount": 11,
+    "skipCount": 0,
+    "suiteCount": 2,
+    "testCount": 11,
+    "testDurationSumSeconds": 0.00307234
+  },
+  "tests": [
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "keeps the row count",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 7,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_ee6af03a926e7b97e2104b9bdbc15317"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "checks price and a conditional floor",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 13,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_4ac5dc26e9645e3ff7566dc1378ea8bf"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "case_b47f57c2bb4d0a36b3a36eb6003cbdfb",
+      "description": "checks a tier [case 1]",
+      "file": "tests/test_controls.q",
+      "kind": "case",
+      "line": 20,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_e2bc7859500f84cb44a5c68cd1d3760a"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "case_bd746c8e783769816c3982991199d9e2",
+      "description": "checks a tier [case 2]",
+      "file": "tests/test_controls.q",
+      "kind": "case",
+      "line": 20,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_e2bc7859500f84cb44a5c68cd1d3760a"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "repeated",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 23,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_a8201c327b8c11e0bb857c8d402347ca"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "repeated (2)",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 26,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_42dd793b86e866857ad15f0c0d963cf1"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "a helper owns the assertion",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 29,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_9426120da13cabe7ad77b63a26e5dc41"
+    },
+    {
+      "assertsRun": 0,
+      "caseId": "",
+      "description": "a local word and quoted decoys",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 32,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_b2d51c5b7e028cd748ab7fe24d470121"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "generated name",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 39,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_1991a39c259b879e44f1a1a5becd1132"
+    },
+    {
+      "assertsRun": 2,
+      "caseId": "",
+      "description": "runtime rows",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 42,
+      "status": "pass",
+      "suite": "Desk pricing",
+      "testId": "test_2a71e81b24ca59365205224aefe8e2ed"
+    },
+    {
+      "assertsRun": 1,
+      "caseId": "",
+      "description": "repeated",
+      "file": "tests/test_controls.q",
+      "kind": "test",
+      "line": 49,
+      "status": "pass",
+      "suite": "Risk pricing",
+      "testId": "test_210c8529395e58962633afd339cfed4e"
+    }
+  ]
+}
