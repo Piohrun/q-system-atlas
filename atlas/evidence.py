@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+from typing import Optional
 import re
 
 
@@ -216,7 +217,7 @@ def _attribute(measurement, tests, parents, limitations):
         row["functions"] = list(row["locations"])
 
 
-def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) -> dict:
+def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: str) -> dict:
     """Read report fields needed for review, checking provenance before attribution."""
     report, receipt = _load(report_path, "test-results.json")
     artifacts = {"resq_report": receipt}

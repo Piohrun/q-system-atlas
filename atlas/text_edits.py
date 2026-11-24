@@ -79,8 +79,11 @@ def _tokens(definition, library):
         if masked != data:
             # The grammar removes standalone script comment lines, retaining line numbers.
             # Restore each omitted line's width so byte offsets refer to the original blob.
+            raw_lines, masked_lines = data.split(b"\n"), masked.split(b"\n")
+            if len(raw_lines) != len(masked_lines):
+                raise ValueError("Masked q source changed the number of lines")
             visible = b"\n".join(live if live == raw else b" " * len(raw)
-                                 for raw, live in zip(data.split(b"\n"), masked.split(b"\n"), strict=True))
+                                 for raw, live in zip(raw_lines, masked_lines))
         tokens = []
 
         def offset(node, row, col):
