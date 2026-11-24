@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "repetitions": 3,
+  "browser": "Firefox headless, new process and temporary profile for each corpus and repetition; do not clear operating-system file caches",
+  "host": "Linux x86-64, Intel Core Ultra 7 155H, 31 GiB installed RAM, shared workstation",
+  "network": "Only loopback in a fresh Linux network namespace, no routes to external hosts",
+  "median_budgets_ms": {
+    "fresh_explorer": 4000, "capability_search": 500, "capability_detail": 750,
+    "function_search": 500, "function_detail": 750, "open_citation": 2000,
+    "back_to_function": 2000, "open_review_investigation": 3000, "review_to_source": 2000,
+    "literal_source_search": 750, "open_source_hit": 750, "back_to_citation": 1500
+  },
+  "acceptance": "Every checked destination, symbol, source side, path, line and text must agree with Git on every run. Each stage median is per corpus. A failed action is retained without an invented completion time. Time to understand the code requires human participants and is not measured.",
+  "corpora": {
+    "torq": {
+      "base": "4be4fc3457bf1a838e976ff2e9892b2babe8c1c3", "head":"6097ce59849b786252738fa032e439e17879009f",
+      "capability_search": "Validate trades", "capability": null,
+      "function": ".anymap.util.removeanymap", "path": "code/common/anymaputils.q", "line": 7,
+      "line_text": ".anymap.util.removeanymap:{[filepath] .os.del each .anymap.deriveanymapfiles filepath};",
+      "source_search": ".os.ren[;destfilepath] each", "hit_line": 9,
+      "hit_text": ".anymap.util.moveanymap:{[fromfilepath; destfilepath] .os.ren[;destfilepath] each .anymap.deriveanymapfiles fromfilepath};"
+    },
+    "synthetic": {
+      "base": "05403518a72fa51e58e9b9e8e50866f25926f422", "head": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+      "capability_search": "eligibility", "capability": "Validate trades", "owner": "Synthetic market data",
+      "function": ".s0112.allow", "path": "services/desk0112/gate.q", "line": 1,
+      "line_text": ".s0112.allow:{[p]p>=0}", "source_search": ".s0112.ready[.s0112.px row;", "hit_line": 4,
+      "hit_text": ".s0112.accept:{[row].s0112.ready[.s0112.px row;.s0112.qty row]}"
+    }
+  }
+}
