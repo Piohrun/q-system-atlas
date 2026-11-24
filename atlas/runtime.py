@@ -8,7 +8,7 @@ import re
 from .repository import AtlasError, resolve
 from .runtime_spans import reconcile_spans, span_fields
 
-KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call", "reject"}
+KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call", "reject", "timer"}
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 
@@ -112,6 +112,9 @@ def _streams(doc, sources, limitations):
                     raise AtlasError("A declared q write statement requires revision-scoped source.")
                 event["write"]["statement"] = dict(stmt, column=_int(raw_site, "column", 1))
         event.update(span_fields(row))
+        if "timer" in row or kind == "timer":
+            from .timer_delivery import boundary
+            event["timer"] = boundary(row, event, sources, _location)
         if "implementation" in row:
             if event.get("span", {}).get("phase") != "enter":
                 raise AtlasError("A declared implementation belongs to a span entry")
@@ -248,6 +251,8 @@ def load_trace(path: Path, revision: str, *, repo: Optional[Path] = None, receip
     from .evidence import artifact_receipt
     raw = Path(path).read_bytes()
     result = validate_trace(json.loads(raw), revision, repo=repo)
+    if "timer_delivery" in result:
+        result["timer_delivery"]["artifact"] = artifact_receipt(raw)
     has_dispatch = any("dispatch_site" in e for e in result["events"])
     if has_dispatch or receipts is not None:
         receipt = artifact_receipt(raw)
@@ -275,6 +280,8 @@ def validate_trace(document, revision, *, repo=None):
             event["boundary"] = "dynamic application"
     if "workload_sha256" in doc and (not isinstance(doc["workload_sha256"], str) or not DIGEST.fullmatch(doc["workload_sha256"])):
         raise AtlasError("workload_sha256 must be a lowercase SHA-256 digest")
+    from .timer_delivery import summarize
+    timer_observations = summarize(events, spans, streams)
     from .runtime_activity import subscription_activity, write_observations
     return dict(subscriptions=subscription_activity(events, streams), write_observations=write_observations(events),
                 schema_version=1, kind="atlas-runtime-view", revision=revision, scenario=_text(doc, "scenario"),
@@ -282,6 +289,7 @@ def validate_trace(document, revision, *, repo=None):
                 sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
                 events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
                 **({"spans": spans} if spans else {}),
+                **({"timer_delivery": timer_observations} if timer_observations is not None else {}),
                 **({"workload_sha256": doc["workload_sha256"]} if "workload_sha256" in doc else {}),
                 limitations=sorted(limitations))
 
@@ -298,9 +306,12 @@ def command(args):
     data = load_trace(args.file, revision, repo=args.repo, receipts=receipts)
     if args.compare_dispatch:
         data["dispatch_artifact"] = receipts["trace"]
-    if args.compare_writes or args.compare_dispatch:
+    if args.compare_writes or args.compare_dispatch or getattr(args, "compare_timers", False):
         from .workspace import snapshot
         snap = snapshot(args.repo, revision, args.cache)
+        if getattr(args, "compare_timers", False):
+            from .timer_delivery import match_source
+            match_source(data, snap)
         if args.compare_writes:
             from .runtime_activity import compare_writes
             data["write_comparison"] = compare_writes(data, snap)
@@ -325,5 +336,6 @@ def add_commands(sub):
     trace.add_argument("--format", choices=("text", "json", "html"), default="text")
     trace.add_argument("--html", type=Path, metavar="FILE")
     trace.add_argument("--compare-dispatch", action="store_true", help="Match declared dispatch sites and implementations against this revision.")
+    trace.add_argument("--compare-timers", action="store_true", help="Compare recorded timer settings and callback declarations with this Git revision.")
     trace.add_argument("--compare-writes", action="store_true", help="Compare reported write markers with recognized q statements in cited Git source.")
     trace.set_defaults(action=command)

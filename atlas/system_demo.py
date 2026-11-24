@@ -51,6 +51,8 @@ def build_bundle(args):
     from .runtime_activity import compare_writes
     if trace:
         from .dispatch import enrich
+        from .timer_delivery import match_source
+        match_source(trace, head)
         enrich(trace, head)
         trace["write_comparison"] = compare_writes(trace, head)
     project = build_explorer(head, review["evidence"]["head"], trace)
@@ -74,7 +76,6 @@ def build_bundle(args):
             for index, observation in enumerate(reports, 1):
                 review["artifacts"][side][f"Lookup capture {index} · {observation['run_id']}"] = observation["receipt"]
     links.append(dict(title="Change review", href="review.html"))
-    docs["data/review.json"] = canonical(review)
     capture_pages = []
     links.append(dict(title="Source browser", href="source.html"))
     docs["source.html"] = render_source(sources)
@@ -93,10 +94,16 @@ def build_bundle(args):
             from .dispatch import enrich
             enrich(capture, head)
             capture["write_comparison"] = compare_writes(capture, head)
+            from .timer_delivery import match_source
+            match_source(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
             capture_pages.append((f"replay-{i}.html", capture))
     if any(run.get("dispatch", {}).get("observations") for _, run in capture_pages):
         from .dispatch_view import index as dispatch_index, render as render_dispatch
+    if review.get("timer_changes") and capture_pages:
+        from .timer_delivery import connect_changes
+        connect_changes(review["timer_changes"], capture_pages)
+    docs["data/review.json"] = canonical(review)
         report("Dynamic applications by source site", "dispatch", dispatch_index(capture_pages), render_dispatch)
     stack_reports = [dict(build_stack_report(doc, head), artifact=receipt) for doc, receipt in stack_docs]
     run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]

@@ -39,7 +39,7 @@ def _read_stream(path, pid, sites):
                     if type(event["seq"]) is not int or event["seq"] <= last:
                         raise AtlasError("Expected increasing positive process-local sequence numbers")
                     last = event["seq"]
-                    for k in ("peer", "correlation", "rows", "span", "within", "dispatch_result_type"):
+                    for k in ("peer", "correlation", "rows", "span", "within", "dispatch_result_type", "timer"):
                         if row.get(k) is not None:
                             event[k] = row[k]
                     loc = _source_site(row, sites)

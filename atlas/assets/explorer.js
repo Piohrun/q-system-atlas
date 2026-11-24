@@ -843,7 +843,7 @@
     if (!results.length)
       screen.append(el("p", "Try a symbol, business name, repository path, or table.", "hint"));
   }
-  const runtimeAnchor = /^(?:at-(?:event|span)-\d+|dispatch(?:-\d+)?|message-paths)$/;
+  const runtimeAnchor = /^(?:at-(?:event|span|timer-window)-\d+|dispatch(?:-\d+)?|message-paths|timer-delivery)$/;
   function draw() {
     screen.replaceChildren();
     const parts = location.hash.slice(1).split("/");

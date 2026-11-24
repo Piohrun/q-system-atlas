@@ -138,6 +138,11 @@ def render_html(rows):
                 link = citation(side, row["path"], fact["line"], column=fact["column"])
                 targets = [citation(side, d["path"], d["line"], f'possible body at {d["path"]}:{d["line"]}')
                            for d in fact.get("candidates", [])]
+                for observed in fact.get("observed_windows", []):
+                    if not re.fullmatch(r"(?:trace|replay-[1-9][0-9]*)\.html#at-timer-window-[0-9]+", observed["href"]):
+                        continue
+                    text = f'{observed["process"]} · {observed["deliveries_seen"]} observed entries · run {observed["run_id"]}'
+                    targets.append(f'<a href="{escape(observed["href"], quote=True)}">{escape(safe_text(text))}</a>')
                 out.append(f'<li>{escape(safe_text(summary(fact)))} · ' + " · ".join([link, *targets]) + '</li>')
             out.append("</ol>")
     return "".join(out) + "</section>"

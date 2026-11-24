@@ -190,6 +190,8 @@ def render_runtime(data):
            '<h3>Process lanes</h3><p>Read each lane from top to bottom. Linked endpoints share a '
            'propagated message ID and explicit sender and recipient. Vertical position across lanes has no timing meaning.</p>',
            '<div class="at-lanes">']
+    if data.get("timer_delivery"):
+        out.insert(3, '<p><a href="#timer-delivery">Inspect timer delivery</a></p>')
     if outcomes:
         out.insert(3, '<p><a href="#message-paths">Inspect publisher and subscriber outcomes</a></p>')
     if data.get("dispatch", {}).get("observations"):
@@ -225,6 +227,9 @@ def render_runtime(data):
             out.append(f'<small>{h(src["scope"].title())} source · <code>{_source_label(src, e["line"])}</code></small></li>')
         out.append('</ol></section>')
     out.append('</div>')
+    if data.get("timer_delivery"):
+        from .timer_delivery_view import render_timer
+        out.append(render_timer(data["timer_delivery"], sources, anchors))
     out.append(_message_paths_html(data, anchors))
     if data.get("spans"):
         out.append(_spans_html(data["spans"], anchors, sources))
@@ -306,6 +311,9 @@ def render_runtime_text(data):
         lines.append(title)
         for description, refs in items:
             lines.append("  " + description + "".join(f" · {pid} #{n}" for pid, n in refs))
+    if data.get("timer_delivery"):
+        from .timer_delivery_view import timer_text
+        lines.extend(timer_text(data["timer_delivery"]))
     lines.extend("Capture gap · " + g for g in data["limitations"])
     lines.append("Coverage is limited to instrumented sites in this run.")
     return "\n".join(lines) + "\n"
