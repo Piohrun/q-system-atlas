@@ -4,6 +4,8 @@ This local exercise measures how accurately and quickly a reviewer can explain a
 
 The two original cases concern quote eligibility and available credit. Each has five q files, four named functions, a one-line change, a recorded native q result on both sides, one passing check and one runtime decision. They have the same number of tasks. Their relative difficulty needs to be measured with people.
 
+A separate public-project cohort uses actual TorQ gateway and reporter startup changes, native boundary probes and commit-pinned source citations. [Public TorQ study](public_study.md)
+
 ## Prepare and hand out packets
 
 From the Atlas repository run the following command on the facilitator's machine. Packet generation requires the ordinary offline Atlas toolchain. Reviewers need an archive utility, a text editor and a local browser for the Atlas session. A Git bundle and unpacked snapshots are included.
