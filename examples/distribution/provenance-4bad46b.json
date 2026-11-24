@@ -1,0 +1,121 @@
+{
+  "archive_sha256": {
+    "demo.zip": "8bc336dabcd0b1ef2056e7854543a88a1fe66381234e6f2e6acd7b9994dd39a2",
+    "parser.zip": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69",
+    "source.zip": "8b8befeeb854965a081a58ed10962841d97da5c3966b77ad0e406943a868d5a4"
+  },
+  "atlas_modules_inspected": 55,
+  "binary": {
+    "exported_names": [
+      "tree_sitter_q",
+      "tree_sitter_q_external_scanner_create",
+      "tree_sitter_q_external_scanner_deserialize",
+      "tree_sitter_q_external_scanner_destroy",
+      "tree_sitter_q_external_scanner_scan",
+      "tree_sitter_q_external_scanner_serialize"
+    ],
+    "format": "ELF64 x86-64",
+    "name": "parser.zip!q.so",
+    "needed": [
+      "libc.so.6"
+    ],
+    "sha256": "42767467cf0295b1bb09e6de73c8cb57d597bf3b3195bb22f102a70b2dd7583b"
+  },
+  "checked_atlas": "4bad46b6c876006f8847898d23f7426d3da55767",
+  "checked_host_indicators": "No current host name, home or working-tree path, private-key header or candidate q license payload name in inspected leaves. No host-directory paths in retained structured evidence, Jenkins outputs or HTML.",
+  "external_html_asset_tags": [],
+  "grammar": {
+    "binary_notices": [
+      "LICENSE",
+      "tree-sitter-LICENSE"
+    ],
+    "cli": "tree-sitter 0.26.11",
+    "command": "tree-sitter generate --abi 15",
+    "generated_parser_sha256": "74aa2fcc21c484d1e506e95a3e9abb2e247240ad582f2dbb7e066ffa6c47ce71",
+    "header_mit_sha256": "5f9cf9fb6acb1972b35ae29119ce563bb60ec097656bc4b69b9bac2d04c7a147",
+    "upstream": "67ef3907fe2623bb527b2e46284e80aa5d4c275d",
+    "upstream_scanner_headers_equal": 4
+  },
+  "history": {
+    "kx": {
+      "first_parent_revisions": 579,
+      "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "retained_gzip_sha256": "1e51441b6060aa35f67e4d945981bef67782152f30683a00b9674ba544c88645"
+    },
+    "torq": {
+      "first_parent_revisions": 531,
+      "head": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "retained_gzip_sha256": "447fcda3062e35d166ab9479b7f6747e8a4c8e671b960dda54afa4d2107f2edf"
+    }
+  },
+  "jenkins": {
+    "archive_sha256": "ebb1168dfe5420ee5aac419d1dfc6454200be18635513b40a314969859ff53a0",
+    "synthetic_source": {
+      "base": "e1f22efea4f431851cf82a894753d91c10687fce",
+      "head": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7"
+    },
+    "verified_report_files": 9
+  },
+  "leaf_entries_after_nested_archives": {
+    "demo.zip": 19,
+    "parser.zip": 2,
+    "source.zip": 383
+  },
+  "nonstandard_imports_outside_atlas": [],
+  "public_reference_baselines": {
+    "finance": {
+      "available_git_objects": 1404,
+      "head": "50fcd5ad6d8e50fcd71965010ce38a1fccdad87b"
+    },
+    "kx": {
+      "available_git_objects": 3804,
+      "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2"
+    },
+    "tick": {
+      "available_git_objects": 7,
+      "head": "85c08ff192b0a103b323246c7300a37919be6159"
+    },
+    "torq": {
+      "available_git_objects": 5237,
+      "head": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99"
+    }
+  },
+  "q_example_files": 61,
+  "rollout": {
+    "analyst_tools": [
+      "git",
+      "python3",
+      "tree-sitter"
+    ],
+    "build_files": {
+      "SHA256SUMS": "34d8869bc081a2956d8b33838baa32e649c71fc845168dc880e411a11b7030ed",
+      "demo.zip": "8bc336dabcd0b1ef2056e7854543a88a1fe66381234e6f2e6acd7b9994dd39a2",
+      "manifest.json": "d44bda98a428bcb21f3e09cc26f3cf7c954cf3cbe6de992d33f2b4dde68ac9f9",
+      "parser.zip": "5e0a06233e3e34610a192e8d36a2493a4e827b4bc27379a4ed1c2202a48b3f69",
+      "source.zip": "8b8befeeb854965a081a58ed10962841d97da5c3966b77ad0e406943a868d5a4"
+    },
+    "compiler_free_demo_files": [
+      {
+        "generated_files": 18,
+        "license": null,
+        "revision": "acdda8c1df26a421160d983909c58ed6ed087257"
+      },
+      {
+        "generated_files": 18,
+        "license": "LICENSE",
+        "revision": "4bad46b6c876006f8847898d23f7426d3da55767"
+      }
+    ],
+    "compiler_on_path": false,
+    "network_interfaces": [
+      "lo"
+    ],
+    "old_parser_against_new": "accepted matching grammar",
+    "prior_report_and_inputs_preserved": true,
+    "rollback_review_byte_identical": true
+  },
+  "source_git_entries": 375,
+  "standalone_demo_license": "identical to source LICENSE",
+  "text_check": "All leaves other than parser.zip!q.so decode as UTF-8 without NUL characters.",
+  "whole_q_example_files_matching_public_reference_objects": 0
+}
