@@ -6,6 +6,8 @@ A reviewer can also follow the [declared q startup order](docs/load-context.md),
 
 In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
 
+In the development version, choose **Call paths** to ask how one function can reach another. In kdb+tick, asking how a subscription reaches table selection gives two clickable q expressions and the type check that guards the second call. [Call-path guide](docs/call-paths.md) · [What Atlas borrowed from Floorplan](examples/architecture_research/floorplan.md)
+
 ## Try one review
 
 From the Atlas directory, run:
