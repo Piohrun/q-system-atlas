@@ -64,6 +64,8 @@ def trace_rows(snap, trace):
             result["blob"] = snap.blobs.get(path)
         return result
 
+    if trace.get("timer_delivery"):
+        yield from timer_rows(snap, trace)
     for event in trace["events"]:
         fields = {k: v for k, v in event.items() if k not in {"source", "line", "process"}}
         yield row("event " + event.get("boundary", event["kind"]), event["topic"], "producer marker", fields,
@@ -91,6 +93,33 @@ def trace_rows(snap, trace):
         yield row("profile " + measurement["method"], measurement["function"],
                   "reported function location matches source" if bound else "reported measurement site",
                   fields, site=site, process=measurement["process"])
+
+
+def timer_rows(snap, trace):
+    from .timer_delivery import match_source
+    match_source(trace, snap)
+    model = trace["timer_delivery"]
+
+    def anchor(point):
+        if not point or not point["matched"]:
+            return None
+        return dict(scope="revision", **{k:point[k] for k in ("path","blob","sha256","line","column") if point.get(k) is not None})
+
+    for window in model["windows"]:
+        handlers = sorted({e["handler"] for e in window["entries"]})
+        params = dict(process=window["process"], terms=(trace["run_id"], ".z.ts", *handlers))
+        summary = {k:v for k,v in window.items() if k != "entries"}
+        summary.update(run_id=trace["run_id"], handlers=handlers, missed_ticks=model["missed_ticks"], coverage=model["coverage"])
+        yield row("timer observation window", ".z.ts", "recorded settings and callback markers", summary,
+                  site=anchor(window.get("source_setting")), **params)
+        for entry in window["entries"]:
+            point = entry.get("source_body")
+            body = anchor(point)
+            detail = dict(entry, run_id=trace["run_id"], window_begin_seq=window["begin_seq"],
+                          window_end_seq=window["end_seq"], limitations=window["limitations"])
+            basis = "recorded callback and matching body location" if body else "reported callback entry"
+            yield row("timer callback entry", entry["handler"], basis, detail, site=body,
+                      process=window["process"], terms=(trace["run_id"], ".z.ts"))
 
 
 def stack_rows(snap, report):

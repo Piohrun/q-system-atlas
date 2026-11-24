@@ -576,6 +576,19 @@ def evidence_command(args):
             loc += f':{anchor["column"]}'
         proc = f' · {row["process"]}' if row.get("process") else ""
         count = ""
+        if row["kind"] == "timer observation window":
+            d = row["details"]
+            setting = "unknown setting" if d["requested_ms"] is None else f'{d["requested_ms"]} ms requested'
+            gaps, durations = d["adjacent_gaps"], d["handler_durations"]
+            count = (f' · {setting} · {d["deliveries_seen"]} observed entries · {gaps["count"]} adjacent gaps'
+                     f' · {durations["count"]} measured handler durations · missed ticks unobserved')
+            exceed = d.get("longer_than_interval")
+            if exceed and exceed["measured"]:
+                count += f' · {exceed["count"]}/{exceed["measured"]} timed handlers exceeded the interval'
+            if gaps["count"]:
+                count += f' · median gap {gaps["median_ns"]} ns'
+            if durations["count"]:
+                count += f' · median handler duration {durations["median_ns"]} ns'
         if row["kind"] in {"sampled frame", "sampled execution position"}:
             count = f' · {row["details"]["self"]} self / {row["details"]["inclusive"]} inclusive snapshots'
         print(safe_text(f'{row["kind"]} · {row["subject"]} · {row["basis"]}{proc}{loc}{count}'))
