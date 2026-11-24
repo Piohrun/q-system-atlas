@@ -208,6 +208,16 @@
       review.href = "review.html#investigate-" + fn.review_change;
       card.append(review);
     }
+    if (fn.qprof_cases?.length) {
+      const group = el("details");
+      group.append(el("summary", "Native qprof statement groups"));
+      for (const item of fn.qprof_cases) {
+        const link = el("a", item.label, "action");
+        link.href = "qprof.html#" + item.id;
+        group.append(link);
+      }
+      card.append(group);
+    }
     if (fn.eod_cases?.length) {
       const group = el("details");
       group.append(el("summary", "End-of-day persistence · " + fn.eod_cases.length + " source sites"));

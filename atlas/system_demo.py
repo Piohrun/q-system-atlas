@@ -48,7 +48,11 @@ def build_bundle(args):
             raise AtlasError("Use separate paths for native stack inputs, parse cache and output bundle.")
     lookup_files = {side: getattr(args, f"{side}_lookup_observation", None) or [] for side in ("base","head")}
     eod_files = {side: getattr(args, f"{side}_eod_observation", None) or [] for side in ("base","head")}
-    for paths in [*lookup_files.values(), *eod_files.values()]:
+    qprof_files = {s: getattr(args, f"{s}_qprof", None) or [] for s in ("base","head")}
+    for pairs in qprof_files.values():
+        if len(pairs) > 32:
+            raise AtlasError("At most 32 qprof runs can be attached to each revision.")
+    for paths in [*lookup_files.values(), *eod_files.values(), *(pair for pairs in qprof_files.values() for pair in pairs)]:
         for path in paths:
             src, dest = path.resolve(), args.out.resolve()
             if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
@@ -170,6 +174,21 @@ def build_bundle(args):
     project["related"] = links
     from .investigation import build_investigations
     investigations = build_investigations(review, project, capture_pages)
+    if any(qprof_files.values()):
+        from .qprof import load as load_qprof
+        from .qprof_view import attach as attach_qprof, document as qprof_document
+        qprof_model = dict(schema_version=1, base=base.revision, head=head.revision, captures={})
+        for side, snap in zip(("base", "head"), indexed):
+            runs = [load_qprof(rows, metadata, repo=args.repo, snap=snap) for rows,metadata in qprof_files[side]]
+            runs.sort(key=lambda r:(r["run_id"],r["process"]))
+            if len({(r["run_id"],r["process"]) for r in runs}) != len(runs):
+                raise AtlasError("qprof run and process identities must be unique for each revision.")
+            qprof_model["captures"][side] = runs
+            for i, run in enumerate(runs, 1):
+                for kind, receipt in run["artifacts"].items():
+                    review["artifacts"][side][f'qprof {i} {kind} · {run["run_id"]}'] = receipt
+        attach_qprof(qprof_model, project, investigations)
+        report("Native qprof statement groups", "qprof", qprof_model, qprof_document)
     if eod_model["cases"]:
         from .eod_view import connect as connect_eod, document as eod_document
         connect_eod(eod_model, project, investigations)
@@ -261,6 +280,8 @@ def add_commands(sub):
     real.add_argument("--history-kind", choices=["function", "table", "field", "capability"])
     real.add_argument("--history-limit", type=int, help="Maximum number of history transitions to allow.")
     for side in ("base", "head"):
+        real.add_argument(f"--{side}-qprof", action="append", nargs=2, type=Path, metavar=("ROWS","METADATA"),
+                          help="Attach a native .prof.data export and original function identity metadata.")
         real.add_argument(f"--{side}-eod-observation", action="append", type=Path, metavar="CAPTURE",
                           help=f"Attach a partition directory observation from the {side} revision.")
         real.add_argument(f"--{side}-lookup-observation", action="append", type=Path, metavar="FILE",

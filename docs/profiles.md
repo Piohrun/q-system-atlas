@@ -46,3 +46,7 @@ Each run gets equal weight. The descriptive statistics use inclusive, linearly i
 Atlas withholds a numeric delta for sites with fewer than five independent run IDs on either side, different recorded scenarios, producers or runtimes, a missing or ambiguous site, unverified source, or an incomplete profiled process. A second assignment to the binding in the same file, including a guarded assignment, also keeps the reported readings separate. Timings also require equal, positive invocation counts. Stack profiles require the same sampling interval and denominator. Different clocks and methods have separate rows and require a matching series on both sides. Five is a reporting threshold. The repetitions needed to answer a particular performance question depend on workload variability, experimental design and the size of effect that matters.
 
 Use `qatlas stack-samples` to inspect raw native q paths, see self and inclusive counts, and produce source-matched inclusive profile inputs for this command. [Native q stack samples](stack-samples.md)
+
+## Import a qprof statement profile
+
+A native `.prof.data` export can identify which closed q statement groups completed, how many times they completed and their aggregate elapsed times. Attach original runtime identities to inspect the matching source group. [qprof import and review](qprof.md)

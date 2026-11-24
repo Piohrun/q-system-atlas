@@ -29,7 +29,7 @@ def render_explorer(project):
     sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
     csp = f"default-src 'none'; script-src 'sha256-{sha}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
     rev = escape(project["revision"])
-    allowed = {"review.html", "source.html", "history.html", "lineage.html", "trace.html", "profiles.html", "duplicates.html", "dispatch.html", "eod.html", "lookups.html", "walkthrough.tour"}
+    allowed = {"review.html", "source.html", "history.html", "lineage.html", "trace.html", "profiles.html", "qprof.html", "duplicates.html", "dispatch.html", "eod.html", "lookups.html", "walkthrough.tour"}
     links = [f'<a href="{escape(item["href"], quote=True)}">{escape(item["title"])}</a>'
              for item in project.get("related", []) if item.get("href") in allowed or re.fullmatch(r"(?:replay|stacks)-[1-9][0-9]*\.html", item.get("href", ""))]
     related = ('<nav class="related" aria-label="Related artifacts">' + " · ".join(links) + "</nav>") if links else ""

@@ -1,0 +1,45 @@
+{
+  "data_sha256": "d9c859a49d8b4b3329dded8c0a69825e5f68556030e762cc0b00c9ab1b54bc1f",
+  "display_limit": 12,
+  "functions": [
+    {
+      "file": "worker.q",
+      "line": 1,
+      "name": ".risk.child",
+      "text_sha256": "9bd9b6fadcdbc6a74431519fee5036436a94c96c288aa40e83ec25544722ff92"
+    },
+    {
+      "file": "worker.q",
+      "line": 2,
+      "name": ".risk.quote",
+      "text_sha256": "ddc49676a569027b6b93b7c7969216f3dd8d4f0fb70c38d7313a9dba9493fed8"
+    },
+    {
+      "file": "worker.q",
+      "line": 14,
+      "name": ".risk.unused",
+      "text_sha256": "8694677679201c1f99d3c41e4d2bbc8b70e97dabc01cc50199d5a3d47145a97e"
+    },
+    {
+      "file": "worker.q",
+      "line": 15,
+      "name": ".risk.always",
+      "text_sha256": "69123200179d2b3d29f7cf62b64f17abb9ac688d9086bba3827d3db7d5e7e390"
+    }
+  ],
+  "kind": "atlas-qprof",
+  "process": "quote worker",
+  "profiler_revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c",
+  "revision": "1bbdccbd2f3abedaa766a5a60d00bce43532e100",
+  "run_id": "quotes-base-second",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "three quotes and two constant-guard calls",
+  "schema_version": 1,
+  "sources": [
+    {
+      "file": "worker.q",
+      "path": "worker.q",
+      "sha256": "d80237d98f879aca42b5f7de40431f7594c613b458f6dcdd8b0143b88760a3c0"
+    }
+  ]
+}
