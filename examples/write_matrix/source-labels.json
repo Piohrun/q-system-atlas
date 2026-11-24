@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "basis": "A positive names the exact in-memory table a successfully reached operation would mutate. Whether the expression ran is a separate native observation.",
+  "sites": {
+    ".wm.literalUpdate": ["qualified named target", ".wm.target"],
+    ".wm.literalDelete": ["qualified named target", ".wm.target"],
+    ".wm.argUpdate": ["runtime binding", null],
+    ".wm.argDelete": ["runtime binding", null],
+    ".wm.functionalUpdate": ["runtime binding", null],
+    ".wm.functionalDelete": ["runtime binding", null],
+    ".wm.functionalNamedUpdate": ["qualified named target", ".wm.target"],
+    ".wm.functionalNamedDelete": ["qualified named target", ".wm.target"],
+    ".wm.aliasUpdate": ["runtime binding", null],
+    ".wm.aliasDelete": ["runtime binding", null],
+    ".wm.bareTable": ["runtime binding", null],
+    ".wm.valueUpdate": ["table value", null],
+    ".wm.valueDelete": ["table value", null],
+    ".wm.relativeName": ["invocation namespace", null],
+    ".wm.neverCalled": ["qualified named target", ".wm.target"],
+    ".wm.guard": ["qualified named target", ".wm.target"],
+    ".wm.namedInsert": ["qualified named target", ".wm.target"],
+    ".wm.namedUpsert": ["qualified named target", ".wm.target"],
+    ".wm.argInsert": ["runtime binding", null],
+    ".wm.argUpsert": ["runtime binding", null],
+    ".wm.asofNamed": ["version-dependent target", null]
+  }
+}
