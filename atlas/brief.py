@@ -72,9 +72,8 @@ def render_brief(review, limit=8):
         from .test_plan_view import test_plan_brief
         section("Tests to review", test_plan_brief(review["test_plan"]))
     section("Changed q queries", (query_label(row) for row in review["query_changes"]))
-    from .timers import text_lines as timer_lines
-    if review.get("timer_changes"):
-        lines.extend(timer_lines(review["timer_changes"]))
+    from .timers import entries as timer_entries
+    section("Timer configuration source", timer_entries(review.get("timer_changes", [])))
     section("Top-level source", (
         f'{r["path"]} · ' + ", ".join(f'{side} line {r[side][0]["line"]}' for side in ("base", "head") if r[side])
         for r in review["startup_changes"] if r["base"] or r["head"]))

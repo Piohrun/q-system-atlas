@@ -109,7 +109,11 @@ class StartupScan(FunctionScan):
             return
         if op in {":", "::"} and lhs is not None and lhs.tag == "variable" and rhs is not None:
             # This is reached only for eager top-level expressions; line-leading views are separate.
-            self.emit(lhs, "assign-result-binding", qualify(self.namespace, self.text(lhs)))
+            name = qualify(self.namespace, self.text(lhs))
+            self.emit(lhs, "assign-result-binding", name)
+            if name == ".z.ts" and op == ":":
+                from .timers import timer_handler
+                self.facts.append(timer_handler(self.source, self.namespace, rhs))
             self.visit(rhs)
             return
         if op == "getenv" and (arg := (args[0] if len(args) == 1 else lhs)) is not None:
@@ -153,11 +157,12 @@ def view_record(source, statement, lhs):
 def sites(snapshot):
     """Resolve possible startup callees within the same process. File order still requires runtime evidence."""
     from .index import APPLICATION_KINDS, application_gap, candidate_definitions, labels
+    from .timers import with_candidates
 
     for path, statements in sorted(snapshot.top_level.items()):
         caller = dict(processes=labels(path, snapshot.config.get("processes", {})))
         for fact in snapshot.timer_sites.get(path, []):
-            yield path, fact
+            yield path, with_candidates(snapshot, path, fact)
         for entry in statements:
             for f in [*entry.get("startup_facts", []), *entry.get("startup_gaps", []), *entry.get("view_facts", [])]:
                 if f["kind"] in APPLICATION_KINDS:
@@ -165,4 +170,4 @@ def sites(snapshot):
                     if not candidates:
                         yield path, application_gap(snapshot, f)
                     f = dict(f, candidates=[dict(name=d["name"], path=d["path"], line=d["line"]) for d in candidates])
-                yield path, f
+                yield path, with_candidates(snapshot, path, f)

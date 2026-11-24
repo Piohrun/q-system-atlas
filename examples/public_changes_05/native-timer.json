@@ -69,6 +69,42 @@
     {
       "command": "\\t 2147483648",
       "setting": "12"
+    },
+    {
+      "command": "system \"t 25\";",
+      "setting": "25"
+    },
+    {
+      "command": "system[\"t 25\"];",
+      "setting": "25"
+    },
+    {
+      "command": ".q.system \"t 25\";",
+      "setting": "25"
+    },
+    {
+      "command": "system \"t 25 \";",
+      "setting": "12"
+    },
+    {
+      "command": "system[\"t 25\";];",
+      "setting": "12"
+    },
+    {
+      "command": "if[0b;system \"t 25\"];",
+      "setting": "12"
+    },
+    {
+      "command": "if[1b;system \"t 25\"];",
+      "setting": "25"
+    },
+    {
+      "command": "f:{system \"t 25\"};",
+      "setting": "12"
+    },
+    {
+      "command": "f:{system \"t 25\"};f[];",
+      "setting": "25"
     }
   ],
   "callback": {

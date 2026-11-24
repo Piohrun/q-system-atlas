@@ -98,7 +98,8 @@ def build_explorer(snap, evidence=None, runtime=None):
     from .startup_facts import sites as startup_sites
     startup, deferred = defaultdict(list), defaultdict(list)
     for path, fact in startup_sites(snap):
-        (deferred if fact.get("phase") == "view-evaluation" else startup)[path].append(fact)
+        (deferred if fact.get("phase") == "view-evaluation" else startup)[path].append(
+            dict(fact, label=fact_label(fact["kind"])))
     from .index import source_coverage
     scripts = script_dependencies(snap)
     test_paths = {t.get("file") for t in tests.values()}

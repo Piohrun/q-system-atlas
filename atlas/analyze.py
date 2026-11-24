@@ -451,6 +451,16 @@ class FunctionScan:
               and (disk := handle_fact(self, name, node, args if params is not None else
                                        [x for x in (left, right) if x is not None])) is not None):
             self.facts.append(disk)
+        elif name in {"system", ".q.system"} and name not in self.bound and qualify(self.namespace, name) not in self.arities:
+            from .timers import system_literal
+            operands = args if params is not None else [arg for arg in (left, right) if arg is not None]
+            timer = system_literal(self.source, name, operands)
+            if params is not None and any(arg is None for arg in operands):
+                self.emit(fn, "projection-candidate", name)
+            elif timer:
+                self.facts.append(timer)
+            else:
+                self.emit(fn, "unresolved-system", self.text(left if params is None else params))
         elif name in DYNAMIC_PRIMITIVES and name not in self.bound:
             self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
         elif name in {"insert", "upsert", "set"} and name not in self.bound:
@@ -705,8 +715,6 @@ def extract(data, root, *, initial_namespace="."):
                 name = qualify(namespace, source.text(lhs)) if assignment else None
                 if assignment:
                     assignment_counts[name] += 1
-                    if name == ".z.ts" and source.text(field(expr, "function")) == ":":
-                        timer_sites.append(timer_handler(source, namespace, rhs))
                 fn, projection = named_callable(source, rhs, namespace, known_lambdas) if assignment else (None, None)
                 if assignment and rhs.tag == "func_definition":
                     known_lambdas[name] = (lhs, rhs, namespace)
@@ -717,6 +725,8 @@ def extract(data, root, *, initial_namespace="."):
                     # replace any global. Resume at the next literal declaration.
                     known_lambdas.clear()
                 if fn is not None:
+                    if name == ".z.ts" and source.text(field(expr, "function")) == ":":
+                        timer_sites.append(timer_handler(source, namespace, rhs))
                     pending.append((name, namespace, lhs, fn, rhs, projection))
                 else:
                     entry = {"line": line(expr), "text": source.text(expr)}
@@ -729,7 +739,7 @@ def extract(data, root, *, initial_namespace="."):
                             table_literals[name] = position(lhs)
                         if rhs.tag not in PASSIVE_LITERALS and rhs.tag != "table_definition":
                             entry.update(runtime_binding=name, **position(expr))
-                    if not assignment or rhs.tag not in PASSIVE_LITERALS:
+                    if not assignment or rhs.tag not in PASSIVE_LITERALS or name == ".z.ts":
                         startup = collect_startup(source, namespace, expr)
                         if startup:
                             entry["startup_facts"] = startup

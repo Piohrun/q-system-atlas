@@ -3,7 +3,11 @@ import unittest
 from atlas.analyze import analyze_file
 from atlas.index import Snapshot
 from atlas.startup_facts import sites
-from atlas.timers import changes, render_html, text_lines
+from atlas.timers import changes as compare_timers, render_html, text_lines
+
+
+def changes(base, head):
+    return compare_timers(base, head, [{"path": "feed.q"}])
 from atlas.workspace import grammar
 
 
@@ -51,3 +55,25 @@ class TimerTest(unittest.TestCase):
         self.assertEqual(changes(self.snapshot('.z.ts:{x+1}\n'), self.snapshot('.z.ts:{ x + 1 }\n')), [])
         head.unavailable.add("feed.q")
         self.assertFalse(changes(base, head))
+
+    def test_system_literals_context_and_guarded_callback(self):
+        source = ('system "t 12";\nif[enabled;system"t 250";.z.ts:tick];\n'
+                  'if[0b;system"t 500"];\nsystem "t 10 ";\nsystem "t ",string n;\n'
+                  'configure:{system["t 60"]};\nlater:{system["t 123";]};\nshadow:{[system]system "t 20"};\n')
+        snap = self.snapshot(source)
+        candidate = dict(path="handler.q", name="tick", line=7, processes=["feed"])
+        snap.config = dict(processes={"feed": ["feed.q", "handler.q"], "other": ["other.q"]})
+        snap.groups["tick"] = [candidate, dict(candidate, path="other.q", processes=["other"])]
+        from atlas.timers import source_sites
+        rows = source_sites(snap, "feed.q")
+        self.assertEqual([r["target"] for r in rows], ["12 ms", "250 ms", "tick"])
+        self.assertEqual(rows[2]["guards"][0]["expression"], "enabled")
+        self.assertEqual([d["path"] for d in rows[2]["candidates"]], ["handler.q"])
+        entry = changes(self.snapshot('system "t 5";\n'), snap)
+        self.assertIn("possible body at handler.q:7", render_html(entry))
+        data = analyze_file(source.encode(), self.lib)
+        kinds = {d["name"]: [r["kind"] for r in d["facts"]] for d in data["definitions"]}
+        self.assertEqual(kinds, {"configure": ["timer-interval"], "later": ["projection-candidate"],
+                                 "shadow": ["unresolved-apply-or-index"]})
+        self.assertIn((4, "unresolved-system"), [(f["line"], f["kind"]) for _,f in sites(snap)])
+        self.assertTrue(changes(self.snapshot('if[old;system "t 10"]\n'), self.snapshot('if[new;system "t 10"]\n')))

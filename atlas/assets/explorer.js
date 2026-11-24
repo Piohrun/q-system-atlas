@@ -616,11 +616,22 @@
       block.append(el("summary", label + " · " + facts.length + " source sites"));
       for (const fact of facts) {
         const entry = el("p");
-        if (hasSourceBrowser) entry.append(fileLink(file.path, fact.line), document.createTextNode(" · "));
+        if (hasSourceBrowser) entry.append(fileLink(file.path, fact.line, fact.column), document.createTextNode(" · "));
         else entry.append(document.createTextNode("line " + fact.line + ":" + fact.column + " · "));
-        entry.append(document.createTextNode((fact.view ? fact.view + " · " : "") + fact.kind + " · " + fact.target));
+        entry.append(document.createTextNode((fact.view ? fact.view + " · " : "") + (fact.label || fact.kind) + " · " + fact.target));
         for (const g of fact.guards || []) {
           entry.append(document.createTextNode(" · " + g.form + " " + g.expression + " (" + g.branch + ")"));
+        }
+        if (fact.kind === "timer-handler-reference") {
+          for (const candidate of fact.candidates || []) {
+            const label = "Possible body at " + candidate.path + ":" + candidate.line;
+            entry.append(document.createTextNode(" · "));
+            if (hasSourceBrowser) {
+              const target = fileLink(candidate.path, candidate.line);
+              target.textContent = label;
+              entry.append(target);
+            } else entry.append(document.createTextNode(label));
+          }
         }
         block.append(entry);
       }

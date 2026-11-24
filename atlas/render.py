@@ -14,7 +14,10 @@ from .profiles import profile_html, profile_lines
 
 
 SIDES = ("base", "head")
+from .timers import LABELS as TIMER_LABELS
+
 LABELS = {
+    **TIMER_LABELS,
     "write-table-by-name": "Possible write to named table",
     "version-dependent-join-write": "Possible in-place join to named table on supporting q versions",
     "q-join-application": "Standard q join application",

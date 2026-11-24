@@ -300,6 +300,8 @@ class _IndexWriter:
                         for target_scope in d["processes"] or [None]:
                             if scope is None or target_scope is None or target_scope == scope:
                                 role = "possible view application" if "view" in fact else "possible startup application"
+                                if fact["kind"] == "timer-handler-reference":
+                                    role = "possible timer handler source"
                                 self.relate(owner, self.function(d, target_scope), role, "source", site)
 
     def table(self, name, scope, path):
