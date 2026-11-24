@@ -40,7 +40,7 @@ def fixture(repo):
     return refs
 
 
-def capture(root, checkout):
+def capture(root, checkout, *, no_lines=False):
     if root.exists():
         raise ValueError("Use a new output directory.")
     if subprocess.check_output(["git","-C",checkout,"rev-parse","HEAD"],text=True).strip()!=PIN:
@@ -54,8 +54,9 @@ def capture(root, checkout):
         subprocess.run(["git","clone","-q","--no-local",project,tree],check=True)
         subprocess.run(["git","-C",tree,"checkout","-q","--detach",revision],check=True)
         raw=root/("raw-"+side)
+        options = ["-no-line-annotations"] if no_lines else []
         with (root/(side+".log")).open("wb") as log:
-            subprocess.run([checkout/"bin/resq","cover","tests","--source","src","-cov-contexts","-json","-outDir",raw],
+            subprocess.run([checkout/"bin/resq","cover","tests","--source","src","-cov-contexts","-json",*options,"-outDir",raw],
                            cwd=tree,stdout=log,stderr=subprocess.STDOUT,check=True,timeout=60)
         report=json.loads((raw/"test-results.json").read_bytes())
         cov=json.loads((raw/"coverage.json").read_bytes())
@@ -79,5 +80,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--work",type=Path,required=True)
     p.add_argument("--public-resq",type=Path,required=True)
+    p.add_argument("--no-lines",action="store_true",help="Use the public release’s no-line-annotations mode.")
     args=p.parse_args()
-    capture(args.work.resolve(),args.public_resq.resolve())
+    capture(args.work.resolve(),args.public_resq.resolve(),no_lines=args.no_lines)

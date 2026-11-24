@@ -1,0 +1,261 @@
+{
+  "atlas_commit": "3fa39ef9cb91f455fe849fab7011de37e7e61db7",
+  "browser_command": "unshare -Urn sh -c 'ip link set lo up && python3 examples/case_source/qualify.py --work /tmp/atlas-case-review'",
+  "browser_scope": "One fresh private-loopback-only Firefox session, manual review workflow exercised via WebDriver; candidate links checked against complete source line and selected byte.",
+  "clean_archive_suite": {
+    "command": "unshare -Urn python3 -m unittest discover -s tests",
+    "result": "OK",
+    "seconds": 73.573,
+    "tests": 344
+  },
+  "commits": {
+    "base": "8ef1762659d29af71df1542c524a820567cda648",
+    "head": "8634436653d39f4ce2f76d554823cc7117bee9a3"
+  },
+  "counts": {
+    "base": {
+      "execution_rows": 11,
+      "source_candidates": 10
+    },
+    "head": {
+      "execution_rows": 11,
+      "source_candidates": 10
+    }
+  },
+  "firefox": "Mozilla Firefox 160.0",
+  "native_without_line_annotations": {
+    "base": {
+      "cases": 11,
+      "commit": "8ef1762659d29af71df1542c524a820567cda648",
+      "receipts": {
+        "coverage.json": {
+          "portable": {
+            "bytes": 9578,
+            "sha256": "528f72af000c97372f9003a0e0072804daadc0324bed24e898c5e66bdb923b31"
+          },
+          "raw": {
+            "bytes": 7736,
+            "sha256": "78267ff74589c9dbec9409a1f15837f15f4dfc5a648ababe9b450321def322f6"
+          }
+        },
+        "test-results.json": {
+          "portable": {
+            "bytes": 4474,
+            "sha256": "5039fd3353204945502859ce3e4dc2d33747a1f0710940fc17eaaca66cd559f5"
+          },
+          "raw": {
+            "bytes": 49745,
+            "sha256": "4e7d2d67467a6684b2bd42506dc1b7aceaa4b5ee8160eebfadaaefb70ee54b70"
+          }
+        }
+      },
+      "reported_lines": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "run": "run_33bdfb583db39e211d844d9ecdfafce9",
+      "source_candidates": [
+        {
+          "label": "Risk pricing / repeated",
+          "line": 48
+        }
+      ],
+      "withheld": 10
+    },
+    "head": {
+      "cases": 11,
+      "commit": "8634436653d39f4ce2f76d554823cc7117bee9a3",
+      "receipts": {
+        "coverage.json": {
+          "portable": {
+            "bytes": 9578,
+            "sha256": "faf9dfdd2238ec095b42178ae57842b4866e5c913d43d09a558da406b29bd30d"
+          },
+          "raw": {
+            "bytes": 7736,
+            "sha256": "1da134de4f206f1f31225c3c4600a552e417784734bb2ebd313b13ae3036ffec"
+          }
+        },
+        "test-results.json": {
+          "portable": {
+            "bytes": 4474,
+            "sha256": "3ae234da47826b5f123426a406803e1c6f2948d0c9bffe5db6c150ee672f03ca"
+          },
+          "raw": {
+            "bytes": 49813,
+            "sha256": "2d94978fbfa40596e8df0fc4fa560fed281f6321611f7332c4f09866d827ac95"
+          }
+        }
+      },
+      "reported_lines": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "run": "run_1bcb60c42bb35b91053f1a72ddab1496",
+      "source_candidates": [
+        {
+          "label": "Risk pricing / repeated",
+          "line": 49
+        }
+      ],
+      "withheld": 10
+    }
+  },
+  "protocol_sha256": "bfe0aa5a2f15a28bffa4f1bc3eb7d00d7519626fa035758bef96f9c781856733",
+  "source_checks": [
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 7,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 12,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "      it[\"checks price and a conditional floor\"]{"
+    },
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 9,
+      "context": [],
+      "kind": "assertion",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 14,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "        .tst.musteq[n;2];"
+    },
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 15,
+      "context": [
+        "conditional or repeated expression"
+      ],
+      "kind": "assertion",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 15,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "        if[0b;.tst.mustgt[n;200]];"
+    },
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / repeated (2)",
+      "line": 25,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "  should[\"repeated\"]{"
+    },
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / checks a tier [case 2]",
+      "line": 19,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "  shouldEach[\"checks a tier\";([]qty:2 4;expected:2 4)]{[qty;expected]"
+    },
+    {
+      "blob": "be39557fdec861bc60fab290c0f92ae2569a0876",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Risk pricing / repeated",
+      "line": 48,
+      "side": "base",
+      "source_sha256": "a95b0f33b7731f666f4a5f8813f9315a75a14f164a14ceeb31a3c356f950a6ed",
+      "text": "  should[\"repeated\"]{"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 7,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 13,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "      it[\"checks price and a conditional floor\"]{"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 9,
+      "context": [],
+      "kind": "assertion",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 15,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "        .tst.musteq[n;2];"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 15,
+      "context": [
+        "conditional or repeated expression"
+      ],
+      "kind": "assertion",
+      "label": "Desk pricing / checks price and a conditional floor",
+      "line": 16,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "        if[0b;.tst.mustgt[n;200]];"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / repeated (2)",
+      "line": 26,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "  should[\"repeated\"]{"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Desk pricing / checks a tier [case 2]",
+      "line": 20,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "  shouldEach[\"checks a tier\";([]qty:2 4;expected:2 4)]{[qty;expected]"
+    },
+    {
+      "blob": "62335a92d600681617c5495def461cd5b66e96de",
+      "column": 3,
+      "context": [],
+      "kind": "declaration",
+      "label": "Risk pricing / repeated",
+      "line": 49,
+      "side": "head",
+      "source_sha256": "dc037730d27143d8bae82963a8dde63759fa55205ef12d953eb1bc25332fdfea",
+      "text": "  should[\"repeated\"]{"
+    }
+  ]
+}

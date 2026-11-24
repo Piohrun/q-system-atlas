@@ -27,3 +27,8 @@ To repeat just the native collection with an existing licensed q installation, r
 ```sh
 python3 examples/case_source/capture.py --public-resq /staged/public-resq-2.3.0 --work /tmp/atlas-case-capture
 ```
+
+
+A second genuine capture used resQ’s `-no-line-annotations` on both revisions. All 22 green verdicts had null declaration lines. The unique **Risk pricing / repeated** case still resolved to base line 48 and head line 49. The other suite contains a computed case title, so a line-free match could conflate it with one of its literal declarations. Atlas withheld those ten source matches per revision while preserving each verdict and count. Pass `--no-lines` to the collection command to reproduce this condition. [Case identities, counts and artifact hashes](qualification.json)
+
+In the ordinary capture, Atlas matched ten of eleven executions per revision. It withheld the computed name and linked every supported declaration and possible assertion to the predeclared line. Firefox followed 12 links from a green verdict through the Test plan, including both revisions of the two conditional-case candidates. Every jump agreed with the selected Git blob, complete displayed line and one-based UTF-8 byte position. [Browser results and source receipts](qualification.json)
