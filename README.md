@@ -58,6 +58,19 @@ Each input is optional. Supply a report when attaching resQ coverage.
 
 The Jenkins recipe archives a review before applying the head-test failure gate. All three sample builds were verified on a disposable controller and a separate agent. It consumes results from a separately installed test framework. Atlas and resQ can be upgraded independently. [Jenkins integration](docs/jenkins.md)
 
+### Reopen evidence after the checkout is gone
+
+A CI agent can save the source index and the test evidence together. A developer can then query a copy of the SQLite file offline. Use the full commit emitted by the index command for `FULL_COMMIT`. Supply a stable project name when indexing several repositories into the same store.
+
+```sh
+./qatlas index --repo /path/to/project --ref HEAD --project desk --store ./desk.sqlite
+./qatlas attach --repo /path/to/project --ref HEAD --project desk --store ./desk.sqlite \
+  --report artifacts/test-results.json --coverage artifacts/coverage.json
+./qatlas evidence .desk.reprice --revision FULL_COMMIT --project desk --store ./desk.sqlite
+```
+
+The lookup includes original file spans and the attribution behind each recorded observation. [Evidence store](docs/evidence-store.md) · [Offline test and replay receipts](docs/stored-observations.md) · [Source citations checked across 1,110 public revisions](docs/history-audit.md)
+
 ### Focus on one question
 
 The following commands use the synthetic Git repository created above.
