@@ -1,0 +1,574 @@
+{
+  "methodology": "Uninstrumented CLI wall/RSS, separately instrumented monotonic elapsed buckets, and separately instrumented cProfile runs.",
+  "phase_medians": {
+    "large": [
+      {
+        "difference_ms": 27.81,
+        "rc1_ms": 0.0,
+        "rc2_ms": 27.81,
+        "stage": "exact expression edits"
+      },
+      {
+        "difference_ms": 13.37,
+        "rc1_ms": 21.99,
+        "rc2_ms": 35.36,
+        "stage": "compare revisions"
+      },
+      {
+        "difference_ms": 7.1,
+        "rc1_ms": 2.14,
+        "rc2_ms": 9.23,
+        "stage": "review orchestration"
+      },
+      {
+        "difference_ms": 4.23,
+        "rc1_ms": 46.47,
+        "rc2_ms": 50.7,
+        "stage": "HTML review"
+      },
+      {
+        "difference_ms": 1.23,
+        "rc1_ms": 6.83,
+        "rc2_ms": 8.06,
+        "stage": "bundle orchestration"
+      },
+      {
+        "difference_ms": 0.61,
+        "rc1_ms": 34.51,
+        "rc2_ms": 35.12,
+        "stage": "JSON encode"
+      },
+      {
+        "difference_ms": 0.57,
+        "rc1_ms": 2.96,
+        "rc2_ms": 3.53,
+        "stage": "system model"
+      },
+      {
+        "difference_ms": 0.33,
+        "rc1_ms": 10.9,
+        "rc2_ms": 11.23,
+        "stage": "HTML duplicate"
+      },
+      {
+        "difference_ms": 0.17,
+        "rc1_ms": 0.43,
+        "rc2_ms": 0.6,
+        "stage": "HTML source"
+      },
+      {
+        "difference_ms": 0.05,
+        "rc1_ms": 0.0,
+        "rc2_ms": 0.05,
+        "stage": "change navigator model"
+      },
+      {
+        "difference_ms": 0.04,
+        "rc1_ms": 0.5,
+        "rc2_ms": 0.54,
+        "stage": "investigation models"
+      },
+      {
+        "difference_ms": 0.03,
+        "rc1_ms": 2.88,
+        "rc2_ms": 2.91,
+        "stage": "HTML explorer"
+      },
+      {
+        "difference_ms": 0.01,
+        "rc1_ms": 0.0,
+        "rc2_ms": 0.01,
+        "stage": "resQ case locations"
+      },
+      {
+        "difference_ms": 0.0,
+        "rc1_ms": 0.47,
+        "rc2_ms": 0.47,
+        "stage": "source model"
+      },
+      {
+        "difference_ms": -0.05,
+        "rc1_ms": 0.66,
+        "rc2_ms": 0.62,
+        "stage": "duplicate model"
+      },
+      {
+        "difference_ms": -0.08,
+        "rc1_ms": 33.18,
+        "rc2_ms": 33.1,
+        "stage": "HTML lineage"
+      },
+      {
+        "difference_ms": -0.42,
+        "rc1_ms": 6.13,
+        "rc2_ms": 5.71,
+        "stage": "publish files"
+      },
+      {
+        "difference_ms": -0.68,
+        "rc1_ms": 17.8,
+        "rc2_ms": 17.13,
+        "stage": "lineage model"
+      },
+      {
+        "difference_ms": -3.13,
+        "rc1_ms": 49.08,
+        "rc2_ms": 45.95,
+        "stage": "index Git snapshots"
+      }
+    ],
+    "torq": [
+      {
+        "difference_ms": 11.07,
+        "rc1_ms": 53.91,
+        "rc2_ms": 64.98,
+        "stage": "JSON encode"
+      },
+      {
+        "difference_ms": 7.96,
+        "rc1_ms": 14.94,
+        "rc2_ms": 22.9,
+        "stage": "HTML lineage"
+      },
+      {
+        "difference_ms": 7.69,
+        "rc1_ms": 11.2,
+        "rc2_ms": 18.89,
+        "stage": "lineage model"
+      },
+      {
+        "difference_ms": 7.55,
+        "rc1_ms": 38.81,
+        "rc2_ms": 46.35,
+        "stage": "compare revisions"
+      },
+      {
+        "difference_ms": 6.76,
+        "rc1_ms": 6.53,
+        "rc2_ms": 13.29,
+        "stage": "review orchestration"
+      },
+      {
+        "difference_ms": 3.73,
+        "rc1_ms": 12.69,
+        "rc2_ms": 16.41,
+        "stage": "bundle orchestration"
+      },
+      {
+        "difference_ms": 3.46,
+        "rc1_ms": 130.53,
+        "rc2_ms": 133.99,
+        "stage": "HTML review"
+      },
+      {
+        "difference_ms": 3.05,
+        "rc1_ms": 8.22,
+        "rc2_ms": 11.26,
+        "stage": "publish files"
+      },
+      {
+        "difference_ms": 2.83,
+        "rc1_ms": 14.34,
+        "rc2_ms": 17.17,
+        "stage": "system model"
+      },
+      {
+        "difference_ms": 2.32,
+        "rc1_ms": 89.75,
+        "rc2_ms": 92.08,
+        "stage": "index Git snapshots"
+      },
+      {
+        "difference_ms": 0.26,
+        "rc1_ms": 0.73,
+        "rc2_ms": 0.99,
+        "stage": "HTML source"
+      },
+      {
+        "difference_ms": 0.25,
+        "rc1_ms": 0.0,
+        "rc2_ms": 0.25,
+        "stage": "change navigator model"
+      },
+      {
+        "difference_ms": 0.1,
+        "rc1_ms": 1.18,
+        "rc2_ms": 1.27,
+        "stage": "duplicate model"
+      },
+      {
+        "difference_ms": 0.03,
+        "rc1_ms": 0.0,
+        "rc2_ms": 0.03,
+        "stage": "exact expression edits"
+      },
+      {
+        "difference_ms": 0.01,
+        "rc1_ms": 0.4,
+        "rc2_ms": 0.42,
+        "stage": "source model"
+      },
+      {
+        "difference_ms": 0.0,
+        "rc1_ms": 0.0,
+        "rc2_ms": 0.0,
+        "stage": "resQ case locations"
+      },
+      {
+        "difference_ms": -0.01,
+        "rc1_ms": 1.37,
+        "rc2_ms": 1.36,
+        "stage": "HTML duplicate"
+      },
+      {
+        "difference_ms": -0.14,
+        "rc1_ms": 2.24,
+        "rc2_ms": 2.11,
+        "stage": "investigation models"
+      },
+      {
+        "difference_ms": -0.97,
+        "rc1_ms": 4.79,
+        "rc2_ms": 3.82,
+        "stage": "HTML explorer"
+      }
+    ]
+  },
+  "receipts": {
+    "byte-equality.json": {
+      "file_sha256": "23163ba295a1bdbbc2d5f211fcde06ccfe7f4f305164254125d1aa22903160d1"
+    },
+    "large-envelope.json": {
+      "file_sha256": "5e3ef4f47cc75cd73e20a0f1d2f998149ddd1c8d012be2affb47a49c45a5606b"
+    },
+    "release-pairs.json.gz": {
+      "file_sha256": "2856946c8d6b1e9e2e363862564bf6663a901572371ef9ea20329b46bb4b6817",
+      "json_bytes": 29409,
+      "json_sha256": "37756eda8703e87bd697224daaa2db4d28d546faf9b7b0c0fea4d566b64e1987"
+    },
+    "release-profile.json.gz": {
+      "file_sha256": "fc48c5795e51125a17ae4312b8feca39e8b27c5c50ddb31a42b16c16f87a9d97",
+      "json_bytes": 183355,
+      "json_sha256": "41e18589f8ed56171fe4c279f77bf46448accb94ae57dd40cae63a50511d9230"
+    },
+    "torq-envelope-raw.json.gz": {
+      "file_sha256": "52a8d81fa7607fe62c81f02f11da976729a462d06b7ed00121107fad0b936fe5",
+      "json_bytes": 5828,
+      "json_sha256": "c733e6981bfd21294cebf39690d669e6c5ba8d27090d1b6548e00b9a17caee61"
+    },
+    "torq-envelope.json": {
+      "file_sha256": "00fa5a1d2123c1f515cc7627c3fe743d4eec4e6da5b544334459b62463d9e959"
+    },
+    "trial-pairs.json.gz": {
+      "file_sha256": "e52f2c1dd4bb4fe8fd487fee4e3068d9cef41a67bf919bcef8651804754e4728",
+      "json_bytes": 30181,
+      "json_sha256": "dda5ba556d835838efb38f8d3ab9c083229c4efd257b7a1f5958337e642a63bc"
+    }
+  },
+  "registered_protocol": "c81dd38e8caa78920e93b6498aa492ff51d24ac7c6ff2db958bb03598316ce7e",
+  "release": {
+    "cells": {
+      "large-bundle": {
+        "arms": {
+          "rc1": {
+            "max_s": 0.3833,
+            "median_s": 0.3783,
+            "min_s": 0.3664,
+            "peak_rss_kib": 75340
+          },
+          "rc2": {
+            "max_s": 0.4899,
+            "median_s": 0.4571,
+            "min_s": 0.4441,
+            "peak_rss_kib": 79396
+          }
+        },
+        "delta_ms": [
+          65.76,
+          81.11,
+          83.08,
+          77.7,
+          109.96,
+          92.99
+        ],
+        "paired_median_delta_ms": 82.09
+      },
+      "large-review": {
+        "arms": {
+          "rc1": {
+            "max_s": 0.237,
+            "median_s": 0.2287,
+            "min_s": 0.2234,
+            "peak_rss_kib": 52924
+          },
+          "rc2": {
+            "max_s": 0.3037,
+            "median_s": 0.3002,
+            "min_s": 0.2889,
+            "peak_rss_kib": 58792
+          }
+        },
+        "delta_ms": [
+          72.55,
+          64.07,
+          66.77,
+          71.68,
+          65.48,
+          73.1
+        ],
+        "paired_median_delta_ms": 69.22
+      },
+      "torq-bundle": {
+        "arms": {
+          "rc1": {
+            "max_s": 0.5928,
+            "median_s": 0.5713,
+            "min_s": 0.5196,
+            "peak_rss_kib": 89888
+          },
+          "rc2": {
+            "max_s": 0.6883,
+            "median_s": 0.6654,
+            "min_s": 0.6508,
+            "peak_rss_kib": 110024
+          }
+        },
+        "delta_ms": [
+          109.66,
+          116.8,
+          73.36,
+          142.93,
+          70.23,
+          109.23
+        ],
+        "paired_median_delta_ms": 109.44
+      },
+      "torq-review": {
+        "arms": {
+          "rc1": {
+            "max_s": 0.4461,
+            "median_s": 0.3959,
+            "min_s": 0.3779,
+            "peak_rss_kib": 59516
+          },
+          "rc2": {
+            "max_s": 0.474,
+            "median_s": 0.4365,
+            "min_s": 0.4087,
+            "peak_rss_kib": 63644
+          }
+        },
+        "delta_ms": [
+          57.91,
+          76.57,
+          42.78,
+          25.28,
+          34.77,
+          -22.36
+        ],
+        "paired_median_delta_ms": 38.78
+      }
+    },
+    "end": "2026-11-24T18:37:29.411408+00:00",
+    "first_arm": "rc1",
+    "second_arm": "rc2",
+    "start": "2026-11-24T18:37:07.954795+00:00"
+  },
+  "release_output": {
+    "large": {
+      "rc1": {
+        "amendment_sites": 0,
+        "clone_groups": 0,
+        "executable_edit_statuses": {
+          "unreported": 2
+        },
+        "files": {
+          "data/duplicates.json": 309255,
+          "data/lineage.json": 2690900,
+          "data/review.json": 933140,
+          "data/system.json": 4022176,
+          "duplicates.html": 270452,
+          "index.html": 2463735,
+          "lineage.html": 1005613,
+          "review.html": 1258468,
+          "source.html": 400775
+        },
+        "function_changes": 2
+      },
+      "rc2": {
+        "amendment_sites": 0,
+        "clone_groups": 2,
+        "executable_edit_statuses": {
+          "changed": 2
+        },
+        "files": {
+          "data/duplicates.json": 309255,
+          "data/lineage.json": 2690921,
+          "data/review.json": 990516,
+          "data/system.json": 4025123,
+          "duplicates.html": 270452,
+          "index.html": 2479845,
+          "lineage.html": 1005658,
+          "review.html": 1310206,
+          "source.html": 400775
+        },
+        "function_changes": 2
+      }
+    },
+    "torq": {
+      "rc1": {
+        "amendment_sites": 0,
+        "clone_groups": 0,
+        "executable_edit_statuses": {
+          "unreported": 59
+        },
+        "files": {
+          "data/duplicates.json": 35673,
+          "data/lineage.json": 1063964,
+          "data/review.json": 2942429,
+          "data/system.json": 5707556,
+          "duplicates.html": 29692,
+          "index.html": 3549047,
+          "lineage.html": 420850,
+          "review.html": 3060692,
+          "source.html": 865443
+        },
+        "function_changes": 59
+      },
+      "rc2": {
+        "amendment_sites": 841,
+        "clone_groups": 0,
+        "executable_edit_statuses": {
+          "definition-added": 59
+        },
+        "files": {
+          "data/duplicates.json": 35673,
+          "data/lineage.json": 1917281,
+          "data/review.json": 2989945,
+          "data/system.json": 6019301,
+          "duplicates.html": 29692,
+          "index.html": 3765085,
+          "lineage.html": 599266,
+          "review.html": 3139031,
+          "source.html": 865443
+        },
+        "function_changes": 59
+      }
+    }
+  },
+  "render_trial": {
+    "base": "a87c7fb763622d21bcdea2d15745f33a9c6cd9f8",
+    "commit": "156b02408961e19dee17524196e0e90b4e1dcdc3",
+    "integrated_patch": "0905ae2",
+    "render_blob": "db1d76ecdb6b11d391751a571b85d6cd3e0d1154",
+    "tree": "8e55d16ca463b9231641469553d927f36b96855d"
+  },
+  "trial": {
+    "cells": {
+      "large-bundle": {
+        "arms": {
+          "after": {
+            "max_s": 0.3745,
+            "median_s": 0.3642,
+            "min_s": 0.3578,
+            "peak_rss_kib": 79764
+          },
+          "before": {
+            "max_s": 0.4922,
+            "median_s": 0.4424,
+            "min_s": 0.4209,
+            "peak_rss_kib": 79344
+          }
+        },
+        "delta_ms": [
+          -118.01,
+          -73.38,
+          -55.14,
+          -91.27,
+          -82.74,
+          -72.74
+        ],
+        "paired_median_delta_ms": -78.06
+      },
+      "large-review": {
+        "arms": {
+          "after": {
+            "max_s": 0.3524,
+            "median_s": 0.2667,
+            "min_s": 0.2482,
+            "peak_rss_kib": 58740
+          },
+          "before": {
+            "max_s": 0.3253,
+            "median_s": 0.2904,
+            "min_s": 0.2751,
+            "peak_rss_kib": 58784
+          }
+        },
+        "delta_ms": [
+          27.1,
+          -26.92,
+          -26.87,
+          -40.15,
+          -32.14,
+          -17.44
+        ],
+        "paired_median_delta_ms": -26.9
+      },
+      "torq-bundle": {
+        "arms": {
+          "after": {
+            "max_s": 0.5991,
+            "median_s": 0.5231,
+            "min_s": 0.4504,
+            "peak_rss_kib": 108140
+          },
+          "before": {
+            "max_s": 0.704,
+            "median_s": 0.6471,
+            "min_s": 0.53,
+            "peak_rss_kib": 109188
+          }
+        },
+        "delta_ms": [
+          -79.58,
+          -81.87,
+          -162.17,
+          -91.79,
+          -176.46,
+          -92.72
+        ],
+        "paired_median_delta_ms": -92.25
+      },
+      "torq-review": {
+        "arms": {
+          "after": {
+            "max_s": 0.3696,
+            "median_s": 0.3221,
+            "min_s": 0.2872,
+            "peak_rss_kib": 64044
+          },
+          "before": {
+            "max_s": 0.4551,
+            "median_s": 0.4093,
+            "min_s": 0.3253,
+            "peak_rss_kib": 64044
+          }
+        },
+        "delta_ms": [
+          -38.08,
+          -89.03,
+          -85.5,
+          -88.1,
+          -64.41,
+          -69.51
+        ],
+        "paired_median_delta_ms": -77.5
+      }
+    },
+    "end": "2026-11-24T18:40:21.892730+00:00",
+    "first_arm": "before",
+    "second_arm": "after",
+    "start": "2026-11-24T18:40:01.387084+00:00"
+  }
+}
