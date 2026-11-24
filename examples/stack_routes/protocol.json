@@ -1,0 +1,15 @@
+{
+  "description": "Can a reviewer see two callers exchange their sampled downstream functions when individual function totals remain the same?",
+  "design": "Run two synthetic revisions on the same native q build. A common sampler takes five snapshots per phase at the same requested interval. Three independent processes per revision, in alternating base/head order. Each side uses the same workload descriptor and sampling driver. Only the routing lines change. Read archived captures without q or a network.",
+  "questions": [
+    "Do .route.left and .route.right each appear in five of ten samples, and .route.a and .route.b each in five of ten, in each measured process?",
+    "Do the observed adjacent frames show left to a and right to b at base and left to b and right to a at head, with separate denominators and source links for each revision?",
+    "Does an unnamed or unverified intermediate frame stop a named adjacency from being invented? Does recursive repetition count the pair at most once per snapshot?",
+    "Does a missing or failed attempt keep its original denominator and withhold the cross-revision share difference? Can an observed empty stack stay visible in its denominator?",
+    "Do changed sampling intervals, workload, role, producer, runtime, scenario or reused run identities preclude a comparable result? Does the analyzer avoid pairing two instances of a role without evidence?",
+    "Does an absent or unverified endpoint at one revision stay distinct from a source-backed zero observed adjacency? Can the ordinary offline bundle distinguish a base source jump from a head jump?"
+  ],
+  "interpretation": "Shares are appearances in this sampling schedule. A source-matched adjacent pair measures two neighboring native frames, with no claim about call frequency, elapsed time or other workloads. The harness allocates the same number of snapshots to each phase by design.",
+  "historical_baseline": "At e6ac980 stack-samples can report each path and profile-runs can compare per-function inclusive shares. Bundle accepts native raw samples for its head only. Neither command compares adjacent named frame shares between the two revisions.",
+  "human_participants": 0
+}
