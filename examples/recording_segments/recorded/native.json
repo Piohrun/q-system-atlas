@@ -1,0 +1,351 @@
+{
+  "checks": {
+    "after_finish": "recorder finished",
+    "byte_budget": {
+      "footer": {
+        "dropped": 1,
+        "first_seq": 1,
+        "last_seq": 2,
+        "process": "book@bytes",
+        "record": "finish-v2",
+        "run_id": "bounded-bytes",
+        "segment": 1
+      },
+      "later_small_accepted": true,
+      "oversized_accepted": false,
+      "retained_seq": [
+        2
+      ],
+      "row_budget_bytes": 256
+    },
+    "conflict": "Immutable destination already has different bytes.",
+    "failed_publication": "Opening a regular file as a segment directory raised ENOTDIR.",
+    "finish_intake": "event intake closed",
+    "foreign_ack": "stale or foreign acknowledgement",
+    "in_flight": {
+      "active": {
+        "active": 2,
+        "closed": false,
+        "dropped": 1,
+        "number": 1,
+        "pending": true,
+        "seq": 5
+      },
+      "previous_payload": {
+        "bytes": 324,
+        "sha256": "6825b4067c117d58f8eec903c39f19f770ac6f96a721577c672e9e56d9634ffe"
+      }
+    },
+    "publisher_exit": {
+      "durable_orphan": {
+        "bytes": 324,
+        "sha256": "6825b4067c117d58f8eec903c39f19f770ac6f96a721577c672e9e56d9634ffe"
+      },
+      "exit_code": 86,
+      "prior_manifest_has_streams": false
+    },
+    "restart_foreign_ack": "stale or foreign acknowledgement",
+    "same_footer_wrong_bytes": "acknowledged bytes differ from prepared segment",
+    "stale_ack": "stale or foreign acknowledgement",
+    "wrong_pending_mode": "other segment pending"
+  },
+  "complete": {
+    "business": [
+      {
+        "id": 101,
+        "qty": 7
+      },
+      {
+        "id": 102,
+        "qty": 11
+      },
+      {
+        "id": 103,
+        "qty": 13
+      },
+      {
+        "id": 104,
+        "qty": 17
+      }
+    ],
+    "cumulative": [
+      7,
+      18,
+      31,
+      48
+    ],
+    "raw": {
+      "manifest": {
+        "bytes": 1825,
+        "sha256": "1314e1d2ecbcdd0852f5d94148befb9566b9ba1eaa6ef0537f5336c5075765fe"
+      },
+      "streams": {
+        "book@1": {
+          "events": [
+            {
+              "kind": "call",
+              "record": "event-v2",
+              "seq": 1,
+              "site": "enter",
+              "span": {
+                "id": 1,
+                "phase": "enter"
+              },
+              "topic": ".desk.book"
+            },
+            {
+              "kind": "insert",
+              "record": "event-v2",
+              "rows": 1,
+              "seq": 2,
+              "site": "added",
+              "topic": "orders"
+            },
+            {
+              "kind": "call",
+              "record": "event-v2",
+              "seq": 3,
+              "site": "leave",
+              "span": {
+                "id": 1,
+                "phase": "return"
+              },
+              "topic": ".desk.book"
+            },
+            {
+              "kind": "insert",
+              "record": "event-v2",
+              "rows": 1,
+              "seq": 4,
+              "site": "added",
+              "topic": "orders"
+            },
+            {
+              "kind": "insert",
+              "record": "event-v2",
+              "rows": 1,
+              "seq": 6,
+              "site": "added",
+              "topic": "orders"
+            }
+          ],
+          "segments": [
+            {
+              "dropped": 0,
+              "first_seq": 1,
+              "last_seq": 2,
+              "process": "book@1",
+              "raw": {
+                "bytes": 324,
+                "log": "book@1.000001.jsonl",
+                "sha256": "6825b4067c117d58f8eec903c39f19f770ac6f96a721577c672e9e56d9634ffe"
+              },
+              "record": "checkpoint-v2",
+              "run_id": "bounded-complete",
+              "segment": 1
+            },
+            {
+              "dropped": 1,
+              "first_seq": 3,
+              "last_seq": 5,
+              "process": "book@1",
+              "raw": {
+                "bytes": 325,
+                "log": "book@1.000002.jsonl",
+                "sha256": "6d8744ced8bca33dc5eb850a0d73dfc6dd7d33ba08e30371230c4f06ebb6b84e"
+              },
+              "record": "checkpoint-v2",
+              "run_id": "bounded-complete",
+              "segment": 2
+            },
+            {
+              "dropped": 0,
+              "first_seq": 6,
+              "last_seq": 5,
+              "process": "book@1",
+              "raw": {
+                "bytes": 125,
+                "log": "book@1.000003.jsonl",
+                "sha256": "280465e9222d2c867adfd97c38631f432eb9817ff91403fd3460ead4645c508b"
+              },
+              "record": "checkpoint-v2",
+              "run_id": "bounded-complete",
+              "segment": 3
+            },
+            {
+              "dropped": 0,
+              "first_seq": 6,
+              "last_seq": 6,
+              "process": "book@1",
+              "raw": {
+                "bytes": 208,
+                "log": "book@1.000004.jsonl",
+                "sha256": "34402ad68d5cbe547f64ea198472a3b2129f85fcb4c4b1efbbc221fb242b76ff"
+              },
+              "record": "finish-v2",
+              "run_id": "bounded-complete",
+              "segment": 4
+            }
+          ]
+        }
+      }
+    },
+    "span": [
+      [
+        1,
+        1,
+        "enter"
+      ],
+      [
+        3,
+        1,
+        "return"
+      ]
+    ]
+  },
+  "crashed": {
+    "cold_business": [
+      {
+        "id": 201,
+        "qty": 19
+      },
+      {
+        "id": 202,
+        "qty": 23
+      }
+    ],
+    "cold_restart_business": [
+      {
+        "id": 301,
+        "qty": 29
+      }
+    ],
+    "last_status_before_kill": {
+      "active": 2,
+      "closed": false,
+      "dropped": 0,
+      "number": 2,
+      "pending": false,
+      "seq": 4
+    },
+    "raw": {
+      "manifest": {
+        "bytes": 1742,
+        "sha256": "4646b0a338dff0a64054e3f882c58325b13dc49b6c22a0a357405c2a81d692e2"
+      },
+      "streams": {
+        "book@1": {
+          "events": [
+            {
+              "kind": "call",
+              "record": "event-v2",
+              "seq": 1,
+              "site": "enter",
+              "span": {
+                "id": 1,
+                "phase": "enter"
+              },
+              "topic": ".desk.book"
+            },
+            {
+              "kind": "insert",
+              "record": "event-v2",
+              "rows": 1,
+              "seq": 2,
+              "site": "added",
+              "topic": "orders"
+            }
+          ],
+          "segments": [
+            {
+              "dropped": 0,
+              "first_seq": 1,
+              "last_seq": 2,
+              "process": "book@1",
+              "raw": {
+                "bytes": 321,
+                "log": "book@1.000001.jsonl",
+                "sha256": "fc6fb3ae7ad3f8d41beaf6d95b2f164c68d88c2366d16697ce5c11980f4c9cae"
+              },
+              "record": "checkpoint-v2",
+              "run_id": "bounded-crash",
+              "segment": 1
+            }
+          ]
+        },
+        "book@2": {
+          "events": [
+            {
+              "kind": "call",
+              "record": "event-v2",
+              "seq": 1,
+              "site": "enter",
+              "span": {
+                "id": 1,
+                "phase": "enter"
+              },
+              "topic": ".desk.book"
+            },
+            {
+              "kind": "insert",
+              "record": "event-v2",
+              "rows": 1,
+              "seq": 2,
+              "site": "added",
+              "topic": "orders"
+            },
+            {
+              "kind": "call",
+              "record": "event-v2",
+              "seq": 3,
+              "site": "leave",
+              "span": {
+                "id": 1,
+                "phase": "return"
+              },
+              "topic": ".desk.book"
+            }
+          ],
+          "segments": [
+            {
+              "dropped": 0,
+              "first_seq": 1,
+              "last_seq": 2,
+              "process": "book@2",
+              "raw": {
+                "bytes": 321,
+                "log": "book@2.000001.jsonl",
+                "sha256": "1123e3a2ab3e64aa8d4eb8b0c5e371a24cb7f2e7dc824f50f77969b8b18bdd60"
+              },
+              "record": "checkpoint-v2",
+              "run_id": "bounded-crash",
+              "segment": 1
+            },
+            {
+              "dropped": 0,
+              "first_seq": 3,
+              "last_seq": 3,
+              "process": "book@2",
+              "raw": {
+                "bytes": 231,
+                "log": "book@2.000002.jsonl",
+                "sha256": "25279cda83fbdbe96b2b16f3d7dfe6cb555861fbe377b67ad04d77ae6afd5f73"
+              },
+              "record": "finish-v2",
+              "run_id": "bounded-crash",
+              "segment": 2
+            }
+          ]
+        }
+      }
+    },
+    "recorded_prefix": {
+      "bytes": 1306,
+      "sha256": "3cc6bb583e9bfd361803ccdc839d68c33f798f45a6d92f70b927de30009adc89"
+    },
+    "sigkill": true
+  },
+  "protocol_sha256": "415636b5d884ce4d15f7295b0ddd066970dd9a46089bb94623737f096c389a0a",
+  "revision": "d25474382952c72667beff0d29eef12558b87f31",
+  "runtime": "q 4.1 2026.05.01"
+}

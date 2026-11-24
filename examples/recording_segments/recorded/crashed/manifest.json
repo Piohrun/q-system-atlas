@@ -1,0 +1,71 @@
+{
+  "producer": "Synthetic bounded q recorder",
+  "revision": "d25474382952c72667beff0d29eef12558b87f31",
+  "run_id": "bounded-crash",
+  "runtime": "q 4.1 2026.05.01",
+  "scenario": "Book synthetic quantities across durable checkpoints",
+  "schema_version": 2,
+  "sites": {
+    "added": {
+      "line": 8,
+      "source": "worker.q"
+    },
+    "enter": {
+      "line": 3,
+      "source": "worker.q"
+    },
+    "leave": {
+      "line": 5,
+      "source": "worker.q"
+    }
+  },
+  "sources": [
+    {
+      "id": "business.q",
+      "path": "business.q",
+      "scope": "revision",
+      "sha256": "992707c9ebc981ca3fe4ec0d1c60841a92a147cd6079d3372a7af92a5291ccbb"
+    },
+    {
+      "id": "recorder.q",
+      "path": "recorder.q",
+      "scope": "revision",
+      "sha256": "10ddbdd4a5067622d9ebcedabb6feda0f5b9da5fece80409a2fc5776fec320a2"
+    },
+    {
+      "id": "worker.q",
+      "path": "worker.q",
+      "scope": "revision",
+      "sha256": "ec77858a7eb26682790fd06af8216735c55d8b3e5c7cec371c6e7f23c2dacc8a"
+    }
+  ],
+  "streams": [
+    {
+      "id": "book@1",
+      "label": "Book writer",
+      "segments": [
+        {
+          "bytes": 321,
+          "log": "book@1.000001.jsonl",
+          "sha256": "fc6fb3ae7ad3f8d41beaf6d95b2f164c68d88c2366d16697ce5c11980f4c9cae"
+        }
+      ]
+    },
+    {
+      "id": "book@2",
+      "label": "Book writer",
+      "segments": [
+        {
+          "bytes": 321,
+          "log": "book@2.000001.jsonl",
+          "sha256": "1123e3a2ab3e64aa8d4eb8b0c5e371a24cb7f2e7dc824f50f77969b8b18bdd60"
+        },
+        {
+          "bytes": 231,
+          "log": "book@2.000002.jsonl",
+          "sha256": "25279cda83fbdbe96b2b16f3d7dfe6cb555861fbe377b67ad04d77ae6afd5f73"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"record":"event-v2","seq":6,"kind":"insert","topic":"orders","site":"added","rows":1}
+{"record":"finish-v2","segment":4,"run_id":"bounded-complete","process":"book@1","first_seq":6,"last_seq":6,"dropped":0}
