@@ -55,3 +55,31 @@ diff -rq release-a release-b
 The script reads regular Git blobs from the selected trusted Atlas revision into a clean directory. It creates `source.zip`, platform-specific `parser.zip`, a complete `demo.zip`, a manifest and `SHA256SUMS`. It normalizes archive paths, timestamps and executable modes, and runs the selected revision's parser preparation and example build in that directory. The manifest records the full commit, analysis rules, compiler, parser platform, Python version and the SHA-256 of each archive. A new destination prevents an interrupted build from publishing partial archives. The same environment and toolchain are required for byte-identical native binaries. Browser and CI consumers can use the generated reports without a parser toolchain.
 
 Two separate network-disabled builds of candidate `2bf854a27bff948ed6aeb0c38e6a3afc23b7dbe8` produced identical bytes for all five files, including the native parser archive. The second build used a different calling timezone, hash seed and file creation mask. Each archive passed ZIP integrity checks and all checksum entries verified.
+
+## Upgrade a compiler-free installation and retain its reports
+
+Use one installation directory per **full Atlas commit**. Two development builds can both report `0.5.0-dev`. The distribution manifest identifies the commit and analysis rules. Keep reports, original evidence, parser caches and any indexed evidence store outside the installation directory. Unpack the new release alongside the previous one, then use its executable and parser together.
+
+```sh
+(cd "$DIST" && sha256sum -c SHA256SUMS)
+REV=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["revision"])' "$DIST/manifest.json")
+mkdir -p "$INSTALL_ROOT"
+mkdir "$INSTALL_ROOT/$REV"
+unzip -q "$DIST/source.zip" -d "$INSTALL_ROOT/$REV"
+unzip -q "$DIST/parser.zip" -d "$INSTALL_ROOT/$REV/parser"
+QATLAS_PARSER_DIR="$INSTALL_ROOT/$REV/parser" "$INSTALL_ROOT/$REV/q-system-atlas/qatlas" \
+  review --repo "$APPLICATION" --base "$BASE" --head "$HEAD" \
+  --cache "$DATA/parse.sqlite" --head-report "$DATA/head/test-results.json" \
+  --head-coverage "$DATA/head/coverage.json" --html "$DATA/review-$REV.html"
+```
+
+Create the installation at a fresh path and retain each revision’s output file. The hash manifest must come from your trusted distribution process. Hashes verify byte consistency. The archive preserves the executable mode of `qatlas`; use an extractor that restores Unix modes. Set `DIST`, `INSTALL_ROOT`, `DATA` and `APPLICATION` to absolute paths. For rollback, select the earlier executable and its matching parser directory. The cache keeps parsed results under each rules fingerprint. Use `evidence --rules SHA` when querying a project/revision stored with multiple analyzers.
+
+The qualification below compares two builds of the new distribution, verifies every source file and executable mode against the selected Git commit, then exercises the old and new extracted installations on the same retained synthetic inputs. Run the two build commands above using the target commit for each. Supply the archived prior distribution for `--previous`. The qualification host additionally needs `unzip` and locally available Git objects for both Atlas revisions.
+
+```sh
+unshare --user --map-root-user --net -- python3 examples/distribution/qualify.py \
+  --previous /releases/previous --first /builds/current-a --rebuilt /builds/current-b
+```
+
+On the measured upgrade from `2bf854a2` to `20b0f1a0`, both extracted installations reproduced all 18 example files byte for byte with only Python, Git and Tree-sitter on the analyst PATH. The two new builds matched across all five distribution files. Eight original input hashes survived, including the revision-bound test results, coverage, state and replay for both application commits. The new release rejected the old grammar even with a warm cache. Selecting the old installation reproduced the earlier review bytes. [Qualification receipt](../examples/distribution/candidate2.json)
