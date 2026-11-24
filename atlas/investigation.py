@@ -94,12 +94,17 @@ def build_investigations(review, project, runs):
                     label = f'{name} · {entry["owner"]}' if entry.get("owner") else name
                     declared.append(link(label, f'index.html#capability/{c}'))
             section("Declared ownership and walkthroughs", declared + tours[head["id"]])
-        readers, table_ids, limits = [], set(), []
+        readers, table_ids, scoped_tables, limits = [], set(), set(), []
         for group in groups[key]:
             limits.extend(group["limitations"])
             for w in group["writes"]:
                 if group["side"] == "head" and w["dataset"] in tables:
-                    table_ids.add(tables[w["dataset"]])
+                    t = tables[w["dataset"]]
+                    table_ids.add(t)
+                    wanted = {("process", proc) for proc in w["processes"]} or {("file", w["path"])}
+                    for index, scope in enumerate(project["tables"][t].get("scopes", [])):
+                        if (scope["kind"], scope["name"]) in wanted:
+                            scoped_tables.add((t, index))
             for c in group["consumers"]:
                 w = c["write"]
                 dataset = w["dataset"] + ("."+w["field"] if w["field"] else "")
@@ -109,7 +114,11 @@ def build_investigations(review, project, runs):
                 href = (f'index.html#function/{f["id"]}/{c["line"]}' if group["side"]=="head" and f
                         else source_target(group["side"],c["path"],c["line"]))
                 readers.append(link(label,href))
-        for t in sorted(table_ids):
+        for t, index in sorted(scoped_tables):
+            table = project["tables"][t]
+            scope = table["scopes"][index]
+            readers.append(link(f'Inspect {table["name"]} · {scope["kind"]} {scope["name"]}', f"index.html#table/{t}/{index}"))
+        for t in sorted(table_ids - {t for t, _ in scoped_tables}):
             readers.append(link("Inspect table "+project["tables"][t]["name"], f"index.html#table/{t}"))
         if limits or review["impact"]["skipped_changes"] or review["impact"]["truncated_groups"]:
             readers.append(link("Inspect limits on the source impact search", "review.html#impact"))
@@ -141,7 +150,7 @@ def build_investigations(review, project, runs):
             gaps.append(link(f'{site["target"]} · {guidance}', source_target("head", site["path"], site["line"])))
         section("Open questions at this binding",gaps)
         result.append(dict(change=i,name=change["name"],path=change["path"],head_function=head["id"] if head else None,
-                           head_tables=sorted(table_ids),sections=sections))
+                           head_tables=sorted(table_ids),head_table_scopes=sorted(scoped_tables),sections=sections))
     return result
 
 

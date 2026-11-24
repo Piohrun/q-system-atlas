@@ -40,12 +40,21 @@ def build_explorer(snap, evidence=None, runtime=None):
     table_refs = defaultdict(set)
     for name, sites in sorted(table_sites(snap, "head").items()):
         rows = []
+        scope_sites = defaultdict(list)
         for site in sites:
+            scopes = [("process", proc) for proc in site["processes"]] or [("file", site["path"])]
+            for scope in scopes:
+                scope_sites[scope].append(len(rows))
             key = site["path"], site["name"]
             rows.append({"function": identifiers[key], "kind": site["kind"], "label": fact_label(site["kind"]),
                          "target": site["target"], "line": site["line"], "column": site["column"]})
             table_refs[key].add(name)
-        table_rows.append({"name": name, "sites": rows})
+        placements = config.get("deployment", {}).get("tables", {})
+        scopes = []
+        for (kind, label), site_ids in sorted(scope_sites.items()):
+            declared = placements.get(label, {}).get(name) if kind == "process" else None
+            scopes.append(dict(kind=kind, name=label, sites=site_ids, declared=declared))
+        table_rows.append({"name": name, "sites": rows, "scopes": scopes})
     functions = []
     groups = {(label, False): defaultdict(list) for label in config["processes"]}
     cap_members = defaultdict(list)

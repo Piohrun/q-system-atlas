@@ -203,7 +203,15 @@
       card.append(el("h3", "Tables referenced in source"));
       chips(
         card,
-        fn.tables.map((n) => [n, "table/" + tableIndex.get(n)]),
+        fn.tables.flatMap(name => {
+          const index = tableIndex.get(name), base = "table/" + index;
+          const scopes = db.tables[index].scopes;
+          if (!scopes) return [[name, base]];
+          return scopes.flatMap((s, i) => {
+            const matches = s.kind === "process" ? fn.processes.includes(s.name) : fn.path === s.name;
+            return matches ? [[name + " · " + s.name, base + "/" + i]] : [];
+          });
+        }),
       );
     }
     operations(card, fn);
@@ -409,7 +417,7 @@
     }
     screen.append(panel);
   }
-  function tables(index) {
+  function tables(index, scopeNumber) {
     title(screen, "Tables", "Source-based reads, possible writes and column roles.");
     if (index < 0) {
       const box = el("div", undefined, "stack");
@@ -422,17 +430,35 @@
     const table = db.tables[index],
       panel = el("article", undefined, "panel");
     panel.append(el("h2", table.name, "mono"));
-    if (table.review_changes?.length) {
+    const groups = table.scopes || [];
+    const selected = validIndex(groups, scopeNumber);
+    if (groups.length > 1 && selected < 0) {
+      panel.append(el("p", "This table spelling occurs in several source scopes. Choose one to inspect its writers and readers."));
+      groups.forEach((s, i) => row(panel, s.kind + " · " + s.name,
+        [s.declared?.service, s.declared?.storage, s.sites.length + " source sites"].filter(Boolean).join(" · "), "table/" + index + "/" + i));
+      screen.append(panel, a("All tables", "tables", "action"));
+      return;
+    }
+    const scope = groups[selected >= 0 ? selected : 0];
+    const sitesInScope = scope ? scope.sites.map(i => table.sites[i]) : table.sites;
+    const changes = scope ? scope.review_changes : table.review_changes;
+    if (scope) {
+      panel.append(el("p", scope.kind + " · " + scope.name, "meta"));
+      if (scope.declared) panel.append(el("p", "Manifest declaration for this table spelling · " +
+        Object.entries(scope.declared).map(([k, v]) => k + " " + v).join(" · "), "context"));
+      if (groups.length > 1) panel.append(a("All scopes for " + table.name, "table/" + index));
+    }
+    if (changes?.length) {
       panel.append(el("h3", "Changed writers"));
-      list(panel, table.review_changes.map(change => {
+      list(panel, changes.map(change => {
         const target = el("a", change.name + " · " + change.path);
         target.href = "review.html#investigate-" + change.change;
         return target;
       }));
     }
     for (const [heading, sites] of [
-      ["Possible writes", table.sites.filter((s) => s.kind.startsWith("write-"))],
-      ["Inputs and reads", table.sites.filter((s) => !s.kind.startsWith("write-"))],
+      ["Possible writes", sitesInScope.filter((s) => s.kind.startsWith("write-"))],
+      ["Inputs and reads", sitesInScope.filter((s) => !s.kind.startsWith("write-"))],
     ]) {
       panel.append(el("h3", heading));
       list(
@@ -749,7 +775,7 @@
         break;
       case "tables":
       case "table":
-        tables(validIndex(db.tables, parts[1]));
+        tables(validIndex(db.tables, parts[1]), parts[2]);
         break;
       case "runtime":
         runtime();

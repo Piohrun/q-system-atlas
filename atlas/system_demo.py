@@ -114,6 +114,8 @@ def build_bundle(args):
             project["functions"][row["head_function"]]["review_change"] = row["change"]
         for table in row["head_tables"]:
             project["tables"][table].setdefault("review_changes", []).append(location)
+        for table, scope in row["head_table_scopes"]:
+            project["tables"][table]["scopes"][scope].setdefault("review_changes", []).append(location)
     docs["data/system.json"] = canonical(project)
     with bundle_citations(sources):
         docs["review.html"] = linked_page(render_html(review, investigations))

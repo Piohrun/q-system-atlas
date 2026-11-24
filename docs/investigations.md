@@ -12,6 +12,10 @@ In the synthetic system demo, open **Tables → trade → .desk.reprice**.
 
 The investigation uses the same immutable Git revisions, impact groups, recorded test attribution and trace validation as the underlying views. It links replay spans only where the exact function, committed file, verified digest and declaration line agree. A recorded write links only when its declared statement identifies a unique source-matched operation. An absent link leaves the execution question open. A test-file link can lead to several assertions when the artifact identifies only the file. Each evidence category shows at most six distinct links and reports when more are available. The standalone review continues to embed its source and evidence for use as a single file.
 
+A table spelling can identify separate data in an intraday and a historical process. The Explorer opens a table within the writer's or reader's declared process. If the spelling has several scopes, its overview offers each process or unassigned file separately. Each view lists its own source sites, changed writers and any service or storage label declared for that process in the manifest. A shared file appears in each applicable process. Deployments can verify their actual live bindings independently.
+
+A two-process fixture changed the intraday writer of `.feed.book.mark`. The impact search found the live reader and the shared function's live instance. Firefox opened the archive table view with its archive reader and no changed writer, then the live view with its changed writer and the direct link back to the source review. [Scoped table regression](../tests/test_table_scopes.py)
+
 ## Questions examined against the feasibility plan
 
 The original feasibility assessment asks whether an engineer can move from a change to a process, table, test or replay, then identify an unresolved dependency. Inspection of the existing review and Explorer exposed three concrete boundaries.
