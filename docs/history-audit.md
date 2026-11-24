@@ -56,6 +56,8 @@ The earlier whole-file results and their analyzer identities remain archived abo
 
 The latest `e/c.q` prefix includes 13 definitions and covers bytes [0, 2477) of its 3117-byte Git object. The terminator is on line 70. None of the 640 omitted bytes contributed a source line, link, search match or definition. Three older objects end at lines 43, 58 and 70. Their prefixes contain 10, 12 and 13 definitions respectively. The earliest uses a one-line K assignment. A synthetic native check evaluated an analogous K assignment and confirmed where q stopped. [Source inspection and raw-blob verification](source.md#scripts-with-a-non-utf-8-footer)
 
+The archived byte audit ran at commit `71edd3fe6f68937beb5fe719d406d7b2d58395ff`. Its public corpus results matched in a separate run with networking disabled. All 247 Python tests also passed in that isolated namespace. The optional native q executable on this host used its license daemon for the synthetic checks.
+
 All 15 native script-boundary controls loaded or failed as expected on q 4.1 (2026.05.01). Atlas conservatively withholds three native-readable forms with an unclosed block, an indented K continuation or an unsupported system command. The check runs only locally authored q. A separate Firefox check opened a partial file beyond its available lines, followed its footer-only Git change, searched the selected prefix and opened its file card in Explorer.
 
 ```sh

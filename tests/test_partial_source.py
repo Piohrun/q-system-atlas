@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -53,6 +54,8 @@ class PrefixIndexTests(unittest.TestCase):
         cls.repo = Path(tmp.name, 'repo')
         git = fixture_git(cls.repo)
         cls.prefix = '/ € NEEDLE\r\n/\r\nignored }\r\n\\\r\n.f:{value x}\r\n\\\r\n'.encode()
+        (cls.repo / '.qatlas.json').write_text(json.dumps({"schema_version":1, "processes":{"Reader":["script.q"]},
+            "load_contexts":{"Reader":{"entrypoint":"script.q"}}}))
         cls.raw = cls.prefix + b'FOOTER_NEEDLE\xb7\n.ghost:{x}\n'
         (cls.repo / 'script.q').write_bytes(cls.prefix + b'OLD\xb7\n')
         (cls.repo / 'cleanup.q').write_bytes(cls.raw)
@@ -121,6 +124,10 @@ class PrefixIndexTests(unittest.TestCase):
 
     def test_explorer_inventory_review_and_stored_sites(self):
         info = self.head.partial_sources['script.q']
+        from atlas.load_context import context_diff, context_lines
+        self.assertEqual(self.head.load_contexts["Reader"]["loads"][0]["partial_source"], info)
+        self.assertIn("Partial source", "\n".join(context_lines(self.head.load_contexts)))
+        self.assertEqual(context_diff(self.base.load_contexts, self.head.load_contexts), [])
         project = build_explorer(self.head)
         self.assertEqual(project['source_coverage']['prefix_indexed'], 1)
         self.assertEqual(next(s for s in project['scripts'] if s['path']=='script.q')['partial_source'], info)
@@ -133,7 +140,7 @@ class PrefixIndexTests(unittest.TestCase):
         with TemporaryDirectory() as tmp, open_store(Path(tmp, 'index.sqlite'), write=True, create=True) as conn:
             store_snapshots(conn, 'example', [self.head])
             doc = evidence_document(conn, 'example', self.head.revision, 'script.q')
-            stored = doc['files']['rows'][0]
+            stored = next(r for r in doc['files']['rows'] if r['path']=='script.q')
             self.assertEqual((stored['status'], stored['sha256'], stored['blob']),
                              ('indexed prefix', digest(self.raw), self.head.blobs['script.q']))
             site = next(r for r in doc['sites']['rows'] if r['rule']=='terminated script prefix')

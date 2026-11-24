@@ -1,0 +1,262 @@
+{
+  "controls": [
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "column-zero terminator",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "terminator with horizontal whitespace",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "CRLF terminator",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "block closes then script ends",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "quoted delimiters and line comment",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "balanced multiline lambda",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": true,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "single-line K assignment then q terminator",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": true
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "K continuation remains withheld",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": false,
+      "footer_reached": false,
+      "name": "unfinished K assignment",
+      "native_script_loaded": false,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": false,
+      "footer_reached": true,
+      "name": "first backslash closes a block",
+      "native_script_loaded": false,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": false,
+      "footer_reached": true,
+      "name": "indented backslash",
+      "native_script_loaded": false,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": false,
+      "footer_reached": false,
+      "name": "terminator inside unfinished lambda",
+      "native_script_loaded": false,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": false,
+      "footer_reached": false,
+      "name": "undecodable byte before terminator",
+      "native_script_loaded": false,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "unsupported system command before delimiter",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    },
+    {
+      "expected_prefix": false,
+      "expected_script_loaded": true,
+      "footer_reached": false,
+      "name": "unclosed block comment",
+      "native_script_loaded": true,
+      "native_version": "4.1 2026.05.01",
+      "readable_prefix": false
+    }
+  ],
+  "corpora": [
+    {
+      "changed_blobs": [],
+      "corpus": "torq",
+      "file_revisions": {
+        "whole text": 59580
+      },
+      "first_parent_revisions": 531,
+      "head": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "head_coverage": {
+        "fully_indexed": 218,
+        "prefix_indexed": 0,
+        "tracked": 218,
+        "withheld": 0
+      },
+      "head_partial_sources": {},
+      "unique_blobs": {
+        "whole text": 902
+      }
+    },
+    {
+      "changed_blobs": [
+        {
+          "blob": "42f6ca4c9afad4ab83fe2efcbe342ba473a3eaaf",
+          "classification": "terminated prefix",
+          "definitions_verified": 12,
+          "file_revisions": 15,
+          "first_omitted_line": 59,
+          "kind": "terminated-script-prefix",
+          "omitted_bytes": 640,
+          "parsed_bytes": 2005,
+          "parsed_sha256": "6b8f21aed3508bb834d1a46018e82c8ea5ce5e1d19779c9805c1c90c51166aba",
+          "path": "e/c.q",
+          "raw_bytes": 2645,
+          "raw_sha256": "2b105fc479bf5659c101be6bf5753af9760e341c3bd2d8f3a3840167f29fa1f2",
+          "terminator_line": 58
+        },
+        {
+          "blob": "58198d1b4db54e5472e8c97d60a14752631e3549",
+          "classification": "terminated prefix",
+          "definitions_verified": 10,
+          "file_revisions": 5,
+          "first_omitted_line": 44,
+          "kind": "terminated-script-prefix",
+          "omitted_bytes": 574,
+          "parsed_bytes": 1466,
+          "parsed_sha256": "c83242bb1ee356d331d688a310e6f4ae45f3e7e2649ce8cb505793d57b755702",
+          "path": "e/c.q",
+          "raw_bytes": 2040,
+          "raw_sha256": "c5b1f787b7a0b7992930d11a9cc4660a10505b314ae18013727b3d022402e7ac",
+          "terminator_line": 43
+        },
+        {
+          "blob": "64398c0876326c5b41851641a08a1e1dbdef0609",
+          "classification": "terminated prefix",
+          "definitions_verified": 13,
+          "file_revisions": 513,
+          "first_omitted_line": 71,
+          "kind": "terminated-script-prefix",
+          "omitted_bytes": 640,
+          "parsed_bytes": 2477,
+          "parsed_sha256": "99bacbb8607ede106471e8b604a19014d595c1f8339c09dc3f03102ab9ea7483",
+          "path": "e/c.q",
+          "raw_bytes": 3117,
+          "raw_sha256": "a15108589e7107f814fb16f0114da3ded406e883d2f207089a911f0e28a31da2",
+          "terminator_line": 70
+        },
+        {
+          "blob": "731740eb228a196acecfa5955cfecfa839e844ae",
+          "classification": "terminated prefix",
+          "definitions_verified": 13,
+          "file_revisions": 38,
+          "first_omitted_line": 71,
+          "kind": "terminated-script-prefix",
+          "omitted_bytes": 640,
+          "parsed_bytes": 2478,
+          "parsed_sha256": "c8b128f3e91c7956578765f1f2b371fe7cf92bfdfd50ca985c912444c426938c",
+          "path": "e/c.q",
+          "raw_bytes": 3118,
+          "raw_sha256": "ddb932ba284a3582ad6bf30493a9cd4af9301be7448e824f510a8ddbb11dfedf",
+          "terminator_line": 70
+        }
+      ],
+      "corpus": "kx",
+      "file_revisions": {
+        "terminated prefix": 571,
+        "unreadable": 1,
+        "whole text": 21543
+      },
+      "first_parent_revisions": 579,
+      "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "head_coverage": {
+        "fully_indexed": 45,
+        "prefix_indexed": 1,
+        "tracked": 46,
+        "withheld": 0
+      },
+      "head_partial_sources": {
+        "e/c.q": {
+          "first_omitted_line": 71,
+          "kind": "terminated-script-prefix",
+          "oid": "64398c0876326c5b41851641a08a1e1dbdef0609",
+          "omitted_bytes": 640,
+          "parsed_bytes": 2477,
+          "parsed_sha256": "99bacbb8607ede106471e8b604a19014d595c1f8339c09dc3f03102ab9ea7483",
+          "raw_bytes": 3117,
+          "raw_sha256": "a15108589e7107f814fb16f0114da3ded406e883d2f207089a911f0e28a31da2",
+          "terminator_line": 70
+        }
+      },
+      "unique_blobs": {
+        "terminated prefix": 4,
+        "unreadable": 1,
+        "whole text": 154
+      }
+    }
+  ],
+  "implementation_sha256": {
+    "atlas/analyze.py": "4d714530fd1b056b7b081b2bca97223b85037f5f22fd25619c9f363c8001b00e",
+    "atlas/script_text.py": "6b7a2b876f857d046540569a265f65fad8bb071f453917169a0a3269f5daa644",
+    "vendor/q-grammar/src/parser.c": "74aa2fcc21c484d1e506e95a3e9abb2e247240ad582f2dbb7e066ffa6c47ce71",
+    "vendor/q-grammar/src/scanner.c": "365ca4540a5388732df6c4675e810b79cf5402798d73dc4f1272e37f07cd51e6"
+  }
+}

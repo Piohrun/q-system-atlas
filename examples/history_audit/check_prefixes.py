@@ -55,7 +55,7 @@ def controls(executable):
                 run = subprocess.run([executable, file, "-q"], cwd=tmp, input=b"", capture_output=True, timeout=12)
                 version = re.search(rb"(?m)^ATLAS-PREFIX ([0-9.]+ [0-9.]+)$", run.stdout)
                 if not version:
-                    raise ValueError("The synthetic script did not reach native q")
+                    raise ValueError("Native q did not reach the synthetic marker. Check the optional q executable and its license.")
                 row.update(native_version=version[1].decode(), native_script_loaded=run.returncode == 0,
                            footer_reached=b'FOOTER-EVALUATED' in run.stdout)
                 if row['native_script_loaded'] != expected_q or (expected_q and row['footer_reached']):

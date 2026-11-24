@@ -197,7 +197,11 @@ def context_lines(contexts):
     lines = []
     for process, ctx in sorted(contexts.items()):
         lines.append(f'{process} · entrypoint {ctx["config"]["entrypoint"]} · cwd {ctx["config"]["cwd"]}')
-        lines.extend(f'  Load {load["path"]} in {load["namespace"]}' for load in ctx["loads"])
+        for load in ctx["loads"]:
+            lines.append(f'  Load {load["path"]} in {load["namespace"]}')
+            if load.get("partial_source"):
+                from .script_text import prefix_message
+                lines.append("    " + prefix_message(load["partial_source"]))
         for binding in ctx["bindings"]:
             last = binding["selected"]
             if last:

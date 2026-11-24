@@ -62,7 +62,8 @@ def inspect(snap):
         fields[label] = checksum(rows)
     from atlas.index import source_coverage
     counts["prefix_indexed"] = source_coverage(snap)["prefix_indexed"]
-    fields["partial_sources"] = checksum(snap.partial_sources)
+    if snap.partial_sources:
+        fields["partial_sources"] = checksum(snap.partial_sources)
     return dict(digest=checksum(fields), counts=counts, withheld=sorted(snap.unavailable),
                 partial_sources=sorted(snap.partial_sources))
 
