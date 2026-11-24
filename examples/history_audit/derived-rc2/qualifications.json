@@ -1,0 +1,101 @@
+{
+  "changed_paths": [
+    "M\ttests/test_amend.py"
+  ],
+  "complete_history_commit": "ebbbe62e7714f2fe2b003df62d5788cb745c0d03",
+  "corpora": [
+    {
+      "corpus": "kx",
+      "different_rows": 0,
+      "file_revision_occurrences": 22115,
+      "fresh_on_exact_release": [
+        {
+          "matching_row_sha256": "8ee448cdf0c7a91cd438907514d9e486d28e156f6c7520c1060e131302503794",
+          "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2"
+        },
+        {
+          "matching_row_sha256": "118dd5018142c12b641089c598060ce57d2f744a21c8a7b7201ba74522d0c6b9",
+          "revision": "8fe3a0483646473868f8ab7910844c13286b15eb"
+        },
+        {
+          "matching_row_sha256": "1901c6f5339317244d78dbd4538a3c0c027d4a58cf0e20334ffa166901af29a7",
+          "revision": "bdd27788f6105a81236731be33944fa3c8bab4e4"
+        }
+      ],
+      "full_history_revision_rows": 579,
+      "parent_and_release_match": true,
+      "paths_wholly_withheld": [
+        "d/help.q",
+        "e/._csvguess.q",
+        "e/csvutil.q"
+      ],
+      "revisions_with_partial_sources": 571,
+      "revisions_with_wholly_withheld_files": 11
+    },
+    {
+      "corpus": "torq",
+      "different_rows": 0,
+      "file_revision_occurrences": 59580,
+      "fresh_on_exact_release": [
+        {
+          "matching_row_sha256": "2e5eae65e38092676ea405f43c2387b9f7209db578d3e2165df4421d43366bea",
+          "revision": "5e3d8e02739765e7a912007af790e44ffe7f5599"
+        },
+        {
+          "matching_row_sha256": "d0aeaefef34c6b1db71ff64b818623329c4002ab50d6f2ce4f8353d3ffbfa037",
+          "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99"
+        },
+        {
+          "matching_row_sha256": "b219fe0a7debe2d488e9c25a75d2e15f0650146593fbe3bd33da5cab558090ef",
+          "revision": "ed84695908d34ac6079e3a1cb5eed67ebb2eb1bf"
+        }
+      ],
+      "full_history_revision_rows": 531,
+      "parent_and_release_match": true,
+      "paths_wholly_withheld": [
+        "code/common/dataloader.q",
+        "code/common/timer.q",
+        "code/dqc/refdatacheck.q"
+      ],
+      "revisions_with_partial_sources": 0,
+      "revisions_with_wholly_withheld_files": 4
+    }
+  ],
+  "earlier_smoke_commit": "92f9f92d832c13e475d1fb9874492ab8a7491584",
+  "fresh_rechecks_commit": "8b5627a199e74aa9acb4ff172221be7389799d51",
+  "identical_git_trees_or_blobs": {
+    "atlas": "da021be041087165c0e8f18e21d10578dbb4f57b",
+    "examples/history_audit.py": "a1afbba958490bad1a8c639eb79c2cd928834d1b",
+    "examples/history_audit/qualify_derived.py": "6cdb0b772b59c574c8d2b795dcbf0eee749f0706",
+    "examples/history_audit/run_platform.sh": "c2e911155ba0f7c531915fa448572b00cccf6db4",
+    "qatlas": "9bd9b18613df355b66d6540391c54b5f6818e8ea",
+    "vendor": "78a5349fe1ba5c97adf7d59af62f6f49af21048a"
+  },
+  "local_el9_image_id": "c04750c4c98c0502dccd173dba00d6b2bb0a027a8f74e6260b9b850ba06266bb",
+  "smoke": [
+    {
+      "comparison_digest": "762c93084584b2683c253c6c7c7747a35b42b7a15efa41f04b2540148ebe55f4",
+      "corpus": "kx",
+      "first": "fec6bd0693e4ce31fae830de7fa2d3578e61c857",
+      "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "platform_agreement": true,
+      "revisions": 2
+    },
+    {
+      "comparison_digest": "b5e9315c2bb65dadbdc80e63a24c591d8aadff88e22bf1d69aab54da136da410",
+      "corpus": "torq",
+      "first": "fd1004c59f006bf2a13c6bdd71b3a2fa18b050c8",
+      "head": "a3badfbf3596032eb1d911121f223952327dbdd2",
+      "platform_agreement": true,
+      "revisions": 2
+    }
+  ],
+  "ubi9_amd64_manifest": "sha256:7b6cb58d3ff034df7b300800bd89a469d9bd2f739d43250d76b9c9e805307ab5",
+  "unchanged_cli_check": {
+    "agrees_with_fedora_full_rows": true,
+    "command": "examples/history_audit.py --derived-sites --last 2",
+    "corpus": "kx",
+    "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+    "inventory_digest": "5611e2e350c7e92f90e6a2b2c9f930c23fc520dc4b979208f16a0372031f4193"
+  }
+}

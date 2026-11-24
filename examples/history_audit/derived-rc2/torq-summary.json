@@ -1,0 +1,71 @@
+{
+  "checks": {
+    "analyzer": {
+      "atlas_version": "0.5.0-rc.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "274b70f0f6fd996a6583fc035d548f7f94aabbd05845b0e0c499204c34d3f307"
+    },
+    "corpus": "torq",
+    "first": "5e3d8e02739765e7a912007af790e44ffe7f5599",
+    "first_parent_revisions": 531,
+    "fresh": [
+      "5e3d8e02739765e7a912007af790e44ffe7f5599",
+      "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "ed84695908d34ac6079e3a1cb5eed67ebb2eb1bf"
+    ],
+    "head": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+    "inventory_digest": "9e82a3229d86eab2af3a7189a1ec53bbb633c3dfa804e8c292f600782cfd26bf",
+    "phases": {
+      "forward": {
+        "count": 531,
+        "sorted_sha256": "d5cc6922124e126b828ad75c3af9b5faac202832326ae5318e3d9617282bffef"
+      },
+      "fresh": {
+        "count": 3,
+        "sorted_sha256": "9027ad656a0883da7c1c7431b43b97f7501659655de58eb53b77b928f33bbd37"
+      },
+      "reverse": {
+        "count": 531,
+        "sorted_sha256": "d5cc6922124e126b828ad75c3af9b5faac202832326ae5318e3d9617282bffef"
+      }
+    },
+    "totals": {
+      "amend_sites": 298916,
+      "clone_omissions": 0,
+      "clone_statements": 590113,
+      "declarations": 40531,
+      "file_sites": 1843,
+      "files": 59580,
+      "functions": 375730,
+      "parse_withheld": 4,
+      "prefix_indexed": 0,
+      "query_sites": 241529,
+      "timer_declarations": 245,
+      "unresolved": 1483068
+    }
+  },
+  "compressed_rows_sha256": "e8c299ef3ff7783ea44bf0071ec588c97b322a19a9e0dff73338ab526a422974",
+  "conditions": {
+    "atlas_commit": "ebbbe62e7714f2fe2b003df62d5788cb745c0d03",
+    "audit_sha256": "b11b1c1928688e154f34ad3ad58b0a7eeb6cf425b423771e6745d68c1105cdd6",
+    "cli_sha256": "5b92a3f29ca39dc79c8c8f15364e3008a232987df6f8dca38bcdb6d835ee7f0d",
+    "driver_sha256": "53f6e0d6042f47fec1f81fb168fde9f50dcbc0ef62d09a6ad3de2735d73f088e",
+    "parser_manifest_sha256": "b0237f675acb1290adbf61a997f53256dc377d5c63e0ce658bcdc4afebdb2fe2",
+    "parser_sha256": "42767467cf0295b1bb09e6de73c8cb57d597bf3b3195bb22f102a70b2dd7583b"
+  },
+  "el9": {
+    "git": "git version 2.52.0",
+    "machine": "x86_64",
+    "os": "Red Hat Enterprise Linux 9.8 (Plow)",
+    "python": "3.9.25"
+  },
+  "fedora": {
+    "git": "git version 2.56.1",
+    "machine": "x86_64",
+    "os": "Fedora Linux 45 (Workstation Edition)",
+    "python": "3.15.2"
+  },
+  "matching_per_revision_rows": 531,
+  "revision_rows_sha256": "b76ad1ea57dc110a2755174176597485139876e98f2214550c4b4abed0cade6d",
+  "schema_version": 1
+}

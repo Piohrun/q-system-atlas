@@ -1,0 +1,319 @@
+{
+  "kx": {
+    "compressed_rows_sha256": "f77d04a1f62d1fe49f03864ba53f3b1d100ffdd68614cd1aa61b87ef7ca926c3",
+    "corpus": "kx",
+    "driver_sha256": "0bf3d7a5d28422a76cafa5a28488379c9c203fdf35923f6e6961ed29e124b0bf",
+    "file_revision_totals": {
+      "enclosing_guard_occurrences": 351,
+      "guarded_startup_sites": 351,
+      "startup_sites": 1053
+    },
+    "first_parent_revisions": 579,
+    "head": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+    "head_examples": {
+      "tick/chainedtick.q": {
+        "blob": "e3f02c265583510c75405191d19054e8240aee07",
+        "facts": [
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              10,
+              10,
+              10,
+              13
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [
+              [
+                10,
+                4,
+                10,
+                13,
+                "2abb2387ca4fed36aa8528d281347d07058859ea3e3bf9938223445bf3803e7a"
+              ]
+            ],
+            "kind": "timer-handler-lambda",
+            "span": [
+              11,
+              9,
+              11,
+              66
+            ],
+            "target": ".z.ts",
+            "text": "{.u.pub'[.u.t;value each .u.t];@[`.;.u.t;@[;`sym;`g#]0#]}"
+          },
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              14,
+              14,
+              14,
+              17
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          }
+        ]
+      }
+    },
+    "per_revision_sha256": "a5bccdb6178b814b031f83483b33dc3a2fd1d36370b80601bc02f7174e32f51c",
+    "unique_q_blobs_parsed": 159,
+    "unique_q_blobs_with_startup_timer_sites": 1
+  },
+  "torq": {
+    "compressed_rows_sha256": "e60d1c3e51488d0849a0f115a8fb90797f5e9d9b57de9e3c43541477c02bf42a",
+    "corpus": "torq",
+    "driver_sha256": "0bf3d7a5d28422a76cafa5a28488379c9c203fdf35923f6e6961ed29e124b0bf",
+    "file_revision_totals": {
+      "enclosing_guard_occurrences": 5728,
+      "guarded_startup_sites": 3978,
+      "startup_sites": 5306
+    },
+    "first_parent_revisions": 531,
+    "head": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+    "head_examples": {
+      "code/common/timer.q": {
+        "blob": "05a45bdb29aadc718d6c25c4f73d2e9cb92161ba",
+        "facts": [
+          {
+            "guards": [
+              [
+                80,
+                4,
+                80,
+                18,
+                "22384d5a02b15c203100a05e31e00ff9d39f9d1a8ece71df527ad313737cdcb9"
+              ]
+            ],
+            "kind": "timer-interval-query",
+            "span": [
+              86,
+              15,
+              86,
+              18
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [
+              [
+                80,
+                4,
+                80,
+                18,
+                "22384d5a02b15c203100a05e31e00ff9d39f9d1a8ece71df527ad313737cdcb9"
+              ],
+              [
+                86,
+                5,
+                86,
+                18,
+                "ae4145cd481e759420b5ef70b0dc4dfe4a241f3e3a4513998f41b09be158df5a"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              86,
+              26,
+              86,
+              33
+            ],
+            "target": "200 ms",
+            "text": "\"t 200\""
+          },
+          {
+            "guards": [
+              [
+                87,
+                4,
+                87,
+                37,
+                "166afd45f0cb6d1982b707dd96009e90c60ff9958a6d4eecc00ac8890743301f"
+              ],
+              [
+                88,
+                5,
+                88,
+                19,
+                "22384d5a02b15c203100a05e31e00ff9d39f9d1a8ece71df527ad313737cdcb9"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              90,
+              8,
+              90,
+              16
+            ],
+            "target": "1000 ms",
+            "text": "\"t 1000\""
+          }
+        ]
+      },
+      "code/processes/tickerplant.q": {
+        "blob": "0a5f41b0f40803f57d2c612f17d06d206e7dc664",
+        "facts": [
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              46,
+              10,
+              46,
+              13
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              68,
+              14,
+              68,
+              17
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [
+              [
+                68,
+                4,
+                68,
+                17,
+                "ae4145cd481e759420b5ef70b0dc4dfe4a241f3e3a4513998f41b09be158df5a"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              68,
+              24,
+              68,
+              32
+            ],
+            "target": "1000 ms",
+            "text": "\"t 1000\""
+          }
+        ]
+      },
+      "code/profiler/top.q": {
+        "blob": "3fb94f0873311e38f71ce154458c58cdf8482e02",
+        "facts": [
+          {
+            "guards": [
+              [
+                18,
+                3,
+                18,
+                20,
+                "c11bcd739b086aeca501395d8a0900499e590060f1d9134ea74f5d0c1434b045"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              18,
+              144,
+              18,
+              150
+            ],
+            "target": "10 ms",
+            "text": "\"t 10\""
+          }
+        ]
+      },
+      "tests/performance/code/tick.q": {
+        "blob": "33c471b9deef20ec8c1a21bf16b1f8ed0714ee4e",
+        "facts": [
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              2,
+              15,
+              2,
+              18
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [
+              [
+                2,
+                4,
+                2,
+                18,
+                "21eb000829a07ac83ed7acaa8cf0ec264fdb8c170a6097e55a90b819088c413b"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              2,
+              26,
+              2,
+              31
+            ],
+            "target": "0 ms",
+            "text": "\"t 0\""
+          },
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              15,
+              10,
+              15,
+              13
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [],
+            "kind": "timer-interval-query",
+            "span": [
+              21,
+              14,
+              21,
+              17
+            ],
+            "target": "current interval",
+            "text": "\"t\""
+          },
+          {
+            "guards": [
+              [
+                21,
+                4,
+                21,
+                17,
+                "ae4145cd481e759420b5ef70b0dc4dfe4a241f3e3a4513998f41b09be158df5a"
+              ]
+            ],
+            "kind": "timer-interval",
+            "span": [
+              21,
+              24,
+              21,
+              32
+            ],
+            "target": "1000 ms",
+            "text": "\"t 1000\""
+          }
+        ]
+      }
+    },
+    "per_revision_sha256": "361a7f779dc616383bbb06a9e1934ef4be37ac508cb498723a976dfd6226e683",
+    "unique_q_blobs_parsed": 902,
+    "unique_q_blobs_with_startup_timer_sites": 19
+  }
+}

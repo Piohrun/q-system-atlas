@@ -1,0 +1,137 @@
+[
+  {
+    "blob": "5bc6d5ff472af2f993238657ceb4d4647c39866b",
+    "containing_name": "<top level>",
+    "coordinates": [
+      5,
+      1,
+      5,
+      23
+    ],
+    "corpus": "kx",
+    "kind": "amend_sites",
+    "path": "taq/tq.q",
+    "raw_sha256": "a18d0db1c6eab29e7502c7a703ba04de96cd0a57ad0a2c01dca7ffc34a4d192c",
+    "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+    "text": "@[dst:`:tq;`sym;:;sym]"
+  },
+  {
+    "blob": "644c21f18e19023a6706b9df69af0ef770146c0e",
+    "containing_name": null,
+    "coordinates": [
+      33,
+      1,
+      33,
+      8
+    ],
+    "corpus": "torq",
+    "kind": "timer_declarations",
+    "path": "tests/stp/stripe/performance/prep_test.q",
+    "raw_sha256": "558cd69afe53af14b521b0aec1284e2aeb2390210e645a0e3a8930ef0cea91d0",
+    "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+    "text": "\\t 1000"
+  },
+  {
+    "blob": "05a45bdb29aadc718d6c25c4f73d2e9cb92161ba",
+    "corpus": "torq",
+    "excluded_after_terminator": {
+      "line": 100,
+      "text": "\\t 500"
+    },
+    "guarded": [
+      {
+        "column": 15,
+        "end_column": 18,
+        "end_line": 86,
+        "guards": [
+          {
+            "branch": "true",
+            "column": 4,
+            "end_column": 18,
+            "end_line": 80,
+            "expression": ".timer.enabled",
+            "form": "if",
+            "line": 80,
+            "syntax_sha256": "9e1a8a609e4549dd4db9322fb66ec59ed636b2b0613492a444381162c03cd6e8",
+            "truncated": false
+          }
+        ],
+        "kind": "timer-interval-query",
+        "line": 86,
+        "primitive": "system",
+        "target": "current interval"
+      },
+      {
+        "column": 26,
+        "end_column": 33,
+        "end_line": 86,
+        "guards": [
+          {
+            "branch": "true",
+            "column": 4,
+            "end_column": 18,
+            "end_line": 80,
+            "expression": ".timer.enabled",
+            "form": "if",
+            "line": 80,
+            "syntax_sha256": "9e1a8a609e4549dd4db9322fb66ec59ed636b2b0613492a444381162c03cd6e8",
+            "truncated": false
+          },
+          {
+            "branch": "true",
+            "column": 5,
+            "end_column": 18,
+            "end_line": 86,
+            "expression": "not system\"t\"",
+            "form": "if",
+            "line": 86,
+            "syntax_sha256": "29d63bfed8e4b8942043c53e97f089615c3645a6dabe56d507db3b12c3d68e24",
+            "truncated": false
+          }
+        ],
+        "kind": "timer-interval",
+        "line": 86,
+        "milliseconds": 200,
+        "primitive": "system",
+        "target": "200 ms"
+      },
+      {
+        "column": 8,
+        "end_column": 16,
+        "end_line": 90,
+        "guards": [
+          {
+            "branch": "true",
+            "column": 4,
+            "end_column": 37,
+            "end_line": 87,
+            "expression": "@[value;`.proc.lowerpowermode;0b]",
+            "form": "if",
+            "line": 87,
+            "syntax_sha256": "57e323011f00f90105bd8a63976a60830e21d58ad8e987f5304c0faba196d8f4",
+            "truncated": false
+          },
+          {
+            "branch": "true",
+            "column": 5,
+            "end_column": 19,
+            "end_line": 88,
+            "expression": ".timer.enabled",
+            "form": "if",
+            "line": 88,
+            "syntax_sha256": "9e1a8a609e4549dd4db9322fb66ec59ed636b2b0613492a444381162c03cd6e8",
+            "truncated": false
+          }
+        ],
+        "kind": "timer-interval",
+        "line": 90,
+        "milliseconds": 1000,
+        "primitive": "system",
+        "target": "1000 ms"
+      }
+    ],
+    "path": "code/common/timer.q",
+    "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+    "terminated_at": 91
+  }
+]
