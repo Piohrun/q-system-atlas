@@ -42,3 +42,16 @@ cmp compiled.json prepared.json
 ```
 
 The release test also repeats the comparison on cold and warm SQLite caches with `cc` absent from the analyst PATH. The Tree-sitter CLI remains an external runtime prerequisite. Native q is needed only when producing new native measurements.
+
+## Rebuild a distribution from an exact Atlas commit
+
+```sh
+unshare --user --map-root-user --net -- python3 tools/offline_release.py --ref HEAD --out ./release-a
+unshare --user --map-root-user --net -- python3 tools/offline_release.py --ref HEAD --out ./release-b
+diff -rq release-a release-b
+(cd release-a && sha256sum -c SHA256SUMS)
+```
+
+The script reads regular Git blobs from the selected trusted Atlas revision into a clean directory. It creates `source.zip`, platform-specific `parser.zip`, a complete `demo.zip`, a manifest and `SHA256SUMS`. It normalizes archive paths, timestamps and executable modes, and runs the selected revision's parser preparation and example build in that directory. The manifest records the full commit, analysis rules, compiler, parser platform, Python version and the SHA-256 of each archive. A new destination prevents an interrupted build from publishing partial archives. The same environment and toolchain are required for byte-identical native binaries. Browser and CI consumers can use the generated reports without a parser toolchain.
+
+Two separate network-disabled builds of candidate `2bf854a27bff948ed6aeb0c38e6a3afc23b7dbe8` produced identical bytes for all five files, including the native parser archive. The second build used a different calling timezone, hash seed and file creation mask. Each archive passed ZIP integrity checks and all checksum entries verified.
