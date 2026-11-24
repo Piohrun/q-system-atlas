@@ -1,0 +1,699 @@
+{
+  "atlas_revision": "d53398e35ff455d17436fe4d8326900810b4cb4c",
+  "corpora": {
+    "synthetic": {
+      "bundle": {
+        "bytes": {
+          "index.html": 3515981,
+          "review.html": 1488578,
+          "source.html": 577040
+        },
+        "capabilities": 1,
+        "functions": 4096,
+        "q_files": 1024,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "sha256": {
+          "index.html": "bfd20f72608efdc10e9011641bff0a8c07555b31c55006d4e2081bdc8ad1d18c",
+          "review.html": "d1673d49ced75e6c2aebfac5d954a15180c182ed3e06c0c3f161f75dbcf80adb",
+          "source.html": "7c7ba012811e7f7f614835caa52d145c623268d1f1d7da3e00116e54e681c98a"
+        },
+        "total_bytes": 14703268
+      },
+      "results": {
+        "back_to_citation": {
+          "correct": 3,
+          "median_ms": 27.3,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function": {
+          "correct": 3,
+          "median_ms": 32.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function_results": {
+          "correct": 3,
+          "median_ms": 33.3,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_detail": {
+          "correct": 3,
+          "median_ms": 34.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_search": {
+          "correct": 3,
+          "median_ms": 59.6,
+          "total": 3,
+          "within_budget": true
+        },
+        "fresh_explorer": {
+          "correct": 3,
+          "median_ms": 138.7,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_detail": {
+          "correct": 3,
+          "median_ms": 32.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_search": {
+          "correct": 3,
+          "median_ms": 49.1,
+          "total": 3,
+          "within_budget": true
+        },
+        "literal_source_search": {
+          "correct": 3,
+          "median_ms": 65.6,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_citation": {
+          "correct": 3,
+          "median_ms": 50.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_review_investigation": {
+          "correct": 3,
+          "median_ms": 120.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_source_hit": {
+          "correct": 3,
+          "median_ms": 39.3,
+          "total": 3,
+          "within_budget": true
+        },
+        "review_to_source": {
+          "correct": 3,
+          "median_ms": 79.2,
+          "total": 3,
+          "within_budget": true
+        }
+      },
+      "runs": [
+        {
+          "browser_session_start_ms": 1428.9,
+          "memory": {
+            "blank_profile": {
+              "processes": 12,
+              "pss_kib": 444281,
+              "readable_processes": 12
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 486495,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 602691,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 538408,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 1,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 25.1
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 32.2
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 33.3
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 34.5
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 51.6
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 126.2
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 32.5
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 49.1
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 70.1
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 50.2
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 120.7
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 37.6
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 79.2
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1427.3,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 465149,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 511558,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 605315,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 537686,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 2,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 27.6
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 27.5
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 34.2
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 32.5
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 59.7
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 138.7
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 32.2
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 50.5
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 65.6
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 50.0
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 119.5
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 40.2
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 80.1
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1382.7,
+          "memory": {
+            "blank_profile": {
+              "processes": 8,
+              "pss_kib": 435875,
+              "readable_processes": 8
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 501239,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 602742,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 12,
+              "pss_kib": 536790,
+              "readable_processes": 12
+            }
+          },
+          "repetition": 3,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 27.3
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 35.0
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 33.3
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 35.3
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 59.6
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 138.9
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 34.3
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 47.1
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 49.9
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 50.5
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 120.2
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 39.3
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 77.1
+            }
+          }
+        }
+      ]
+    },
+    "torq": {
+      "bundle": {
+        "bytes": {
+          "index.html": 3539976,
+          "review.html": 3047224,
+          "source.html": 864439
+        },
+        "capabilities": 0,
+        "functions": 1191,
+        "q_files": 218,
+        "revision": "6097ce59849b786252738fa032e439e17879009f",
+        "sha256": {
+          "index.html": "bd46c993da25a2e7c476d9b5519370757c57b6c2b698074f598d62292a9d3814",
+          "review.html": "df481ccc6dff4d4d58e917c739634e4534daca7405f6e9b4249230f240278675",
+          "source.html": "1b3793161925b7154a5f325e09f6036f7bd44dff33a56735228beb53982daaba"
+        },
+        "total_bytes": 17602548
+      },
+      "results": {
+        "back_to_citation": {
+          "correct": 3,
+          "median_ms": 24.3,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function": {
+          "correct": 3,
+          "median_ms": 35.8,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function_results": {
+          "correct": 3,
+          "median_ms": 32.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_detail": {
+          "correct": 3,
+          "median_ms": 33.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_search": {
+          "correct": 3,
+          "median_ms": 67.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "fresh_explorer": {
+          "correct": 3,
+          "median_ms": 147.7,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_detail": {
+          "correct": 3,
+          "median_ms": 34.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_search": {
+          "correct": 3,
+          "median_ms": 50.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "literal_source_search": {
+          "correct": 3,
+          "median_ms": 59.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_citation": {
+          "correct": 3,
+          "median_ms": 50.6,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_review_investigation": {
+          "correct": 3,
+          "median_ms": 166.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_source_hit": {
+          "correct": 3,
+          "median_ms": 42.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "review_to_source": {
+          "correct": 3,
+          "median_ms": 67.2,
+          "total": 3,
+          "within_budget": true
+        }
+      },
+      "runs": [
+        {
+          "browser_session_start_ms": 1454.0,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 452907,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 13,
+              "pss_kib": 511285,
+              "readable_processes": 13
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 621689,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 537183,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 1,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 25.6
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 35.8
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 32.3
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.2
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 67.0
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 162.5
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 33.5
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 51.3
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 65.8
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 50.8
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 167.4
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 42.4
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 67.2
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1441.9,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 469230,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 488683,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 613168,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 537392,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 2,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 22.9
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 41.5
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 32.1
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.2
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 67.4
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 125.7
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 34.2
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 50.4
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 59.4
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 50.6
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 166.4
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 42.8
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 75.4
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1503.8,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 463848,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 13,
+              "pss_kib": 507282,
+              "readable_processes": 13
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 617922,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 532971,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 3,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 24.3
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 27.8
+            },
+            "back_to_function_results": {
+              "correct": true,
+              "ms": 32.2
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 32.2
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 70.5
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 147.7
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 34.9
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 49.3
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 50.3
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 49.6
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 152.1
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 42.1
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 48.7
+            }
+          }
+        }
+      ]
+    }
+  },
+  "environment": {
+    "affinity_cpus": 22,
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "firefox": "Mozilla Firefox 160.0",
+    "interfaces": [
+      "lo"
+    ],
+    "mem_total_kib": 32130604,
+    "python": "3.15.2",
+    "system": "Linux-7.3.4-300.fc45.x86_64-x86_64-with-glibc2.44"
+  },
+  "protocol_sha256": "0948d161f8282f1ebce2c231509a771809121f1c961961330afea112ce475500"
+}

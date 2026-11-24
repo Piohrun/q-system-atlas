@@ -1,0 +1,13 @@
+{
+  "atlas_revision": "d53398e35ff455d17436fe4d8326900810b4cb4c",
+  "corpora": {
+    "synthetic": {
+      "bundle_process_peak_rss_kib": 84224,
+      "cold_bundle_seconds": 5.3286
+    },
+    "torq": {
+      "bundle_process_peak_rss_kib": 90336,
+      "cold_bundle_seconds": 4.2451
+    }
+  }
+}

@@ -1,0 +1,735 @@
+{
+  "atlas_revision": "17c1b30bde235f13bc6277f657a3f46e3da28e27",
+  "corpora": {
+    "synthetic": {
+      "bundle": {
+        "bytes": {
+          "index.html": 3515196,
+          "review.html": 1488578,
+          "source.html": 577040
+        },
+        "capabilities": 1,
+        "functions": 4096,
+        "q_files": 1024,
+        "revision": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+        "sha256": {
+          "index.html": "7b52e8f13e96ab388cde5ae696809d9ddba812b1195c167afb5e1259b1d19503",
+          "review.html": "d1673d49ced75e6c2aebfac5d954a15180c182ed3e06c0c3f161f75dbcf80adb",
+          "source.html": "7c7ba012811e7f7f614835caa52d145c623268d1f1d7da3e00116e54e681c98a"
+        },
+        "total_bytes": 14702483
+      },
+      "results": {
+        "back_to_citation": {
+          "correct": 3,
+          "median_ms": 26.9,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function": {
+          "correct": 3,
+          "median_ms": 32.0,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function_results": {
+          "correct": 0,
+          "median_ms": null,
+          "total": 3,
+          "within_budget": false
+        },
+        "capability_detail": {
+          "correct": 3,
+          "median_ms": 33.0,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_search": {
+          "correct": 3,
+          "median_ms": 57.6,
+          "total": 3,
+          "within_budget": true
+        },
+        "fresh_explorer": {
+          "correct": 3,
+          "median_ms": 132.8,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_detail": {
+          "correct": 3,
+          "median_ms": 33.3,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_search": {
+          "correct": 3,
+          "median_ms": 50.1,
+          "total": 3,
+          "within_budget": true
+        },
+        "literal_source_search": {
+          "correct": 3,
+          "median_ms": 66.1,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_citation": {
+          "correct": 3,
+          "median_ms": 49.7,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_review_investigation": {
+          "correct": 3,
+          "median_ms": 155.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_source_hit": {
+          "correct": 3,
+          "median_ms": 40.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "review_to_source": {
+          "correct": 3,
+          "median_ms": 63.1,
+          "total": 3,
+          "within_budget": true
+        }
+      },
+      "runs": [
+        {
+          "browser_session_start_ms": 1397.7,
+          "memory": {
+            "blank_profile": {
+              "processes": 8,
+              "pss_kib": 437705,
+              "readable_processes": 8
+            },
+            "explorer": {
+              "processes": 13,
+              "pss_kib": 509394,
+              "readable_processes": 13
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 630866,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 550383,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 1,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 26.9
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 32.0
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#capability/0",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 32.2
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 57.6
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 139.8
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 33.3
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 50.1
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 66.1
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 49.7
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 155.4
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 40.2
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 63.1
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1420.2,
+          "memory": {
+            "blank_profile": {
+              "processes": 11,
+              "pss_kib": 437723,
+              "readable_processes": 11
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 497453,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 614874,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 550802,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 2,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 25.0
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 33.7
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#capability/0",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.4
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 65.9
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 132.8
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 33.6
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 49.3
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 49.2
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 49.5
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 119.4
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 41.7
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 77.3
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1412.1,
+          "memory": {
+            "blank_profile": {
+              "processes": 12,
+              "pss_kib": 445973,
+              "readable_processes": 12
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 489717,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 628458,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 547643,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 3,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 29.0
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 31.8
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#capability/0",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.0
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 51.4
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 120.3
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 33.0
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 50.2
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 66.2
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 49.8
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 156.8
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 39.6
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 59.3
+            }
+          }
+        }
+      ]
+    },
+    "torq": {
+      "bundle": {
+        "bytes": {
+          "index.html": 3539191,
+          "review.html": 3047224,
+          "source.html": 864439
+        },
+        "capabilities": 0,
+        "functions": 1191,
+        "q_files": 218,
+        "revision": "6097ce59849b786252738fa032e439e17879009f",
+        "sha256": {
+          "index.html": "faee3c653c4db8647899790f336e2d3774c58018992749314f0653a2493de4f4",
+          "review.html": "df481ccc6dff4d4d58e917c739634e4534daca7405f6e9b4249230f240278675",
+          "source.html": "1b3793161925b7154a5f325e09f6036f7bd44dff33a56735228beb53982daaba"
+        },
+        "total_bytes": 17601763
+      },
+      "results": {
+        "back_to_citation": {
+          "correct": 3,
+          "median_ms": 24.7,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function": {
+          "correct": 3,
+          "median_ms": 33.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "back_to_function_results": {
+          "correct": 0,
+          "median_ms": null,
+          "total": 3,
+          "within_budget": false
+        },
+        "capability_detail": {
+          "correct": 3,
+          "median_ms": 33.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "capability_search": {
+          "correct": 3,
+          "median_ms": 64.9,
+          "total": 3,
+          "within_budget": true
+        },
+        "fresh_explorer": {
+          "correct": 3,
+          "median_ms": 141.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_detail": {
+          "correct": 3,
+          "median_ms": 33.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "function_search": {
+          "correct": 3,
+          "median_ms": 49.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "literal_source_search": {
+          "correct": 3,
+          "median_ms": 50.4,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_citation": {
+          "correct": 3,
+          "median_ms": 49.2,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_review_investigation": {
+          "correct": 3,
+          "median_ms": 151.1,
+          "total": 3,
+          "within_budget": true
+        },
+        "open_source_hit": {
+          "correct": 3,
+          "median_ms": 41.5,
+          "total": 3,
+          "within_budget": true
+        },
+        "review_to_source": {
+          "correct": 3,
+          "median_ms": 81.5,
+          "total": 3,
+          "within_budget": true
+        }
+      },
+      "runs": [
+        {
+          "browser_session_start_ms": 1428.3,
+          "memory": {
+            "blank_profile": {
+              "processes": 10,
+              "pss_kib": 437931,
+              "readable_processes": 10
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 484292,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 634180,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 542709,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 1,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 24.7
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 32.1
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#catalog",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.9
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 64.9
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 144.2
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 34.0
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 49.3
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 49.3
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 48.4
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 169.7
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 42.8
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 98.6
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1425.4,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 457576,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 482844,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 623793,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 545355,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 2,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 24.6
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 35.9
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#catalog",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.2
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 66.8
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 131.1
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 33.2
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 50.4
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 50.4
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 49.2
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 151.1
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 41.5
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 81.5
+            }
+          }
+        },
+        {
+          "browser_session_start_ms": 1421.5,
+          "memory": {
+            "blank_profile": {
+              "processes": 14,
+              "pss_kib": 452830,
+              "readable_processes": 14
+            },
+            "explorer": {
+              "processes": 14,
+              "pss_kib": 497895,
+              "readable_processes": 14
+            },
+            "review": {
+              "processes": 11,
+              "pss_kib": 622692,
+              "readable_processes": 11
+            },
+            "source": {
+              "processes": 11,
+              "pss_kib": 543674,
+              "readable_processes": 11
+            }
+          },
+          "repetition": 3,
+          "stages": {
+            "back_to_citation": {
+              "correct": true,
+              "ms": 26.4
+            },
+            "back_to_function": {
+              "correct": true,
+              "ms": 33.4
+            },
+            "back_to_function_results": {
+              "correct": false,
+              "reason": "Expected rendered destination did not appear",
+              "state": {
+                "current": null,
+                "heading": "Capabilities",
+                "page": "index.html#catalog",
+                "query": ""
+              }
+            },
+            "capability_detail": {
+              "correct": true,
+              "ms": 33.5
+            },
+            "capability_search": {
+              "correct": true,
+              "ms": 61.6
+            },
+            "fresh_explorer": {
+              "correct": true,
+              "ms": 141.5
+            },
+            "function_detail": {
+              "correct": true,
+              "ms": 32.9
+            },
+            "function_search": {
+              "correct": true,
+              "ms": 49.5
+            },
+            "literal_source_search": {
+              "correct": true,
+              "ms": 50.7
+            },
+            "open_citation": {
+              "correct": true,
+              "ms": 65.9
+            },
+            "open_review_investigation": {
+              "correct": true,
+              "ms": 139.2
+            },
+            "open_source_hit": {
+              "correct": true,
+              "ms": 41.4
+            },
+            "review_to_source": {
+              "correct": true,
+              "ms": 77.4
+            }
+          }
+        }
+      ]
+    }
+  },
+  "environment": {
+    "affinity_cpus": 22,
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "firefox": "Mozilla Firefox 160.0",
+    "interfaces": [
+      "lo"
+    ],
+    "mem_total_kib": 32130604,
+    "python": "3.15.2",
+    "system": "Linux-7.3.4-300.fc45.x86_64-x86_64-with-glibc2.44"
+  },
+  "protocol_sha256": "0948d161f8282f1ebce2c231509a771809121f1c961961330afea112ce475500"
+}
