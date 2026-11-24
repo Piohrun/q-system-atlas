@@ -71,7 +71,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("step",choices=("create","extend","read"))
     parser.add_argument("--store",type=Path,required=True)
-    parser.add_argument("--atlas",type=Path,default=HERE.parents[1])
+    parser.add_argument("--atlas",type=Path,default=HERE.parent.parent)
     parser.add_argument("--extended",action="store_true",help="Expect the third capture when reading a transferred store.")
     args = parser.parse_args()
     if args.extended and args.step != "read":
