@@ -1,0 +1,145 @@
+{
+  "analyzer": {
+    "atlas_version": "0.5.0-dev.2",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "9c2697d1370fd0cb4f17dd8bcaf7f0c394e82abc90e71d94b590e4b52bcb4fc2"
+  },
+  "atlas_commit": "6b08e0fb250b125528ac80b31ec37c831cdfb501",
+  "base": "0776c303889992faff6e69d3c9b60b796d54c1e5",
+  "bundle_bytes": 17785915,
+  "changed_files": 326,
+  "classification": "Pre-implementation Firefox checks, loopback-only namespace. Search result labels describe the existing head Explorer.",
+  "empty_cache_build_seconds": 7.3,
+  "functions": 324,
+  "head": "42b9ad04bcc529a9ac58743c082cdb69974b31cd",
+  "peak_rss_kib": 103828,
+  "protocol_sha256": "55588e87b39bbfa9173c43571b7adfe71ce8513f1d5754d61d4a4b93c7996655",
+  "runs": [
+    {
+      "explorer_open_ms": 172.75,
+      "head_search": {
+        ".old.retire": [],
+        ".s0000.allow": [
+          {
+            "label": "Validate trades",
+            "route": "#capability/1"
+          },
+          {
+            "label": ".s0000.allow",
+            "route": "#function/2"
+          }
+        ],
+        ".triage.unverified": [],
+        "Archive pricing": [],
+        "Retired curves": [],
+        "startup/clock.q": [
+          {
+            "label": "startup/clock.q",
+            "route": "#script/1028"
+          }
+        ]
+      },
+      "rail": [
+        "Architecture",
+        "Capabilities",
+        "Walkthroughs",
+        "Scripts",
+        "Tables",
+        "Runtime",
+        "Analysis gaps"
+      ],
+      "review": {
+        "dom_elements": 57628,
+        "filter_controls": 0,
+        "investigations": 324,
+        "removed_visible": true,
+        "top_level_source": true
+      },
+      "review_open_ms": 330.61
+    },
+    {
+      "explorer_open_ms": 127.34,
+      "head_search": {
+        ".old.retire": [],
+        ".s0000.allow": [
+          {
+            "label": "Validate trades",
+            "route": "#capability/1"
+          },
+          {
+            "label": ".s0000.allow",
+            "route": "#function/2"
+          }
+        ],
+        ".triage.unverified": [],
+        "Archive pricing": [],
+        "Retired curves": [],
+        "startup/clock.q": [
+          {
+            "label": "startup/clock.q",
+            "route": "#script/1028"
+          }
+        ]
+      },
+      "rail": [
+        "Architecture",
+        "Capabilities",
+        "Walkthroughs",
+        "Scripts",
+        "Tables",
+        "Runtime",
+        "Analysis gaps"
+      ],
+      "review": {
+        "dom_elements": 57628,
+        "filter_controls": 0,
+        "investigations": 324,
+        "removed_visible": true,
+        "top_level_source": true
+      },
+      "review_open_ms": 297.75
+    },
+    {
+      "explorer_open_ms": 128.04,
+      "head_search": {
+        ".old.retire": [],
+        ".s0000.allow": [
+          {
+            "label": "Validate trades",
+            "route": "#capability/1"
+          },
+          {
+            "label": ".s0000.allow",
+            "route": "#function/2"
+          }
+        ],
+        ".triage.unverified": [],
+        "Archive pricing": [],
+        "Retired curves": [],
+        "startup/clock.q": [
+          {
+            "label": "startup/clock.q",
+            "route": "#script/1028"
+          }
+        ]
+      },
+      "rail": [
+        "Architecture",
+        "Capabilities",
+        "Walkthroughs",
+        "Scripts",
+        "Tables",
+        "Runtime",
+        "Analysis gaps"
+      ],
+      "review": {
+        "dom_elements": 57628,
+        "filter_controls": 0,
+        "investigations": 324,
+        "removed_visible": true,
+        "top_level_source": true
+      },
+      "review_open_ms": 316.07
+    }
+  ]
+}
