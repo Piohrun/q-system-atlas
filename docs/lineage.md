@@ -123,3 +123,8 @@ python3 examples/acceptance_dotted/check.py --kx-samples /staged/kdb --require-c
 ```
 
 Pass `--atlas /path/to/build/qatlas` to score another build. Pass `--native-q /path/to/q` to rerun the synthetic data controls. The public code is inspected as Git blobs.
+
+
+### Observe a foreign-key traversal during one call
+
+Use `qatlas lineage .fk.desk --repo /path/to/commit --lookup-observation capture.json` to examine a measured traversal alongside its source. The report identifies the q instance, observation window, source selector, remote field, join keys and number of matching sampled rows. You can also look up the remote field directly. In the two-process fixture, the same selector and function body reach different desk tables after re-enumeration. A changed schema, an incomplete key lookup or disagreement between returned and independently looked-up values withholds the remote field for that window. [Recorded evidence and reproduction](../examples/foreign_keys/README.md)

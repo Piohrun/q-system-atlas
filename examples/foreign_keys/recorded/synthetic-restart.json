@@ -1,0 +1,416 @@
+{
+  "collector": {
+    "path": "support/probe.q",
+    "sha256": "0d32f8468d439b976b5274b01b80f3c222b6cfb3f808d497da6345a01eb072b7"
+  },
+  "format": "q-atlas-lookup-v1",
+  "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+  "process": "rdb",
+  "revision": "859ba65b7b49cde613a6ba14b4c24ed2184f6ae4",
+  "run_id": "synthetic-restart",
+  "runtime": "4.1 2026.05.01",
+  "schemas": {
+    "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287": [
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "trader",
+            "f": "fkPeopleA",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "ts",
+            "f": "",
+            "t": "p"
+          },
+          {
+            "a": "",
+            "c": "qty",
+            "f": "",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "trader": "fkPeopleA"
+        },
+        "keys": [],
+        "name": ".fk.rows"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "desk",
+            "f": "",
+            "t": "s"
+          },
+          {
+            "a": "",
+            "c": "area",
+            "f": "fkAreaEast",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "area": "fkAreaEast"
+        },
+        "keys": [
+          "id"
+        ],
+        "name": "fkPeopleA"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "desk",
+            "f": "",
+            "t": "s"
+          },
+          {
+            "a": "",
+            "c": "area",
+            "f": "fkAreaWest",
+            "t": "j"
+          }
+        ],
+        "fkeys": {
+          "area": "fkAreaWest"
+        },
+        "keys": [
+          "id"
+        ],
+        "name": "fkPeopleB"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "region",
+            "f": "",
+            "t": "s"
+          }
+        ],
+        "fkeys": {},
+        "keys": [
+          "id"
+        ],
+        "name": "fkAreaEast"
+      },
+      {
+        "columns": [
+          {
+            "a": "",
+            "c": "id",
+            "f": "",
+            "t": "j"
+          },
+          {
+            "a": "",
+            "c": "region",
+            "f": "",
+            "t": "s"
+          }
+        ],
+        "fkeys": {},
+        "keys": [
+          "id"
+        ],
+        "name": "fkAreaWest"
+      }
+    ]
+  },
+  "windows": [
+    {
+      "after": {
+        "body_sha256": "332dd6a4aa2e10db1dcafd7b463697d012f116feee9c0ccdab90d95a9fd89ca4",
+        "fn": ".fk.desk",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.314768997",
+        "window": 1
+      },
+      "before": {
+        "body_sha256": "332dd6a4aa2e10db1dcafd7b463697d012f116feee9c0ccdab90d95a9fd89ca4",
+        "fn": ".fk.desk",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.314700481",
+        "window": 1
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "332dd6a4aa2e10db1dcafd7b463697d012f116feee9c0ccdab90d95a9fd89ca4",
+        "comparison": {
+          "actual_type": 11,
+          "comparison_type": 11,
+          "lookup": "matched keys",
+          "matching": 2,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 2,
+          "source_rows": 2
+        },
+        "fn": ".fk.desk",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "utc": "2026.11.24D17:12:20.314726546",
+        "window": 1
+      },
+      "selector": "trader.desk",
+      "site": {
+        "column": 22,
+        "function": ".fk.desk",
+        "line": 7,
+        "path": "src/app.q",
+        "source_sha256": "cc13be7171fb3454301148008982fc403591bd994bc3cf3868a26cd6dde70c55"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.region",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.314928638",
+        "window": 2
+      },
+      "before": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "fn": ".fk.region",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.314860753",
+        "window": 2
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "a92b90ebdfe4fe6aa3e394a2edbe9384992948aa343216cac9780e0297fc38bf",
+        "comparison": {
+          "actual_type": 11,
+          "comparison_type": 11,
+          "lookup": "matched keys",
+          "matching": 2,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 2,
+          "source_rows": 2
+        },
+        "fn": ".fk.region",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "utc": "2026.11.24D17:12:20.314888323",
+        "window": 2
+      },
+      "selector": "trader.area.region",
+      "site": {
+        "column": 24,
+        "function": ".fk.region",
+        "line": 8,
+        "path": "src/app.q",
+        "source_sha256": "cc13be7171fb3454301148008982fc403591bd994bc3cf3868a26cd6dde70c55"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "fn": ".fk.minute",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315061028",
+        "window": 3
+      },
+      "before": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "fn": ".fk.minute",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315013118",
+        "window": 3
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "efd59ec024e25769c07bbf26903045606fbef896446482be1d12cdcdfcd4d87b",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "no foreign key",
+          "matching": 0,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.minute",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "utc": "2026.11.24D17:12:20.315021748",
+        "window": 3
+      },
+      "selector": "ts.minute",
+      "site": {
+        "column": 24,
+        "function": ".fk.minute",
+        "line": 9,
+        "path": "src/app.q",
+        "source_sha256": "cc13be7171fb3454301148008982fc403591bd994bc3cf3868a26cd6dde70c55"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "fn": ".fk.plain",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315187698",
+        "window": 4
+      },
+      "before": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "fn": ".fk.plain",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315144798",
+        "window": 4
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "76d25063bdb63b3f046c4f5addfa501ed59f92bc9674ef0e1897b8070912972a",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "ordinary field",
+          "matching": 0,
+          "returned": "ok",
+          "returned_rows": 2,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.plain",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "utc": "2026.11.24D17:12:20.315148438",
+        "window": 4
+      },
+      "selector": "qty",
+      "site": {
+        "column": 23,
+        "function": ".fk.plain",
+        "line": 10,
+        "path": "src/app.q",
+        "source_sha256": "cc13be7171fb3454301148008982fc403591bd994bc3cf3868a26cd6dde70c55"
+      },
+      "table": ".fk.rows"
+    },
+    {
+      "after": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "fn": ".fk.missing",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "after",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315335658",
+        "window": 5
+      },
+      "before": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "fn": ".fk.missing",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "before",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "schema_sha256": "3b37b9c0e9987e441022cdafff4b37c4a357ad23028e61e6b55ba077889ed287",
+        "utc": "2026.11.24D17:12:20.315269906",
+        "window": 5
+      },
+      "output": "v",
+      "query": {
+        "body_sha256": "c5e621ff32988229c76e9dedf3f99ecff2356d629cec563fd12c22317f30d62f",
+        "comparison": {
+          "actual_type": 0,
+          "comparison_type": 0,
+          "lookup": "missing remote column",
+          "matching": 0,
+          "returned": "native q error",
+          "returned_rows": 0,
+          "sampled": 0,
+          "source_rows": 2
+        },
+        "fn": ".fk.missing",
+        "instance": "q-4053690-2026.11.24D17:12:20.314340518",
+        "phase": "query",
+        "role": "rdb",
+        "run": "synthetic-restart",
+        "utc": "2026.11.24D17:12:20.315285159",
+        "window": 5
+      },
+      "selector": "trader.missing",
+      "site": {
+        "column": 25,
+        "function": ".fk.missing",
+        "line": 11,
+        "path": "src/app.q",
+        "source_sha256": "cc13be7171fb3454301148008982fc403591bd994bc3cf3868a26cd6dde70c55"
+      },
+      "table": ".fk.rows"
+    }
+  ],
+  "workload_sha256": "d9e7bc3caa7489115eece9347cfc55d845404bbd7fd1fc89c1611c26600dfedd"
+}

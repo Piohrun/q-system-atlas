@@ -560,7 +560,9 @@ def render_lineage(data):
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
         rows.append("</details>")
+    from .lookup_observations import render as render_lookups
     rows.append(render_sites(data.get("file_sites", [])))
+    rows.append(render_lookups(data.get("lookup_observations", [])))
     return "".join(rows) or "<p>No matching operations were recognized at this revision.</p>"
 
 
@@ -588,7 +590,14 @@ def run(args):
         raise AtlasError("--direction requires a dataset or column target.")
     if args.html and args.cache and args.html.resolve() == args.cache.resolve():
         raise AtlasError("Use different files for the HTML output and parse cache.")
-    data = collect_lineage(snapshot(args.repo, args.ref, getattr(args, "cache", None)), args.target, args.direction)
+    paths = getattr(args, "lookup_observation", [])
+    if any(path.resolve() in {p.resolve() for p in (args.cache, args.html) if p} for path in paths):
+        raise AtlasError("Use different files for lookup observations, HTML output and parse cache.")
+    snap = snapshot(args.repo, args.ref, getattr(args, "cache", None))
+    data = collect_lineage(snap, args.target, args.direction)
+    if paths:
+        from .lookup_observations import reports
+        data["lookup_observations"] = reports(paths, snap, args.target)
     if args.html:
         write_file(args.html, render_lineage_document(data))
     if args.format == "json":
@@ -621,6 +630,12 @@ def run(args):
                 print(safe_text("  " + description))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))
+        if data.get("lookup_observations"):
+            from .lookup_observations import lines
+            print("Foreign-key observations in q")
+            for report in data["lookup_observations"]:
+                for description in lines(report):
+                    print(safe_text(description))
         from .disk_storage import SCOPE, summary
         if data["file_sites"]:
             print("File access in source")
@@ -629,7 +644,7 @@ def run(args):
                 print(safe_text(summary(site)))
                 if "layout_hint" in site:
                     print("  " + site["layout_hint"])
-        if not data["operations"] and not data["file_sites"]:
+        if not data["operations"] and not data["file_sites"] and not any(r["windows"] for r in data.get("lookup_observations", [])):
             print("No matching operations were recognized at this revision.")
         for diagnostic in data["diagnostics"]:
             print(safe_text(f'{diagnostic["path"]}:{diagnostic["line"]}  {diagnostic["message"]}'))
@@ -643,4 +658,6 @@ def add_commands(sub):
     command.add_argument("--direction", choices=("upstream", "downstream"), help="Follow source-supported candidates from the target.")
     command.add_argument("--format", choices=("text", "json", "html"), default="text")
     command.add_argument("--html", type=Path, metavar="FILE")
+    command.add_argument("--lookup-observation", type=Path, action="append", default=[], metavar="CAPTURE",
+                         help="Show separately recorded q foreign-key evidence for this revision. Repeat for more runs.")
     command.set_defaults(action=run)
