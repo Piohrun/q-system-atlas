@@ -186,6 +186,7 @@ def compare(base, head, evidence, states):
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
     from .guide_changes import changes as guide_changes
+    from .timers import changes as timer_changes
     from .deployment import deployment_changes
     from .guarded import changes as guarded_changes
     from .impact import impact_summary
@@ -197,7 +198,7 @@ def compare(base, head, evidence, states):
                 partial_sources=dict(base=base.partial_sources, head=head.partial_sources),
                 guarded_changes=guarded_changes(base, head), guide_changes=guide_changes(base, head),
                 impact=impact, test_plan=build_test_plan(changes, base, head, evidence, impact, callers=callers),
-                startup_changes=startup_changes(base, head, changed_files),
+                startup_changes=startup_changes(base, head, changed_files), timer_changes=timer_changes(base, head),
                 query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
                 deployment_changes=deployment_changes(base, head), verdict_changes=verdict_diff(evidence),
                 schema_changes=compare_shapes(schema_inventory(base), schema_inventory(head)),

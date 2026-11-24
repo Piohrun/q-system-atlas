@@ -156,6 +156,8 @@ def sites(snapshot):
 
     for path, statements in sorted(snapshot.top_level.items()):
         caller = dict(processes=labels(path, snapshot.config.get("processes", {})))
+        for fact in snapshot.timer_sites.get(path, []):
+            yield path, fact
         for entry in statements:
             for f in [*entry.get("startup_facts", []), *entry.get("startup_gaps", []), *entry.get("view_facts", [])]:
                 if f["kind"] in APPLICATION_KINDS:

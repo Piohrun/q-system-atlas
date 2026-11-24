@@ -23,6 +23,7 @@ class Snapshot:
     groups: dict = field(default_factory=lambda: defaultdict(list))
     table_shapes: dict = field(default_factory=dict)
     top_level: dict = field(default_factory=dict)
+    timer_sites: dict = field(default_factory=dict)
     load_sites: dict = field(default_factory=dict)
     runtime_bindings: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
@@ -142,6 +143,8 @@ def index(repo, revision, library, read, cache, *, persist=None):
         if parsed.get("withheld"):
             snap.unavailable.add(path)
         snap.table_shapes[path] = parsed.get("table_shapes", [])
+        if parsed.get("timer_sites"):
+            snap.timer_sites[path] = parsed["timer_sites"]
         snap.top_level[path] = parsed.get("top_level", [])
         snap.load_sites[path] = parsed.get("load_sites", [])
         for statement in snap.top_level[path]:

@@ -636,6 +636,7 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
 
 def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
+    from .timers import command_text, timer_command, timer_handler
     from .guarded import collect as collect_guarded
     from .startup_facts import collect as collect_startup, view_expression, view_record
     from .schema_literals import literal_declaration
@@ -645,6 +646,7 @@ def extract(data, root, *, initial_namespace="."):
     namespace = initial_namespace
     pending = []
     top_level = []
+    timer_sites = []
     rebound_names = set()
     known_lambdas = {}
     table_literals = {}
@@ -657,7 +659,13 @@ def extract(data, root, *, initial_namespace="."):
             entry = {"line": line(statement), "text": text}
             top_level.append(entry)
             command = source.text(field(statement, "command"))
-            if command in {r"\t", r"\ts"} and not re.fullmatch(r"\\t(?:\s+[0-9]+i?)?\s*", text):
+            timing_form = None
+            if command in {r"\t", r"\ts"}:
+                entry["text"] = command_text(source, statement)
+                timing_form, fact = timer_command(source, statement, entry["text"])
+                if fact:
+                    timer_sites.append(fact)
+            if timing_form == "timing":
                 from .disk_storage import timed_file_facts
                 entry["startup_gaps"] = [dict(kind="unresolved-timed-expression", target=command, **position(statement))]
                 from .lineage import timed_read_queries
@@ -697,6 +705,8 @@ def extract(data, root, *, initial_namespace="."):
                 name = qualify(namespace, source.text(lhs)) if assignment else None
                 if assignment:
                     assignment_counts[name] += 1
+                    if name == ".z.ts" and source.text(field(expr, "function")) == ":":
+                        timer_sites.append(timer_handler(source, namespace, rhs))
                 fn, projection = named_callable(source, rhs, namespace, known_lambdas) if assignment else (None, None)
                 if assignment and rhs.tag == "func_definition":
                     known_lambdas[name] = (lhs, rhs, namespace)
@@ -798,7 +808,7 @@ def extract(data, root, *, initial_namespace="."):
     attach_join_shapes(definitions, top_level, shapes)
     from .dotted_columns import annotate_declarations
     annotate_declarations(definitions, top_level, shapes)
-    return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
+    return {"definitions": definitions, "diagnostics": [], "top_level": top_level, "timer_sites": timer_sites,
             "table_shapes": shapes,
             "load_sites": scan_loads(source, root), "withheld": False}
 

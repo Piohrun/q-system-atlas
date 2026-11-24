@@ -1,0 +1,80 @@
+{
+  "q_version": "4.1",
+  "q_build": "2026.05.01",
+  "controls": [
+    {
+      "command": "\\t",
+      "setting": "12"
+    },
+    {
+      "command": "\\t 0",
+      "setting": "0"
+    },
+    {
+      "command": "\\t 1",
+      "setting": "1"
+    },
+    {
+      "command": "\\t 000250",
+      "setting": "250"
+    },
+    {
+      "command": "\\t 250 ",
+      "setting": "250"
+    },
+    {
+      "command": "\\t 250i",
+      "setting": "12"
+    },
+    {
+      "command": "\\t 250j",
+      "setting": "12"
+    },
+    {
+      "command": "\\t  250",
+      "setting": "12"
+    },
+    {
+      "command": "\\t\t250",
+      "setting": "250"
+    },
+    {
+      "command": "\\t 250 / note",
+      "setting": "12"
+    },
+    {
+      "command": "\\t -1",
+      "setting": "12"
+    },
+    {
+      "command": "\\t 1+2",
+      "setting": "12"
+    },
+    {
+      "command": "\\ts 250",
+      "setting": "12"
+    },
+    {
+      "command": "\\t:2 250",
+      "setting": "12"
+    },
+    {
+      "command": "\\t 2147483646",
+      "setting": "2147483646"
+    },
+    {
+      "command": "\\t 2147483647",
+      "setting": "0W"
+    },
+    {
+      "command": "\\t 2147483648",
+      "setting": "12"
+    }
+  ],
+  "callback": {
+    "deliveries": 2,
+    "argument_type": -12,
+    "configured_ms": 12,
+    "used_value_at_assignment": true
+  }
+}
