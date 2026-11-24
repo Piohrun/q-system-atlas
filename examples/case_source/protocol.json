@@ -1,0 +1,25 @@
+{
+  "release": "Piohrun/resq a3a84159bff04d218b53fcec11b932de42072728",
+  "design": "Agent-labelled synthetic declarations frozen before test collection and Atlas output. Head prepends one comment line to this base test file. Both committed source revisions run with an independent native worker.",
+  "source": "test_controls.q",
+  "base_expectations": [
+    {"suite":"Desk pricing","title":"keeps the row count","declaration":6,"possible_assertions":[8]},
+    {"suite":"Desk pricing","title":"checks price and a conditional floor","declaration":12,"possible_assertions":[14,15],"conditional":[15],"asserts_run":1},
+    {"suite":"Desk pricing","title":"checks a tier","declaration":19,"possible_assertions":[20],"declarative_cases":2},
+    {"suite":"Desk pricing","title":"repeated","declaration":22,"possible_assertions":[23]},
+    {"suite":"Desk pricing","title":"repeated","declaration":25,"possible_assertions":[26]},
+    {"suite":"Desk pricing","title":"a helper owns the assertion","declaration":28,"possible_assertions":[],"asserts_run":1},
+    {"suite":"Desk pricing","title":"a local word and quoted decoys","declaration":31,"possible_assertions":[],"asserts_run":0},
+    {"suite":"Desk pricing","title":"a runtime-produced title","declaration":38,"candidate_policy":"withhold static match for unresolved description"},
+    {"suite":"Desk pricing","title":"runtime rows","declaration":41,"possible_assertions":[43],"nested_case_body":[43],"runtime_parameter_cases":2},
+    {"suite":"Risk pricing","title":"repeated","declaration":48,"possible_assertions":[49]}
+  ],
+  "negative_controls": [
+    "A green case and its aggregate assertion count do not identify the branch or per-site execution.",
+    "The separately reported parameter executions of shouldEach use one source declaration. A runtime forall callback does not create independent top-level verdicts.",
+    "Withhold conflicting/out-of-range report lines and dirty/unbound revisions. With no line, unique literal file/suite/title pairs may identify a source candidate. Repeated titles in the same suite must remain ambiguous when there is no reliable line; a distinct literal suite may select its own case.",
+    "A report file/line alone cannot turn comments, strings, a helper body, local shadow, or a dynamic name into a verified test assertion. A JUnit verdict or absent run cannot establish a resQ declaration.",
+    "Unknown or invalid q syntax, unreadable source and synthetic test paths outside the Git snapshot stay unresolved."
+  ],
+  "baseline": "Before implementing source matching, generate a regular Atlas bundle for this change and measure case-specific source locations in the native runs. Record exact baseline despite expected file-level support."
+}
