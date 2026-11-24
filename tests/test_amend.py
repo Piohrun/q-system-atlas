@@ -44,7 +44,9 @@ class AmendTests(unittest.TestCase):
         errors = dict(A05="type", A14="type", A15="type", A22="type", A33="nyi", A35="type", A41="reject", A42="mismatch", A50="type")
         disk_keys = dict(A43="flat", A44="vec", A45="splay", A46="missing")
         all_ids = []
-        for (ident, _, body, *_), row in zip(LABELS + FOLLOWUP, report["cases"], strict=True):
+        cases = LABELS + FOLLOWUP
+        self.assertEqual(len(cases), len(report["cases"]))
+        for (ident, _, body, *_), row in zip(cases, report["cases"]):
             all_ids.append(ident)
             self.assertEqual(row["id"], ident)
             self.assertEqual(row["body_sha256"], sha256(body.encode()).hexdigest())
