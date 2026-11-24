@@ -1,0 +1,218 @@
+{
+  "asymmetric": {
+    "base": "fd1004c59f006bf2a13c6bdd71b3a2fa18b050c8",
+    "groups": [
+      {
+        "change": "formerly shared",
+        "fingerprint": "a93b21642fd2c7b96455a3c3a6965e78365688cdbea1ed482a26079006678c06",
+        "head_fingerprint": "a93b21642fd2c7b96455a3c3a6965e78365688cdbea1ed482a26079006678c06",
+        "members": [
+          {
+            "base": {
+              "blob": "f569157e427d7a29b037bee9675665d2c270fa1d",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 32,
+                  "end_line": 279,
+                  "kind": "matching statements",
+                  "line": 277
+                }
+              ]
+            },
+            "disposition": "no longer matches",
+            "head": {
+              "blob": "b0add33735a07df5f739394b54379be2a46f7094",
+              "ranges": [
+                {
+                  "column": 1,
+                  "end_column": 3,
+                  "end_line": 294,
+                  "kind": "containing definition only",
+                  "line": 257
+                }
+              ]
+            },
+            "name": ".wdb.merge",
+            "path": "code/processes/wdb.q"
+          },
+          {
+            "base": {
+              "blob": "14f49e452467f0ce1a7ff5c41443d9fe29e405fd",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 32,
+                  "end_line": 329,
+                  "kind": "matching statements",
+                  "line": 326
+                }
+              ]
+            },
+            "disposition": "sibling source unchanged",
+            "head": {
+              "blob": "14f49e452467f0ce1a7ff5c41443d9fe29e405fd",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 32,
+                  "end_line": 329,
+                  "kind": "matching statements",
+                  "line": 326
+                }
+              ]
+            },
+            "name": ".replay.merge",
+            "path": "code/processes/tickerlogreplay.q"
+          }
+        ],
+        "method": "three exact statements"
+      },
+      {
+        "change": "formerly shared",
+        "fingerprint": "1a7c718512da0ecea4670e30725a41803872cc35ca25a0d9fafdd21e371aadae",
+        "head_fingerprint": "1a7c718512da0ecea4670e30725a41803872cc35ca25a0d9fafdd21e371aadae",
+        "members": [
+          {
+            "base": {
+              "blob": "f569157e427d7a29b037bee9675665d2c270fa1d",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 18,
+                  "end_line": 281,
+                  "kind": "matching statements",
+                  "line": 278
+                }
+              ]
+            },
+            "disposition": "no longer matches",
+            "head": {
+              "blob": "b0add33735a07df5f739394b54379be2a46f7094",
+              "ranges": [
+                {
+                  "column": 1,
+                  "end_column": 3,
+                  "end_line": 294,
+                  "kind": "containing definition only",
+                  "line": 257
+                }
+              ]
+            },
+            "name": ".wdb.merge",
+            "path": "code/processes/wdb.q"
+          },
+          {
+            "base": {
+              "blob": "14f49e452467f0ce1a7ff5c41443d9fe29e405fd",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 18,
+                  "end_line": 331,
+                  "kind": "matching statements",
+                  "line": 328
+                }
+              ]
+            },
+            "disposition": "sibling source unchanged",
+            "head": {
+              "blob": "14f49e452467f0ce1a7ff5c41443d9fe29e405fd",
+              "ranges": [
+                {
+                  "column": 2,
+                  "end_column": 18,
+                  "end_line": 331,
+                  "kind": "matching statements",
+                  "line": 328
+                }
+              ]
+            },
+            "name": ".replay.merge",
+            "path": "code/processes/tickerlogreplay.q"
+          }
+        ],
+        "method": "three exact statements"
+      }
+    ],
+    "head": "a3badfbf3596032eb1d911121f223952327dbdd2",
+    "standalone_matches": {
+      "base": [
+        "96bfe003d4603fff03af466d06d025767f04b0ad1afed9f9fa967dac75eb21b2"
+      ],
+      "head": []
+    }
+  },
+  "coordinated": {
+    "base": "563c447c8696b439a36f916f5d0cf374b09c0e4d",
+    "groups": [
+      {
+        "change": "edited together",
+        "fingerprint": "f83e63aba96ba847677c96b42fa246d833cdb4b7cbb649d10cf6e41702988e07",
+        "head_fingerprint": "afe78dd35da0142f4f7cc92c639488b501a2373a02d21ec496c7a6d26f0186f4",
+        "members": [
+          {
+            "base": {
+              "blob": "e924b94d0a65b5360656cc861b52f1c6163b7b30",
+              "ranges": [
+                {
+                  "column": 3,
+                  "end_column": 66,
+                  "end_line": 90,
+                  "kind": "matching statements",
+                  "line": 88
+                }
+              ]
+            },
+            "disposition": "edited here and still matches sibling",
+            "head": {
+              "blob": "e66bd19e93b0f035e38ffe89a57f9562770e40cc",
+              "ranges": [
+                {
+                  "column": 3,
+                  "end_column": 66,
+                  "end_line": 91,
+                  "kind": "matching statements",
+                  "line": 89
+                }
+              ]
+            },
+            "name": ".dqe.writedownengine",
+            "path": "code/processes/dqe.q"
+          },
+          {
+            "base": {
+              "blob": "e924b94d0a65b5360656cc861b52f1c6163b7b30",
+              "ranges": [
+                {
+                  "column": 3,
+                  "end_column": 66,
+                  "end_line": 132,
+                  "kind": "matching statements",
+                  "line": 130
+                }
+              ]
+            },
+            "disposition": "edited here and still matches sibling",
+            "head": {
+              "blob": "e66bd19e93b0f035e38ffe89a57f9562770e40cc",
+              "ranges": [
+                {
+                  "column": 3,
+                  "end_column": 66,
+                  "end_line": 133,
+                  "kind": "matching statements",
+                  "line": 131
+                }
+              ]
+            },
+            "name": ".u.end",
+            "path": "code/processes/dqe.q"
+          }
+        ],
+        "method": "three exact statements"
+      }
+    ],
+    "head": "2d09f34aac48ce33f9a9e026ae8e36759902ce98"
+  }
+}

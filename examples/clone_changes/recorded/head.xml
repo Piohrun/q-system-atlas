@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="synthetic fee checks" tests="2" failures="0"><testcase classname="fees" name="front fee for amount 2" /><testcase classname="fees" name="back fee for amount 2" /></testsuite>

@@ -1,0 +1,173 @@
+{
+  "base": "05403518a72fa51e58e9b9e8e50866f25926f422",
+  "build_python_sha256": {
+    "candidate": "f6602e3377d93fcf02fabe9ab95fdabf08a9b32cc562fbb2dfa6f030f120c967",
+    "control": "38a0c8491db9b90f269020fdfa651dcd4b9f6256e316be88d34ca51565648d65"
+  },
+  "candidate_commit": "bc001ff0829e3806cd725902d8b38bd14ceeee15",
+  "control_commit": "655ef97b94c75bd769d13173840a0855f3214107",
+  "head": "a97f5628d2c34d3ed1628d793ef6aff2e290d643",
+  "host": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "kernel": "7.3.4-300.fc45.x86_64",
+    "machine": "x86_64",
+    "python": "3.15.2"
+  },
+  "results": [
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 57172,
+      "phase": "cold",
+      "repeat": 1,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 5.3087
+    },
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 56064,
+      "phase": "warm",
+      "repeat": 1,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 0.3759
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 56784,
+      "phase": "cold",
+      "repeat": 1,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 5.1347
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 56508,
+      "phase": "warm",
+      "repeat": 1,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 0.3752
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 55804,
+      "phase": "cold",
+      "repeat": 2,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 5.238
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 56664,
+      "phase": "warm",
+      "repeat": 2,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 0.379
+    },
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 56164,
+      "phase": "cold",
+      "repeat": 2,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 5.1298
+    },
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 56608,
+      "phase": "warm",
+      "repeat": 2,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 0.3767
+    },
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 56336,
+      "phase": "cold",
+      "repeat": 3,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 5.2569
+    },
+    {
+      "build": "control",
+      "cache_bytes": 5443584,
+      "groups": 0,
+      "peak_rss_kib": 56572,
+      "phase": "warm",
+      "repeat": 3,
+      "report_bytes": 1666193,
+      "report_sha256": "72851c91c79f27ce4624a88eec989a6112353449ce499131790b2c85b4896db9",
+      "seconds": 0.372
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 56276,
+      "phase": "cold",
+      "repeat": 3,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 5.2183
+    },
+    {
+      "build": "candidate",
+      "cache_bytes": 5476352,
+      "groups": 2,
+      "peak_rss_kib": 56400,
+      "phase": "warm",
+      "repeat": 3,
+      "report_bytes": 1712371,
+      "report_sha256": "d15827e660a97348d8786b6c9604c429f600952045e9ed4c3b94614b94540a68",
+      "seconds": 0.3884
+    }
+  ],
+  "scope": "Same 1,024-file repository and prepared parser. Each result used a fresh process. Cold starts had a fresh parse cache and warm runs reused their paired cache.",
+  "summary": {
+    "candidate cold": {
+      "bytes": 1712371,
+      "max_rss_kib": 56784,
+      "median_seconds": 5.2183
+    },
+    "candidate warm": {
+      "bytes": 1712371,
+      "max_rss_kib": 56664,
+      "median_seconds": 0.379
+    },
+    "control cold": {
+      "bytes": 1666193,
+      "max_rss_kib": 57172,
+      "median_seconds": 5.2569
+    },
+    "control warm": {
+      "bytes": 1666193,
+      "max_rss_kib": 56608,
+      "median_seconds": 0.3759
+    }
+  }
+}
