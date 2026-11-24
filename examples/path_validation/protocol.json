@@ -1,0 +1,18 @@
+{
+  "question":"When an engineer follows a named dyadic q helper, can Atlas distinguish full body invocation, infix each-both, a shadowing formal, and simply constructing a projection?",
+  "scope":"One family of named dyadic application syntax in one q process and namespace. This is an agent-labelled product check, with native counter and source-token controls. No public program is executed.",
+  "product":"a14833262fb1b04fb9095748bc7bd2ecff9c31ee",
+  "registered_before":"Evaluating this synthetic source with native q or running the pinned Atlas on it.",
+  "public_control":{"revision":"85c08ff192b0a103b323246c7300a37919be6159","path":"tick/u.q","source":".u.sub","target":".u.sel","expected":"directed .u.sub -> .u.add -> .u.sel in source"},
+  "target":".pathcheck.combine",
+  "cases":[
+    {"source":"brackets","expected":"native returns scalar 7 and calls the named helper once; direct source route to combine"},
+    {"source":"curried","expected":"if native returns 7 and hits once, source route points at the named helper's application token; this mirrors public sel[v]y"},
+    {"source":"bare","expected":"do not assume a user-defined name works as a builtin infix operator. If the native expression yields a projection or raises before the body, never describe it as a completed runtime call. If it actually calls, report whether a source route exists."},
+    {"source":"eachBoth","expected":"if the native infix Each Both expression invokes combine for both corresponding pairs and returns 11 22, produce a source route to combine using its named iterator call site; retain source-level uncertainty"},
+    {"source":"eachBrackets","expected":"with the same lists, a fully supplied bracket Each Both should behave the same and offer the same human navigation"},
+    {"source":"shadowEach","expected":"when the named operand is a local formal supplied with an independent dyadic minus lambda, native hits for the global combine stay zero. Do not connect this caller to the same-spelled namespace helper"},
+    {"source":"constructed","expected":"supplying only the left argument creates a value of projection type, with zero native hits. No source hop alleging full application of the named helper"}
+  ],
+  "method":"Load only the synthetic file in a fresh q process. Reset and collect the target's invocation counter for each call. Record result type, selected values or error. Run normal committed call-path CLI using a detached immutable application tree, verify exact Git byte coordinates for claimed hops, and check a real offline Firefox reader if a negative/positive discrepancy remains. Keep baseline results unchanged after any later implementation change."
+}
