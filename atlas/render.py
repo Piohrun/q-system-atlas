@@ -1,7 +1,6 @@
 """Local review documents built entirely from a single Atlas review payload."""
 
 from collections import defaultdict
-from difflib import SequenceMatcher
 from html import escape
 import json
 
@@ -10,6 +9,7 @@ from .startup import render_startup_html, render_startup_text
 from .guarded import change_lines as guarded_change_lines
 from .query_compare import render_queries_html, render_queries_text
 from .evidence import hit_match, revision_binding_kind
+from .text_edits import function_edits, source_lines as _source_lines
 from .profiles import profile_html, profile_lines
 
 
@@ -18,6 +18,8 @@ LABELS = {
     "write-table-by-name": "Possible write to named table",
     "version-dependent-join-write": "Possible in-place join to named table on supporting q versions",
     "q-join-application": "Standard q join application",
+    "dotted-column-candidate": "Possible base field of a dotted qSQL selector",
+    "qsql-namespace-value": "Namespace value used in qSQL",
     "write-column-by-name": "Possible write to named column",
     "replace-binding-by-name": "Possible replacement of named binding",
     "read-table-name": "Table read in source",
@@ -166,51 +168,57 @@ def _where(index, side, path, line, column=None, owner=None):
     label = _h(_location(path, line))
     if column:
         label += f":{_h(column)}"
-    source = available_link(side, path, line)
+    source = available_link(side, path, line, column)
     if source:
         return f'<a class="loc" href="{_h(source)}">{label}</a>'
     anchor = index.symbol_lines.get((side, path, line, owner)) or index.lines.get((side, path, line))
     return f'<a class="loc" href="#{anchor}">{label}</a>' if anchor else f'<span class="loc">{label}</span>'
 
 
-def _source_lines(definition):
-    # Use LF as the source line delimiter, as the parser does for byte spans.
-    if definition is None:
-        return []
-    text = definition["source"]
-    return text.removesuffix("\n").split("\n")
-
-
-def _differences(old, new):
-    altered = {"base": set(), "head": set()}
-    # Keep huge generated functions linear to render. All source lines are still present.
-    if len(old) * len(new) <= 1_000_000:
-        for tag, a, b, c, d in SequenceMatcher(None, old, new).get_opcodes():
-            if tag != "equal":
-                altered["base"].update(range(a, b))
-                altered["head"].update(range(c, d))
-    return altered
+def changed_offsets(edits, side, definition):
+    if not definition or edits["coarse"]:
+        return set()
+    first = definition["line"]
+    return {n-first for pair in edits["regions"] if side in pair
+            for n in range(pair[side]["line"],pair[side]["end_line"]+1)}
 
 
 def _source_panels(change, i):
     old, new = (_source_lines(change.get(s)) for s in SIDES)
-    altered = _differences(old, new)
+    edits = change.get("source_edits") or function_edits(change.get("base"),change.get("head"))
+    from .source_browser import available_link
     panels = []
     for side, lines in (("base", old), ("head", new)):
         definition = change.get(side)
         if not definition:
             continue
         source = []
+        altered = changed_offsets(edits,side,definition)
         for offset, line in enumerate(lines):
             n = definition["line"] + offset
             anchor = f"change-{i}-{side}-L{n}"
-            tone = ' difference' if offset in altered[side] else ''
+            tone = ' difference' if offset in altered else ''
             source.append(
                 f'<span id="{anchor}" class="code-line{tone}"><a href="#{anchor}" '
                 f'aria-label="{side.title()} line {n}" class="ln">{n}</a>'
                 f'<code>{_h(line)}</code></span>'
             )
-        panels.append(f'<section class="source {side}"><h4>{side.title()} <span>{_h(definition["path"])}</span></h4>'
+        locations = [pair[side] for pair in edits["regions"] if side in pair]
+        jumps = []
+        for point in locations[:6]:
+            first, last = point["line"], point["end_line"]
+            label = f"Line {first}" if first == last else f"Lines {first}–{last}"
+            if "column" in point:
+                label += f', column {point["column"]}'
+            href = available_link(side, definition["path"], first, point.get("column")) or f"#change-{i}-{side}-L{first}"
+            jumps.append(f'<a href="{_h(href)}">{label}</a>')
+        lead = ""
+        if jumps:
+            extra = f' · {len(locations)-6} more regions' if len(locations)>6 else ""
+            lead = '<p class="locations">' + " · ".join(jumps) + extra + '</p>'
+        if edits["coarse"]:
+            lead += '<p>Large changed region. Some lines inside it may be identical.</p>'
+        panels.append(f'<section class="source {side}"><h4>{side.title()} <span>{_h(definition["path"])}</span></h4>{lead}'
                       f'<div class="listing" tabindex="0" aria-label="{side.title()} source">{"".join(source)}</div></section>')
     if not panels:
         return ""
@@ -638,7 +646,9 @@ def render_text(review: dict) -> str:
             if values:
                 lines.append(f'  {label}  {", ".join(values)}')
         sources = {side: _source_lines(change.get(side)) for side in SIDES}
-        altered = _differences(sources["base"], sources["head"])
+        edits = change.get("source_edits") or function_edits(change.get("base"),change.get("head"))
+        if edits["coarse"]:
+            lines.append("  Large changed region. Some lines inside it may be identical.")
         for key, side in (("removed", "base"), ("added", "head")):
             d = change.get(side)
             if not d:
@@ -648,7 +658,7 @@ def render_text(review: dict) -> str:
                 lines.append(f'    {key.title()}  {effect_label(fact)} {fact["target"]}'
                              f'  [{_location(d["path"], fact["line"])}:{fact["column"]}]')
             lines.extend(f"    {row}" for row in _construction_lines(d))
-            changed_lines = sorted(altered[side])
+            changed_lines = sorted(changed_offsets(edits,side,d))
             for pos in changed_lines[:6]:
                 lines.append(f'      {pos + d["line"]:>4} │ {sources[side][pos]}')
             if len(changed_lines) > 6:

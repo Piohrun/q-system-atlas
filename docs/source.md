@@ -29,3 +29,6 @@ The source, search and review JSON retain the original Git blob ID or path-to-bl
 git cat-file blob "$blob" | sha256sum
 git cat-file blob "$blob" | head -c "$parsed_bytes" | sha256sum
 ```
+
+
+A long function can change far below its entry point. In a change review, **Follow this change → first source edit** opens the first changed region on either revision. **Compare source** lists up to six regions per side. For a one-line replacement the link marks the first differing character using its one-based UTF-8 byte column. Inserted or deleted lines have an anchor only on the side where they exist. The JSON includes all computed function regions with the corresponding blob IDs. On a large replacement that exceeds the comparison budget, Atlas gives the enclosing range and identifies that some interior lines may be identical. [Worked 4,805-line module](../examples/large_module/README.md)

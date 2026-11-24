@@ -103,6 +103,18 @@ def build_investigations(review, project, runs):
         for side in ("base","head"):
             if d := change.get(side):
                 locations.append(link(f'{side.title()} · {d["path"]}:{d["line"]}', source_target(side,d["path"],d["line"])))
+        edits = change.get("source_edits", {})
+        if change.get("base") and change.get("head"):
+            for pair in edits.get("regions", [])[:1]:
+                for side, point in pair.items():
+                    d = change[side]
+                    if point["line"] == d["line"] and not point.get("column"):
+                        continue
+                    column = point.get("column")
+                    place = f'{point["line"]}:{column}' if column else str(point["line"])
+                    label = "changed region" if edits["coarse"] else "first source edit"
+                    locations.append(link(f'{side.title()} · {label} · {d["path"]}:{place}',
+                                          source_target(side, d["path"], point["line"], column)))
         head = functions.get(key)
         if head:
             locations.append(link("Inspect function and callers", f'index.html#function/{head["id"]}'))

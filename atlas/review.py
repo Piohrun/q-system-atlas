@@ -176,7 +176,13 @@ def compare(base, head, evidence, states):
     from .schema_analysis import compare_shapes, inventory as schema_inventory
     from .scenarios import pair_scenarios, scenario_support
     observed = pair_scenarios(states)
+    from .text_edits import function_edits
     for change in changes:
+        edits = function_edits(change["base"], change["head"])
+        for side, snap in (("base", base), ("head", head)):
+            if change[side]:
+                edits[side + "_blob"] = snap.blobs.get(change[side]["path"])
+        change["source_edits"] = edits
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
     from .guide_changes import changes as guide_changes

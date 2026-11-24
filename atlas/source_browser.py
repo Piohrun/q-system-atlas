@@ -2,7 +2,6 @@
 import base64
 from contextlib import contextmanager
 from contextvars import ContextVar
-from difflib import SequenceMatcher
 from hashlib import sha256
 from html import escape
 import json
@@ -12,6 +11,7 @@ from urllib.parse import urlencode
 from .repository import AtlasError, INVALID_SOURCE, blob_reader, entries, resolve, source_skip_reason
 
 from .script_text import prefix_message, read_q_text
+from .text_edits import line_ranges as _edits
 
 ASSETS = Path(__file__).with_name("assets")
 linked_sources = ContextVar("bundle_sources", default=None)
@@ -20,23 +20,6 @@ linked_sources = ContextVar("bundle_sources", default=None)
 def _lines(text):
     """LF is also the parser's line delimiter. A trailing LF terminates the last line."""
     return text.removesuffix("\n").split("\n") if text else []
-
-
-def _edits(left, right):
-    start = 0
-    while start < min(len(left), len(right)) and left[start] == right[start]:
-        start += 1
-    a, b = len(left), len(right)
-    while start < a and start < b and left[a - 1] == right[b - 1]:
-        a -= 1
-        b -= 1
-    if start == a == b:
-        return [], False
-    if (a - start) * (b - start) > 2_000_000:
-        return [[start, a, start, b]], True
-    matcher = SequenceMatcher(None, left[start:a], right[start:b], autojunk=False)
-    return [[start + i, start + j, start + k, start + m] for op, i, j, k, m in matcher.get_opcodes()
-            if op != "equal"], False
 
 
 def source_model(base, head):
