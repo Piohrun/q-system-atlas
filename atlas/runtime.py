@@ -2,6 +2,7 @@
 from collections import defaultdict, deque
 import json
 from pathlib import Path, PurePosixPath
+from typing import Optional
 import re
 
 from .repository import AtlasError, resolve
@@ -242,7 +243,7 @@ def _profiles(doc, sources, streams):
     return sorted(rows, key=lambda r: (r["process"], r["function"], r["method"], r["source"], r["line"]))
 
 
-def load_trace(path: Path, revision: str, *, repo: Path | None = None, receipts=None) -> dict:
+def load_trace(path: Path, revision: str, *, repo: Optional[Path] = None, receipts=None) -> dict:
     """Read one run. With repo, also verify revision-scoped source bytes and line bounds."""
     from .evidence import artifact_receipt
     raw = Path(path).read_bytes()

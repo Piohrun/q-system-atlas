@@ -3,6 +3,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 import hashlib
+from typing import Optional
 
 from .analyze import analyze_file
 from .repository import AtlasError, INVALID_SOURCE, entries, manifest, source_skip_reason
@@ -15,7 +16,7 @@ class Snapshot:
     config: dict = field(default_factory=dict)
     analyzer: dict = field(default_factory=dict)
     load_contexts: dict = field(default_factory=dict)
-    manifest_blob: str | None = None
+    manifest_blob: Optional[str] = None
     blobs: dict = field(default_factory=dict)
     hashes: dict = field(default_factory=dict)
     source_lines: dict = field(default_factory=dict)
