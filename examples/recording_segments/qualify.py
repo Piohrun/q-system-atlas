@@ -51,6 +51,17 @@ def verify(atlas,dest,recorded):
                         manifest=expected,normalized=receipt(normalized.read_bytes()),spans=spans,limitations=model["limitations"])
     assert [(s["process"],s["enter_seq"],s["end_seq"]) for s in runs["complete"]["spans"]]==[("book@1",1,3)]
     assert [(s["process"],s["enter_seq"],s["end_seq"]) for s in runs["crashed"]["spans"]]==[("book@1",1,None),("book@2",1,3)]
+    warning,=[s for s in runs["crashed"]["limitations"] if "later attempts and losses are unknown" in s.lower()]
+    assert ("checkpoint 1 " in warning or "checkpoint #1 " in warning) and "last attempted sequence 2" in warning,warning
+    prefix=recorded/"crashed/at-crash.json"
+    prefix_out=dest/"at-crash.json"
+    command([atlas,"import-trace",prefix,"--repo",repo,"--ref",revision,"--output",prefix_out]).check_returncode()
+    first=canonical(prefix_out)
+    prefix_process,=first["processes"]
+    assert prefix_process["id"]=="book@1" and not prefix_process["complete"] and prefix_process["last_seq"]==2
+    assert first["probe_manifest"]==native["crashed"]["recorded_prefix"]==receipt(prefix.read_bytes())
+    comparison=native["checks"]["retention_control"]
+    assert comparison["without_rotation"]["artifact"]==receipt((recorded/"single-segment-control.jsonl").read_bytes())
     negatives={}
     for case in ("bytes","missing","reordered","wrong-run","wrong-process","wrong-first","impossible-loss"):
         src=dest/("control-"+case)
@@ -81,7 +92,8 @@ def verify(atlas,dest,recorded):
         assert result.returncode and not out.exists() and "Traceback" not in result.stderr,(case,result.stderr)
         # Host paths in a diagnostic add no evidence; retain just the failure and the action tested.
         negatives[case]={"exit_code":result.returncode,"output_created":out.exists()}
-    return dict(revision=revision,native=receipt((recorded/"native.json").read_bytes()),runs=runs,rejections=negatives)
+    commit=command(["git","-C",atlas.parent,"rev-parse","HEAD"])
+    return dict(executable_checkout=commit.stdout.strip() if commit.returncode==0 else None,revision=revision,prefix_manifest=first["probe_manifest"],retention_control=comparison,native=receipt((recorded/"native.json").read_bytes()),runs=runs,rejections=negatives)
 
 
 if __name__=="__main__":

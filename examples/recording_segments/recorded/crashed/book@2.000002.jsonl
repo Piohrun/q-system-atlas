@@ -1,2 +1,2 @@
-{"record":"event-v2","seq":3,"kind":"call","topic":".desk.book","site":"leave","span":{"id":1,"phase":"return"}}
+{"record":"event-v2","seq":3,"kind":"call","topic":".demo.invoke","site":"leave","span":{"id":1,"phase":"return"}}
 {"record":"finish-v2","segment":2,"run_id":"bounded-crash","process":"book@2","first_seq":3,"last_seq":3,"dropped":0}

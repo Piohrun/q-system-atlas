@@ -183,8 +183,7 @@ def run(binary,dest):
         with native(binary,worker) as q:
             load(q)
             start(q,"bounded-complete",pid,"complete-session-1")
-            q.value(".demo.begin 1j")
-            result=[book(q,*ref[0])]
+            result=[q.value(".demo.invoke[101;7;1j]")]
             first=q.prepare("checkpoint")
             original,foot=unpack(first)
             assert foot["last_seq"]==2 and foot["dropped"]==0
@@ -199,7 +198,6 @@ def run(binary,dest):
             assert inspect(complete)["streams"]=={}
             # The return and next inserts now go into the new active buffer. Neither a failed save nor
             # an overflow of that buffer changes the already prepared data.
-            q.value(".demo.end 1j")
             result += [book(q,*ref[1]),book(q,*ref[2])]
             before_ack=q.value(".sg.status[]")
             assert before_ack==dict(seq=5,active=2,dropped=1,pending=True,number=1,closed=False)
@@ -242,36 +240,63 @@ def run(binary,dest):
         spans=[(r["seq"],r["span"]["id"],r["span"]["phase"]) for r in events if "span" in r]
         assert spans==[(1,1,"enter"),(3,1,"return")]
 
+        # Same six marker attempts and same native booking calculations, with no mid-run rotation.
+        single=workspace(base,"without-checkpoints")
+        with native(binary,single) as q:
+            load(q)
+            start(q,"bounded-single","book@single","single-session")
+            first=q.value("{[id;qty;span] .demo.begin span;v:.demo.book[id;qty];.demo.end span;v}[101;7;1j]")
+            results=[first]+[book(q,*row) for row in ref[1:]]
+            block=q.prepare("finish")
+            raw,boundary=unpack(block)
+            assert [json.loads(line)["seq"] for line in block["lines"][:-1]]==[1,2]
+            assert (boundary["last_seq"],boundary["dropped"])==(6,4) and results==untreated
+            (dest/"single-segment-control.jsonl").write_bytes(raw)
+            checks["retention_control"]=dict(cap=2,attempted=6,without_rotation=dict(retained=2,dropped=4,artifact=receipt(raw)),
+                   with_rotation=dict(retained=len(events),dropped=1),business_totals=results)
+        assert cold(binary,single)==business_rows(ref)
         initialize(crashed,manifest(revision,"bounded-crash",runtime))
         killed=workspace(base,"killed")
         with native(binary,killed) as q:
             load(q)
             start(q,"bounded-crash",pid,"crash-session-1")
-            q.value(".demo.begin 1j")
-            book(q,201,19)
+            q.value(".demo.invoke[201;19;1j]")
             durable=checkpoint(q,crashed,pid,label,"checkpoint")
             prefix=(crashed/"manifest.json").read_bytes()
             book(q,202,23)
-            q.value(".demo.end 1j")
             status=q.value(".sg.status[]")
             assert status["seq"]==4 and status["active"]==2
             os.kill(q.p.pid,signal.SIGKILL)
             assert q.p.wait(timeout=5)==-signal.SIGKILL
         assert (crashed/"manifest.json").read_bytes()==prefix
+        (crashed/"at-crash.json").write_bytes(prefix)
         assert cold(binary,killed)==business_rows([(201,19),(202,23)])
         before_restart=inspect(crashed)["streams"][pid]
         assert [r["seq"] for r in before_restart["events"]]==[1,2]
         assert before_restart["segments"][-1]["record"]=="checkpoint-v2"
+        # Same first markers and footer can recur byte-for-byte in a fresh q. The persisted writer session
+        # distinguishes this from retrying an already committed prepared packet.
+        with native(binary,workspace(base,"impostor")) as q:
+            load(q)
+            start(q,"bounded-crash",pid,"different-session")
+            q.value(".demo.invoke[201;19;1j]")
+            repeated=q.prepare("checkpoint")
+            assert unpack(repeated)[0]==unpack(durable)[0] and repeated["token"]!=durable["token"]
+            unchanged=(crashed/"manifest.json").read_bytes()
+            try: publish(crashed,pid,label,repeated)
+            except ValueError as err:
+                assert "different writer session" in str(err)
+                checks["reused_process"]=dict(same_input_bytes=True,rejected=str(err))
+            else: raise AssertionError("A fresh writer session was accepted as an earlier writer's retry")
+            assert (crashed/"manifest.json").read_bytes()==unchanged
         restart=workspace(base,"restart")
         with native(binary,restart) as q:
             load(q)
             start(q,"bounded-crash","book@2","crash-session-2")
-            q.value(".demo.begin 1j")
-            assert book(q,301,29)==29
+            assert q.value(".demo.invoke[301;29;1j]")==29
             prepared=q.prepare("checkpoint")
             checks["restart_foreign_ack"]=q.rejected(".sg.ack["+qtext(durable["token"])+';""]',"stale or foreign acknowledgement")
             q.ack(publish(crashed,"book@2",label,prepared))
-            q.value(".demo.end 1j")
             checkpoint(q,crashed,"book@2",label,"finish")
         assert cold(binary,restart)==business_rows([(301,29)])
         final=inspect(crashed)

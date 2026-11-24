@@ -1,0 +1,15 @@
+{
+  "executable_checkout": "d6f5eee36bd4fe521a515887c1f66aa12d562088",
+  "finding": "The actual first checkpoint ended at attempt 2. The warning labeled it checkpoint #2.",
+  "footer": {
+    "dropped": 0,
+    "first_seq": 1,
+    "last_seq": 2,
+    "process": "book@1",
+    "record": "checkpoint-v2",
+    "run_id": "bounded-crash",
+    "segment": 1
+  },
+  "limitation": "book@1 ends at checkpoint #2. Later attempts and losses are unknown.",
+  "synthetic_revision": "e001000fb8e664989a8fbc94a5655e94067747dd"
+}

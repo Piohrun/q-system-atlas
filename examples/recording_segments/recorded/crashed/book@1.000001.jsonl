@@ -1,3 +1,3 @@
-{"record":"event-v2","seq":1,"kind":"call","topic":".desk.book","site":"enter","span":{"id":1,"phase":"enter"}}
+{"record":"event-v2","seq":1,"kind":"call","topic":".demo.invoke","site":"enter","span":{"id":1,"phase":"enter"}}
 {"record":"event-v2","seq":2,"kind":"insert","topic":"orders","site":"added","rows":1}
 {"record":"checkpoint-v2","segment":1,"run_id":"bounded-crash","process":"book@1","first_seq":1,"last_seq":2,"dropped":0}

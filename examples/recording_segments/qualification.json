@@ -1,0 +1,143 @@
+{
+  "executable_checkout": "e5b8ac95ec8da6dd51f345c1e6c5d6fc6ce49d8a",
+  "native": {
+    "bytes": 9755,
+    "sha256": "2dda4f5e5912acbfcbbaa6ba5e02a866293b3608f12bbd3a073390b4c752fabd"
+  },
+  "prefix_manifest": {
+    "bytes": 1306,
+    "sha256": "cacf2b94a0ca86cb53a90cfacb461eaec39f848503d9d674418c505955bbc523"
+  },
+  "rejections": {
+    "bytes": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "impossible-loss": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "missing": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "reordered": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "wrong-first": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "wrong-process": {
+      "exit_code": 1,
+      "output_created": false
+    },
+    "wrong-run": {
+      "exit_code": 1,
+      "output_created": false
+    }
+  },
+  "retention_control": {
+    "attempted": 6,
+    "business_totals": [
+      7,
+      18,
+      31,
+      48
+    ],
+    "cap": 2,
+    "with_rotation": {
+      "dropped": 1,
+      "retained": 5
+    },
+    "without_rotation": {
+      "artifact": {
+        "bytes": 325,
+        "sha256": "dee4ad9dc7d4719cd3cb17f9de230d37c84d4d1463a2cc00c50bf1bcb2fe6629"
+      },
+      "dropped": 4,
+      "retained": 2
+    }
+  },
+  "revision": "e001000fb8e664989a8fbc94a5655e94067747dd",
+  "runs": {
+    "complete": {
+      "limitations": [
+        "book@1 has 1 missing sequence positions and 1 producer-reported drops. Capture finalized: True.",
+        "book@1 span #1 \u00b7 The process stream is incomplete. Nesting and duration are withheld."
+      ],
+      "manifest": {
+        "bytes": 1825,
+        "sha256": "7747e2364271a9614a2dafc1aac998b5f54bf4e61b6404efd5a04e226e30ad29"
+      },
+      "normalized": {
+        "bytes": 3315,
+        "sha256": "b06dacddc4b8651296b87120e4bb712ceebf7172e815035ab2a698faee639de0"
+      },
+      "processes": [
+        {
+          "complete": true,
+          "dropped": 1,
+          "id": "book@1",
+          "last_seq": 6
+        }
+      ],
+      "spans": [
+        {
+          "end_seq": 3,
+          "enter_seq": 1,
+          "id": 1,
+          "outcome": "return",
+          "process": "book@1"
+        }
+      ]
+    },
+    "crashed": {
+      "limitations": [
+        "book@1 ends at checkpoint 1 (last attempted sequence 2). Later attempts and losses are unknown.",
+        "book@1 has 0 missing sequence positions and 0 producer-reported drops. Capture finalized: False.",
+        "book@1 span #1 \u00b7 Missing span exit.",
+        "book@1 span #1 \u00b7 The process stream is incomplete. Nesting and duration are withheld."
+      ],
+      "manifest": {
+        "bytes": 1742,
+        "sha256": "a43a4541b420f93b3e30e4ebf35031ba44facabe71359594f610105634f260c1"
+      },
+      "normalized": {
+        "bytes": 3224,
+        "sha256": "24ee13c247b4ae2044f2accb90811d5b39853a208789135d72d12328031c795a"
+      },
+      "processes": [
+        {
+          "complete": false,
+          "dropped": 0,
+          "id": "book@1",
+          "last_seq": 2
+        },
+        {
+          "complete": true,
+          "dropped": 0,
+          "id": "book@2",
+          "last_seq": 3
+        }
+      ],
+      "spans": [
+        {
+          "end_seq": null,
+          "enter_seq": 1,
+          "id": 1,
+          "outcome": null,
+          "process": "book@1"
+        },
+        {
+          "end_seq": 3,
+          "enter_seq": 1,
+          "id": 1,
+          "outcome": "return",
+          "process": "book@2"
+        }
+      ]
+    }
+  }
+}

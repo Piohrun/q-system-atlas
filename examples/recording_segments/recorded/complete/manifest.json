@@ -1,6 +1,6 @@
 {
   "producer": "Synthetic bounded q recorder",
-  "revision": "d25474382952c72667beff0d29eef12558b87f31",
+  "revision": "e001000fb8e664989a8fbc94a5655e94067747dd",
   "run_id": "bounded-complete",
   "runtime": "q 4.1 2026.05.01",
   "scenario": "Book synthetic quantities across durable checkpoints",
@@ -36,7 +36,7 @@
       "id": "worker.q",
       "path": "worker.q",
       "scope": "revision",
-      "sha256": "ec77858a7eb26682790fd06af8216735c55d8b3e5c7cec371c6e7f23c2dacc8a"
+      "sha256": "d96a6e3c65ac8e10cca58e434091472a1b8c65fc76168ad1824d0352209b97d2"
     }
   ],
   "streams": [
@@ -45,14 +45,14 @@
       "label": "Book writer",
       "segments": [
         {
-          "bytes": 324,
+          "bytes": 326,
           "log": "book@1.000001.jsonl",
-          "sha256": "6825b4067c117d58f8eec903c39f19f770ac6f96a721577c672e9e56d9634ffe"
+          "sha256": "bb70c02c892a0b6ed457ff6642834a76418580028f26ec57330fb390168490a6"
         },
         {
-          "bytes": 325,
+          "bytes": 327,
           "log": "book@1.000002.jsonl",
-          "sha256": "6d8744ced8bca33dc5eb850a0d73dfc6dd7d33ba08e30371230c4f06ebb6b84e"
+          "sha256": "acd2183c721c20f55fd1b64bea79390f64f229e0d02a1a8bea593ba1f50381ce"
         },
         {
           "bytes": 125,

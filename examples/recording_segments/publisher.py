@@ -70,6 +70,8 @@ def unpack(packet):
     if footer.get("record") not in {"checkpoint-v2","finish-v2"} or footer["segment"]!=packet["segment"]:
         raise ValueError("Expected matching segment footer.")
     token=json.loads(packet["token"])
+    if not isinstance(token.get("session"),str) or not 0<len(token["session"].encode())<=256:
+        raise ValueError("Prepared packet needs a bounded writer session.")
     if token["footer"]!=footer:
         raise ValueError("Prepared acknowledgement token and footer differ.")
     return ("\n".join(lines)+"\n").encode("utf-8"),footer
@@ -100,6 +102,13 @@ def publish(root, pid, label, packet):
             stream=dict(id=pid,label=label,segments=[])
             streams.append(stream)
         previous=stream["segments"]
+        owner=root/(".writer-"+pid+".json")
+        binding=encoded(dict(run_id=footer["run_id"],process=pid,session=json.loads(packet["token"])["session"]))
+        if owner.exists():
+            if owner.read_bytes()!=binding:
+                raise ValueError("Process identifier belongs to a different writer session.")
+        elif previous:
+            raise ValueError("Existing stream has no local writer ownership record.")
         if number<=len(previous):
             if previous[number-1]!=descriptor:
                 raise ValueError("Registered segment has a different receipt.")
@@ -123,6 +132,8 @@ def publish(root, pid, label, packet):
             first=boundary["last_seq"]+1
         if footer["first_seq"]!=first or footer["last_seq"]<first-1:
             raise ValueError("Attempt interval does not follow the preceding segment.")
+        if not owner.exists():
+            sync_new(owner,binding,fd)
         sync_new(root/name,data,fd)
         previous.append(descriptor)
         sync_new(manifest_path,encoded(manifest),fd,replace=True)
