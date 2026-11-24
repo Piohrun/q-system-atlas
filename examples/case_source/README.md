@@ -1,0 +1,29 @@
+# Read the assertions behind a green case
+
+In a two-revision review, choose **Test plan**, expand a changed function and follow a case under **Recorded hit**. The case lists the assertion count from the resQ report, the matching declaration in the committed test file and possible assertion expressions in that declaration. Open a source link to inspect the surrounding q code and its control flow.
+
+The **checks price and a conditional floor** case passed and resQ recorded one assertion. The committed body contains `.tst.musteq[n;2]` and `.tst.mustgt[n;200]`. Its floor check sits inside `if[0b;…]`. Another green case recorded one assertion inside a helper and has no supported assertion syntax in its own body. A third green case bound a local function called `musteq`, contained quoted and commented examples, and recorded zero assertions. [Frozen code and line labels](protocol.json) · [Fixture test file](test_controls.q)
+
+## Matching a case
+
+Atlas uses the published resQ 2.3.0 identity framing and checks the parent test ID against the report’s exact file, suite and description. Declarative `shouldEach` rows keep separate case IDs. They point to the shared source declaration after Atlas checks the parent identity. A numbered duplicate title needs the relevant reported line. A missing line can still locate a unique supported literal identity. A report-supplied line that points to a different case is withheld. ResQ computes generated titles and parameter values when the suite runs. Atlas retains the recorded verdict and count when it cannot establish a compatible literal declaration. [Public identity code](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/lib/output/sanitize.q) · [Public v2 schema](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/docs/schema/resq-report-v2.schema.json)
+
+Supported source forms include literal `.tst.desc` or `describe` suites, directly declared `should`, `it` and `shouldEach` cases, and nested `alt` groups. Fully applied bracket assertions and standard infix assertions can produce sites. The position is a one-based UTF-8 byte column at the assertion name. The client displays an excerpt of up to 240 characters. Hooks, helper definitions, unsupported constructors, computed registrations, unapplied projections and names shadowed by visible q locals have separate or unresolved meaning. A generic q script and a resQ test file have different loaders. Native q rejected a multiline script ending with an unindented closing brace, while the public resQ loader evaluated the identical layout in these test suites. Atlas treats standalone closing brace lines as continuations for this adapter and maps positions back to the original bytes.
+
+The scan allows 256 KiB per file, 2 MiB of distinct source across the two revisions, 4,096 scanned executions and 8,192 rendered assertion sites per revision, and 64 displayed sites per case. Files and cases beyond a budget carry an explicit reason or omission flag. The adapter uses the bundled q grammar and requires readable committed source. It never executes the fixture or loads the framework while producing a review.
+
+## Repeat the checks
+
+The case labels and withholding questions were committed before collection. Native q and a staged public resQ 2.3.0 release produced 11 passing execution rows per revision. They include two declarative rows and an ordinary case that ran two `forall` rows. Its result remains one case execution. The normalized artifacts retain run IDs, commits, file names, declaration lines, assertion counts and attributed coverage. Raw run digests distinguish them from the portable exhibits. The pre-implementation review emitted 22 file-only references. [Native records and baseline](recorded/receipt.json)
+
+To recreate the project and generate a bundle with the checked-in evidence, run the browser qualification below. It starts Firefox in a private loopback namespace and checks the displayed marked character and complete line against the original Git blob.
+
+```sh
+unshare -Urn sh -c 'ip link set lo up && python3 examples/case_source/qualify.py --work /tmp/atlas-case-review'
+```
+
+To repeat just the native collection with an existing licensed q installation, run the following against a separate checkout of the pinned public release. Keep the output directory outside the synthetic fixture repository.
+
+```sh
+python3 examples/case_source/capture.py --public-resq /staged/public-resq-2.3.0 --work /tmp/atlas-case-capture
+```

@@ -40,6 +40,56 @@ def _test_label(test):
     return " · ".join(parts)
 
 
+def _case_summary(test):
+    evidence = test.get("case_source")
+    if not evidence:
+        return ""
+    count = evidence.get("reported_assertions")
+    parts = []
+    if count is not None:
+        parts.append("1 assertion recorded" if count == 1 else f"{count} assertions recorded")
+    if evidence["state"] == "candidate":
+        point = evidence["declaration"]
+        n = len(evidence["assertions"])
+        parts.append(f'declaration {test["file"]}:{point["line"]}:{point["column"]}')
+        parts.append(f"{n} assertion source candidates" if n != 1 else "1 assertion source candidate")
+    else:
+        parts.append("case source withheld · " + evidence["reason"])
+    return " · ".join(parts)
+
+
+def _case_html(test, side):
+    from .source_browser import citation
+
+    evidence = test.get("case_source")
+    if not evidence:
+        return ""
+    count = evidence.get("reported_assertions")
+    label = ""
+    if count is not None:
+        quantity = "one assertion" if count == 1 else f"{count} assertions"
+        label = f"<p>resQ recorded {quantity} for this execution.</p>"
+    if evidence["state"] != "candidate":
+        return label + "<p>Case source withheld · " + _h(evidence["reason"]) + "</p>"
+    decl = evidence["declaration"]
+    path = test["file"]
+    label += "<p>Case declaration candidate · " + citation(side,path,decl["line"],column=decl["column"]) + (
+        f' · {_h(evidence["basis"])} · <code>{_h(decl["constructor"])}</code></p>')
+    if evidence["assertions"]:
+        label += "<details><summary>Assertion source candidates</summary><p>The run supplies a case count. "
+        label += "Individual lines below are possible assertion sites in the committed body.</p><ul>"
+        for item in evidence["assertions"]:
+            contexts = "".join(" · " + _h(c) for c in item["context"])
+            src = _h(item["expression"]) + (" …" if item["excerpt_truncated"] else "")
+            label += "<li>" + citation(side,path,item["line"],column=item["column"]) + contexts + f' · <code>{src}</code></li>'
+        label += "</ul></details>"
+    elif not evidence["assertions_truncated"]:
+        label += "<p>No supported direct assertion syntax was identified in this body. Inspect helpers and hooks.</p>"
+    if evidence["assertions_truncated"]:
+        label += "<p>Additional assertion candidates exceeded the case or report budget.</p>"
+    return label
+
+
 def _relationship(site):
     if site["kind"] == "consumer":
         target = site["dataset"] + ("." + site["field"] if site["field"] else "")
@@ -97,6 +147,12 @@ def test_plan_text(plan):
                     test = index[side][test_id]
                     where = f' · {test["file"]}' if test["file"] else ""
                     result.append(f'    {reason}{location} · {_test_label(test)} · {test_id}{where}')
+                    case = _case_summary(test)
+                    if case:
+                        result.append("      " + case)
+                        for assertion in test["case_source"].get("assertions", []):
+                            result.append(f'      Possible assertion at {test["file"]}:{assertion["line"]}:{assertion["column"]} · {assertion["expression"]}')
+
             result.extend(f'    {limit}' for limit in selection["limitations"])
     return [_safe(line) for line in result]
 
@@ -117,6 +173,8 @@ def test_plan_brief(plan):
             test = index[side][test_id]
             reason = "function hit" if test_id in direct else "related source" if test_id in nearby else "capability declaration"
             text = f'{reason} · {_test_label(test)} · {test["file"] or test_id}'
+            if case := _case_summary(test):
+                text += " · " + case
         else:
             text = STATE_LABEL[selection["state"]]
         readers = {(r["path"], r["name"]) for r in selection["consumers_without_attribution"]}
@@ -173,7 +231,7 @@ def test_plan_html(plan):
                 parts.append(f'<li id="{_anchor(side, "test", test["id"])}">{label} · <code>{_h(test["id"])}</code>')
                 if test["file"]:
                     parts.append(f' · <a href="#{_anchor(side, "file", test["file"])}">{_h(test["file"])}</a>')
-                parts.append("</li>")
+                parts.append(_case_html(test,side) + "</li>")
             parts.append("</ul>")
         for path, file in run["files"].items():
             parts.append(f'<details id="{_anchor(side,"file",path)}"><summary>{_h(path)} · {side} test source</summary>')

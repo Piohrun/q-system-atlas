@@ -72,6 +72,8 @@ def review_context(args):
                   observations(args.head_state, head, receipts=receipts["head"]))
         review = compare(base, head, evidence, states)
         add_executable_edits(review["changes"], library)
+        from .test_source import attach as attach_test_source
+        attach_test_source(review["test_plan"], (base, head), evidence, library)
     review["artifacts"] = receipts
     if base.load_contexts or head.load_contexts:
         from .load_context import context_diff

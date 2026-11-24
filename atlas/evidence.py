@@ -129,6 +129,21 @@ def _tests(report):
             raise ValueError("Unsupported resQ test status.")
         label = " / ".join(_display(_text(raw.get(k), k)) for k in ("suite", "description"))
         result[execution] = {"id": execution, "label": label, "status": status, "functions": [], "locations": {}}
+        # Preserve original identity components: a display label can collapse whitespace
+        # or contain the separator inside either title. Source matching needs the originals.
+        source = dict(suite=raw["suite"], description=raw["description"], parameter_case=bool(case_id),
+                      framework_version=report["frameworkVersion"], test_id=test_id)
+        if isinstance(raw.get("kind"), str):
+            source["kind"] = raw["kind"]
+        reported_line = raw.get("line")
+        if reported_line is not None:
+            if type(reported_line) is int and reported_line > 0:
+                source["line"] = reported_line
+            else:
+                source["invalid_line"] = True
+        if type(raw.get("assertsRun")) is int and raw["assertsRun"] >= 0:
+            source["asserts_run"] = raw["assertsRun"]
+        result[execution]["resq_source"] = source
         if execution != test_id:
             result[execution]["test_id"] = test_id
         file = raw.get("file")
