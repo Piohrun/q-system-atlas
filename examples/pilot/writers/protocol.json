@@ -1,0 +1,17 @@
+{
+  "workload": "Git/resQ changed writer, best existing test and unresolved subscriber",
+  "questions": {
+    "behavior": "Identify the changed writer, its target table, and the difference in the values actually stored. Cite both revisions and both observations.",
+    "consumer": "Which unchanged reader supplies the outgoing publication? Walk from the written table to its outgoing data. Distinguish the expected publication contents from a captured publication.",
+    "test": "Among the supplied checks, which directly exercised this writer? Cite its assertion, verdicts and per-test evidence. What difference in stored values could it miss?",
+    "unknown": "Can the supplied evidence identify the subscriber that received this update? Cite the send site, explain the missing evidence and specify how to verify one delivery in a future run."
+  },
+  "cases": {
+    "pricing": {"source":"src/pricing.q", "test":"tests/test_pricing.q", "writer":".desk.reprice", "scenario":"Repricing two trades", "values":{
+      "base":{"returnedRows":2,"storedPrices":[10,20]}, "head":{"returnedRows":2,"storedPrices":[20,40]}
+    }},
+    "stock": {"source":"src/receipt.q", "test":"tests/test_receipt.q", "writer":".stock.receive", "scenario":"Receiving twelve with five reserved", "values":{
+      "base":{"returnedRows":3,"storedQuantities":[3,8,12]}, "head":{"returnedRows":3,"storedQuantities":[3,8,7]}
+    }}
+  }
+}

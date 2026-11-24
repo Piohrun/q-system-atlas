@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "processes": {"Intraday pricing": ["src/*.q", "risk/*.q"]},
+  "capabilities": {"Trade valuation": [".desk.reprice", ".market.prices", ".market.publish"]},
+  "catalog": {"Trade valuation": {"owner":"Pricing support", "description":"Reprice trades and publish a price view.", "tests":["tests/test_pricing.q"]}},
+  "tours": {"Price publication": {"steps": [
+    {"path": "src/market.q", "symbol": ".market.prices", "description": "Inspect the values used by the distribution routine."},
+    {"path": "src/market.q", "symbol": ".market.publish", "description": "Follow the outgoing update."}
+  ]}}
+}

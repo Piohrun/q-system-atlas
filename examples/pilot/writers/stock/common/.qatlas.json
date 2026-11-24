@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "processes": {"Warehouse": ["src/*.q"]},
+  "capabilities": {"Receipt reconciliation": [".stock.receive", ".supply.balance", ".supply.publish"]},
+  "catalog": {"Receipt reconciliation": {"owner":"Stock control", "description":"Record movements and publish an available balance.", "tests":["tests/test_receipt.q"]}},
+  "tours": {"Balance publication": {"steps": [
+    {"path":"src/supply.q", "symbol":".supply.balance", "description":"Inspect the balance used for publication."},
+    {"path":"src/supply.q", "symbol":".supply.publish", "description":"Follow the outgoing update."}
+  ]}}
+}
