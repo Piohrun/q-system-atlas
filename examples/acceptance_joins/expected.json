@@ -1,0 +1,307 @@
+{
+  "baseline_atlas_commit": "c1c835c",
+  "label_origin": "Agent-authored before inspecting Atlas output for these sites; direct reading of the pinned public source, native synthetic q, and KX join semantics.",
+  "native_harness_sha256": "0a79316874fb65141e3b7380a3b82ad54fb4cd199f932da9b160874ab0723a74",
+  "native_output": [
+    "version 4.1 2026.05.01",
+    "left by value 80 22",
+    "left unchanged 1b",
+    "left name return `.j.left",
+    "left name effect 80 22",
+    "left dynamic value 80 22",
+    "left dynamic symbol returns `.j.left",
+    "filter ,160",
+    "equi px 80 81 90",
+    "equi by name \"type\"",
+    "equi left 1b",
+    "asof time 10 20",
+    "asof0 time 9 14",
+    "asof name return `.j.left",
+    "asof name effect 80 90",
+    "asof parameters value 80 90",
+    "asof parameters name `.j.left",
+    "asof projection type 104h",
+    "filter threshold ,2",
+    "filter collision ,2",
+    "ljf px 80 22",
+    "lj matched null 0N 22",
+    "ljf matched null 11 22",
+    "aj0 unmatched 9 20"
+  ],
+  "public": {
+    "kx": {
+      "blob": "3814b4ace8c0c587aae3cecf25b9a8da70fac6ed",
+      "path": "sparse.q",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "sha256": "b4bec2583c7515547870b8f153136c6bb24c3b7d647f36ad32f768497f1d8752"
+    },
+    "torq": {
+      "blob": "32d076bc713c19bf910507f78ede0d80003eacbd",
+      "path": "code/processes/gateway.q",
+      "revision": "e901a32e044f14b7d3b3a6a117119ed8c6b36f99",
+      "sha256": "cd12f923b7d90ec7f32d5c250281e4cc98410ed692d45b0d7107531574adb5cd"
+    }
+  },
+  "questions": [
+    {
+      "answer": [
+        "lj",
+        ".j.left",
+        ".j.keyed"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify both distinct source operands and their left/right order. An alias or rebinding can change their runtime values. Do not report a named write.",
+      "id": "J01",
+      "line": 6,
+      "owner": ".j.leftValue",
+      "path": "queries.q",
+      "probe": "operands"
+    },
+    {
+      "answer": [
+        "lj",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify the explicit left table symbol as an in-place target candidate on supporting q 4.1 builds. No observed execution is implied.",
+      "id": "J02",
+      "line": 7,
+      "owner": ".j.leftNamed",
+      "path": "queries.q",
+      "probe": "named-write"
+    },
+    {
+      "answer": [
+        "lj",
+        "t",
+        ".j.keyed"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify the function argument as a potential table value or symbol and keep the affected global unknown. The other operand is .j.keyed.",
+      "id": "J03",
+      "line": 8,
+      "owner": ".j.leftDynamic",
+      "path": "queries.q",
+      "probe": "symbol-or-value"
+    },
+    {
+      "answer": [
+        "px",
+        ".j.left",
+        ".j.keyed"
+      ],
+      "corpus": "synthetic",
+      "criterion": "For the displayed table declarations, both tables can supply px to the filter and expression. A matched key uses the right px. An unmatched key retains the left px. A single definite source is wrong.",
+      "id": "J04",
+      "line": 9,
+      "owner": ".j.joinFilter",
+      "path": "queries.q",
+      "probe": "joined-column"
+    },
+    {
+      "answer": [
+        "cost",
+        "lots",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Under the shown declarations, lots is unique to the left table and supplies cost. The name cost is an alias in the result and does not establish a stored column.",
+      "id": "J05",
+      "line": 9,
+      "owner": ".j.joinFilter",
+      "path": "queries.q",
+      "probe": "unique-column"
+    },
+    {
+      "answer": [
+        "ej",
+        "id",
+        ".j.left",
+        ".j.equi"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify id as an equality key for both inputs. Do not turn the key name into a table or report a named mutation.",
+      "id": "J06",
+      "line": 10,
+      "owner": ".j.equiValue",
+      "path": "queries.q",
+      "probe": "literal-keys"
+    },
+    {
+      "answer": [
+        "ej",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "The symbol-valued left operand gives a type error on the probed q version. Withhold a named write. A silent source with no operation is a miss.",
+      "id": "J07",
+      "line": 11,
+      "owner": ".j.equiNamed",
+      "path": "queries.q",
+      "probe": "invalid-symbol"
+    },
+    {
+      "answer": [
+        "aj",
+        "ts",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify the final key as a boundary from the left table, separate from the id equality key.",
+      "id": "J08",
+      "line": 12,
+      "owner": ".j.asofValue",
+      "path": "queries.q",
+      "probe": "boundary-time"
+    },
+    {
+      "answer": [
+        "aj0",
+        "ts",
+        ".j.asof",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Actual time comes from the matching right row. With no match, the original left time remains. Preserve both possibilities.",
+      "id": "J09",
+      "line": 13,
+      "owner": ".j.asofActual",
+      "path": "queries.q",
+      "probe": "matched-time"
+    },
+    {
+      "answer": [
+        "aj",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify the second operand literal symbol, not the key list or right table, as a possible in-place target on supporting q 4.1 builds.",
+      "id": "J10",
+      "line": 14,
+      "owner": ".j.asofNamed",
+      "path": "queries.q",
+      "probe": "named-write"
+    },
+    {
+      "answer": [
+        "aj",
+        "kc",
+        "t",
+        ".j.asof"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Identify the computed key list and local left operand, retain the explicit right source, and leave the global write target unresolved.",
+      "id": "J11",
+      "line": 15,
+      "owner": ".j.asofDynamic",
+      "path": "queries.q",
+      "probe": "dynamic-keys"
+    },
+    {
+      "answer": [
+        "aj",
+        ".j.asof"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Missing left operand yields a projection. The join has not run and no in-place write was attempted at this expression.",
+      "id": "J12",
+      "line": 16,
+      "owner": ".j.asofPartial",
+      "path": "queries.q",
+      "probe": "projection"
+    },
+    {
+      "answer": [
+        "px",
+        "threshold",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Distinguish the px column candidate from the lexical threshold parameter candidate. A runtime column with the same name can take precedence.",
+      "id": "J13",
+      "line": 17,
+      "owner": ".j.filterParameter",
+      "path": "queries.q",
+      "probe": "filter-local"
+    },
+    {
+      "answer": [
+        "px",
+        "px",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "Where a parameter shadows a spelling also present as a table column, retain the column candidate and explicit local/column ambiguity.",
+      "id": "J14",
+      "line": 18,
+      "owner": ".j.filterCollision",
+      "path": "queries.q",
+      "probe": "filter-local"
+    },
+    {
+      "answer": [
+        "ljf",
+        "px",
+        ".j.keyed",
+        ".j.left"
+      ],
+      "corpus": "synthetic",
+      "criterion": "With these declarations a matched null right px is filled from the left and a matched non-null right px can replace it. Identify right and left sources conditionally.",
+      "id": "J15",
+      "line": 19,
+      "owner": ".j.fillRight",
+      "path": "queries.q",
+      "probe": "null-fill"
+    },
+    {
+      "answer": [
+        "aj",
+        "clienth",
+        "time",
+        ".gw.queryqueue",
+        ".gw.clients"
+      ],
+      "corpus": "torq",
+      "criterion": "Identify both table spellings and the ordered literal equality/as-of keys in the .gw source namespace.",
+      "id": "J16",
+      "line": 137,
+      "line_sha256": "64f097a04a17975537e3d3503fd878cffaad5364fd90484e1dd0ed3996f92714",
+      "owner": ".gw.queryandclients",
+      "path": "code/processes/gateway.q",
+      "probe": "literal-keys"
+    },
+    {
+      "answer": [
+        "lj",
+        ".gw.servers",
+        ".servers.SERVERS",
+        "active"
+      ],
+      "corpus": "torq",
+      "criterion": "Identify the left select and its active predicate, separately from the right table expression reshaped by xkey/xcol. Never attribute active to the right table.",
+      "id": "J17",
+      "line": 554,
+      "line_sha256": "e413a49982cd59c43a398a4884399bca0c9a70a315c4961e7724e5ec5d683a41",
+      "owner": ".gw.activeservers",
+      "path": "code/processes/gateway.q",
+      "probe": "nested-operands"
+    },
+    {
+      "answer": [
+        "ej",
+        "a",
+        "x",
+        "y"
+      ],
+      "corpus": "kx",
+      "criterion": "Recognize the explicit key and both function-local, renamed inputs. Do not invent a global table named x, y or a.",
+      "id": "J18",
+      "line": 10,
+      "line_sha256": "35fe6f229b407e2725803187838d86efae108f55cf85e67835052f7e2a716a86",
+      "owner": "mm",
+      "path": "sparse.q",
+      "probe": "renamed-locals"
+    }
+  ],
+  "synthetic_sha256": "e6fb3d953818d57fa1b79632cf993f9a584880b7f4f0c927fdaee1974d179270"
+}
