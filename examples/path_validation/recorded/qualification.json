@@ -1,0 +1,30 @@
+{
+  "candidate": "c87540a833b0d7ea792d66466d654d88d0a9f238",
+  "native_repetition": "A third independently launched pair of native q programs reproduced the earlier native.json and boundary.json byte for byte.",
+  "public_browser": {
+    "additional_results": {},
+    "back_restored": true,
+    "hops": [
+      ".u.sub \u2192 .u.add \u00b7 tick/u.q:16:58\n\none indexed source candidate",
+      ".u.add \u2192 .u.sel \u00b7 tick/u.q:14:105\n\none indexed source candidate \u00b7 $ true (99=type v:value x)"
+    ],
+    "source": {
+      "column": "105",
+      "line": "14",
+      "path": "tick/u.q",
+      "side": "head"
+    },
+    "stale_revision_rejected": true
+  },
+  "public_revision": "85c08ff192b0a103b323246c7300a37919be6159",
+  "reverse_route": "no supported source path",
+  "sha256": {
+    "followup.json": "71e187f74f716769dc9055f27f5442376abc05a233c477831b89495d72e94bd3",
+    "protocol.json": "4f1f618323db43276033c002b6872907492c58a27efa53ad4417c960e1e1c17b",
+    "recorded/baseline-followup.json": "4be6e92472dbad2ba73794b30ee7571957478d70ce0fe64e15e01427034778ef",
+    "recorded/boundary.json": "34cb26cdfbdab2dbeb0864aaa7394a0b34820eb9520466f8e7a057d9fa446693",
+    "recorded/fixed-browser.json": "76de81c2a6c64defebf6b86a3503d53ac631118cb69ff7bf78fc11d13e11a5a3",
+    "recorded/fixed-cli.json": "29a222f730f23d9abdb7d07f8a357b8ac639062a9b6a3cbed88ef5f33354bf17",
+    "recorded/native.json": "480ceec07273fe6d4e11996f860befbc83f74adcaf7966e62c5e1316d8ea0889"
+  }
+}

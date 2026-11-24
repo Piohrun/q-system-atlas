@@ -25,3 +25,5 @@ unshare -Urn python3 examples/path_validation/verify_candidate.py \
   --atlas /path/to/candidate/qatlas --work /tmp/atlas-dyads-candidate \
   --tick /path/to/kdb-tick --require-correct
 ```
+
+At commit `c87540a`, the same scorer located all seven expected source paths and preserved all six negative controls. The three newly visible calls point to the named helper at `worker.q:5:22`, `boundaries.q:9:16` and `boundaries.q:11:16`. A third native run reproduced the original entry counts and values. In Firefox with external networking disabled, clicking the first new route selected the exact source position and Back restored the path. On the pinned public revision, Firefox still followed `.u.sub → .u.add → .u.sel` and opened `tick/u.q:14:105`. The public links describe possible source calls. Execution was measured only in the synthetic programs. [Scored CLI checks](recorded/fixed-cli.json) · [Synthetic Firefox checks](recorded/fixed-browser.json) · [Public Firefox checks and evidence digests](recorded/qualification.json)
