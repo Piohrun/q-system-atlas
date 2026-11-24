@@ -1,0 +1,236 @@
+{
+  "feature_commit": "b68593a209808a266d1ef62cccf41e9cc0193ded",
+  "fresh_native_rerun": {
+    "base": {
+      "matching_completion_rows": 10,
+      "native_outputs_identical": true,
+      "native_stdout_sha256": "42c55f81f276f01bcb7528650d34262507a97fd7c65319895f44f6e0554b6506",
+      "profile_rows_sha256": "22820dc042e85f1571bac0a859d81b3dfb340ff4b2ef4adb68f99b4d239ec57d",
+      "timings_differ": true
+    },
+    "head": {
+      "matching_completion_rows": 10,
+      "native_outputs_identical": true,
+      "native_stdout_sha256": "aa09061f9d371d7f2216e7160bb3e276d97f5512ac03a748094c29a0130b65d5",
+      "profile_rows_sha256": "8c571b21b1cd3ad2f972ad05a732366ee8e3a564d8f7d872968ecd5c481db49d",
+      "timings_differ": true
+    }
+  },
+  "offline_suite": {
+    "network": "denied",
+    "passed": 380,
+    "seconds": 81.789,
+    "source": "clean Git archive"
+  },
+  "profiler": {
+    "prof_q_blob": "a25a2c7076f543e98c3d0b8295770f429a7ce575",
+    "prof_q_sha256": "4a4b38ad628f40c00a754eb615d71b1d3e709d6e97ab86807bb56aa97210b52d",
+    "revision": "4d48be20f093337f0d88f842a0b1565b8abbb95c"
+  },
+  "protocol_sha256": "53ee1a5851bb4179405f23b76c80717fe7bffdd480b7b8d237c26a4511ad9a3a",
+  "results": {
+    "browser": [
+      {
+        "closed_line": 5,
+        "entry": "review",
+        "name": ".risk.quote",
+        "original_blob": "d401124b04d5fa0e5aa2e4d409f1c5cc622ee2d2",
+        "side": "base",
+        "source": [
+          "base",
+          "worker.q",
+          8,
+          2
+        ]
+      },
+      {
+        "closed_line": 9,
+        "entry": "review",
+        "name": ".risk.quote",
+        "original_blob": "f6c2213c261a55aee3d96e93389aa95c35a01e27",
+        "side": "head",
+        "source": [
+          "head",
+          "worker.q",
+          11,
+          2
+        ]
+      },
+      {
+        "closed_line": 0,
+        "entry": "function",
+        "name": ".risk.always",
+        "original_blob": "f6c2213c261a55aee3d96e93389aa95c35a01e27",
+        "side": "head",
+        "source": [
+          "head",
+          "worker.q",
+          16,
+          2
+        ]
+      },
+      {
+        "entry": "function",
+        "name": ".risk.unused",
+        "side": "head",
+        "status": "zero supplied rows"
+      }
+    ],
+    "first": {
+      "base": {
+        "business_results": [
+          [
+            0,
+            25,
+            27
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "counts": {
+          ".risk.always 0": 2,
+          ".risk.always 3": 2,
+          ".risk.child 0": 2,
+          ".risk.quote 0": 3,
+          ".risk.quote 10": 2,
+          ".risk.quote 11": 2,
+          ".risk.quote 3": 3,
+          ".risk.quote 5": 2,
+          ".risk.quote 7": 2,
+          ".risk.quote 9": 2
+        },
+        "groups": 10,
+        "native_stdout_sha256": "42c55f81f276f01bcb7528650d34262507a97fd7c65319895f44f6e0554b6506",
+        "raw": {
+          "metadata": {
+            "bytes": 1322,
+            "sha256": "e8e8a2f4faded38cdaa85b89e400925e9ef24f4cbf1b085fb6fb0b9333ac526c"
+          },
+          "rows": {
+            "bytes": 1368,
+            "sha256": "70ef232de9ff4aafd9e877bcf8157d5b92e20218de0f1ae6e23b76a665a440a5"
+          }
+        }
+      },
+      "head": {
+        "business_results": [
+          [
+            0,
+            0,
+            27
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "counts": {
+          ".risk.always 0": 2,
+          ".risk.always 3": 2,
+          ".risk.child 0": 1,
+          ".risk.quote 0": 3,
+          ".risk.quote 10": 1,
+          ".risk.quote 11": 1,
+          ".risk.quote 3": 3,
+          ".risk.quote 5": 1,
+          ".risk.quote 7": 1,
+          ".risk.quote 9": 1
+        },
+        "groups": 10,
+        "native_stdout_sha256": "aa09061f9d371d7f2216e7160bb3e276d97f5512ac03a748094c29a0130b65d5",
+        "raw": {
+          "metadata": {
+            "bytes": 1322,
+            "sha256": "6785f52bdb72a2a0677278a542c24d031c1704a4f6abce78bbe825cf1b0dfc9b"
+          },
+          "rows": {
+            "bytes": 1366,
+            "sha256": "697f1a5f24b20de6e15bde5a86f0b1a3244fd4a7364904613b65261a9543841d"
+          }
+        }
+      }
+    },
+    "second": {
+      "base": {
+        "business_results": [
+          [
+            0,
+            25,
+            27
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "counts": {
+          ".risk.always 0": 2,
+          ".risk.always 3": 2,
+          ".risk.child 0": 2,
+          ".risk.quote 0": 3,
+          ".risk.quote 10": 2,
+          ".risk.quote 11": 2,
+          ".risk.quote 3": 3,
+          ".risk.quote 5": 2,
+          ".risk.quote 7": 2,
+          ".risk.quote 9": 2
+        },
+        "groups": 10,
+        "native_stdout_sha256": "42c55f81f276f01bcb7528650d34262507a97fd7c65319895f44f6e0554b6506",
+        "raw": {
+          "metadata": {
+            "bytes": 1323,
+            "sha256": "c0a5598e9c8afa5b94638b391025ffd10ae29b1a3b1f39d3b6cdd5391db9b63a"
+          },
+          "rows": {
+            "bytes": 1367,
+            "sha256": "d9c859a49d8b4b3329dded8c0a69825e5f68556030e762cc0b00c9ab1b54bc1f"
+          }
+        }
+      },
+      "head": {
+        "business_results": [
+          [
+            0,
+            0,
+            27
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "counts": {
+          ".risk.always 0": 2,
+          ".risk.always 3": 2,
+          ".risk.child 0": 1,
+          ".risk.quote 0": 3,
+          ".risk.quote 10": 1,
+          ".risk.quote 11": 1,
+          ".risk.quote 3": 3,
+          ".risk.quote 5": 1,
+          ".risk.quote 7": 1,
+          ".risk.quote 9": 1
+        },
+        "groups": 10,
+        "native_stdout_sha256": "aa09061f9d371d7f2216e7160bb3e276d97f5512ac03a748094c29a0130b65d5",
+        "raw": {
+          "metadata": {
+            "bytes": 1323,
+            "sha256": "1e014c2a2df642d9846dde67dc174d13091b481830bdd66a302ae49f242f576a"
+          },
+          "rows": {
+            "bytes": 1368,
+            "sha256": "068302ad5555b99e0214391505587da55fbdbf23da408c7a167a98417a304064"
+          }
+        }
+      }
+    }
+  },
+  "revisions": {
+    "base": "1bbdccbd2f3abedaa766a5a60d00bce43532e100",
+    "head": "77cf18d728b8f1bbd409b5b591e40197bf6fa0d7"
+  }
+}
