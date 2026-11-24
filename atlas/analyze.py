@@ -183,7 +183,7 @@ class FunctionScan:
 
     def emit(self, node, kind, target, *, relative_symbol=False):
         fact = {"kind": kind, "target": target, "line": line(node), "column": int(node.attrib["scol"]) + 1}
-        if self.spans:
+        if self.spans or kind.startswith("unresolved-") or kind in {"application-candidate", "call-candidate", "iterator-application-candidate"}:
             fact.update(end_line=int(node.get("erow")) + 1, end_column=int(node.get("ecol")) + 1)
         if relative_symbol:
             fact["resolution"] = "invocation-namespace"
@@ -736,7 +736,9 @@ def extract(data, root, *, initial_namespace="."):
                 construction.append(dict(parameter=source.text(formal), phase="projection-construction",
                                          expression=source.text(arg), facts=scan.facts, lineage=inputs, **position(arg)))
             definitions[-1]["construction_inputs"] = construction
+    from .schema_analysis import extract_shapes
     return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
+            "table_shapes": extract_shapes(source, root, initial_namespace),
             "load_sites": scan_loads(source, root), "withheld": False}
 
 

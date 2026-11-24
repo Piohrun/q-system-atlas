@@ -474,11 +474,13 @@ def _source_sites_html(index):
 
 
 def _unresolved_html(sites, index):
+    from .gaps import guidance
     if not sites:
         return ""
     items = (
         f'{_h(site_label(site))} {_dec(site["target"])} in {_dec(site["name"])} · '
-        + _where(index, "head", site["path"], site["line"], site["column"], site["name"]) for site in sites
+        + _where(index, "head", site["path"], site["line"], site["column"], site["name"])
+        + f'<small class="loc">{_h(guidance(site["kind"]))}</small>' for site in sites
     )
     return ('<details class="context"><summary>Unresolved at the head revision · '
             + _count(len(sites), "site") + '</summary>' + _list(items) + '</details>')
@@ -506,6 +508,8 @@ def render_html(review: dict, investigations=None) -> str:
         nav.append(("deployment", "Deployment"))
     if review.get("startup_changes"):
         nav.append(("startup", "Top-level code"))
+    if review.get("schema_changes"):
+        nav.append(("schema-changes", "Schemas"))
     if review.get("query_changes"):
         nav.append(("query-changes", "Queries"))
     if review.get("impact", {}).get("groups"):
@@ -537,6 +541,9 @@ def render_html(review: dict, investigations=None) -> str:
         pieces.append('<section id="deployment"><h2>Deployment declaration changes</h2>' +
                       _list(_h(change_description(row)) for row in review["deployment_changes"]) + '</section>')
     pieces.append(render_startup_html(review.get("startup_changes", [])))
+    if review.get("schema_changes"):
+        from .schema_analysis import render_changes
+        pieces.append(render_changes(review["schema_changes"]))
     pieces.append(render_queries_html(review.get("query_changes", [])))
     if review.get("test_plan"):
         pieces.append(test_plan_html(review["test_plan"]))
@@ -590,6 +597,10 @@ def render_text(review: dict) -> str:
         lines.extend(["", "Conditional startup assignments", *guarded_change_lines(review)])
     if not review["changes"] and not review.get("guarded_changes"):
         lines.append("No changes to supported named functions were identified.")
+    if review.get("schema_changes"):
+        from .schema_analysis import describe
+        lines.extend(["", "Table declarations"])
+        lines.extend(text for change in review["schema_changes"] for text in describe(change))
     for f in review.get("changed_files", []):
         lines.append(f'  {f["status"].capitalize()} q file  {f["path"]}')
     for change in review["changes"]:

@@ -79,7 +79,14 @@ def _program(data, root, namespace):
                                  if f["kind"] in APPLICATION_KINDS]
                         action.update(kind="function", name=name, digest=definition["digest"], applications=calls)
                         continue
-                if rhs.tag in PASSIVE_LITERALS:
+                passive_table = False
+                if rhs.tag == "table_definition":
+                    from .schema_literals import literal_declaration
+                    shape = literal_declaration(source, name, rhs)
+                    cols = shape["columns"]
+                    passive_table = (shape["complete_columns"] and bool(cols) and
+                                     len({c["name"] for c in cols}) == len(cols) and all(c["q_type"] for c in cols))
+                if rhs.tag in PASSIVE_LITERALS or passive_table:
                     action.update(kind="data", name=name, digest=hashlib.sha256(source.text(rhs).encode()).hexdigest())
                     continue
             action.update(kind="stop", expression=text[:320], truncated=len(text) > 320,

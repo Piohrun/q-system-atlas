@@ -171,6 +171,7 @@ def compare(base, head, evidence, states):
         lines = (head if side == "head" else base).source_lines.get(path, [])
         if 0 < line <= len(lines):
             excerpts.append(dict(side=side, path=path, line=line, source=lines[line - 1]))
+    from .schema_analysis import compare_shapes, inventory as schema_inventory
     from .scenarios import pair_scenarios, scenario_support
     observed = pair_scenarios(states)
     for change in changes:
@@ -187,6 +188,7 @@ def compare(base, head, evidence, states):
                 startup_changes=startup_changes(base, head, changed_files),
                 query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
                 deployment_changes=deployment_changes(base, head), verdict_changes=verdict_diff(evidence),
+                schema_changes=compare_shapes(schema_inventory(base), schema_inventory(head)),
                 measurement_changes=scenario_diff(observed), scenario_support=scenario_support(observed),
                 files=dict(base=len(base.blobs), head=len(head.blobs)), changed_files=changed_files,
                 changes=changes, tables=tables, observations=observed, evidence=evidence, source_sites=excerpts, unresolved_sites=unresolved,

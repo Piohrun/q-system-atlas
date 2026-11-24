@@ -2,7 +2,7 @@
 
 Q System Atlas is an offline code browser and change-review tool for kdb+/q. A reviewer can start with a business name such as “intraday repricing”, open its implementation, follow possible callers and inspect what a test actually observed. Atlas can be driven by hand, a CI job or a personal agent using the same CLI and JSON.
 
-A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [typed outcomes across inputs](docs/differential.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
+A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
 
 ## Try one review
 

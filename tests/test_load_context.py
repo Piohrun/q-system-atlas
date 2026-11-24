@@ -52,3 +52,20 @@ class ContextTests(unittest.TestCase):
                        {"entrypoint": "x.q", "namespace": ".bad name"}, {"entrypoint": "x.q", "preloads": "a.q"}):
             with self.subTest(config=config), self.assertRaises(AtlasError):
                 validate_contexts({"process": config}, {"process": ["*.q"]})
+
+    def test_typed_empty_table_selects_data_and_dynamic_initializer_stops(self):
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            git = fixture_git(repo)
+            (repo / ".qatlas.json").write_text(json.dumps(dict(schema_version=1, processes={"P": ["*.q"]},
+                                                                load_contexts={"P": {"entrypoint": "boot.q"}})))
+            for label, px in (("typed", "`float$()"), ("computed", "init[]")):
+                (repo / "boot.q").write_text(f"\\d .desk\nbook:([]px:{px});\nfirstRow:{{[] book[0]}};\n")
+                git("add", ".")
+                git("commit", "-qm", label)
+            before, after = snapshots(repo, ("HEAD~", "HEAD"))
+            ctx = before.load_contexts["P"]
+            self.assertTrue(ctx["complete"])
+            reader = next(b for b in ctx["bindings"] if b["name"] == ".desk.firstRow")
+            self.assertEqual(reader["applications"][0]["declared_target"]["kind"], "data")
+            self.assertFalse(after.load_contexts["P"]["complete"])

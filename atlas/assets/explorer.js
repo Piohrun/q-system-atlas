@@ -604,9 +604,13 @@
       const box = el("div");
       list(
         box,
-        unresolved.map((f) =>
-          a(f.label + " · " + f.target + " at line " + f.line, "function/" + fn.id + "/" + f.line),
-        ),
+        unresolved.map((f) => {
+          const item = el("div");
+          item.append(a(f.label + " · " + f.target + " at line " + f.line, "function/" + fn.id + "/" + f.line));
+          const needed = db.gap_guidance?.[f.kind];
+          if (needed) item.append(el("p", needed, "hint"));
+          return item;
+        }),
       );
       disclosure(screen, fn.name + " · " + fn.path + " · " + unresolved.length + " sites", box);
     }

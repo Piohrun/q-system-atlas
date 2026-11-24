@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
+from .gaps import RULES as gap_guidance
 from .dependencies import script_dependencies
 from .guarded import grouped as guarded_groups
 from .evidence import hit_match, load_evidence, revision_binding_kind
@@ -115,7 +116,7 @@ def build_explorer(snap, evidence=None, runtime=None):
                for (path, _), rows in sorted(guarded_groups(snap).items()) for r in rows]
     return {"schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "functions": functions,
             "guarded_bindings": guarded,
-            "processes": processes, "load_contexts": snap.load_contexts, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
+            "processes": processes, "load_contexts": snap.load_contexts, "gap_guidance": gap_guidance, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
             "evidence": evidence, "diagnostics": snap.diagnostics}
 
 

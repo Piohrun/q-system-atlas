@@ -20,6 +20,7 @@ class Snapshot:
     source_lines: dict = field(default_factory=dict)
     definitions: dict = field(default_factory=dict)
     groups: dict = field(default_factory=lambda: defaultdict(list))
+    table_shapes: dict = field(default_factory=dict)
     top_level: dict = field(default_factory=dict)
     load_sites: dict = field(default_factory=dict)
     runtime_bindings: dict = field(default_factory=dict)
@@ -129,6 +130,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
             snap.note(path, diagnostic["line"], diagnostic["message"])
         if parsed.get("withheld"):
             snap.unavailable.add(path)
+        snap.table_shapes[path] = parsed.get("table_shapes", [])
         snap.top_level[path] = parsed.get("top_level", [])
         snap.load_sites[path] = parsed.get("load_sites", [])
         for statement in snap.top_level[path]:

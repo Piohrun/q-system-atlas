@@ -147,8 +147,8 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import deployment, duplicates, explore, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, source_browser, system_demo
-    for module in (deployment, duplicates, explore, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, source_browser, system_demo):
+    from . import deployment, duplicates, explore, gaps, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, schema_analysis, source_browser, system_demo
+    for module in (deployment, duplicates, explore, gaps, history, import_trace, lineage, load_context, openlineage, prepare_parser, profile_runs, runtime, schema_analysis, source_browser, system_demo):
         module.add_commands(sub)
 
 
