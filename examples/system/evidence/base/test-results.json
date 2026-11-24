@@ -28,9 +28,12 @@
   "schemaVersion": 2,
   "tests": [
     {
+      "assertsRun": 1,
       "caseId": "",
       "description": "preserve the row count",
       "file": "tests/test_pricing.q",
+      "kind": "test",
+      "line": 4,
       "status": "pass",
       "suite": "Repricing",
       "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc"

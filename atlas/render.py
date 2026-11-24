@@ -192,11 +192,13 @@ def _source_panels(change, i):
     old, new = (_source_lines(change.get(s)) for s in SIDES)
     edits = change.get("source_edits") or function_edits(change.get("base"),change.get("head"))
     from .source_browser import available_link
+    from .resq_sites import annotations
     panels = []
     for side, lines in (("base", old), ("head", new)):
         definition = change.get(side)
         if not definition:
             continue
+        readings = annotations(change, side)
         source = []
         altered = changed_offsets(edits,side,definition)
         executable = edits.get("executable", {})
@@ -218,7 +220,7 @@ def _source_panels(change, i):
             source.append(
                 f'<span id="{anchor}" class="code-line{tone}"><a href="#{anchor}" '
                 f'aria-label="{side.title()} line {n}" class="ln">{n}</a>'
-                f'<code>{code}</code></span>'
+                f'<code>{code}</code>{"".join(readings.get(n, ()))}</span>'
             )
         locations = [pair[side] for pair in edits["regions"] if side in pair]
         jumps = []
@@ -248,7 +250,9 @@ def _source_panels(change, i):
                       f'<div class="listing" tabindex="0" aria-label="{side.title()} source">{"".join(source)}</div></section>')
     if not panels:
         return ""
-    return '<details class="source-toggle"><summary>Compare source</summary><div class="panels">' + "".join(panels) + '</div></details>'
+    legend = ('<p>resQ counts apply to the marked statement or branch outcome on a changed line. '
+              'Lines without a reading have unknown coverage here.</p>' if change.get("changed_line_coverage") else "")
+    return '<details class="source-toggle"><summary>Compare source</summary>' + legend + '<div class="panels">' + "".join(panels) + '</div></details>'
 
 
 def _effects(change, index):
@@ -565,10 +569,11 @@ main{padding-bottom:55px}.intro{padding:32px 0 22px;border-bottom:2px solid var(
 
 def render_html(review: dict, investigations=None) -> str:
     from .test_plan_view import test_plan_html
+    from .review_overview import STYLE as OVERVIEW_STYLE, overview_html
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
     files = review["files"]
-    nav = [("changes", "Functions")]
+    nav = [("review-takeaway", "Overview"), ("changes", "Functions")]
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
     if review.get("clone_changes"):
@@ -590,7 +595,7 @@ def render_html(review: dict, investigations=None) -> str:
     nav.extend([("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps")])
     header = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
               '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">'
-              '<title>Change review · Q System Atlas</title><style>' + STYLE + '</style></head><body>'
+              '<title>Change review · Q System Atlas</title><style>' + STYLE + OVERVIEW_STYLE + '</style></head><body>'
               '<header class="top"><div class="wrap"><span class="brand">Q System Atlas</span><nav aria-label="Report sections">'
               + "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in nav) + '</nav></div></header>')
     ids = ' &nbsp;→&nbsp; '.join(f'{s.title()} <code title="{_h(review[s])}">{_h(review[s][:12])}</code>' for s in SIDES)
@@ -601,7 +606,7 @@ def render_html(review: dict, investigations=None) -> str:
     pieces = [header, '<main><div class="intro"><h1>Change review</h1>',
               f'<p class="revs">{ids}</p><p>{_count(len(changes), "function change")} · '
               f'Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}</p></div>',
-              _changed_files_html(review),
+              overview_html(review, index), _changed_files_html(review),
               ('<p>' + _h(support_line(support)) + '</p>') if support.get("total") else "",
               ('<section><h2>Process startup changes</h2>' + _list(_h(item) for item in launch) + '</section>') if launch else "",
               _section_title("Function changes", "changes")]

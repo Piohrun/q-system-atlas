@@ -1,5 +1,5 @@
 """A bounded terminal summary for a human reviewing a large q change."""
-from collections import Counter
+from collections import Counter, defaultdict
 import json
 
 from .deployment import change_description
@@ -61,10 +61,15 @@ def render_brief(review, limit=8):
     section("Deployment declaration changes", (change_description(row) for row in review.get("deployment_changes", [])))
     section("Changed test outcomes", (f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}'
                                      for r in review["verdict_changes"]))
+    from .change_explanation import source_detail
+    queries = defaultdict(list)
+    for query in review["query_changes"]:
+        queries[query["path"], query["function"]].append(query)
     source = []
     for change in review["changes"]:
         d = change.get("head") or change["base"]
-        source.append(f'{change["name"]} · {change["basis"]} · {change["path"]}:{d["line"]}')
+        explanation = source_detail(change, queries[(change["path"], change["name"])]) or change["basis"]
+        source.append(f'{change["name"]} · {explanation} · {change["path"]}:{d["line"]}')
         for side, statements in change.get("runtime_bindings", {}).items():
             source[-1] += f' · {side} assignment at line {statements[0]["line"]}'
     section("Changed functions", source)

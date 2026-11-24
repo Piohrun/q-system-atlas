@@ -203,6 +203,8 @@ def compare(base, head, evidence, states):
             change["return_key_changes"] = fields
         change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
                            else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
+    from .resq_sites import attach as attach_site_coverage
+    attach_site_coverage(changes, evidence)
     from .guide_changes import changes as guide_changes
     from .clone_changes import compare as clone_changes
     clone_delta = clone_changes(base, head, evidence)

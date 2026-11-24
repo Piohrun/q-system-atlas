@@ -36,10 +36,11 @@ def collect(runner, out):
             join_id = "system-demo-" + side
             report = dict(meta, run={"id": join_id, "vcs":select(rpt["run"]["vcs"], ["sha","dirty"]),
                                      "completion":rpt["run"]["completion"]},
-                          tests=[select(t, ["testId","caseId","suite","description","status","file"]) for t in rpt["tests"]],
+                          tests=[select(t, ["testId","caseId","suite","description","status","file","line","kind","assertsRun"]) for t in rpt["tests"]],
                           diagnostics=[select(d,["type","severity","phase","message"]) for d in rpt["diagnostics"]])
             coverage = dict(meta, kind=cov["kind"], runId=join_id,
                             summary=select(cov["summary"],["statementMode","statementSiteInstrumentationComplete"]),
+                            files=[select(f, ["path","statementSites","branches"]) for f in cov["files"]],
                             contextMeasurement=cov["contextMeasurement"])
             obs = dict(scenario="Repricing two trades", path="src/pricing.q", function=".desk.reprice",
                        source_sha256=hashlib.sha256((checkout / "src/pricing.q").read_bytes()).hexdigest(),

@@ -40,6 +40,12 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(evidence["binding"], "Commit recorded by resQ matches")
                 self.assertEqual(side == "head", any("Suite modified globals" in d for d in evidence["diagnostics"]))
 
+    def test_branch_metric_requires_agreement_between_index_and_label(self):
+        metric = dict(self.context["metrics"][0], kind="branch", edgeIndex=0, edgeLabel="false", hits=1)
+        self.context["metrics"] = [metric]
+        with self.assertRaisesRegex(ValueError, "branch label"):
+            self.read()
+
     def test_wrong_run_or_sha(self):
         self.coverage["runId"] = "other"
         with self.assertRaisesRegex(ValueError, "run IDs"):

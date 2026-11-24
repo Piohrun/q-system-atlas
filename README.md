@@ -2,11 +2,7 @@
 
 Q System Atlas is an offline code browser and change-review tool for kdb+/q. A reviewer can start with a business name such as “intraday repricing”, open its implementation, follow possible callers and inspect what a test actually observed. Atlas can be driven by hand, a CI job or a personal agent using the same CLI and JSON.
 
-A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
-
-In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
-
-In the development version, choose **Call paths** to ask how one function can reach another. In kdb+tick, asking how a subscription reaches table selection gives two clickable q expressions and the type check that guards the second call. [Call-path guide](docs/call-paths.md) · [What Atlas borrowed from Floorplan](examples/architecture_research/floorplan.md)
+For a pull request, open **Change review**. The pricing example shows what one added backtick changed. Both runs returned two rows and passed the row-count test. The stored prices changed from `[10, 20]` to `[20, 40]`. The change map leads to candidate readers and the test behind that result. The process map, column diagrams and IPC sequence answer different follow-up questions using the same offline bundle. [How to read the visual review](docs/visual-review.md)
 
 ## Try one review
 
@@ -18,7 +14,7 @@ From the Atlas directory, run:
 
 Open `price-review/index.html` in a browser. No web server is needed.
 
-1. Open **Change review**. In `.desk.reprice`, one backtick changes the target of a qSQL update. Both runs passed “preserve the row count” and returned two rows. The stored prices were `[10, 20]` before the edit and `[20, 40]` after it. Open **Test plan** to inspect the row-count assertion and the candidate price readers whose tests lack an attributed hit. Select a file location to inspect the exact base or head source.
+1. From the architecture page, choose **Review changes**. In `.desk.reprice`, one backtick changes the target of a qSQL update. Both runs passed “preserve the row count” and returned two rows. The stored prices were `[10, 20]` before the edit and `[20, 40]` after it. Open **Test plan** to inspect the row-count assertion and the candidate price readers whose tests lack an attributed hit. Select a file location to inspect the exact base or head source.
 2. Return to the explorer and search for **marks**. Open **Intraday repricing** to find the owning team, its functions and the test that executed the pricing code. **Walkthroughs → Follow an intraday price** leads from that write to a consumer in the risk report and to an IPC dispatch with an unknown peer.
 3. Open **Runtime replay**. A tickerplant filtered a quote and sent a trade. Follow the delivery link to the receiving RDB, then inspect the insert and the pricing call. Open **Repeated profiles** for the measurements from six fresh processes on each revision. The median rose, and the two distributions overlap. Expand a site to inspect each reading.
 4. Open **Change history** to locate the commit that introduced the write. **Source browser** searches the complete reviewed q files for a literal, including comments and dynamic dispatch strings.
@@ -29,6 +25,14 @@ The command reconstructs two synthetic Git commits and replays archived evidence
 
 On seven actual changes from TorQ and kdb+tick, Atlas 0.4 matched 34 checked source claims. One example is a hook that used to be defined as a literal function. The revised q code tries to retain a hook already installed in the running process. Atlas shows both assignments and marks the new value unresolved. [Historical cases and reproducible checks](docs/public-reviews.md)
 
+## Further investigations
+
+A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
+
+In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
+
+In the development version, choose **Call paths** to ask how one function can reach another. In kdb+tick, asking how a subscription reaches table selection gives two clickable q expressions and the type check that guards the second call. [Call-path guide](docs/call-paths.md) · [What Atlas borrowed from Floorplan](examples/architecture_research/floorplan.md)
+
 ## Use it on a project
 
 ```sh
@@ -37,6 +41,8 @@ On seven actual changes from TorQ and kdb+tick, Atlas 0.4 matched 34 checked sou
 ```
 
 This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` to browse the system. Each HTML report can be opened locally. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
+
+A personal coding agent can use the [Atlas review skill](skills/atlas-review/SKILL.md) with these same local files.
 
 With source alone you can navigate definitions, candidate callers and callees, script loads, named tables and columns, and analysis gaps. To add your team's process names, capabilities, owners, test IDs and walkthroughs, commit the optional `.qatlas.json` manifest in the application repository. Declarations are read separately at each revision. The [example manifest](examples/system/sources/.qatlas.json) and [explorer guide](docs/explorer.md) describe the format.
 

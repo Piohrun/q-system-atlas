@@ -63,6 +63,96 @@
       "unattributedHits": 0
     }
   },
+  "files": [
+    {
+      "branches": [],
+      "path": "src/close.q",
+      "statementSites": [
+        {
+          "anonymous": false,
+          "column": 16,
+          "covered": false,
+          "eligible": true,
+          "fallbackReason": "source_not_loaded",
+          "function": ".desk.close",
+          "hits": 0,
+          "instrumented": false,
+          "lambdaDepth": 0,
+          "lambdaId": "",
+          "line": 1,
+          "siteId": "statement_56fbcb73021133a84123b04d92f7d191"
+        }
+      ]
+    },
+    {
+      "branches": [],
+      "path": "src/pricing.q",
+      "statementSites": [
+        {
+          "anonymous": false,
+          "column": 2,
+          "covered": true,
+          "eligible": true,
+          "fallbackReason": "none",
+          "function": ".desk.reprice",
+          "hits": 1,
+          "instrumented": true,
+          "lambdaDepth": 0,
+          "lambdaId": "",
+          "line": 2,
+          "siteId": "statement_2b196488c3a07893eb8c212fab914bb0"
+        },
+        {
+          "anonymous": false,
+          "column": 2,
+          "covered": true,
+          "eligible": true,
+          "fallbackReason": "none",
+          "function": ".desk.reprice",
+          "hits": 1,
+          "instrumented": true,
+          "lambdaDepth": 0,
+          "lambdaId": "",
+          "line": 3,
+          "siteId": "statement_487b85d5263a01098572611a5a674816"
+        }
+      ]
+    },
+    {
+      "branches": [],
+      "path": "src/valuation.q",
+      "statementSites": [
+        {
+          "anonymous": false,
+          "column": 26,
+          "covered": false,
+          "eligible": true,
+          "fallbackReason": "source_not_loaded",
+          "function": ".desk.notional",
+          "hits": 0,
+          "instrumented": false,
+          "lambdaDepth": 0,
+          "lambdaId": "",
+          "line": 2,
+          "siteId": "statement_ae47477313722769d17bf6bb23ec3666"
+        },
+        {
+          "anonymous": false,
+          "column": 15,
+          "covered": false,
+          "eligible": true,
+          "fallbackReason": "source_not_loaded",
+          "function": ".desk.mark",
+          "hits": 0,
+          "instrumented": false,
+          "lambdaDepth": 0,
+          "lambdaId": "",
+          "line": 3,
+          "siteId": "statement_8b9c4f1afb1864db9b9e5123b9e256dc"
+        }
+      ]
+    }
+  ],
   "framework": "resQ",
   "frameworkVersion": "2.3.0",
   "kind": "resq-coverage",

@@ -160,7 +160,7 @@ def _path(value):
     return path.as_posix() if path.parts and value.isprintable() else None
 
 
-def _attribute(measurement, tests, parents, limitations):
+def _attribute(measurement, tests, parents, limitations, site_hits):
     if measurement is None:
         limitations.add("No per-test coverage contexts were supplied.")
         return
@@ -212,6 +212,19 @@ def _attribute(measurement, tests, parents, limitations):
         for metric in _rows(ctx.get("metrics"), "coverage context metrics"):
             if metric.get("contextId") != context_id:
                 raise ValueError("A coverage metric references a different context.")
+            if metric.get("kind") in {"branch", "statement"}:
+                from .resq_sites import integer
+                hits = integer(metric.get("hits"), 0, "metric hits")
+                file = _path(_text(metric.get("file"), "coverage site file"))
+                if file and hits:
+                    site_id = _id(metric.get("siteId"), "coverage site ID")
+                    edge = integer(metric.get("edgeIndex"), 0, "edge index") if metric["kind"] == "branch" else -1
+                    if metric["kind"] == "branch" and (edge not in (0, 1) or metric.get("edgeLabel") != ("true", "false")[edge]):
+                        raise ValueError("A resQ context branch label disagrees with its edge index.")
+                    per_test = site_hits.setdefault((file, metric["kind"], site_id, edge), {})
+                    # Test and attempt contexts can cover overlapping executions.
+                    per_test[execution] = max(hits, per_test.get(execution, 0))
+                continue
             if metric.get("kind") != "function":
                 continue
             hits = metric.get("hits")
@@ -245,6 +258,7 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         limitations.add("resQ reported an incomplete test run.")
     if _object(report.get("completeness", {}), "completeness").get("evidenceComplete") is False:
         limitations.add("The resQ report profile omitted some evidence.")
+    details = {}
     if coverage_path is None:
         limitations.add("No coverage artifact was supplied.")
     else:
@@ -258,13 +272,19 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         summary = _object(coverage.get("summary", {}), "coverage.summary")
         if summary.get("statementMode") and summary.get("statementSiteInstrumentationComplete") is False:
             limitations.add("Some statement sites were outside this run’s instrumentation.")
-        _attribute(coverage.get("contextMeasurement"), tests, parents, limitations)
+        site_hits = {}
+        _attribute(coverage.get("contextMeasurement"), tests, parents, limitations, site_hits)
+        if "files" in coverage:
+            from .resq_sites import collect
+            details["coverage_sites"] = collect(coverage["files"], site_hits, limitations)
+        elif site_hits:
+            limitations.add("resQ supplied site hits without a file-level location inventory.")
     diagnostics = []
     for raw in _rows(report.get("diagnostics", []), "diagnostics"):
         message = _display(_text(raw.get("message"), "diagnostic message"))
         labels = [_display(_text(raw[key], key)) for key in ("severity", "phase") if key in raw]
         diagnostics.append(" · ".join([*labels, message]))
-    return {"binding": binding, "revision_binding": revision_binding, "run_id": run_id, "artifacts": artifacts,
+    return {**details, "binding": binding, "revision_binding": revision_binding, "run_id": run_id, "artifacts": artifacts,
             "tests": [tests[k] for k in sorted(tests)],
             "diagnostics": diagnostics, "limitations": sorted(limitations)}
 
