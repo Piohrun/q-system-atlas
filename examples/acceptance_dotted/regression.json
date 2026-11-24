@@ -1,0 +1,146 @@
+{
+  "atlas_commit": "dbdec5e27e01c9572bdd3b1fe59c207912d626ca",
+  "baseline_commit": "8d3ddc7f678e95ad4ad758b3b57983a65caa05c4",
+  "browser": "Firefox verified dotted base, linked declaration, namespace application argument and unchanged-query schema comparison.",
+  "classification": "Post-fix regression on previously disclosed questions, independent native and offline passes",
+  "expectations_sha256": "6eeb84da234d60b688944588b9c0c73331a4b77ef32dcfae12658a6bfe1bfe92",
+  "first_run_reproduced": {
+    "correct": 2,
+    "explicitly_unresolved": 10,
+    "wrong": 1
+  },
+  "native_edge_controls": [
+    "ATLAS-DOTTED template delete removes the physical dotted field",
+    "ATLAS-DOTTED missing physical field leaves the base intact",
+    "ATLAS-DOTTED functional delete removes the physical dotted field",
+    "ATLAS-DOTTED functional predicate and group use timestamp components",
+    "ATLAS-DOTTED functional lookup uses the absolute namespace value",
+    "ATLAS-DOTTED functional operator can be a namespace function value",
+    "ATLAS-DOTTED functional operator can be a namespace function name",
+    "ATLAS-DOTTED zero timed executions skip the query and assignment",
+    "ATLAS-DOTTED one timed execution reads both timestamp components"
+  ],
+  "native_output": [
+    "version 4.1 2026.05.01",
+    "temporal +(,`minute)!,10:15 13:20",
+    "foreign +(,`desk)!,`bonds`fx",
+    "chain +(,`region)!,`east`west",
+    "group (`s#+(,`day)!,,2024.05.02)!+(,`total)!,,4",
+    "scalar +(,`v)!,6 12",
+    "call +(,`v)!,20 40",
+    "globalDict \"rate\"",
+    "local \"clock.minute\"",
+    "literal and base +(,`v)!,10:15 13:20",
+    "literal only \"ts.minute\"",
+    "functional +(,`part)!,10:15 13:20",
+    "functional literal \"rank\"",
+    "namespace collision +(,`v)!,6 12",
+    "local with matching table base +(,`v)!,10:15 13:20",
+    "dotted symbol filter +(,`qty)!,,2",
+    "local and global without matching column +(,`v)!,08:03 21:09"
+  ],
+  "offline_native_results_identical": true,
+  "runs": [
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.1",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "f1ec137cd0f15bbf9af37d2b5eaa2183ec5c9ec7b008447bdb9e74baf3da6075"
+      },
+      "corpus": "synthetic",
+      "revision": "02910165da15c9f6c01eadf8713a8eeee67dc369",
+      "rows": [
+        {
+          "id": "D01",
+          "status": "correct"
+        },
+        {
+          "id": "D02",
+          "status": "correct"
+        },
+        {
+          "id": "D03",
+          "status": "correct"
+        },
+        {
+          "id": "D04",
+          "status": "correct"
+        },
+        {
+          "id": "D05",
+          "status": "correct"
+        },
+        {
+          "id": "D06",
+          "status": "correct"
+        },
+        {
+          "id": "D07",
+          "status": "correct"
+        },
+        {
+          "id": "D08",
+          "status": "correct"
+        },
+        {
+          "id": "D09",
+          "status": "correct"
+        },
+        {
+          "id": "D10",
+          "status": "correct"
+        },
+        {
+          "id": "D11",
+          "status": "correct"
+        }
+      ]
+    },
+    {
+      "analyzer": {
+        "atlas_version": "0.5.0-rc.1",
+        "parser_cli": "tree-sitter 0.26.11",
+        "rules_sha256": "f1ec137cd0f15bbf9af37d2b5eaa2183ec5c9ec7b008447bdb9e74baf3da6075"
+      },
+      "corpus": "kx",
+      "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+      "rows": [
+        {
+          "id": "D12",
+          "status": "correct"
+        },
+        {
+          "id": "D13",
+          "status": "correct"
+        }
+      ]
+    }
+  ],
+  "stored_queries": {
+    "20": {
+      "base": "ts",
+      "declaration_line": 4,
+      "name": "ts.minute",
+      "phase": "timed-expression",
+      "timing": {
+        "command": "\\t",
+        "repetition_expression": "1"
+      }
+    },
+    "8": {
+      "base": "ts",
+      "declaration_line": 4,
+      "name": "ts.minute",
+      "phase": null,
+      "timing": null
+    }
+  },
+  "suite": {
+    "command": "unshare -Urn python3 -m unittest discover -s tests",
+    "passed": 289,
+    "seconds": 60.224
+  },
+  "totals": {
+    "correct": 13
+  }
+}
