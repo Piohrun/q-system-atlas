@@ -150,3 +150,18 @@ class AmendTests(unittest.TestCase):
                 self.assertIn("possible field .am.tbl.qty", txt)
                 self.assertIn("with 7", txt)
             self.assertIn('column declaration <a class="loc"',html)
+            f.write_bytes(b"/ shifted byte positions\n" + f.read_bytes().replace(b"sym:`a`b;qty:10 20", b"sym:`a`b;size:10 20"))
+            git("add","main.q")
+            git("commit","-qm","schema only")
+            removed = snapshots(repo,["HEAD"],library=self.lib)[0]
+            for old,new,status,decl_side in ((head,removed,"lost","base"),(removed,head,"gained","head")):
+                reviewed = compare(old,new,{"base":None,"head":None},({},{}))
+                self.assertEqual([],reviewed["changes"])
+                changes = reviewed["amend_declaration_changes"]
+                chosen = next(c for c in changes if c["function"] == ".am.A02")
+                self.assertEqual(status,chosen["status"])
+                self.assertIsNotNone(chosen[decl_side]["declaration"])
+                self.assertTrue(all(c["path"] == "main.q" for c in changes))
+                self.assertNotIn(".am.A30", [c["function"] for c in changes])
+                self.assertIn('site <a class="loc" href="#site-',render_html(reviewed))
+                self.assertIn("Field evidence in unchanged amend sites",render_text(reviewed))

@@ -614,6 +614,20 @@ def render_html(review: dict, investigations=None) -> str:
     if review.get("schema_changes"):
         from .schema_analysis import render_changes
         pieces.append(render_changes(review["schema_changes"]))
+    if changes := review.get("amend_declaration_changes"):
+        from .amend import change_label
+        items = []
+        for row in changes:
+            refs = []
+            for side in SIDES:
+                site = row[side]
+                refs.append(side.title() + " site " + _where(index, side, row["path"], site["line"], site["column"]))
+                if col := site["declaration"]:
+                    refs.append(side.title() + " declaration " + _where(index, side, row["path"], col["line"], col["column"]))
+            items.append(_h(change_label(row)) + " · " + " · ".join(refs))
+        pieces.append('<section><h2>Field evidence in unchanged amend sites</h2><p>'
+                      'The function body is byte-identical. Each candidate depends on its earlier same-file table binding.'
+                      '</p>' + _list(items) + '</section>')
     pieces.append(render_queries_html(review.get("query_changes", [])))
     if review.get("test_plan"):
         pieces.append(test_plan_html(review["test_plan"]))
@@ -754,6 +768,16 @@ def render_text(review: dict) -> str:
     from .timers import text_lines as timer_text
     lines.extend(timer_text(review.get("timer_changes", [])))
     lines.extend(render_startup_text(review.get("startup_changes", [])))
+    if changes := review.get("amend_declaration_changes"):
+        from .amend import change_label
+        lines.extend(["", "Field evidence in unchanged amend sites"])
+        for row in changes:
+            lines.append(change_label(row))
+            for side in SIDES:
+                site = row[side]
+                lines.append(f'  {side.title()} {row["path"]}:{site["line"]}:{site["column"]}')
+                if col := site["declaration"]:
+                    lines.append(f'  {side.title()} declaration {row["path"]}:{col["line"]}:{col["column"]}')
     lines.extend(render_queries_text(review.get("query_changes", [])))
     if review.get("test_plan"):
         lines.extend(test_plan_text(review["test_plan"]))

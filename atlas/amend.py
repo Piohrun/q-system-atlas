@@ -245,3 +245,50 @@ def render(sites):
         label = f'{s["path"]}:{s["line"]}:{s["column"]} · {s["function"]} · {summary(s)}'
         rows.append("<li>" + escape(safe_text(label)) + "</li>")
     return '<section><h2>Amend and indexed assignment</h2><p>' + SCOPE + '</p><ul>' + "".join(rows) + "</ul></section>"
+
+
+def declaration_changes(base, head):
+    """Pair source sites only within the same path, name and byte-identical lambda expression."""
+    def support(site):
+        candidate = site.get("field_candidate", {})
+        if candidate.get("scope") == "earlier same-file table declaration":
+            return {k: candidate[k] for k in ("binding", "field", "effect")}
+        return None
+
+    def relative(site, owner):
+        row = site["line"] - owner["line"]
+        return row, site["column"] - (owner["column"] if row == 0 else 1), site["operator"], site["form"]
+
+    def point(site, snap, path):
+        return dict(line=site["line"], column=site["column"], blob=snap.blobs[path], source_sha256=snap.hashes[path],
+                    declaration=site.get("field_candidate", {}).get("declaration"))
+
+    result = []
+    for key in sorted(base.definitions.keys() & head.definitions.keys()):
+        path, name = key
+        if base.blobs[path] == head.blobs[path]:
+            continue
+        before, after = (snap.definitions[key] for snap in (base, head))
+        if before["digest"] != after["digest"]:
+            continue
+        left, right = (d.get("amend_sites", []) for d in (before, after))
+        if len(left) != len(right):
+            continue
+        for old, new in zip(left, right):
+            a, b = support(old), support(new)
+            if a == b:
+                continue
+            if relative(old, before) != relative(new, after):
+                continue
+            status = "lost" if b is None else "gained" if a is None else "changed"
+            result.append(dict(path=path, function=name, status=status, base_candidate=a, head_candidate=b,
+                               base=point(old, base, path), head=point(new, head, path)))
+    return result
+
+
+def change_label(row):
+    def display(candidate):
+        return (candidate["binding"] + "." + candidate["field"] + " (" + candidate["effect"] + ")"
+                if candidate else "unresolved")
+    return (f'{row["function"]} · {row["status"]} declaration evidence · '
+            + display(row["base_candidate"]) + " → " + display(row["head_candidate"]))

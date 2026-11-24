@@ -164,7 +164,14 @@ def compare(base, head, evidence, states):
     bt, ht = table_sites(base, "base"), table_sites(head, "head")
     tables = [dict(name=name, sites=bt.get(name, []) + ht.get(name, [])) for name in sorted(bt.keys() | ht.keys())]
     from .return_keys import compare_fields, evidence_lines as return_key_lines
+    from .amend import declaration_changes as amend_changes
+    amend_declarations = amend_changes(base, head)
     sites = {(r["side"], r["path"], r["line"]) for r in diagnostics}
+    for row in amend_declarations:
+        for side in ("base", "head"):
+            sites.add((side, row["path"], row[side]["line"]))
+            if col := row[side]["declaration"]:
+                sites.add((side, row["path"], col["line"]))
     for change in changes:
         for side in ("base", "head"):
             for amend in (change.get(side) or {}).get("amend_sites", []):
@@ -207,7 +214,7 @@ def compare(base, head, evidence, states):
     return dict(schema_version=1, base=base.revision, head=head.revision, analyzer=head.analyzer,
                 source_coverage=dict(base=source_coverage(base), head=source_coverage(head)),
                 partial_sources=dict(base=base.partial_sources, head=head.partial_sources),
-                guarded_changes=guarded_changes(base, head), guide_changes=guide_changes(base, head),
+                amend_declaration_changes=amend_declarations, guarded_changes=guarded_changes(base, head), guide_changes=guide_changes(base, head),
                 impact=impact, test_plan=build_test_plan(changes, base, head, evidence, impact, callers=callers),
                 startup_changes=startup_changes(base, head, changed_files), timer_changes=timer_changes(base, head, changed_files),
                 query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
