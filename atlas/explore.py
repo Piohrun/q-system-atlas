@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from pathlib import Path
 
+from .guide import resolve_step_site
 from .gaps import RULES as gap_guidance
 from .dependencies import script_dependencies
 from .guarded import grouped as guarded_groups
@@ -70,7 +71,7 @@ def build_explorer(snap, evidence=None, runtime=None):
             cap_members[label].append(index)
         functions.append({
             "id": index, "name": d["name"], "namespace": namespace, "path": d["path"], "line": d["line"],
-            "end_line": d["end_line"], "source": d["source"], "ambiguous": d["ambiguous"], "projection": d.get("projection"),
+            "end_line": d["end_line"], "column": d.get("column"), "source": d["source"], "ambiguous": d["ambiguous"], "projection": d.get("projection"),
             "reassigned_in_file": bool(d.get("reassigned_in_file")),
             "conditionally_reassigned": bool(d.get("conditionally_reassigned")),
             "processes": d["processes"], "capabilities": d["capabilities"],
@@ -125,7 +126,9 @@ def build_explorer(snap, evidence=None, runtime=None):
         for step in spec["steps"]:
             key = step["path"], step["symbol"]
             definition = snap.definitions.get(key)
-            steps.append(dict(step, function=identifiers.get(key), line=definition["line"] if definition else None))
+            location = resolve_step_site(definition, step.get("site"))
+            steps.append(dict(step, function=identifiers.get(key), line=location["line"], column=location["column"],
+                              anchor_status=location["status"], candidates=location["candidates"]))
         tours.append({"title": title, "description": spec.get("description", ""), "steps": steps})
     processes = [{"name": label or "Unassigned files", "unassigned": unassigned,
                   "namespaces": [{"name": n, "functions": members[n]} for n in sorted(members)]}
@@ -142,7 +145,7 @@ def tour_document(project, title):
     tour = next((t for t in project["tours"] if t["title"] == title), None)
     if tour is None:
         raise AtlasError(f"No walkthrough named {title!r} at this revision")
-    if any(s["function"] is None for s in tour["steps"]):
+    if any(s["function"] is None or s["line"] is None for s in tour["steps"]):
         raise AtlasError(f"{title!r} has unresolved source anchors. Update its manifest steps before exporting.")
     steps = [{k: v for k, v in {"file": s["path"], "line": s["line"], "description": s["description"],
                                  "title": s.get("title")}.items() if v is not None} for s in tour["steps"]]

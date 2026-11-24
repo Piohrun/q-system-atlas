@@ -39,7 +39,7 @@ Add optional sections to the existing version-one `.qatlas.json` manifest. `capa
 }
 ```
 
-Tour steps resolve a path and symbol against the selected commit. Each opens the current definition line and supports previous/next navigation. The explorer flags stale steps. CodeTour export refuses stale anchors so a walkthrough cannot silently point to another line. Put the exported document in the source repository's `.tours/` directory to use it with the CodeTour extension.
+Tour steps resolve a path and symbol against the selected commit. By default a step opens the definition line. Add a `site` selector to follow an expression inside the function. Copy its exact `kind` and `target` from the function’s `facts` in the explorer JSON. For example, a step explaining a named table update can include `"site": {"kind": "write-table-by-name", "target": ".feed.positions"}`. When the matching write moves, the step opens its new line. If the write disappears or a second matching write appears, the step reports that and lets the reader inspect the function and any candidate lines. CodeTour requires one matching line and column for each selected expression. A bundle offers a separate CodeTour download inside every fully resolved walkthrough. The explorer flags stale steps. CodeTour export refuses stale anchors so a walkthrough cannot silently point to another line. Put the exported document in the source repository's `.tours/` directory to use it with the CodeTour extension.
 
 ## Attach measurements
 
@@ -91,3 +91,5 @@ The ordinary two-revision review includes **Capabilities and walkthroughs to rev
 A step that moves to another line after a comment edit keeps its anchor. A changed q syntax tree, different implementation captured by a named projection, missing file, parse exclusion, repeated definition or newly introduced runtime reassignment can require a second look. Two steps pointing to the same source retain both ordinals. The check does not interpret the wording or follow arbitrary transitive calls.
 
 A capability can gain or lose indexed functions even when the guide is untouched, for example when a new function matches an existing wildcard. The review shows the members on their respective sides. Edits to the stated owner, configured tests, aliases, patterns, tour sequence and prose have their own before/after declarations. The JSON retains the manifest Git blob IDs, JSON Pointers, and the source blobs and lines for changed memberships. An omitted function may reflect an indexing limitation. A declared test name can be checked against a separate test report. [Guide maintenance exercise](../examples/pilot/upkeep.md)
+
+An indexed walkthrough remains available through `qatlas evidence` by its exact title. Each step retains its instruction, zero-based manifest pointer and resolution status at the indexed revision. A resolved expression also carries its q source line, UTF-8 byte column, Git blob and source excerpt.

@@ -4,6 +4,7 @@ from html import escape
 import json
 
 from .comparison import captured_projection
+from .guide import resolve_step_site
 
 
 def pointer(section, name):
@@ -13,29 +14,42 @@ def pointer(section, name):
 def step_index(tour):
     entries = defaultdict(list)
     for ordinal, step in enumerate((tour or {}).get("steps", []), 1):
-        entries[step["path"], step["symbol"]].append(ordinal)
+        site = step.get("site", {})
+        entries[step["path"], step["symbol"], site.get("kind", ""), site.get("target", "")].append(ordinal)
     return entries
 
 
 def anchor(snap, key, ordinals):
     if not ordinals:
         return None
-    path, symbol = key
-    d = snap.definitions.get(key)
+    path, symbol, rule, target = key
+    binding = path, symbol
+    d = snap.definitions.get(binding)
     if path in snap.unavailable:
         status = "file withheld"
-    elif key in snap.duplicates:
+    elif binding in snap.duplicates:
         status = "multiple definitions in this file"
     elif d:
         status = ("another assignment can change the active binding"
                   if d.get("reassigned_in_file") or d.get("conditionally_reassigned") else "source located")
-    elif key in snap.runtime_bindings:
+    elif binding in snap.runtime_bindings:
         status = "runtime assignment"
     else:
         status = "symbol missing from file" if path in snap.blobs else "file missing"
     row = dict(steps=ordinals, status=status, path=path, symbol=symbol, blob=snap.blobs.get(path))
+    if rule:
+        row["selector"] = dict(kind=rule, target=target)
     if d:
-        row.update(line=d["line"], end_line=d["end_line"], body_sha256=d.get("digest"),
+        site = resolve_step_site(d, row.get("selector"))
+        if site["line"] is not None:
+            row.update(line=site["line"], column=site["column"])
+        if rule:
+            row.update(candidates=site["candidates"], definition_line=d["line"], definition_end_line=d["end_line"])
+            if site["status"] != "source located":
+                row["status"] = site["status"]
+        if not rule:
+            row["end_line"] = d["end_line"]
+        row.update(body_sha256=d.get("digest"),
                    syntax_sha256=d.get("shape_digest"), projection=captured_projection(d))
     return row
 

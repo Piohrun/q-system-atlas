@@ -68,7 +68,7 @@
     for (const [label, route] of links) bar.append(a(label, route, "chip"));
     parent.append(bar);
   }
-  function source(parent, fn, targetLine, follow = true, lineRoute = (n) => "function/" + fn.id + "/" + n) {
+  function source(parent, fn, targetLine, { follow = true, column, lineRoute = (n) => "function/" + fn.id + "/" + n } = {}) {
     parent.append(
       el("h3", "Source"),
       el("p", fn.path + " · lines " + fn.line + "–" + fn.end_line, "context mono"),
@@ -83,7 +83,24 @@
       const line = el("div", undefined, n === targetLine ? "code-line focused" : "code-line");
       const label = a(n, lineRoute(n), "num");
       label.setAttribute("aria-label", "Line " + n);
-      line.append(label, el("code", lines[i]));
+      const code = el("code", lines[i]);
+      if (n === targetLine && column && (i > 0 || fn.column)) {
+        let byte = i === 0 ? fn.column : 1;
+        let offset = 0;
+        const encoder = new TextEncoder();
+        for (const char of lines[i]) {
+          if (byte === column) {
+            const mark = el("mark", char);
+            mark.title = "UTF-8 byte column " + column;
+            code.replaceChildren(lines[i].slice(0, offset), mark, lines[i].slice(offset + char.length));
+            break;
+          }
+          byte += encoder.encode(char).length;
+          offset += char.length;
+          if (byte > column) break;
+        }
+      }
+      line.append(label, code);
       box.append(line);
     }
     parent.append(box);
@@ -141,7 +158,7 @@
     list(group, items, "No resolved candidate sites.");
     parent.append(group);
   }
-  function functionDetail(parent, fn, targetLine) {
+  function functionDetail(parent, fn, targetLine, column) {
     const card = el("article", undefined, "panel");
     card.append(
       el("h2", fn.name, "fn-title mono"),
@@ -226,7 +243,7 @@
       );
       disclosure(card, "Source findings · " + fn.facts.length, facts);
     }
-    source(card, fn, targetLine);
+    source(card, fn, targetLine, { column });
     parent.append(card);
   }
   function options(parent, label, items, active, makeLabel, makeRoute, extra) {
@@ -344,7 +361,7 @@
     }
     if (process.unassigned)
       screen.append(el("p", "These files have no matching process declaration.", "hint"));
-    if (ids.length) functionDetail(screen, db.functions[ids[fi]], focus);
+    if (ids.length) functionDetail(screen, db.functions[ids[fi]], focus, inspected ? Number(parts[3]) : null);
     else screen.append(el("p", "No indexed functions matched this declared process.", "hint"));
   }
   function capabilities(index) {
@@ -412,12 +429,25 @@
         : a("All walkthroughs", "tours", "action"),
     );
     panel.append(bar, el("h3", step.title || step.symbol), el("p", step.description, "note"));
+    if (/^walkthrough(?:-[1-9][0-9]*)?\.tour$/.test(tour.export_file || "")) {
+      const download = el("a", "Download this CodeTour", "action");
+      download.href = tour.export_file;
+      download.download = tour.export_file;
+      panel.append(download);
+    }
+    if (step.site) panel.append(el("p", step.site.kind + " · " + step.site.target, "context"));
     if (step.function === null)
       panel.append(el("p", "Stale source anchor · " + step.symbol + " in " + step.path, "stale"));
     else {
       const fn = db.functions[step.function];
-      panel.append(a("Inspect " + fn.name, "function/" + fn.id, "action"));
-      source(panel, fn, step.line, false);
+      panel.append(a("Inspect " + fn.name, "function/" + fn.id + (step.line ? "/" + step.line : "") + (step.site && step.column ? "/" + step.column : ""), "action"));
+      if (step.line === null) {
+        panel.append(el("p", step.anchor_status + " · " + step.path, "stale"));
+        list(panel, step.candidates.map((site) =>
+          a("Inspect line " + site.line + ", column " + site.column, "function/" + fn.id + "/" + site.line + "/" + site.column)));
+      } else {
+        source(panel, fn, step.line, { follow: false, column: step.site && step.column });
+      }
     }
     screen.append(panel);
   }
@@ -502,7 +532,7 @@
       list(card, record.facts.map(f => a(f.label + " · " + f.target,
         "guarded/" + i + "/" + f.line)));
     }
-    source(card, record, Number(parts[2]) || record.line, true, n => "guarded/" + i + "/" + n);
+    source(card, record, Number(parts[2]) || record.line, { lineRoute: n => "guarded/" + i + "/" + n });
     screen.append(card);
   }
   function scripts(parts) {
@@ -570,8 +600,7 @@
         card,
         { path: file.path, source: file.test_source, line: 1, end_line: lines.length },
         focus,
-        true,
-        (n) => "script/" + index + "/source/" + n,
+        { lineRoute: (n) => "script/" + index + "/source/" + n },
       );
     }
     card.append(el("h3", "Loads and computed system commands"));

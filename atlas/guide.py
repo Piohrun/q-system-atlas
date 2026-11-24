@@ -49,7 +49,7 @@ def validate_guide(obj):
                     tour["description"] = _text(row["description"], where)
                 for i, step in enumerate(row["steps"], 1):
                     field = f"{where} step {i}"
-                    _object(step, {"path", "symbol", "description", "title"}, field)
+                    _object(step, {"path", "symbol", "description", "title", "site"}, field)
                     normalized = {k: _text(step.get(k), field + "." + k) for k in ("path", "symbol", "description")}
                     path = PurePosixPath(normalized["path"])
                     if (path.is_absolute() or re.match(r"^[A-Za-z]:", normalized["path"]) or str(path) != normalized["path"] or ".." in path.parts
@@ -57,7 +57,26 @@ def validate_guide(obj):
                         raise AtlasError(f"{field} requires a repository-relative .q path")
                     if "title" in step:
                         normalized["title"] = _text(step["title"], field + ".title")
+                    if "site" in step:
+                        site = _object(step["site"], {"kind", "target"}, field + ".site")
+                        normalized["site"] = {k: _text(site.get(k), field + ".site." + k) for k in ("kind", "target")}
                     tour["steps"].append(normalized)
                 selected[label] = tour
         result[section] = selected
     return result
+
+
+def resolve_step_site(definition, selector):
+    """Resolve an authored fact to exact positions inside one file-specific function."""
+    if not definition:
+        return dict(line=None, column=None, status="function unavailable", candidates=[])
+    if selector is None:
+        return dict(line=definition["line"], column=definition.get("column"), status="source located", candidates=[])
+    from .index import facts_with_application_gaps
+    matches = sorted({(f["line"], f["column"]) for f in facts_with_application_gaps(definition)
+                      if f["kind"] == selector["kind"] and f["target"] == selector["target"]})
+    candidates = [dict(line=line, column=column) for line, column in matches]
+    if len(matches) == 1:
+        return dict(**candidates[0], status="source located", candidates=candidates)
+    return dict(line=None, column=None, status="multiple matching expressions" if matches else "expression missing",
+                candidates=candidates)

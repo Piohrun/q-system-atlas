@@ -322,6 +322,23 @@ class _IndexWriter:
                 if dest["kind"] in {"named-table","named-binding"} and dest.get("resolution") != "invocation-namespace":
                     self.relate(owner,self.table(dest["name"],scope,path),"query destination candidate","source",site)
 
+    def walkthroughs(self):
+        from .guide import resolve_step_site
+        for title, tour in sorted(self.snap.config.get("tours", {}).items()):
+            eid = self.entity("walkthrough", title, description=tour.get("description", ""))
+            for ordinal, step in enumerate(tour["steps"], 1):
+                path, name = step["path"], step["symbol"]
+                definition = self.snap.definitions.get((path, name))
+                location = resolve_step_site(definition, step.get("site"))
+                self.declaration(eid, ("tours", title, "steps", str(ordinal - 1)), name,
+                                 ordinal=ordinal, step=step, status=location["status"], candidates=location["candidates"])
+                if location["line"] is None:
+                    continue
+                for scope in sorted(definition["processes"]) or [None]:
+                    site = self.site(eid, path, scope, "source", "walkthrough source anchor", name, location,
+                                     dict(ordinal=ordinal, selector=step.get("site")))
+                    self.relate(eid, self.function(definition, scope), "walkthrough step refers to function", "declared", site)
+
     def metadata(self):
         for diag in self.snap.diagnostics:
             path = diag["path"]
@@ -394,6 +411,7 @@ def store_snapshots(conn, project, snapshots):
                 writer.startup_source()
                 writer.sql()
                 writer.metadata()
+                writer.walkthroughs()
                 writer.declarations_and_loads()
             elif existing["analyzer"] != _json(snap.analyzer):
                 raise AtlasError("Analyzer metadata conflicts for an existing revision/rule identity.")
@@ -413,7 +431,7 @@ def evidence_document(conn, project, revision, target, *, rules=None, process=No
                      (SELECT 1 FROM atlas_terms t WHERE (t.snapshot_id,t.entity_id)=(e.snapshot_id,e.entity_id)
                       AND t.kind='alias' AND t.folded=:needle))"""
     cte = f"""WITH selected AS (SELECT e.* FROM atlas_entities e WHERE e.snapshot_id=:sid AND {cap_match}
-              AND (:proc IS NULL OR e.process=:proc OR e.kind IN ('capability','storage','service','test')
+              AND (:proc IS NULL OR e.process=:proc OR e.kind IN ('capability','storage','service','test','walkthrough')
                    OR (e.kind='file' AND EXISTS (SELECT 1 FROM atlas_relations r JOIN atlas_entities pe
                    ON (pe.snapshot_id,pe.entity_id)=(r.snapshot_id,r.source_id)
                    WHERE r.snapshot_id=:sid AND r.target_id=e.entity_id AND r.role='declares file in process' AND pe.process=:proc)))),

@@ -107,11 +107,15 @@ def build_bundle(args):
         report("Change history", "history", timeline, render_history)
     elif any(getattr(args, k, None) is not None for k in ("history_base", "history_kind", "history_limit")):
         raise AtlasError("Supply --history TARGET when selecting history options.")
+    exported = 0
     for tour in project["tours"]:
-        if all(step["function"] is not None for step in tour["steps"]):
-            docs["walkthrough.tour"] = canonical(tour_document(project, tour["title"]))
-            links.append(dict(title="Download CodeTour", href="walkthrough.tour"))
-            break
+        if all(step["line"] is not None for step in tour["steps"]):
+            exported += 1
+            filename = "walkthrough.tour" if exported == 1 else f"walkthrough-{exported}.tour"
+            docs[filename] = canonical(tour_document(project, tour["title"]))
+            tour["export_file"] = filename
+    if exported == 1:
+        links.append(dict(title="Download CodeTour", href="walkthrough.tour"))
     project["related"] = links
     from .investigation import build_investigations
     investigations = build_investigations(review, project, capture_pages)
