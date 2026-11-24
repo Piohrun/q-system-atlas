@@ -22,6 +22,7 @@
     ".wm.namedUpsert": ["qualified named target", ".wm.target"],
     ".wm.argInsert": ["runtime binding", null],
     ".wm.argUpsert": ["runtime binding", null],
-    ".wm.asofNamed": ["version-dependent target", null]
+    ".wm.asofNamed": ["version-dependent target", null],
+    ".wm.invalidFunctionalDelete": ["invalid write specification", null]
   }
 }

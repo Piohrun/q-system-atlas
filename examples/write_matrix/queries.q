@@ -4,9 +4,9 @@
 .wm.argUpdate:{[t] update v:v+1 from t};
 .wm.argDelete:{[t] delete from t where v=2};
 .wm.functionalUpdate:{[t] ![t;();0b;(enlist `v)!enlist (+;`v;1)]};
-.wm.functionalDelete:{[t] ![t;enlist (=;`v;2);0b;()]};
+.wm.functionalDelete:{[t] ![t;enlist (=;`v;2);0b;`symbol$()]};
 .wm.functionalNamedUpdate:{[] ![`.wm.target;();0b;(enlist `v)!enlist (+;`v;1)]};
-.wm.functionalNamedDelete:{[] ![`.wm.target;enlist (=;`v;2);0b;()]};
+.wm.functionalNamedDelete:{[] ![`.wm.target;enlist (=;`v;2);0b;`symbol$()]};
 .wm.aliasUpdate:{[] update v:v+1 from .wm.alias};
 .wm.aliasDelete:{[] delete from .wm.alias where v=2};
 .wm.bareTable:{[] update v:v+1 from .wm.target};
@@ -20,3 +20,5 @@
 .wm.argInsert:{[t] t insert enlist 4};
 .wm.argUpsert:{[t] t upsert enlist 4};
 .wm.asofNamed:{[] aj[`sym`time;`.wm.events;.wm.quotes]};
+/ Native parse emits an empty symbol vector for row deletion. A general empty list errors.
+.wm.invalidFunctionalDelete:{[] ![`.wm.target;enlist (=;`v;2);0b;()]};
