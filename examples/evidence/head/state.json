@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "observations": [
+    {
+      "scenario": "Repricing two trades",
+      "path": "src/pricing.q",
+      "source_sha256": "cebb32e6b8e2f8fb31b20a00a5dd175e4a15e609b26e8f06c0421dfde6949f55",
+      "function": ".desk.reprice",
+      "values": {
+        "Returned rows": 2,
+        "Stored trade.px": [
+          20,
+          40
+        ]
+      }
+    }
+  ]
+}

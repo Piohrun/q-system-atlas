@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "processes": {"Intraday RDB": ["src/*.q", "risk/*.q"]},
+  "capabilities": {
+    "Intraday repricing": [".desk.reprice", ".desk.close"],
+    "Risk reporting": [".risk.latest", ".risk.dispatch"]
+  }
+}

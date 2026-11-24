@@ -1,0 +1,147 @@
+"""Compare source facts and join versioned, independently supplied observations."""
+from collections import Counter, defaultdict
+import json
+
+from .repository import AtlasError
+
+
+def difference(facts, other):
+    """Preserve repeated sites but ignore locations that merely shifted between revisions."""
+    counts = Counter((f["kind"], f["target"]) for f in other)
+    result = []
+    for fact in facts:
+        key = (fact["kind"], fact["target"])
+        if counts[key]:
+            counts[key] -= 1
+        else:
+            result.append(fact)
+    return result
+
+
+def callers_by_definition(snapshot, side):
+    possible = defaultdict(list)
+    for caller in snapshot.definitions.values():
+        for fact in caller["facts"]:
+            if fact["kind"] not in {"application-candidate", "call-candidate"}:
+                continue
+            for callee in snapshot.groups.get(fact["target"], []):
+                a, b = caller["processes"], callee["processes"]
+                if a and b and set(a).isdisjoint(b):
+                    continue
+                possible[(callee["path"], callee["name"])].append(
+                    {"name": caller["name"], "path": caller["path"], "line": fact["line"], "side": side})
+    return possible
+
+
+TABLE_FACTS = {"read-table-binding", "read-table-name", "write-table-by-name", "read-column-name", "write-column-by-name",
+               "filter-column-name", "group-column-name"}
+
+
+def table_sites(snapshot, side):
+    tables = defaultdict(list)
+    for d in snapshot.definitions.values():
+        for fact in d["facts"]:
+            if fact["kind"] not in TABLE_FACTS:
+                continue
+            target = fact["target"]
+            table = target.rsplit(".", 1)[0] if "-column-" in fact["kind"] else target
+            tables[table].append(dict(fact, side=side, name=d["name"], path=d["path"], processes=d["processes"]))
+    return tables
+
+
+def unresolved_sites(snapshot, side):
+    return [dict(f, side=side, name=d["name"], path=d["path"])
+            for d in snapshot.definitions.values() for f in d["facts"]
+            if f["kind"].startswith("unresolved-")]
+
+
+def observations(filename, snapshot):
+    if filename is None:
+        return {}
+    doc = json.loads(filename.read_bytes())
+    if not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1 or not isinstance(doc.get("observations"), list):
+        raise AtlasError("Observation file requires schema_version 1 and an observations array")
+    result = {}
+    for row in doc["observations"]:
+        fields = ("path", "function", "scenario", "source_sha256")
+        if not isinstance(row, dict) or not all(isinstance(row.get(f), str) and row[f] for f in fields):
+            raise AtlasError("Observation requires path, function, scenario and source_sha256 strings")
+        path, name, scenario = (row[f] for f in fields[:3])
+        if snapshot.hashes.get(path) != row["source_sha256"]:
+            raise AtlasError(f"Observation source digest differs from {snapshot.revision[:12]}:{path}")
+        if (path, name) not in snapshot.definitions:
+            raise AtlasError(f"Observation function is unavailable at {path}: {name}")
+        values = row.get("values")
+        if not isinstance(values, dict) or not values or not all(isinstance(k, str) and k for k in values):
+            raise AtlasError("Observation values must be a nonempty object with named measurements")
+        json.dumps(values, allow_nan=False)
+        key = path, name, scenario
+        if key in result:
+            raise AtlasError(f"Duplicate observations for {name} in {scenario}")
+        result[key] = values
+    return result
+
+
+def compare(base, head, evidence, states):
+    changes, changed_files = [], []
+    diagnostics = [dict(d, side=side) for side, snap in (("base", base), ("head", head)) for d in snap.diagnostics]
+    for path in sorted(base.blobs.keys() | head.blobs.keys()):
+        if base.blobs.get(path) == head.blobs.get(path):
+            continue
+        status = "modified" if path in base.blobs and path in head.blobs else ("added" if path in head.blobs else "removed")
+        changed_files.append(dict(path=path, status=status))
+        if path in base.unavailable or path in head.unavailable:
+            continue
+        before, after = base.top_level.get(path, []), head.top_level.get(path, [])
+        if [s["text"] for s in before] != [s["text"] for s in after]:
+            at = 0
+            while at < min(len(before), len(after)) and before[at]["text"] == after[at]["text"]:
+                at += 1
+            side, rows = ("head", after) if at < len(after) else ("base", before)
+            diagnostics.append(dict(side=side, path=path, line=rows[at]["line"],
+                                    message="Top-level q code changed. Its effects require source review."))
+    callers = {"base": callers_by_definition(base, "base"), "head": callers_by_definition(head, "head")}
+    for key in sorted(base.definitions.keys() | head.definitions.keys(), key=lambda pair: (pair[1], pair[0])):
+        path, name = key
+        a, b = base.definitions.get(key), head.definitions.get(key)
+        uncertain = (a is None and (path in base.unavailable or key in base.duplicates) or
+                     b is None and (path in head.unavailable or key in head.duplicates))
+        if uncertain:
+            status = "uncertain"
+        elif a is None:
+            status = "added"
+        elif b is None:
+            status = "removed"
+        else:
+            # Include context/semantic changes when unchanged lambda text resolves differently.
+            same_facts = not difference(a["facts"], b["facts"]) and not difference(b["facts"], a["facts"])
+            if same_facts and all(a[k] == b[k] for k in ("digest", "capabilities", "processes", "ambiguous")):
+                continue
+            status = "modified"
+        af, bf = (a["facts"] if a else []), (b["facts"] if b else [])
+        preferred = b or a
+        changes.append(dict(name=name, path=path, status=status, base=a, head=b,
+                            added=[] if uncertain else difference(bf, af),
+                            removed=[] if uncertain else difference(af, bf),
+                            callers=callers["head" if b else "base"].get(key, []),
+                            capabilities=preferred["capabilities"], processes=preferred["processes"]))
+    bt, ht = table_sites(base, "base"), table_sites(head, "head")
+    tables = [dict(name=name, sites=bt.get(name, []) + ht.get(name, [])) for name in sorted(bt.keys() | ht.keys())]
+    sites = {(r["side"], r["path"], r["line"]) for r in diagnostics}
+    sites.update((c["side"], c["path"], c["line"]) for d in changes for c in d["callers"])
+    sites.update((s["side"], s["path"], s["line"]) for t in tables for s in t["sites"])
+    unresolved = unresolved_sites(head, "head")
+    sites.update((s["side"], s["path"], s["line"]) for s in unresolved)
+    excerpts = []
+    for side, path, line in sorted(sites):
+        lines = (head if side == "head" else base).source_lines.get(path, [])
+        if 0 < line <= len(lines):
+            excerpts.append(dict(side=side, path=path, line=line, source=lines[line - 1]))
+    bo, ho = states
+    observed = [dict(path=path, name=name, scenario=scenario,
+                     base=bo.get((path, name, scenario)), head=ho.get((path, name, scenario)))
+                for path, name, scenario in sorted(bo.keys() | ho.keys())]
+    return dict(schema_version=1, base=base.revision, head=head.revision,
+                files=dict(base=len(base.blobs), head=len(head.blobs)), changed_files=changed_files,
+                changes=changes, tables=tables, observations=observed, evidence=evidence, source_sites=excerpts, unresolved_sites=unresolved,
+                diagnostics=sorted(diagnostics, key=lambda d: (d["side"], d["path"], d["line"], d["message"])))

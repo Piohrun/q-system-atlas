@@ -1,0 +1,312 @@
+{
+  "schemaVersion": 2,
+  "kind": "resq-coverage",
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "runId": "example-base-run",
+  "summary": {
+    "linesFound": 2,
+    "linesHit": 2,
+    "linePercent": 100,
+    "functionsFound": 2,
+    "functionsHit": 1,
+    "functionPercent": 50,
+    "statementSitesFound": 3,
+    "statementSitesHit": 2,
+    "statementSitePercent": 66.66666666666666,
+    "statementSitesInstrumented": 2,
+    "statementSiteInstrumentationPercent": 66.66666666666666,
+    "statementSiteInstrumentationComplete": false,
+    "branchesFound": 0,
+    "branchesHit": 0,
+    "branchPercent": 0,
+    "branchMode": false,
+    "branchSitesEligible": 0,
+    "branchSitesInstrumented": 0,
+    "branchInstrumentationPercent": 0,
+    "branchInstrumentationComplete": false,
+    "filesFound": 2,
+    "filesLoaded": 1,
+    "filesWithStatements": 1,
+    "functionsEligible": 2,
+    "functionsInstrumented": 1,
+    "functionInstrumentationPercent": 50,
+    "statementMode": true,
+    "statementFunctionsEligible": 2,
+    "statementFunctionsInstrumented": 1,
+    "statementInstrumentationPercent": 50,
+    "statementInstrumentationComplete": false,
+    "fallbackCounts": {
+      "statement_mode_disabled": 0,
+      "source_not_loaded": 1,
+      "function_wrapper_unavailable": 0,
+      "rewrite_rejected": 0
+    },
+    "sourceParseComplete": true,
+    "sourceParseDiagnostics": []
+  },
+  "files": [
+    {
+      "path": "src/close.q",
+      "loaded": false,
+      "functionFound": 1,
+      "functionHit": 0,
+      "statementFunctionsInstrumented": 0,
+      "lineFound": 0,
+      "lineHit": 0,
+      "statementSitesEligible": 1,
+      "statementSitesInstrumented": 0,
+      "statementSitesHit": 0,
+      "branchSitesEligible": 0,
+      "branchSitesInstrumented": 0,
+      "branchFound": 0,
+      "branchHit": 0,
+      "functions": [
+        {
+          "name": ".desk.close",
+          "line": 1,
+          "hits": 0,
+          "covered": false,
+          "functionEligible": true,
+          "functionInstrumented": false,
+          "statementEligible": true,
+          "statementInstrumented": false,
+          "fallbackReason": "source_not_loaded",
+          "statementFound": 0,
+          "statementHit": 0,
+          "statements": [],
+          "statementSitesFound": 1,
+          "statementSitesHit": 0,
+          "statementSitesInstrumented": 0,
+          "statementSites": [
+            {
+              "siteId": "statement_56fbcb73021133a84123b04d92f7d191",
+              "function": ".desk.close",
+              "line": 1,
+              "column": 16,
+              "lambdaId": "",
+              "lambdaDepth": 0,
+              "anonymous": false,
+              "eligible": true,
+              "instrumented": false,
+              "fallbackReason": "source_not_loaded",
+              "hits": 0,
+              "covered": false
+            }
+          ],
+          "branchSitesEligible": 0,
+          "branchSitesInstrumented": 0,
+          "branchFound": 0,
+          "branchHit": 0,
+          "branches": []
+        }
+      ],
+      "lines": [],
+      "statementSites": [
+        {
+          "siteId": "statement_56fbcb73021133a84123b04d92f7d191",
+          "function": ".desk.close",
+          "line": 1,
+          "column": 16,
+          "lambdaId": "",
+          "lambdaDepth": 0,
+          "anonymous": false,
+          "eligible": true,
+          "instrumented": false,
+          "fallbackReason": "source_not_loaded",
+          "hits": 0,
+          "covered": false
+        }
+      ],
+      "branches": []
+    },
+    {
+      "path": "src/pricing.q",
+      "loaded": true,
+      "functionFound": 1,
+      "functionHit": 1,
+      "statementFunctionsInstrumented": 1,
+      "lineFound": 2,
+      "lineHit": 2,
+      "statementSitesEligible": 2,
+      "statementSitesInstrumented": 2,
+      "statementSitesHit": 2,
+      "branchSitesEligible": 0,
+      "branchSitesInstrumented": 0,
+      "branchFound": 0,
+      "branchHit": 0,
+      "functions": [
+        {
+          "name": ".desk.reprice",
+          "line": 1,
+          "hits": 1,
+          "covered": true,
+          "functionEligible": true,
+          "functionInstrumented": true,
+          "statementEligible": true,
+          "statementInstrumented": true,
+          "fallbackReason": "none",
+          "statementFound": 2,
+          "statementHit": 2,
+          "statements": [
+            {
+              "line": 2,
+              "hits": 1,
+              "covered": true
+            },
+            {
+              "line": 3,
+              "hits": 1,
+              "covered": true
+            }
+          ],
+          "statementSitesFound": 2,
+          "statementSitesHit": 2,
+          "statementSitesInstrumented": 2,
+          "statementSites": [
+            {
+              "siteId": "statement_2b196488c3a07893eb8c212fab914bb0",
+              "function": ".desk.reprice",
+              "line": 2,
+              "column": 2,
+              "lambdaId": "",
+              "lambdaDepth": 0,
+              "anonymous": false,
+              "eligible": true,
+              "instrumented": true,
+              "fallbackReason": "none",
+              "hits": 1,
+              "covered": true
+            },
+            {
+              "siteId": "statement_487b85d5263a01098572611a5a674816",
+              "function": ".desk.reprice",
+              "line": 3,
+              "column": 2,
+              "lambdaId": "",
+              "lambdaDepth": 0,
+              "anonymous": false,
+              "eligible": true,
+              "instrumented": true,
+              "fallbackReason": "none",
+              "hits": 1,
+              "covered": true
+            }
+          ],
+          "branchSitesEligible": 0,
+          "branchSitesInstrumented": 0,
+          "branchFound": 0,
+          "branchHit": 0,
+          "branches": []
+        }
+      ],
+      "lines": [
+        {
+          "line": 2,
+          "hits": 1,
+          "covered": true
+        },
+        {
+          "line": 3,
+          "hits": 1,
+          "covered": true
+        }
+      ],
+      "statementSites": [
+        {
+          "siteId": "statement_2b196488c3a07893eb8c212fab914bb0",
+          "function": ".desk.reprice",
+          "line": 2,
+          "column": 2,
+          "lambdaId": "",
+          "lambdaDepth": 0,
+          "anonymous": false,
+          "eligible": true,
+          "instrumented": true,
+          "fallbackReason": "none",
+          "hits": 1,
+          "covered": true
+        },
+        {
+          "siteId": "statement_487b85d5263a01098572611a5a674816",
+          "function": ".desk.reprice",
+          "line": 3,
+          "column": 2,
+          "lambdaId": "",
+          "lambdaDepth": 0,
+          "anonymous": false,
+          "eligible": true,
+          "instrumented": true,
+          "fallbackReason": "none",
+          "hits": 1,
+          "covered": true
+        }
+      ],
+      "branches": []
+    }
+  ],
+  "contextMeasurement": {
+    "schemaVersion": 1,
+    "enabled": true,
+    "detail": "test",
+    "contextLimit": 10000,
+    "entryLimit": 250000,
+    "summary": {
+      "contextsStored": 1,
+      "metricEntriesStored": 3,
+      "functionHits": 1,
+      "statementHits": 2,
+      "branchHits": 0,
+      "unattributedHits": 0,
+      "overflowActivations": 0,
+      "droppedMetricHits": 0,
+      "truncated": false
+    },
+    "contexts": [
+      {
+        "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+        "kind": "test",
+        "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+        "attempt": 0,
+        "suite": "Repricing",
+        "description": "preserve the row count",
+        "file": "tests/test_pricing.q",
+        "metrics": [
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "metricId": "metric_25e081caed4360ba783d6040c0f63a21",
+            "kind": "statement",
+            "file": "src/pricing.q",
+            "function": "",
+            "siteId": "statement_2b196488c3a07893eb8c212fab914bb0",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "hits": 1
+          },
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "metricId": "metric_6f8d46a8e39096c36273df92140d8af5",
+            "kind": "statement",
+            "file": "src/pricing.q",
+            "function": "",
+            "siteId": "statement_487b85d5263a01098572611a5a674816",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "hits": 1
+          },
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "metricId": "metric_c21e5de9895616df8af96d0ee4b767ab",
+            "kind": "function",
+            "file": "src/pricing.q",
+            "function": ".desk.reprice",
+            "siteId": "",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "hits": 1
+          }
+        ]
+      }
+    ]
+  }
+}

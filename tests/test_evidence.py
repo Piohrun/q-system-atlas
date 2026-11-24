@@ -1,0 +1,142 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from atlas.evidence import load_evidence
+
+
+HERE = Path(__file__).resolve().parents[1] / "examples/evidence"
+
+
+class EvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.report = json.loads((HERE / "head/test-results.json").read_text())
+        self.coverage = json.loads((HERE / "head/coverage.json").read_text())
+        self.sha = self.report["run"]["vcs"]["sha"]
+        self.context = self.coverage["contextMeasurement"]["contexts"][0]
+        self.test = self.report["tests"][0]
+        self.id = self.test["testId"]
+
+    def read(self, with_coverage=True):
+        root = Path(self.tmp.name)
+        (root / "r.json").write_text(json.dumps(self.report))
+        (root / "c.json").write_text(json.dumps(self.coverage))
+        return load_evidence(root / "r.json", root / "c.json" if with_coverage else None, self.sha)
+
+    def test_committed_captures(self):
+        for side in ("base", "head"):
+            with self.subTest(side=side):
+                report = HERE / side / "test-results.json"
+                sha = json.loads(report.read_text())["run"]["vcs"]["sha"]
+                evidence = load_evidence(report, report.with_name("coverage.json"), sha)
+                row, = evidence["tests"]
+                self.assertEqual(row["id"], self.id)
+                self.assertEqual(row["functions"], [".desk.reprice"])
+                self.assertEqual(row["locations"], {".desk.reprice": ["src/pricing.q"]})
+                self.assertEqual(row["status"], "pass")
+                self.assertEqual(evidence["binding"], "Commit recorded by resQ matches")
+                self.assertEqual(side == "head", any("Suite modified globals" in d for d in evidence["diagnostics"]))
+
+    def test_wrong_run_or_sha(self):
+        self.coverage["runId"] = "other"
+        with self.assertRaisesRegex(ValueError, "run IDs"):
+            self.read()
+        self.coverage["runId"] = self.report["run"]["id"]
+        self.report["run"]["vcs"]["sha"] = "f" * 40
+        with self.assertRaisesRegex(ValueError, "run.vcs.sha"):
+            self.read()
+
+    def test_conflicting_ci_and_manifest_revision(self):
+        self.report["run"]["ci"]["commitSha"] = "0" * 40
+        with self.assertRaisesRegex(ValueError, "ci.commitSha"):
+            self.read()
+        self.report["run"].pop("ci")
+        self.report["manifest"] = {"revision": {"sha": "1" * 40}}
+        with self.assertRaisesRegex(ValueError, "manifest.revision.sha"):
+            self.read()
+
+    def test_no_sha_and_no_coverage(self):
+        self.report["run"].pop("vcs")
+        result = self.read(with_coverage=False)
+        self.assertIn("User-assigned", result["binding"])
+        self.assertEqual(result["tests"][0]["functions"], [])
+        self.assertTrue(any("No coverage" in v for v in result["limitations"]))
+
+    def test_dirty_run_and_incomplete_profile_remain_visible(self):
+        self.report["run"]["vcs"]["dirty"] = True
+        self.report["completeness"] = {"evidenceComplete": False}
+        self.report["run"]["completion"] = {"complete": False}
+        result = self.read()
+        self.assertIn("dirty", result["binding"])
+        limitations = " ".join(result["limitations"])
+        for term in ("dirty", "incomplete test run", "omitted some evidence"):
+            self.assertIn(term, limitations)
+
+    def test_aggregates_never_create_per_test_hits(self):
+        del self.coverage["contextMeasurement"]
+        result = self.read()
+        self.assertEqual(result["tests"][0]["functions"], [])
+        self.assertTrue(any("No per-test" in v for v in result["limitations"]))
+
+    def test_case_coverage_uses_execution_id_and_retains_files(self):
+        second = dict(self.test, caseId="case_other")
+        self.report["tests"].append(second)
+        self.test["caseId"] = "case_first"
+        self.context["contextId"] = "case_first"
+        for metric in self.context["metrics"]:
+            metric["contextId"] = "case_first"
+        metric = next(m for m in self.context["metrics"] if m["kind"] == "function")
+        self.context["metrics"].append(dict(metric, file="src/replica.q"))
+        rows = {test["id"]: test for test in self.read()["tests"]}
+        self.assertEqual(rows["case_first"]["locations"][".desk.reprice"], ["src/pricing.q", "src/replica.q"])
+        self.assertEqual(rows["case_other"]["functions"], [])
+
+    def test_ambiguous_case_attempt_is_withheld(self):
+        self.context["kind"] = "attempt"
+        self.context["contextId"] = "attempt_shared_parent"
+        self.report["tests"] = [dict(self.test, caseId="case_a"), dict(self.test, caseId="case_b")]
+        result = self.read()
+        self.assertTrue(all(not t["functions"] for t in result["tests"]))
+        self.assertTrue(any("shared a parent" in v for v in result["limitations"]))
+
+    def test_lost_or_unattributed_metrics(self):
+        measurement = self.coverage["contextMeasurement"]
+        measurement["summary"].update(truncated=True, unattributedHits=10, overflowActivations=2)
+        measurement["contexts"] = [{"contextId": "overflow", "kind": "overflow", "metrics": self.context["metrics"]}]
+        result = self.read()
+        self.assertEqual(result["tests"][0]["functions"], [])
+        observed = " ".join(result["limitations"])
+        for word in ("truncated", "outside", "no attributable"):
+            self.assertIn(word, observed)
+
+    def test_malformed_context_link_and_revision_type(self):
+        self.context["metrics"][0]["contextId"] = "other"
+        with self.assertRaisesRegex(ValueError, "different context"):
+            self.read()
+        self.report["run"]["vcs"]["sha"] = None
+        with self.assertRaisesRegex(ValueError, "sha must be text"):
+            self.read(with_coverage=False)
+
+    def test_no_absolute_paths_and_no_zero_hits(self):
+        metric = next(m for m in self.context["metrics"] if m["kind"] == "function")
+        self.context["metrics"].append(dict(metric, file="/dependent/secret.q"))
+        metric["hits"] = 0
+        result = self.read()
+        self.assertEqual(result["tests"][0]["functions"], [])
+        self.assertNotIn("secret.q", json.dumps(result))
+
+    def test_reject_unknown_versions_and_duplicate_tests(self):
+        self.report["tests"].append(self.test)
+        with self.assertRaisesRegex(ValueError, "duplicate execution"):
+            self.read()
+        self.report["tests"].pop()
+        self.coverage["schemaVersion"] = 3
+        with self.assertRaisesRegex(ValueError, "schemaVersion 2"):
+            self.read()
+
+
+if __name__ == "__main__":
+    unittest.main()

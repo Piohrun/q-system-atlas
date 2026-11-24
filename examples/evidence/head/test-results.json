@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "profile": "full",
+  "completeness": {
+    "evidenceComplete": true,
+    "omittedSections": [],
+    "omittedTestFields": [],
+    "boundedFields": []
+  },
+  "summary": {
+    "suiteCount": 1,
+    "testCount": 1,
+    "assertionCount": 1,
+    "passCount": 1,
+    "failCount": 0,
+    "errorCount": 0,
+    "skipCount": 0,
+    "duration": "0D00:00:00.001292037",
+    "durationSeconds": 0.001292037,
+    "testDurationSumSeconds": 0.001292037
+  },
+  "run": {
+    "id": "example-head-run",
+    "vcs": {
+      "sha": "efb3626ca60273713440e461d40e506d1ca05975",
+      "branch": "",
+      "dirty": false,
+      "status": "ok"
+    },
+    "ci": {
+      "commitSha": ""
+    },
+    "completion": {
+      "state": "complete",
+      "complete": true,
+      "truncated": false,
+      "reason": "completed",
+      "selectedTestCount": 1,
+      "resultCount": 1,
+      "missingExecutionIds": []
+    }
+  },
+  "tests": [
+    {
+      "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+      "caseId": "",
+      "suite": "Repricing",
+      "description": "preserve the row count",
+      "status": "pass",
+      "file": "tests/test_pricing.q",
+      "assertsRun": 1
+    }
+  ],
+  "diagnostics": [
+    {
+      "type": "pollution",
+      "phase": "cleanup",
+      "severity": "warning",
+      "message": "Suite modified globals"
+    },
+    {
+      "type": "coverage",
+      "phase": "coverage",
+      "severity": "warning",
+      "message": "Statement instrumentation is partial."
+    }
+  ]
+}

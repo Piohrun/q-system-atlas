@@ -1,0 +1,499 @@
+"""Local review documents built entirely from a single Atlas review payload."""
+
+from collections import defaultdict
+from difflib import SequenceMatcher
+from html import escape
+import json
+
+
+SIDES = ("base", "head")
+LABELS = {
+    "write-table-by-name": "Possible write to named table",
+    "write-column-by-name": "Possible write to named column",
+    "replace-binding-by-name": "Possible replacement of named binding",
+    "read-table-name": "Table read in source",
+    "read-column-name": "Possible column input",
+    "read-table-binding": "Table input through a binding",
+    "filter-column-name": "Possible filter column",
+    "group-column-name": "Possible grouping column",
+    "update-table-value": "Update of table value",
+    "column-map-candidate": "Possible column mapping",
+    "call-candidate": "Possible function call",
+    "application-candidate": "Possible application",
+    "function-reference": "Function used as a value",
+    "projection-candidate": "Possible function projection",
+    "possible-async-ipc": "Possible asynchronous IPC send",
+    "unresolved-application": "Unresolved application",
+    "unresolved-apply-or-index": "Function call or indexing",
+    "unresolved-peer": "Unknown IPC peer",
+    "unresolved-functional-columns": "Computed qSQL columns",
+    "unresolved-update-target": "Update target depends on binding",
+    "unresolved-table-input": "Table input depends on binding",
+    "unresolved-get": "Computed lookup",
+    "unresolved-value": "Dynamic value",
+}
+
+
+def fact_label(kind):
+    return LABELS.get(kind, kind.replace("-", " ").capitalize())
+
+
+def safe_text(value):
+    """Keep terminal escapes and text direction controls visible in review data."""
+    value = str(value)
+    return "".join(
+        char if char.isprintable() or char in "\t\n" else ascii(char)[1:-1]
+        for char in value
+    )
+
+
+def _h(value):
+    return escape(safe_text(value), quote=True)
+
+
+def _location(path, line):
+    return f"{path}:{line}" if line else path
+
+
+def _count(number, singular, plural=None):
+    return f"{number} {singular if number == 1 else plural or singular + 's'}"
+
+
+def _dec(line):
+    return f'<code>{_h(line)}</code>'
+
+
+def _section_title(title, anchor):
+    return f'<h2 id="{anchor}">{title}</h2>'
+
+
+def _list(items):
+    return '<ul>' + "".join(f"<li>{item}</li>" for item in items) + "</ul>"
+
+
+def _refs(change):
+    return [("Capabilities", change.get("capabilities", [])), ("Processes", change.get("processes", []))]
+
+
+class _Index:
+    def __init__(self, review):
+        self.lines = {}
+        self.table_id = {}
+        self.fact_table = {}
+        self.test_refs = defaultdict(list)
+        self.observations = defaultdict(list)
+        self.excerpts = {}
+        for obs in review.get("observations", []):
+            self.observations[(obs["path"], obs["name"])].append(obs)
+        for i, change in enumerate(review["changes"]):
+            for side in SIDES:
+                definition = change.get(side)
+                if definition:
+                    for line in range(definition["line"], definition["end_line"] + 1):
+                        self.lines.setdefault((side, definition["path"], line), f"change-{i}-{side}-L{line}")
+        for site in review.get("source_sites", []):
+            key = site["side"], site["path"], site["line"]
+            if key not in self.lines:
+                self.lines[key] = f"site-{len(self.excerpts)}"
+                self.excerpts[key] = site["source"]
+        for i, table in enumerate(review.get("tables", [])):
+            self.table_id[table["name"]] = f"table-{i}"
+            for site in table["sites"]:
+                key = site["side"], site["path"], site["line"], site["kind"], site["target"]
+                self.fact_table[key] = table["name"]
+        for side in SIDES:
+            evidence = review.get("evidence", {}).get(side)
+            for test in evidence.get("tests", []) if evidence else []:
+                for name in set(test["functions"]):
+                    self.test_refs[side, name].append(test)
+
+
+def _where(index, side, path, line, column=None):
+    label = _h(_location(path, line))
+    if column:
+        label += f":{_h(column)}"
+    anchor = index.lines.get((side, path, line))
+    return f'<a class="loc" href="#{anchor}">{label}</a>' if anchor else f'<span class="loc">{label}</span>'
+
+
+def _source_lines(definition):
+    # Use LF as the source line delimiter, as the parser does for byte spans.
+    if definition is None:
+        return []
+    text = definition["source"]
+    return text.removesuffix("\n").split("\n")
+
+
+def _differences(old, new):
+    altered = {"base": set(), "head": set()}
+    # Keep huge generated functions linear to render. All source lines are still present.
+    if len(old) * len(new) <= 1_000_000:
+        for tag, a, b, c, d in SequenceMatcher(None, old, new).get_opcodes():
+            if tag != "equal":
+                altered["base"].update(range(a, b))
+                altered["head"].update(range(c, d))
+    return altered
+
+
+def _source_panels(change, i):
+    old, new = (_source_lines(change.get(s)) for s in SIDES)
+    altered = _differences(old, new)
+    panels = []
+    for side, lines in (("base", old), ("head", new)):
+        definition = change.get(side)
+        if not definition:
+            continue
+        source = []
+        for offset, line in enumerate(lines):
+            n = definition["line"] + offset
+            anchor = f"change-{i}-{side}-L{n}"
+            tone = ' difference' if offset in altered[side] else ''
+            source.append(
+                f'<span id="{anchor}" class="code-line{tone}"><a href="#{anchor}" '
+                f'aria-label="{side.title()} line {n}" class="ln">{n}</a>'
+                f'<code>{_h(line)}</code></span>'
+            )
+        panels.append(f'<section class="source {side}"><h4>{side.title()} <span>{_h(definition["path"])}</span></h4>'
+                      f'<div class="listing" tabindex="0" aria-label="{side.title()} source">{"".join(source)}</div></section>')
+    if not panels:
+        return ""
+    return '<details class="source-toggle"><summary>Compare source</summary><div class="panels">' + "".join(panels) + '</div></details>'
+
+
+def _effects(change, index):
+    groups = []
+    for key, side, marker in (("added", "head", "+"), ("removed", "base", "−")):
+        definition = change.get(side)
+        for fact in change.get(key, []):
+            path = definition["path"] if definition else change["path"]
+            target = _dec(fact["target"])
+            table = index.fact_table.get((side, path, fact["line"], fact["kind"], fact["target"]))
+            if table is not None:
+                target = f'<a href="#{index.table_id[table]}">{target}</a>'
+            groups.append(
+                f'<li class="effect {side}"><span class="effect-badge"><b aria-hidden="true">{marker}</b> '
+                f'{key.title()}</span><span>{_h(fact_label(fact["kind"]))} {target}</span>'
+                f'{_where(index, side, path, fact["line"], fact["column"])}</li>'
+            )
+    if groups:
+        return '<ul class="effects">' + "".join(groups) + '</ul>'
+    if change["status"] == "uncertain":
+        return '<p class="hint">Source coverage is incomplete for this comparison.</p>'
+    return '<p class="hint">The compared definitions have no added or removed effects among the supported rules.</p>'
+
+
+def _new_writes(change):
+    if change["status"] == "uncertain":
+        return []
+    # A second use of an existing write target is an added site, not a newly possible outcome.
+    before = {(f["kind"], f["target"]) for f in (change.get("base") or {}).get("facts", [])}
+    fresh = {(f["kind"], f["target"]) for f in change["added"]} - before
+    columns = sorted(t for k, t in fresh if k == "write-column-by-name")
+    tables = sorted(t for k, t in fresh if k == "write-table-by-name" and not any(
+        col.rpartition(".")[0] == t for col in columns))
+    return tables + columns
+
+
+def _headline(change, html=False):
+    targets = _new_writes(change)
+    if not targets:
+        return ""
+    fmt = _dec if html else str
+    verb = "can write to"
+    previous = change.get("base")
+    # Unknown update targets may already have written to the same table.
+    if previous and not any(f["kind"].startswith("unresolved-") for f in previous["facts"]):
+        verb = "has a new explicit write to"
+    return f'{fmt(change["name"])} {verb} {", ".join(fmt(t) for t in targets)} by name.'
+
+
+def _matched(index, change, side):
+    definition = change.get(side)
+    if not definition:
+        return []
+    matches = []
+    for test in index.test_refs.get((side, change["name"]), []):
+        paths = test.get("locations", {}).get(change["name"], [])
+        if definition["path"] in paths or (not paths and not definition.get("ambiguous")):
+            matches.append(test)
+    return matches
+
+
+def _measurements(obs):
+    base, head = obs.get("base") or {}, obs.get("head") or {}
+    for key in sorted(base.keys() | head.keys()):
+        values = [json.dumps(d[key], ensure_ascii=False, sort_keys=True) if key in d else "Unobserved"
+                  for d in (base, head)]
+        yield key, *values
+
+
+def _observation_html(obs):
+    rows = ''.join(f'<tr><th scope="row">{_h(k)}</th><td>{_dec(a)}</td><td>{_dec(b)}</td></tr>'
+                   for k, a, b in _measurements(obs))
+    return (f'<section class="observation"><h4>Observed in scenario · {_h(obs["scenario"])}</h4>'
+            '<div class="scroll"><table><thead><tr><th>Measurement</th><th>Base</th><th>Head</th></tr>'
+            f'</thead><tbody>{rows}</tbody></table></div>'
+            '<p class="hint">Captured values for this scenario. Source blobs matched.</p></section>')
+
+
+def _standalone_observations(review, index):
+    listed = {(c["path"], c["name"]) for c in review["changes"]}
+    return [o for key, rows in index.observations.items() if key not in listed for o in rows]
+
+
+def _change_html(change, i, index):
+    details = [f'<article class="change" id="change-{i}"><header class="change-head">'
+               f'<span class="status">{_h(change["status"])}</span><h3>{_dec(change["name"])}</h3></header>']
+    locations = []
+    for side in SIDES:
+        d = change.get(side)
+        if d:
+            locations.append(f'{side.title()} {_where(index, side, d["path"], d["line"])}')
+    details.append('<p class="locations">' + ' <span aria-hidden="true">·</span> '.join(locations) + '</p>')
+    for label, values in _refs(change):
+        if values:
+            details.append(f'<p class="meta"><strong>{label}</strong> {_h(", ".join(values))}</p>')
+    headline = _headline(change, html=True)
+    if headline:
+        details.append(f'<p class="headline">{headline}</p>')
+    details.append(_effects(change, index))
+    details.extend(_observation_html(obs) for obs in index.observations[(change["path"], change["name"])])
+    if change.get("callers"):
+        sites = []
+        for caller in change["callers"]:
+            side = caller.get("side", "head" if change.get("head") else "base")
+            sites.append(f'{_dec(caller["name"])} <span class="muted">{_h(side.title())}</span> '
+                         f'{_where(index, side, caller["path"], caller["line"])}')
+        details.append('<details class="context"><summary>Possible callers · ' + str(len(sites)) +
+                       '</summary>' + _list(sites) + '</details>')
+    matches = []
+    for side in SIDES:
+        for test in _matched(index, change, side):
+            matches.append(f'{side.title()} · {_h(test["label"])} <strong>{_h(test["status"])}</strong> '
+                           f'<span class="loc">{_h(test["id"])}</span>')
+    if matches:
+        details.append('<details class="context" open><summary>Tests with attributed function hits</summary>' +
+                       _list(matches) + '</details>')
+    if any(change.get(s) and change[s].get("ambiguous") for s in SIDES):
+        details.append('<p class="hint">Multiple definitions share this name. Only file-specific hits can be attributed here.</p>')
+    details.extend([_source_panels(change, i), '</article>'])
+    return "".join(details)
+
+
+def _table_sites(table):
+    head = [s for s in table["sites"] if s["side"] == "head"]
+    return ("head", head) if head else ("base", [s for s in table["sites"] if s["side"] == "base"])
+
+
+def _tables_html(review, index):
+    tables = review.get("tables", [])
+    chunks = [_section_title("Table access", "tables")]
+    if not tables:
+        return "".join(chunks) + '<p class="empty">No table access identified by the supported rules.</p>'
+    chunks.append('<p class="hint">Recognized source sites for named tables. Open a table to inspect its readers and possible writers.</p>')
+    for table in tables:
+        side, sites = _table_sites(table)
+        rows = [f'{_h(fact_label(s["kind"]))} {_dec(s["target"])} <span class="muted">in</span> {_dec(s["name"])} '
+                + _where(index, side, s["path"], s["line"]) for s in sites]
+        chunks.append(f'<details class="table-record"><summary>{_dec(table["name"])} '
+                      f'<span>{side.title()} · {_count(len(rows), "site")}</span></summary>'
+                      f'<div id="{index.table_id[table["name"]]}">{_list(rows)}</div></details>')
+    return "".join(chunks)
+
+
+def _evidence_html(review):
+    chunks = [_section_title("Test evidence", "evidence")]
+    if not any(review.get("evidence", {}).values()):
+        return "".join(chunks) + '<p class="empty">No resQ run was attached to either revision.</p>'
+    for side in SIDES:
+        run = review["evidence"].get(side)
+        chunks.append(f'<section class="run"><h3>{side.title()} run</h3>')
+        if run is None:
+            chunks.append('<p class="hint">No resQ run attached.</p></section>')
+            continue
+        chunks.append(f'<p>{_h(run["binding"])}</p>')
+        tests = run["tests"]
+        if tests:
+            rows = [f'<tr><td>{_h(t["label"])}<small class="loc">{_h(t["id"])}</small></td>'
+                    f'<td>{_h(t["status"])}</td><td>{_h(", ".join(t["functions"])) or "—"}</td></tr>' for t in tests]
+            chunks.append(f'<details><summary>{_count(len(tests), "test result")}</summary>'
+                          '<div class="scroll"><table><thead><tr><th>Test</th><th>Result</th><th>Attributed functions</th>'
+                          '</tr></thead><tbody>' + "".join(rows) + '</tbody></table></div></details>')
+        else:
+            chunks.append('<p class="hint">This artifact contains no test results.</p>')
+        for key, label in (("diagnostics", "Run diagnostics"), ("limitations", "Evidence limitations")):
+            if run[key]:
+                chunks.append(f'<h4>{label}</h4>' + _list(_h(x) for x in run[key]))
+        chunks.append('</section>')
+    return "".join(chunks)
+
+
+def _changed_files_html(review):
+    files = review.get("changed_files", [])
+    if not files:
+        return ""
+    rows = _list(f'{_h(f["status"].capitalize())} · {_dec(f["path"])}' for f in files)
+    return f'<details class="context"><summary>{_count(len(files), "changed q file")}</summary>{rows}</details>'
+
+
+def _source_sites_html(index):
+    if not index.excerpts:
+        return ""
+    pieces = [_section_title("Referenced source", "referenced-source")]
+    files = defaultdict(list)
+    for (side, path, line), source in index.excerpts.items():
+        files[side, path].append((line, source))
+    for (side, path), rows in sorted(files.items()):
+        pieces.append(f'<details class="context"><summary>{side.title()} · {_dec(path)}</summary>'
+                      '<div class="listing" tabindex="0" aria-label="Referenced source lines">')
+        for line, source in sorted(rows):
+            anchor = index.lines[side, path, line]
+            pieces.append(f'<span id="{anchor}" class="code-line"><a href="#{anchor}" class="ln" '
+                          f'aria-label="{side.title()} line {line}">{line}</a><code>{_h(source)}</code></span>')
+        pieces.append('</div></details>')
+    return "".join(pieces)
+
+
+def _unresolved_html(sites, index):
+    if not sites:
+        return ""
+    items = (
+        f'{_h(fact_label(site["kind"]))} {_dec(site["target"])} in {_dec(site["name"])} · '
+        + _where(index, "head", site["path"], site["line"], site["column"]) for site in sites
+    )
+    return ('<details class="context"><summary>Unresolved at the head revision · '
+            + _count(len(sites), "site") + '</summary>' + _list(items) + '</details>')
+
+
+STYLE = """
+:root{color-scheme:light;--ink:#152b2a;--soft:#4e625e;--ident:#14594d;--edge:#c6d1ca;--page:#f8f8f3;--paper:#fffefa;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--page);font:15px/1.55 system-ui,sans-serif}a{color:var(--ident);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}a:focus-visible,summary:focus-visible,.listing:focus-visible{outline:3px solid #ae6027;outline-offset:2px}
+.top{background:#173a34;color:#f9fbf5}.wrap,main{max-width:1140px;margin:auto;padding:0 clamp(18px,5vw,64px)}.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}.brand{font-weight:700;letter-spacing:.01em}.top nav{display:flex;gap:16px;flex-wrap:wrap}.top a{color:#eef6eb;font-size:.87rem}
+main{padding-bottom:55px}.intro{padding:32px 0 22px;border-bottom:2px solid var(--ink)}h1,h2,h3,h4,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.2}h1{font-size:clamp(2.3rem,6vw,3.8rem);letter-spacing:-.035em}h2{font-size:clamp(1.55rem,3vw,2.05rem);margin:34px 0 9px}h3{font-size:1.08rem}h4{font-size:.92rem;margin-top:10px}.intro p{margin-top:8px}.headline{margin:12px 0 6px;font:500 clamp(1.12rem,2.3vw,1.48rem)/1.35 Georgia,serif}.headline code{font-size:.85em;color:#214f40}.revs{color:var(--soft);font-size:.87rem}.revs code{color:var(--ink)}code,.loc,.ln{font-family:var(--mono)}code{font-size:.93em;overflow-wrap:anywhere}.loc{font-size:.8rem;overflow-wrap:anywhere}.muted,.hint,.locations,.meta,.empty{color:var(--soft)}.hint,.empty,.locations,.meta{font-size:.9rem}.hint,.empty{margin:8px 0}.locations{display:flex;flex-wrap:wrap;gap:5px 8px}.meta{margin-top:4px}.meta strong{margin-right:.4em}.change{background:var(--paper);border:1px solid var(--edge);border-top:3px solid #748b7e;padding:16px 19px;margin:14px 0}.change-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.status{font-size:.76rem;font-weight:600;padding:2px 7px;border:1px solid #b7c5bb;border-radius:2px;text-transform:capitalize}.change-head h3{overflow-wrap:anywhere}.locations{margin:5px 0 9px}.effects{padding:0;list-style:none;margin:14px 0}.effect{display:grid;grid-template-columns:84px 1fr auto;align-items:baseline;gap:9px;padding:6px 9px;border-left:3px solid}.effect.head{background:#eaf2e9;border-color:#538264}.effect.base{background:#faf0e7;border-color:#ad7751}.effect-badge{font-size:.8rem;font-weight:650}.effect-badge b{margin-right:.25em}.effect .loc{font-size:.75rem}summary{cursor:pointer;font-weight:600;padding:6px 0}summary::marker{color:#55786d}.context,.source-toggle{border-top:1px solid var(--edge);font-size:.9rem}.panels{display:flex;gap:8px;align-items:flex-start}.source{min-width:0;flex:1;background:#f3f4ee;border:1px solid var(--edge);margin:4px 0}.source h4{margin:0;padding:6px 9px;font-size:.78rem}.source h4 span{font-weight:400;color:var(--soft);margin-left:6px;overflow-wrap:anywhere}.listing{overflow:auto;font-family:var(--mono);font-size:.82rem;line-height:1.6;padding-block:5px;border-top:1px solid var(--edge)}.code-line{display:flex;width:max-content;min-width:100%;white-space:pre}.code-line code{white-space:pre;font:inherit;padding-right:8px}.ln{display:inline-block;text-align:right;margin-right:10px;padding-left:6px;min-width:3em;color:#50645b;text-decoration:none;user-select:none}.base .difference{background:#fae8d9}.head .difference{background:#dfeee1}.code-line:target{outline:2px solid #99632c;outline-offset:-2px}.table-record,.run{border-bottom:1px solid var(--edge);padding:6px 0}.table-record summary span{font-weight:400;color:var(--soft);margin-left:8px;font-size:.84rem}.table-record:has(:target){background:#e9f1e6}ul{margin:5px 0 9px;padding-left:22px}.run h4{margin-top:9px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{text-align:left;vertical-align:top;padding:5px;border-bottom:1px solid var(--edge)}td small{display:block}.run{overflow-wrap:anywhere}
+@media(max-width:690px){.top .wrap{align-items:flex-start;flex-direction:column;gap:5px}.top nav{gap:12px}.intro{padding-top:22px}.change{padding:13px 12px}.effect{grid-template-columns:70px 1fr}.effect .loc{grid-column:2}.panels{flex-direction:column}.source{width:100%}}
+@media print{.top nav{display:none}body,.change{background:white}main,.wrap{max-width:none;padding:0}.top{color:var(--ink);background:white}.change{break-inside:avoid}.panels{display:block}.listing{overflow:visible}.code-line{white-space:pre-wrap;width:auto}.code-line code{white-space:pre-wrap}.intro{padding:10px 0}h1{font-size:26pt}}
+"""
+
+
+def render_html(review: dict) -> str:
+    index = _Index(review)
+    changes, gaps = review["changes"], review["diagnostics"]
+    files = review["files"]
+    nav = (("changes", "Changes"), ("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps"))
+    header = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+              '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">'
+              '<title>Change review · Q System Atlas</title><style>' + STYLE + '</style></head><body>'
+              '<header class="top"><div class="wrap"><span class="brand">Q System Atlas</span><nav aria-label="Report sections">'
+              + "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in nav) + '</nav></div></header>')
+    ids = ' &nbsp;→&nbsp; '.join(f'{s.title()} <code title="{_h(review[s])}">{_h(review[s][:12])}</code>' for s in SIDES)
+    pieces = [header, '<main><div class="intro"><h1>Change review</h1>',
+              f'<p class="revs">{ids}</p><p>{_count(len(changes), "function change")} · '
+              f'Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}</p></div>',
+              _changed_files_html(review),
+              _section_title("Function changes", "changes")]
+    if changes:
+        pieces.extend(_change_html(c, i, index) for i, c in enumerate(changes))
+    else:
+        pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
+    standalone = _standalone_observations(review, index)
+    if standalone:
+        pieces.append('<section><h2>Scenario observations</h2>')
+        for obs in standalone:
+            pieces.append(f'<h3>{_dec(obs["name"])} · {_dec(obs["path"])}</h3>' + _observation_html(obs))
+        pieces.append('</section>')
+    pieces.extend([_tables_html(review, index), _evidence_html(review), _section_title("Analysis gaps", "gaps")])
+    if gaps:
+        pieces.append(_list(f'{_h(g["side"].title())} · {_where(index, g["side"], g["path"], g["line"])} '
+                            f'{_h(g["message"])}' for g in gaps))
+    else:
+        pieces.append('<p class="empty">No source diagnostics were reported.</p>')
+    pieces.append(_unresolved_html(review.get("unresolved_sites", []), index))
+    pieces.append('<p class="hint">Source rules cover selected q constructs. Dynamic targets and unexecuted paths can remain unknown.</p>')
+    pieces.extend([_source_sites_html(index), '</main></body></html>'])
+    return "".join(pieces)
+
+
+def render_text(review: dict) -> str:
+    index = _Index(review)
+    files = review["files"]
+    lines = ["Q System Atlas · Change review", f'Base {review["base"]} → Head {review["head"]}',
+             f'{_count(len(review["changes"]), "function change")} · Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}']
+    if not review["changes"]:
+        lines.append("No changes to supported named functions were identified.")
+    for f in review.get("changed_files", []):
+        lines.append(f'  {f["status"].capitalize()} q file  {f["path"]}')
+    for change in review["changes"]:
+        lines.extend(["", f'{change["name"]} · {change["status"]}'])
+        headline = _headline(change)
+        if headline:
+            lines.append(f"  {headline}")
+        for label, values in _refs(change):
+            if values:
+                lines.append(f'  {label}  {", ".join(values)}')
+        sources = {side: _source_lines(change.get(side)) for side in SIDES}
+        altered = _differences(sources["base"], sources["head"])
+        for key, side in (("removed", "base"), ("added", "head")):
+            d = change.get(side)
+            if not d:
+                continue
+            lines.append(f'  {side.title()}  {_location(d["path"], d["line"])}')
+            for fact in change.get(key, []):
+                lines.append(f'    {key.title()}  {fact_label(fact["kind"])} {fact["target"]}'
+                             f'  [{_location(d["path"], fact["line"])}:{fact["column"]}]')
+            changed_lines = sorted(altered[side])
+            for pos in changed_lines[:6]:
+                lines.append(f'      {pos + d["line"]:>4} │ {sources[side][pos]}')
+            if len(changed_lines) > 6:
+                lines.append(f'           … {_count(len(changed_lines) - 6, "more changed line")}')
+            for test in _matched(index, change, side):
+                lines.append(f'    Test  {test["status"]}  {test["label"]} [{test["id"]}]')
+            if d.get("ambiguous"):
+                lines.append("    Multiple definitions share this name. Only file-specific hits can be attributed here.")
+        for caller in change.get("callers", []):
+            side = caller.get("side", "head" if change.get("head") else "base").title()
+            lines.append(f'  Possible caller  {side}  {caller["name"]}  {_location(caller["path"], caller["line"])}')
+            caller_source = index.excerpts.get((side.lower(), caller["path"], caller["line"]))
+            if caller_source is not None:
+                lines.append(f'      {caller_source}')
+        for obs in index.observations[(change["path"], change["name"])]:
+            lines.append(f'  Observed in scenario · {obs["scenario"]} · source blobs matched')
+            lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+    for obs in _standalone_observations(review, index):
+        lines.append(f'  Observed in scenario · {obs["scenario"]} · {obs["name"]} in {obs["path"]} · source blobs matched')
+        lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+    lines.extend(["", "Table access"])
+    if not review.get("tables"):
+        lines.append("  No table access identified by the supported rules.")
+    for table in review.get("tables", []):
+        side, sites = _table_sites(table)
+        lines.append(f'  {table["name"]} · {side.title()}')
+        for site in sites:
+            lines.append(f'    {fact_label(site["kind"])} {site["target"]} in {site["name"]}  {_location(site["path"], site["line"])}')
+    lines.extend(["", "Test evidence"])
+    for side in SIDES:
+        run = review.get("evidence", {}).get(side)
+        if not run:
+            lines.append(f'  {side.title()} · No resQ run attached.')
+            continue
+        lines.append(f'  {side.title()} · {run["binding"]}')
+        for test in run["tests"]:
+            lines.append(f'    {test["status"]}  {test["label"]} [{test["id"]}]')
+        for note in run["diagnostics"]:
+            lines.append(f'    Run diagnostic  {note}')
+        for note in run["limitations"]:
+            lines.append(f'    Evidence limitation  {note}')
+    lines.extend(["", "Analysis gaps"])
+    if not review["diagnostics"]:
+        lines.append("  No source diagnostics were reported.")
+    for g in review["diagnostics"]:
+        lines.append(f'  {g["side"].title()}  {_location(g["path"], g["line"])}  {g["message"]}')
+    sites = review.get("unresolved_sites", [])
+    if sites:
+        lines.append(f'  Unresolved at the head revision · {_count(len(sites), "site")}')
+        for site in sites[:5]:
+            lines.append(f'    {fact_label(site["kind"])} {site["target"]} in {site["name"]}  '
+                         f'{_location(site["path"], site["line"])}:{site["column"]}')
+        if len(sites) > 5:
+            lines.append('    First five shown. The JSON report includes every unresolved site.')
+    lines.append("  Source rules cover selected q constructs. Dynamic targets and unexecuted paths can remain unknown.")
+    return safe_text("\n".join(lines)) + "\n"

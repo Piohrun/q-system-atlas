@@ -1,0 +1,209 @@
+"""Project published resQ v2 artifacts into review evidence."""
+import json
+from pathlib import Path, PurePosixPath
+import re
+
+
+def _object(value, field):
+    if not isinstance(value, dict):
+        raise ValueError(f"{field} must be a JSON object.")
+    return value
+
+
+def _rows(value, field):
+    if not isinstance(value, list) or any(not isinstance(item, dict) for item in value):
+        raise ValueError(f"{field} must be an array of objects.")
+    return value
+
+
+def _text(value, field):
+    if not isinstance(value, str):
+        raise ValueError(f"{field} must be text.")
+    return value
+
+
+def _id(value, field):
+    value = _text(value, field)
+    if not value.strip() or not value.isprintable():
+        raise ValueError(f"{field} must be a nonblank printable identifier.")
+    return value
+
+
+def _display(value):
+    return " ".join("".join(c if c.isprintable() else " " for c in value).split())
+
+
+def _load(path, label):
+    document = _object(json.loads(Path(path).read_text(encoding="utf-8")), label)
+    if type(document.get("schemaVersion")) is not int or document.get("schemaVersion") != 2:
+        raise ValueError(f"{label} requires resQ schemaVersion 2.")
+    if document.get("framework") != "resQ":
+        raise ValueError(f"{label} must identify resQ as its framework.")
+    _id(document.get("frameworkVersion"), "frameworkVersion")
+    return document
+
+
+def _binding(report, run, revision, limitations):
+    vcs = _object(run.get("vcs", {}), "run.vcs")
+    ci = _object(run.get("ci", {}), "run.ci")
+    manifest = _object(report.get("manifest", {}), "manifest")
+    recorded = _object(manifest.get("revision", {}), "manifest.revision")
+    fields = [("run.vcs.sha", vcs.get("sha", "")),
+              ("manifest.revision.sha", recorded.get("sha", "")),
+              ("run.ci.commitSha", ci.get("commitSha", ""))]
+    if not re.fullmatch(r"[a-fA-F0-9]{40}|[a-fA-F0-9]{64}", revision):
+        raise ValueError("resQ evidence needs the resolved full Git revision.")
+    matches = []
+    for field, value in fields:
+        sha = _text(value, field)
+        if sha:
+            if sha.lower() != revision.lower():
+                raise ValueError(f"{field} differs from the requested Git revision.")
+            matches.append(field)
+    dirty = False
+    for obj in (vcs, recorded):
+        if "dirty" in obj and type(obj["dirty"]) is not bool:
+            raise ValueError("The resQ dirty-tree indicator must be boolean.")
+        dirty = dirty or obj.get("dirty", False)
+    if dirty:
+        limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit.")
+    if not matches:
+        return "User-assigned revision (resQ supplied no commit)"
+    if dirty:
+        return "Recorded commit matches; working tree was dirty"
+    if matches == ["run.ci.commitSha"]:
+        return "CI-reported commit matches"
+    return "Commit recorded by resQ matches"
+
+
+def _tests(report):
+    result = {}
+    parent_ids = {}
+    allowed = {"pass", "fail", "error", "skip", "pending"}
+    for raw in _rows(report.get("tests"), "tests"):
+        test_id = _id(raw.get("testId"), "testId")
+        case_id = _text(raw.get("caseId", ""), "caseId")
+        execution = _id(case_id, "caseId") if case_id else test_id
+        if execution in result:
+            raise ValueError("The resQ report contains a duplicate execution ID.")
+        status = _text(raw.get("status"), "test status")
+        if status not in allowed:
+            raise ValueError("Unsupported resQ test status.")
+        label = " / ".join(_display(_text(raw.get(k), k)) for k in ("suite", "description"))
+        result[execution] = {"id": execution, "label": label, "status": status, "functions": [], "locations": {}}
+        parent_ids[execution] = test_id
+    return result, parent_ids
+
+
+def _path(value):
+    path = PurePosixPath(value.replace("\\", "/"))
+    if path.is_absolute() or ".." in path.parts or re.match(r"^[a-zA-Z]:", value):
+        return None
+    return path.as_posix() if path.parts and value.isprintable() else None
+
+
+def _attribute(measurement, tests, parents, limitations):
+    if measurement is None:
+        limitations.add("No per-test coverage contexts were supplied.")
+        return
+    _object(measurement, "contextMeasurement")
+    if type(measurement.get("schemaVersion")) is not int or measurement["schemaVersion"] != 1:
+        raise ValueError("Unsupported resQ coverage context schema.")
+    if type(measurement.get("enabled")) is not bool:
+        raise ValueError("contextMeasurement.enabled must be boolean.")
+    contexts = _rows(measurement.get("contexts"), "contextMeasurement.contexts")
+    if not measurement["enabled"]:
+        if contexts:
+            raise ValueError("Disabled coverage contexts contain observations.")
+        limitations.add("Per-test coverage collection was disabled.")
+        return
+    summary = _object(measurement.get("summary"), "contextMeasurement.summary")
+    if summary.get("truncated") is not False or summary.get("overflowActivations") or summary.get("droppedMetricHits"):
+        limitations.add("Coverage contexts were truncated or their completeness could not be confirmed.")
+    if summary.get("unattributedHits"):
+        limitations.add("Some coverage hits occurred outside a test context.")
+    executions_by_parent = {}
+    for execution, parent in parents.items():
+        executions_by_parent.setdefault(parent, []).append(execution)
+    seen_contexts = set()
+    covered_executions = set()
+    for ctx in contexts:
+        kind = ctx.get("kind")
+        context_id = _id(ctx.get("contextId"), "coverage contextId")
+        if context_id in seen_contexts:
+            raise ValueError("Duplicate coverage context ID.")
+        seen_contexts.add(context_id)
+        if kind in ("unattributed", "overflow"):
+            limitations.add("Some coverage hits could not be assigned to an individual test.")
+            continue
+        parent = _id(ctx.get("testId"), "coverage context testId")
+        if kind == "test":
+            execution = context_id
+        elif kind == "attempt":
+            candidates = executions_by_parent.get(parent, [])
+            if len(candidates) > 1:
+                limitations.add("Attempt contexts shared a parent test ID across cases. Their function hits were withheld.")
+                continue
+            execution = candidates[0] if candidates else None
+        else:
+            raise ValueError("Unsupported resQ coverage context kind.")
+        if parents.get(execution) != parent:
+            raise ValueError("A coverage context references a different test or case.")
+        covered_executions.add(execution)
+        matches = tests[execution]["locations"]
+        for metric in _rows(ctx.get("metrics"), "coverage context metrics"):
+            if metric.get("contextId") != context_id:
+                raise ValueError("A coverage metric references a different context.")
+            if metric.get("kind") != "function":
+                continue
+            hits = metric.get("hits")
+            if type(hits) is not int or hits < 0:
+                raise ValueError("Function coverage hits must be a nonnegative integer.")
+            if hits == 0:
+                continue
+            name = _id(metric.get("function"), "covered function")
+            file = _path(_text(metric.get("file"), "coverage file"))
+            if file is None:
+                limitations.add("Function hits with non-repository-relative source paths were withheld.")
+                continue
+            matches.setdefault(name, set()).add(file)
+    if set(tests) != covered_executions:
+        limitations.add("Some reported test executions have no attributable coverage context.")
+    for row in tests.values():
+        row["locations"] = {name: sorted(paths) for name, paths in sorted(row["locations"].items())}
+        row["functions"] = list(row["locations"])
+
+
+def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) -> dict:
+    """Read report fields needed for review, checking provenance before attribution."""
+    report = _load(report_path, "test-results.json")
+    run = _object(report.get("run"), "run")
+    run_id = _id(run.get("id"), "run.id")
+    limitations = set()
+    binding = _binding(report, run, revision, limitations)
+    tests, parents = _tests(report)
+    if _object(run.get("completion", {}), "run.completion").get("complete") is False:
+        limitations.add("resQ reported an incomplete test run.")
+    if _object(report.get("completeness", {}), "completeness").get("evidenceComplete") is False:
+        limitations.add("The resQ report profile omitted some evidence.")
+    if coverage_path is None:
+        limitations.add("No coverage artifact was supplied.")
+    else:
+        coverage = _load(coverage_path, "coverage.json")
+        if coverage.get("kind") != "resq-coverage":
+            raise ValueError("Expected a resq-coverage artifact.")
+        if coverage.get("runId") != run_id:
+            raise ValueError("The report and coverage run IDs differ.")
+        if coverage.get("frameworkVersion") != report.get("frameworkVersion"):
+            raise ValueError("The report and coverage framework versions differ.")
+        summary = _object(coverage.get("summary", {}), "coverage.summary")
+        if summary.get("statementMode") and summary.get("statementSiteInstrumentationComplete") is False:
+            limitations.add("Some statement sites were outside this run’s instrumentation.")
+        _attribute(coverage.get("contextMeasurement"), tests, parents, limitations)
+    diagnostics = []
+    for raw in _rows(report.get("diagnostics", []), "diagnostics"):
+        message = _display(_text(raw.get("message"), "diagnostic message"))
+        labels = [_display(_text(raw[key], key)) for key in ("severity", "phase") if key in raw]
+        diagnostics.append(" · ".join([*labels, message]))
+    return {"binding": binding, "tests": [tests[k] for k in sorted(tests)],
+            "diagnostics": diagnostics, "limitations": sorted(limitations)}
