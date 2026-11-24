@@ -1,0 +1,242 @@
+"""Validate an Atlas runtime capture and reconcile explicit IPC observations."""
+from collections import defaultdict, deque
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+
+from .repository import AtlasError, git, resolve
+
+KINDS = {"subscribe", "unsubscribe", "filter", "send", "receive", "insert", "update", "call"}
+SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+DIGEST = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def _object(value, field):
+    if not isinstance(value, dict):
+        raise AtlasError(f"{field} must be an object")
+    return value
+
+
+def _list(obj, field):
+    rows = obj.get(field)
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise AtlasError(f"{field} must be a list of records")
+    return rows
+
+
+def _text(obj, field, *, optional=False):
+    value = obj.get(field)
+    if value is None and optional:
+        return None
+    if not isinstance(value, str) or not value.strip() or not value.isprintable():
+        raise AtlasError(f"{field} must be a nonempty printable string")
+    return value
+
+
+def _int(obj, field, minimum=0):
+    n = obj.get(field)
+    if type(n) is not int or n < minimum:
+        raise AtlasError(f"{field} must be an integer >= {minimum}")
+    return n
+
+
+def _source_map(doc, revision, repo):
+    sources = {}
+    for row in _list(doc, "sources"):
+        key = _text(row, "id")
+        path = _text(row, "path")
+        scope = row.get("scope")
+        digest = _text(row, "sha256")
+        if key in sources or scope not in ("revision", "harness") or not DIGEST.fullmatch(digest):
+            raise AtlasError("Invalid or repeated source descriptor")
+        parts = PurePosixPath(path)
+        if parts.is_absolute() or parts.as_posix() != path or not parts.parts or ".." in parts.parts or "\\" in path:
+            raise AtlasError(f"Capture source must be a relative POSIX path: {path}")
+        result = {"id": key, "scope": scope, "path": path, "sha256": digest, "verified": False}
+        if scope == "revision" and repo is not None:
+            data = git(repo, "cat-file", "blob", f"{revision}:{path}")
+            if hashlib.sha256(data).hexdigest() != digest:
+                raise AtlasError(f"The source digest disagrees with {path} at {revision[:12]}")
+            result["verified"] = True
+            result["lines"] = len(data.splitlines())
+        sources[key] = result
+    return sources
+
+
+def _location(row, sources):
+    key = _text(row, "source")
+    line = _int(row, "line", 1)
+    if key not in sources:
+        raise AtlasError(f"Unknown capture source: {key}")
+    if "lines" in sources[key] and line > sources[key]["lines"]:
+        raise AtlasError(f"Line {line} lies outside verified source {sources[key]['path']}")
+    return dict(source=key, line=line)
+
+
+def _streams(doc, sources, limitations):
+    streams, seen = {}, defaultdict(set)
+    for row in _list(doc, "processes"):
+        pid = _text(row, "id")
+        if pid in streams or type(row.get("complete")) is not bool:
+            raise AtlasError("Capture needs distinct process instances and a completion flag per instance")
+        streams[pid] = dict(id=pid, label=_text(row, "label"), last_seq=_int(row, "last_seq"),
+                            dropped=_int(row, "dropped"), complete=row["complete"])
+    if not streams:
+        raise AtlasError("Capture needs at least one process instance")
+    events = []
+    for row in _list(doc, "events"):
+        pid, kind = _text(row, "process"), _text(row, "kind")
+        n = _int(row, "seq", 1)
+        if kind not in KINDS or pid not in streams or n in seen[pid] or n > streams[pid]["last_seq"]:
+            raise AtlasError(f"Invalid kind, process or sequence at {pid} #{n}")
+        seen[pid].add(n)
+        event = dict(process=pid, seq=n, kind=kind, topic=_text(row, "topic"),
+                     peer=_text(row, "peer", optional=True),
+                     correlation=_text(row, "correlation", optional=True), **_location(row, sources))
+        if row.get("rows") is not None:
+            event["rows"] = _int(row, "rows")
+        events.append(event)
+    for pid, stream in streams.items():
+        stream["missing"] = stream["last_seq"] - len(seen[pid])
+        if stream["dropped"] > stream["missing"]:
+            raise AtlasError(f"{pid} reports more dropped events than missing sequence positions")
+        if stream["missing"] or not stream["complete"]:
+            limitations.add(f"{pid} has {stream['missing']} missing sequence positions and "
+                            f"{stream['dropped']} producer-reported drops. Capture finalized: {stream['complete']}.")
+    return streams, sorted(events, key=lambda r: (r["process"], r["seq"]))
+
+
+def _deliveries(events, streams, limitations):
+    groups = defaultdict(lambda: {"send": [], "receive": []})
+    for event in events:
+        k = event["kind"]
+        if k not in ("send", "receive"):
+            continue
+        p, peer, token = event["process"], event["peer"], event["correlation"]
+        if not token or peer not in streams:
+            limitations.add(f"{p} #{event['seq']} has no known peer or propagated correlation ID.")
+            continue
+        sender, recipient = (p, peer) if k == "send" else (peer, p)
+        groups[(sender, recipient, token)][k].append(event)
+    rows = []
+    for (sender, recipient, token), group in sorted(groups.items()):
+        sent, received = group["send"], group["receive"]
+        label = f"{sender} → {recipient}, ID {token}"
+        if len(sent) > 1 or len(received) > 1:
+            limitations.add(f"{label} has a reused message identity; its endpoints are ambiguous.")
+        elif not sent or not received:
+            limitations.add(f"{label} has an unmatched {'send' if sent else 'receive'}.")
+        elif sent[0]["topic"] != received[0]["topic"]:
+            limitations.add(f"{label} has inconsistent topics.")
+        elif any(streams[p]["missing"] or not streams[p]["complete"] for p in (sender, recipient)):
+            limitations.add(f"{label} cannot be uniquely correlated across incomplete process streams.")
+        elif sender == recipient and sent[0]["seq"] >= received[0]["seq"]:
+            limitations.add(f"{label} contradicts its local sequence order.")
+        else:
+            rows.append(dict(sender=sender, recipient=recipient, correlation=token, topic=sent[0]["topic"],
+                             send_seq=sent[0]["seq"], receive_seq=received[0]["seq"]))
+    # Local sequences and cross-process deliveries must admit a causal order.
+    # Kahn's remainder may include downstream sites as well as the cycle itself.
+    outgoing = defaultdict(list)
+    indegree = {(e["process"], e["seq"]): 0 for e in events}
+    previous = {}
+
+    def edge(a, b):
+        outgoing[a].append(b)
+        indegree[b] += 1
+
+    for event in events:
+        pid, seq = event["process"], event["seq"]
+        if pid in previous:
+            edge((pid, previous[pid]), (pid, seq))
+        previous[pid] = seq
+    for row in rows:
+        edge((row["sender"], row["send_seq"]), (row["recipient"], row["receive_seq"]))
+    ready = deque(key for key in indegree if indegree[key] == 0)
+    while ready:
+        for child in outgoing[ready.popleft()]:
+            indegree[child] -= 1
+            if not indegree[child]:
+                ready.append(child)
+    if any(indegree.values()):
+        limitations.add("Correlations conflict with local event order. Cyclic and downstream delivery links were withheld.")
+        rows = [row for row in rows if not indegree[(row["recipient"], row["receive_seq"])]]
+    return rows
+
+
+def _profiles(doc, sources, streams):
+    rows, keys = [], set()
+    for profile in _list(doc, "profiles"):
+        pid, method = _text(profile, "process"), _text(profile, "method")
+        function = _text(profile, "function")
+        if pid not in streams or method not in {"timed-calls", "call-count", "stack-samples"}:
+            raise AtlasError("Unsupported profiling method or process")
+        loc = _location(profile, sources)
+        key = (pid, function, method, loc["source"], loc["line"])
+        if key in keys:
+            raise AtlasError("Repeated profile summary for the same method and site")
+        keys.add(key)
+        row = dict(process=pid, function=function, method=method, count=_int(profile, "count"), **loc)
+        if method == "timed-calls":
+            row.update(duration_ns=_int(profile, "duration_ns"), clock=_text(profile, "clock"))
+            if row["count"] == 0 and row["duration_ns"]:
+                raise AtlasError("Elapsed call duration requires a measured invocation")
+        else:
+            if "duration_ns" in profile:
+                raise AtlasError("Only timed-calls can carry an elapsed duration")
+            if method == "stack-samples":
+                row.update(samples_taken=_int(profile, "samples_taken", 1), interval_ns=_int(profile, "interval_ns", 1))
+                if row["count"] > row["samples_taken"]:
+                    raise AtlasError("A frame can appear in at most one count per snapshot")
+        rows.append(row)
+    return sorted(rows, key=lambda r: (r["process"], r["function"], r["method"], r["source"], r["line"]))
+
+
+def load_trace(path: Path, revision: str, *, repo: Path | None = None) -> dict:
+    """Read one run. With repo, also verify revision-scoped source bytes and line bounds."""
+    return validate_trace(json.loads(Path(path).read_bytes()), revision, repo=repo)
+
+
+def validate_trace(document, revision, *, repo=None):
+    doc = _object(document, "capture")
+    if doc.get("kind") != "atlas-trace" or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1:
+        raise AtlasError("Expected an atlas-trace capture with schema_version 1")
+    if not SHA.fullmatch(revision) or _text(doc, "revision") != revision:
+        raise AtlasError("Trace revision differs from the selected full Git revision")
+    sources = _source_map(doc, revision, repo)
+    limitations = set()
+    streams, events = _streams(doc, sources, limitations)
+    deliveries = _deliveries(events, streams, limitations)
+    return dict(schema_version=1, kind="atlas-runtime-view", revision=revision, scenario=_text(doc, "scenario"),
+                producer=_text(doc, "producer"), runtime=_text(doc, "runtime"), run_id=_text(doc, "run_id"),
+                sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
+                events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
+                limitations=sorted(limitations))
+
+
+def command(args):
+    from .cli import canonical, write_file
+    from .runtime_view import render_runtime_document, render_runtime_text
+    revision = resolve(args.repo, args.ref)
+    data = load_trace(args.file, revision, repo=args.repo)
+    if args.html:
+        if args.html.resolve() == args.file.resolve():
+            raise AtlasError("Use different files for input capture and output HTML")
+        write_file(args.html, render_runtime_document(data))
+    if args.format == "json":
+        print(canonical(data), end="")
+    elif args.format == "html":
+        print(render_runtime_document(data), end="")
+    else:
+        print(render_runtime_text(data), end="")
+
+
+def add_commands(sub):
+    trace = sub.add_parser("trace", help="Inspect recorded IPC deliveries and per-process profiling measurements.")
+    trace.add_argument("file", type=Path, help="Atlas runtime capture in JSON.")
+    trace.add_argument("--repo", type=Path, default=Path("."))
+    trace.add_argument("--ref", default="HEAD")
+    trace.add_argument("--format", choices=("text", "json", "html"), default="text")
+    trace.add_argument("--html", type=Path, metavar="FILE")
+    trace.set_defaults(action=command)

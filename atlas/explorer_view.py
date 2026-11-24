@@ -1,0 +1,43 @@
+"""Package the explorer UI and its revision data into one network-independent HTML document."""
+import base64
+import hashlib
+from html import escape
+import json
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parent / "assets"
+
+
+def render_explorer(project):
+    style = (ASSETS / "explorer.css").read_text(encoding="utf-8")
+    script = (ASSETS / "explorer.js").read_text(encoding="utf-8")
+    trace = ""
+    if project.get("runtime") is not None:
+        from .runtime_view import render_runtime, RUNTIME_STYLE
+        trace = render_runtime(project["runtime"])
+        style += "\n" + RUNTIME_STYLE
+    # JSON in a script element must escape '<' even when the MIME type is inert.
+    data = json.dumps(project, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    data = data.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    sha = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
+    csp = f"default-src 'none'; script-src 'sha256-{sha}'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    rev = escape(project["revision"])
+    allowed = {"review.html", "lineage.html", "trace.html", "duplicates.html", "walkthrough.tour"}
+    links = [f'<a href="{escape(item["href"], quote=True)}">{escape(item["title"])}</a>'
+             for item in project.get("related", []) if item.get("href") in allowed]
+    related = ('<nav class="related" aria-label="Related artifacts">' + " · ".join(links) + "</nav>") if links else ""
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{escape(csp, quote=True)}">
+<title>System explorer · Q System Atlas</title><style>{style}</style></head><body>
+<a class="skip" href="#page">Skip to content</a>
+<header class="mast"><div class="mast-inner"><a class="brand" href="#architecture"><span class="mark" aria-hidden="true">q</span>Q System Atlas</a>
+{related}<span class="revision" title="{rev}">Git <code>{rev[:12]}</code></span></div></header>
+<div class="frame"><aside class="rail"><nav aria-label="System explorer">
+<a href="#architecture">Architecture</a><a href="#catalog">Capabilities</a><a href="#tours">Walkthroughs</a>
+<a href="#scripts">Scripts</a><a href="#tables">Tables</a><a href="#runtime">Runtime</a><a href="#gaps">Analysis gaps</a></nav></aside>
+<main id="page" tabindex="-1"><div class="searchbox"><label for="query">Search the system</label>
+<input type="search" id="query" placeholder="Function, process, capability, script or table" autocomplete="off"></div>
+<div id="content"></div><noscript>Enable JavaScript to navigate this offline explorer. The CLI also supports catalogue search and JSON export.</noscript></main></div>
+<template id="runtime-fragment">{trace}</template>
+<script type="application/json" id="project">{data}</script><script>{script}</script></body></html>'''

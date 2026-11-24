@@ -1,0 +1,416 @@
+"""Source-derived qSQL dependencies. Each claim keeps its operation and expression span."""
+from html import escape
+import json
+from pathlib import Path
+
+from .analyze import field, identifier, is_functional, line, parts, qualify, regular_symbol
+
+OPERATORS = frozenset("+ - * % & | < > = <= >= <> ~ ! div mod in within like wavg wsum xbar xprev".split())
+UNARY = frozenset("abs avg count dev distinct first last max min neg null prd sqrt sum sums".split())
+JOIN = frozenset("aj aj0 ajf ajf0 ej ij ijf lj ljf pj uj ujf asof".split())
+TRIVIA = frozenset({"comment", "comment_block", "newline_extra", "semicolon"})
+LITERALS = frozenset({"number", "temporal", "char", "string", "number_list", "temporal_list", "byte_list"})
+
+
+def position(node):
+    return dict(line=line(node), column=int(node.get("scol")) + 1,
+                end_line=int(node.get("erow")) + 1, end_column=int(node.get("ecol")) + 1)
+
+
+def children(node):
+    return [child for child in node if child.tag not in TRIVIA] if node is not None else []
+
+
+def unparen(node):
+    while node is not None and node.tag == "parenthesis_exp" and len(children(node)) == 1:
+        node = children(node)[0]
+    return node
+
+
+class QueryScan:
+    def __init__(self, source, namespace, owner, bound, *, top_scope=False):
+        self.text = source.text
+        self.namespace = namespace
+        self.owner = owner
+        self.bound = bound
+        self.top_scope = top_scope
+        self.records = []
+
+    def dataset(self, node):
+        node = unparen(node)
+        literal = regular_symbol(node)
+        if literal:
+            table = {"kind": "named-table", "name": literal}
+            if not literal.startswith("."):
+                table["resolution"] = "invocation-namespace"
+            return table
+        expr = self.text(node)
+        if node.tag == "variable":
+            if expr in self.bound:
+                return {"kind": "argument-or-local", "name": expr}
+            return {"kind": "binding", "name": qualify(self.namespace, expr)}
+        return {"kind": "table-value" if node.tag == "table_definition" else "expression", "name": expr}
+
+    def record(self, node, operation, inputs, destination, write=False):
+        table = inputs[0]
+        effect = "read"
+        if write:
+            effect = {"named-table": "named-write", "table-value": "table-value"}.get(table["kind"], "binding-dependent")
+            if effect == "named-write":
+                destination = table.copy()
+        row = dict(operation=operation, inputs=inputs, destination=destination, effect=effect,
+                   columns=[], unknown=[], **position(node))
+        if write and effect == "binding-dependent":
+            row["unknown"].append("An update or delete through this input may receive a table value or a table-name symbol.")
+        for item in inputs:
+            if item.get("resolution") == "invocation-namespace":
+                self.note(row, f'The unqualified table-name symbol `{item["name"]} resolves in the invocation namespace.')
+        self.records.append(row)
+        return row
+
+    def note(self, row, text):
+        if text not in row["unknown"]:
+            row["unknown"].append(text)
+
+    def read_expression(self, node, functional, table, row):
+        """A bounded vocabulary prevents literal symbols and computed names becoming column claims."""
+        node = unparen(node)
+        tag, raw = node.tag, self.text(node)
+        if functional and regular_symbol(node):
+            return [regular_symbol(node)]
+        if functional and self.text(field(node, "function")) == "enlist":
+            literal = field(node, "parameter1")
+            if literal is not None and literal.tag in {"symbol", "symbol_list"}:
+                return []
+        if not functional and tag == "variable" and identifier(raw):
+            if raw in self.bound:
+                self.note(row, f"Resolve {raw} against the input schema and the local binding.")
+            if raw == "i":
+                self.note(row, "i may denote q's virtual row index.")
+                return []
+            return [raw]
+        if tag in LITERALS or (not functional and tag in {"symbol", "symbol_list"}):
+            return []
+        if functional and tag == "list_definition":
+            items = children(node)
+            if len(items) >= 2 and self.text(items[0]) in OPERATORS | UNARY:
+                return [col for arg in items[1:] for col in self.read_expression(arg, True, table, row)]
+        if not functional and tag == "func_app":
+            name = self.text(field(node, "function"))
+            if name in OPERATORS | UNARY:
+                inputs = [arg for arg in (field(node, "parameter1"), field(node, "parameter2")) if arg is not None]
+                params = field(node, "parameters")
+                if params is not None:
+                    inputs.extend(arg for arg in parts(params) if arg is not None)
+                return [col for arg in inputs for col in self.read_expression(arg, False, table, row)]
+        self.note(row, f"Unresolved {'functional ' if functional else ''}expression: {raw}")
+        return []
+
+    def column(self, row, node, output, role, functional=False, input_names=None):
+        dataset = row["inputs"][0]
+        if input_names is None:
+            input_names = self.read_expression(node, functional, dataset, row)
+        # An expression result or supplied table is identifiable only in its local scope.
+        if dataset["kind"] in {"binding", "named-table"}:
+            inputs = [dataset["name"] + "." + n for n in input_names]
+        else:
+            inputs = []
+            if input_names:
+                self.note(row, "The source table for these fields is unresolved: " + ", ".join(input_names))
+        row["columns"].append(dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
+                                   expression=self.text(node), **position(node)))
+
+    def template(self, node, dest):
+        table = field(node, "table")
+        if table is None:
+            return
+        verb = (node.text or "").strip().split()[0]
+        row = self.record(node, verb, [self.dataset(table)], dest, verb in {"update", "delete"})
+        limit = node.find("limit_expression")
+        if limit is not None:
+            self.note(row, "Limit or ordering affects the result: " + self.text(limit))
+        for key, role in (("columns", "value"), ("keys", "group"), ("conditions", "filter")):
+            columns = children(field(node, key))
+            if key == "conditions" and len(columns) == 1 and columns[0].tag == "table_columns":
+                columns = children(columns[0])
+            for col in columns:
+                rhs, name = col, None
+                if key != "conditions":
+                    lhs = field(col, "parameter1")
+                    if self.text(field(col, "function")) == ":" and lhs is not None and lhs.tag == "variable":
+                        name, rhs = self.text(lhs), field(col, "parameter2")
+                    elif col.tag == "variable":
+                        name = self.text(col)
+                    else:
+                        self.note(row, "Output name is implicit in the qSQL expression.")
+                if rhs is not None:
+                    self.column(row, rhs, name, "drop" if verb == "delete" and key == "columns" else role)
+        if not children(field(node, "columns")) and verb in {"select", "exec", "delete"}:
+            self.note(row, "Row operation or implicit columns. A schema is needed for field-by-field mapping.")
+
+    def vector(self, node):
+        """Decode literal vector/list construction, keeping each column expression together."""
+        node = unparen(node)
+        if node is None:
+            return None
+        if node.tag in {"symbol_list", "list_definition"}:
+            return children(node)
+        if self.text(field(node, "function")) == "enlist":
+            arg = field(node, "parameter1")
+            if arg is None and field(node, "parameters") is not None:
+                args = parts(field(node, "parameters"))
+                arg = args[0] if len(args) == 1 else None
+            return [arg] if arg is not None else None
+        return None
+
+    def functional_dict(self, row, node, role):
+        node = unparen(node)
+        if self.text(field(node, "function")) == "!":
+            keys = self.vector(field(node, "parameter1"))
+            vals = self.vector(field(node, "parameter2"))
+            if keys and vals and len(keys) == len(vals) and all(regular_symbol(k) for k in keys):
+                for key, val in zip(keys, vals):
+                    self.column(row, val, regular_symbol(key), role, True)
+                return
+        self.note(row, "Unresolved functional " + role + " dictionary: " + self.text(node))
+
+    def functional(self, node, name, args, dest):
+        target, predicates, groups, projections = args[:4]
+        row = self.record(node, "functional " + name, [self.dataset(target)], dest, name == "!")
+        if len(args) > 4:
+            self.note(row, "Optional functional arguments can limit or order the result.")
+        if self.text(predicates).strip() != "()":
+            preds = self.vector(predicates)
+            if preds is None:
+                self.note(row, "Computed filter list: " + self.text(predicates))
+            else:
+                for pred in preds:
+                    self.column(row, pred, None, "filter", True)
+        if self.text(groups).strip() not in {"0b", "1b", "()"}:
+            if name == "?" and regular_symbol(groups):
+                self.column(row, groups, regular_symbol(groups), "group", True)
+            else:
+                self.functional_dict(row, groups, "group")
+        names = self.vector(projections) if name == "!" else None
+        if names and all(regular_symbol(n) for n in names):
+            for key in names:
+                self.column(row, key, regular_symbol(key), "drop", True)
+        elif name == "!" and regular_symbol(projections):
+            self.note(row, "A delete requires a symbol vector. Runtime argument type is unverified.")
+        elif self.text(projections).strip() == "()":
+            self.note(row, "Implicit or empty field selection. Schema is unavailable.")
+        elif name == "?" and (regular_symbol(projections) or unparen(projections).tag == "list_definition"):
+            self.column(row, projections, None, "value", True)
+        else:
+            self.functional_dict(row, projections, "value")
+
+    def join(self, node, name, args, dest):
+        if len(args) == 2 and name not in {"aj", "aj0", "ajf", "ajf0", "ej"}:
+            tables = args
+            keys = []
+        elif len(args) == 3 and name in {"aj", "aj0", "ajf", "ajf0", "ej"}:
+            tables = args[1:]
+            keys = self.vector(args[0]) or [args[0]]
+        else:
+            return
+        row = self.record(node, name, [self.dataset(t) for t in tables], dest)
+        for key in keys:
+            col = regular_symbol(key)
+            if not col:
+                self.note(row, "Join keys are computed: " + self.text(args[0]))
+                break
+            inputs = [d["name"] + "." + col for d in row["inputs"] if d["kind"] in {"binding", "named-table"}]
+            row["columns"].append(dict(output=None, role="join-key", inputs=inputs, expression=self.text(key), **position(key)))
+        self.note(row, "Input schemas and key metadata are needed to assign returned columns to join inputs.")
+        if name in {"aj", "aj0", "ajf", "ajf0", "lj", "ljf", "pj"}:
+            left = row["inputs"][0]
+            if left["kind"] == "named-table":
+                row["effect"] = "version-dependent-write"
+                row["destination"] = left.copy()
+                self.note(row, "q versions supporting this in-place join update the left named table.")
+            elif left["kind"] in {"binding", "argument-or-local", "expression"}:
+                self.note(row, "On q versions supporting in-place joins, the left argument's runtime type determines whether a named table is written.")
+
+    def row_write(self, node, name, args, dest):
+        target = self.dataset(args[0])
+        row = self.record(node, name, [target], dest, write=True)
+        payload = self.dataset(args[1])
+        if payload["kind"] == "named-table":
+            payload = {"name": self.text(args[1]), "kind": "literal"}
+        row["inputs"].append(dict(payload, role="records"))
+        if target["kind"] != "named-table" and name == "insert":
+            row["effect"] = "unresolved-named-write"
+            self.note(row, "insert requires a table-name symbol. The target may be computed or the operation may fail.")
+        self.note(row, "Record layout and the target schema are needed to map inserted fields.")
+
+    def walk(self, node, dest):
+        if node.tag == "func_definition":
+            return
+        if node.tag == "sql_expression":
+            self.template(node, dest)
+        elif node.tag == "func_app":
+            fn = field(node, "function")
+            name = self.text(fn)
+            param = field(node, "parameters")
+            left, right = field(node, "parameter1"), field(node, "parameter2")
+            args = parts(param) if param is not None else [i for i in (left, right) if i is not None]
+            if param is not None and is_functional(name, args):
+                self.functional(node, name, args, dest)
+            elif name in JOIN and name not in self.bound and all(i is not None for i in args):
+                self.join(node, name, args, dest)
+            elif name in {"insert", "upsert"} and name not in self.bound and len(args) == 2 and all(i is not None for i in args):
+                self.row_write(node, name, args, dest)
+            elif fn is not None and fn.tag == "return" and left is not None:
+                self.walk(left, {"kind": "return", "name": self.owner})
+                return
+            elif name in {":", "::"} and left is not None and left.tag == "variable" and right is not None:
+                target = self.text(left)
+                global_target = self.top_scope or target.startswith(".") or name == "::"
+                self.walk(right, {"kind": "named-binding" if global_target else "local-binding",
+                                  "name": qualify(self.namespace, target) if global_target else target})
+                return
+        if node.tag == "parenthesis_exp":
+            for child in children(node):
+                self.walk(child, dest)
+        else:
+            for child in children(node):
+                out = node.tag == "func_body" and child.get("field") == "output"
+                self.walk(child, {"kind": "return" if out else "intermediate", "name": self.owner})
+
+    def scan(self, body):
+        if body is not None:
+            self.walk(body, {"kind": "intermediate", "name": self.owner})
+        return self.records
+
+
+def collect_lineage(snapshot, target=None, direction=None):
+    from .index import labels
+    from .lineage_walk import walk
+
+    operations = []
+    contexts = list(snapshot.definitions.values())
+    for path, statements in snapshot.top_level.items():
+        for stmt in statements:
+            if "lineage" in stmt:
+                contexts.append(dict(name="<top level>", path=path, processes=labels(path, snapshot.config["processes"]),
+                                     lineage=stmt["lineage"]))
+    matching = set()
+    for d in contexts:
+        for row in d.get("lineage", []):
+            keys = {d["name"], row["destination"]["name"], *(i["name"] for i in row["inputs"])}
+            for col in row["columns"]:
+                keys.update(col["inputs"])
+                if col["output"]:
+                    keys.add(row["destination"]["name"] + "." + col["output"])
+            if target is None or target in keys:
+                matching.add(len(operations))
+            operations.append(dict(row, function=d["name"], path=d["path"], processes=d["processes"]))
+    data = dict(schema_version=1, revision=snapshot.revision, analyzer=snapshot.analyzer, target=target, diagnostics=snapshot.diagnostics)
+    if direction is not None:
+        if not target or direction not in {"upstream", "downstream"}:
+            raise ValueError("A lineage walk requires an exact target and an upstream or downstream direction.")
+        data["trace"], traversed = walk(operations, target, direction)
+        matching.update(traversed)
+    data["operations"] = sorted((operations[i] for i in matching),
+                                key=lambda r: (r["path"], r["line"], r["column"], r["function"]))
+    return data
+
+
+def render_lineage(data):
+    from .render import safe_text
+
+    def e(value):
+        return escape(safe_text(value), quote=True)
+    rows = []
+    if trace := data.get("trace"):
+        rows.append(f'<h2>{e(trace["direction"].capitalize())} from <code>{e(trace["seed"])}</code></h2>')
+        rows.append('<p>Candidate dependencies share a declared process or source file. Multiple producers end a branch.</p>')
+        if trace["hops"]:
+            rows.append('<ol>')
+            for hop in trace["hops"]:
+                limit = ' · multiple producers' if hop["multiple_producers"] else ''
+                rows.append(f'<li>{hop["depth"]} · <code>{e(hop["input"])}</code> → <code>{e(hop["output"])}</code> '
+                            f'({e(hop["role"])}) · {e(hop["path"])}:{hop["line"]} · {e(hop["scope"])}{limit}</li>')
+            rows.append('</ol>')
+        else:
+            rows.append('<p>No supported continuation from this target.</p>')
+    for op in data["operations"]:
+        datasets = ", ".join(i["name"] + " (" + i["kind"] + ")" for i in op["inputs"])
+        dest = op["destination"]
+        rows.append(f'<details><summary><code>{e(op["function"])}</code> · {e(op["operation"])} · {e(op["path"])}:{op["line"]}</summary>')
+        rows.append(f'<p>{e(datasets)} → {e(dest["kind"])} <code>{e(dest["name"])}</code> · {e(op["effect"])}</p>')
+        if op["columns"]:
+            rows.append('<table><thead><tr><th>Output</th><th>Role</th><th>Source candidates</th><th>Expression</th></tr></thead><tbody>')
+            for c in op["columns"]:
+                rows.append(f'<tr><td>{e(c["output"] or "—")}</td><td>{e(c["role"])}</td><td>{e(", ".join(c["inputs"]) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
+            rows.append("</tbody></table>")
+        for reason in op["unknown"]:
+            rows.append(f'<p>{e(reason)}</p>')
+        rows.append("</details>")
+    return "".join(rows) or "<p>No matching operations were recognized at this revision.</p>"
+
+
+def render_lineage_document(data):
+    from .render import safe_text
+
+    revision = escape(safe_text(data["revision"]))
+    diagnostics = "".join(f'<li>{escape(safe_text(d["path"]))}:{d["line"]} · {escape(safe_text(d["message"]))}</li>'
+                          for d in data["diagnostics"])
+    return (f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>q data lineage</title><style>body{font:1rem/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem}'
+            'details{border-top:1px solid #aaa;padding:.6rem 0}summary{cursor:pointer}code{overflow-wrap:anywhere}td,th{padding:.35rem;text-align:left}'
+            'table{border-collapse:collapse}th{border-bottom:1px solid #666}</style><main><h1>q data lineage</h1>'
+            f'<p>Revision <code>{revision}</code> · {len(data["operations"])} matching operations</p>'
+            + render_lineage(data) + (f'<h2>Source diagnostics</h2><ul>{diagnostics}</ul>' if diagnostics else '') + '</main></html>')
+
+
+def run(args):
+    from .cli import write_file
+    from .workspace import snapshot
+    from .render import safe_text
+    from .repository import AtlasError
+
+    if args.direction and not args.target:
+        raise AtlasError("--direction requires a dataset or column target.")
+    if args.html and args.cache and args.html.resolve() == args.cache.resolve():
+        raise AtlasError("Use different files for the HTML output and parse cache.")
+    data = collect_lineage(snapshot(args.repo, args.ref, getattr(args, "cache", None)), args.target, args.direction)
+    if args.html:
+        write_file(args.html, render_lineage_document(data))
+    if args.format == "json":
+        print(json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False))
+    elif args.format == "html":
+        print(render_lineage_document(data))
+    else:
+        print(safe_text("Lineage at " + data["revision"][:12]))
+        if trace := data.get("trace"):
+            print(safe_text(trace["direction"].capitalize() + " candidates from " + trace["seed"]))
+            for hop in trace["hops"]:
+                limit = " · multiple producers" if hop["multiple_producers"] else ""
+                print(safe_text(f'{hop["depth"]}  {hop["input"]} → {hop["output"]} ({hop["role"]})  '
+                                f'{hop["path"]}:{hop["line"]} [{hop["scope"]}]{limit}'))
+            if not trace["hops"]:
+                print("No supported continuation from this target.")
+        for op in data["operations"]:
+            inputs = ", ".join(i["name"] for i in op["inputs"])
+            dest = op["destination"]
+            print(safe_text(f'{op["path"]}:{op["line"]}  {op["function"]}  {op["operation"]}  {inputs} → {dest["kind"]} {dest["name"]} ({op["effect"]})'))
+            for c in op["columns"]:
+                print(safe_text(f'  {c["role"]}  {c["output"] or "rows"} ← {", ".join(c["inputs"]) or "see expression"}  [{c["expression"]}]'))
+            for reason in op["unknown"]:
+                print(safe_text("  " + reason))
+        if not data["operations"]:
+            print("No matching operations were recognized at this revision.")
+        for diagnostic in data["diagnostics"]:
+            print(safe_text(f'{diagnostic["path"]}:{diagnostic["line"]}  {diagnostic["message"]}'))
+
+
+def add_commands(sub):
+    command = sub.add_parser("lineage", help="Trace query field inputs, filters, grouping and named writes.")
+    command.add_argument("target", nargs="?", help="Exact dataset, column, destination or qualified function.")
+    command.add_argument("--repo", type=Path, default=Path("."))
+    command.add_argument("--ref", default="HEAD")
+    command.add_argument("--direction", choices=("upstream", "downstream"), help="Follow source-supported candidates from the target.")
+    command.add_argument("--format", choices=("text", "json", "html"), default="text")
+    command.add_argument("--html", type=Path, metavar="FILE")
+    command.set_defaults(action=run)

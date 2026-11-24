@@ -1,6 +1,7 @@
 """Extract source-located q facts from the pinned Tree-sitter grammar. Never load the q program."""
 
 import hashlib
+import json
 import re
 import subprocess
 import tempfile
@@ -44,6 +45,11 @@ def regular_symbol(node):
     return None
 
 
+def is_functional(name, args):
+    return ((name == "?" and len(args) in {4, 5, 6}) or (name == "!" and len(args) == 4)) and all(
+        a is not None for a in args)
+
+
 class Source:
     def __init__(self, data):
         self.data = data
@@ -52,8 +58,11 @@ class Source:
     def text(self, node):
         if node is None:
             return ""
-        start = self.offsets[int(node.attrib["srow"])] + int(node.attrib["scol"])
-        end = self.offsets[int(node.attrib["erow"])] + int(node.attrib["ecol"])
+        return self.span(node, node)
+
+    def span(self, first, last):
+        start = self.offsets[int(first.attrib["srow"])] + int(first.attrib["scol"])
+        end = self.offsets[int(last.attrib["erow"])] + int(last.attrib["ecol"])
         return self.data[start:end].decode("utf-8")
 
 
@@ -79,20 +88,23 @@ def local_names(source, body, params):
 
 class FunctionScan:
     def __init__(self, source, namespace, arities, bound):
+        self.source = source
         self.text = source.text
         self.namespace = namespace
         self.arities = arities
         self.bound = bound
         self.facts = []
 
-    def emit(self, node, kind, target):
-        self.facts.append({"kind": kind, "target": target, "line": line(node),
-                           "column": int(node.attrib["scol"]) + 1})
+    def emit(self, node, kind, target, *, relative_symbol=False):
+        fact = {"kind": kind, "target": target, "line": line(node), "column": int(node.attrib["scol"]) + 1}
+        if relative_symbol:
+            fact["resolution"] = "invocation-namespace"
+        self.facts.append(fact)
 
     def table_input(self, table, write):
         name = regular_symbol(table)
         if name is not None:
-            self.emit(table, "write-table-by-name" if write else "read-table-name", name)
+            self.emit(table, "write-table-by-name" if write else "read-table-name", name, relative_symbol=not name.startswith("."))
             return name
         raw = self.text(table)
         if write and table.tag == "table_definition":
@@ -187,30 +199,27 @@ class FunctionScan:
             if group is not None:
                 self.column_inputs(group, kind, name)
 
-    def enlisted(self, node):
-        while node is not None and node.tag == "parenthesis_exp" and len(node) == 1:
-            node = node[0]
-        if self.text(field(node, "function")) == "enlist":
-            return field(node, "parameter1")
-        return None
-
     def functional(self, node, name, args):
+        from .lineage import QueryScan
+
         write = name == "!"
         table, _, _, columns = args[:4]
         target = self.table_input(table, write)
-        # Recognize the single-field literal dict (enlist `out)!enlist `in.
-        lhs = self.enlisted(field(columns, "parameter1"))
-        rhs = self.enlisted(field(columns, "parameter2"))
-        alias, input_name = regular_symbol(lhs), regular_symbol(rhs)
-        if target and self.text(field(columns, "function")) == "!" and alias:
-            if write:
-                self.emit(lhs, "write-column-by-name", f"{target}.{alias}")
-            if input_name:
-                self.emit(rhs, "read-column-name", f"{target}.{input_name}")
-                if not write:
-                    self.emit(columns, "column-map-candidate", f"{target}.{input_name} -> result.{alias}")
-                return
-        self.emit(columns, "unresolved-functional-columns", self.text(columns))
+        scan = QueryScan(self.source, self.namespace, "", self.bound)
+        scan.functional(node, name, args, {"kind": "intermediate", "name": ""})
+        row, = scan.records
+        kinds = {"value": "read-column-name", "filter": "filter-column-name", "group": "group-column-name"}
+        for col in row["columns"]:
+            if target and write and col["output"] and col["role"] in {"value", "drop"}:
+                self.emit(columns, "write-column-by-name", f"{target}.{col['output']}")
+            if target and col["role"] in kinds:
+                for source in col["inputs"]:
+                    self.facts.append(dict(kind=kinds[col["role"]], target=source, line=col["line"], column=col["column"]))
+            if (target and not write and col["role"] == "value" and col["output"] and
+                    len(col["inputs"]) == 1 and col["expression"].startswith("`") and identifier(col["expression"][1:])):
+                self.emit(columns, "column-map-candidate", f"{col['inputs'][0]} -> result.{col['output']}")
+        if any(note.startswith(("Unresolved functional", "A delete requires")) for note in row["unknown"]):
+            self.emit(columns, "unresolved-functional-columns", self.text(columns))
 
     def application(self, node):
         fn = field(node, "function")
@@ -219,10 +228,20 @@ class FunctionScan:
         right = field(node, "parameter2")
         name = self.text(fn)
         args = parts(params) if params is not None else []
-        if name in {"?", "!"} and len(args) in {4, 5} and all(a is not None for a in args):
+        if is_functional(name, args):
             self.query_calls(node)
             self.functional(node, name, args)
             return
+        if name in {"+::", ",::"} and left is not None:
+            binding = field(left, "function") if left.tag == "func_app" else left
+            if binding is not None and binding.tag == "variable":
+                self.emit(binding, "modify-binding-by-name", qualify(self.namespace, self.text(binding)))
+                indices = field(left, "parameters")
+                if indices is not None:
+                    self.visit(indices)
+                if right is not None:
+                    self.visit(right)
+                return
         if name in {":", "::"} and left is not None and left.tag == "variable":
             dest = self.text(left)
             if name == "::" or dest.startswith("."):
@@ -242,7 +261,7 @@ class FunctionScan:
                 target = regular_symbol(dest)
                 if target:
                     kind = "replace-binding-by-name" if name == "set" else "write-table-by-name"
-                    self.emit(dest, kind, target)
+                    self.emit(dest, kind, target, relative_symbol=not target.startswith("."))
                 else:
                     self.emit(dest, "unresolved-update-target", self.text(dest))
         elif fn is not None and fn.tag == "variable":
@@ -311,7 +330,65 @@ ssr string sum sums tables til type upper var where xbar
 """.split())
 
 
+def fingerprints(source, fn):
+    """Hash concrete syntax and, for closed arithmetic lambdas, parameter positions."""
+    trivia = {"comment", "comment_block", "newline_extra"}
+    arithmetic = set("+ - * % & | < > = <= >= <> ~ div mod".split())
+    allowed = {"func_body", "parameter_pass", "parenthesis_exp", "list_definition",
+               "func_app", "builtin_infix_func", "variable", "semicolon", "number", "number_list"}
+    params = field(fn, "parameters")
+    names = [source.text(p) for p in parts(params)] if params is not None else []
+    rename = {name: i for i, name in enumerate(names)}
+    eligible = params is not None and len(rename) == len(names) and all(identifier(n) for n in names)
+    size = 0
+
+    def encode(node, normalize):
+        nonlocal eligible, size
+        tag = node.tag
+        role = node.get("field", "")
+        if node is not fn and tag not in allowed:
+            eligible = False
+        # Keep literal bytes intact, including whitespace inside strings.
+        if tag in {"variable", "symbol", "char", "string"}:
+            raw = source.text(node)
+            if tag == "variable" and (raw not in rename or role == "function"):
+                eligible = False
+            size += 1
+            return [tag, role, rename[raw] if normalize and tag == "variable" and raw in rename else raw]
+        if tag == "func_app" and source.text(field(node, "function")) not in arithmetic:
+            eligible = False
+        if tag == "builtin_infix_func" and source.text(node) not in arithmetic:
+            eligible = False
+        result = [tag, role]
+        # XML text and tails contain anonymous concrete tokens, such as brackets.
+        # They omit layout between tokens. Named atomic nodes keep their exact text.
+        if not len(node) and tag not in {"parameter_pass", "list_definition", "func_body"}:
+            size += 1
+            return [tag, role, source.text(node)]
+        gaps = (node.text or "").split()
+        result.extend(gaps)
+        size += len(gaps)
+        for child in node:
+            if child.tag not in trivia:
+                result.append(encode(child, normalize))
+            gaps = (child.tail or "").split()
+            result.extend(gaps)
+            size += len(gaps)
+        return result
+
+    def digest(tree):
+        return hashlib.sha256(json.dumps(tree, separators=(",", ":")).encode()).hexdigest()
+
+    shape = digest(encode(fn, False))
+    shape_size = size
+    clone = digest(encode(fn, True)) if eligible else None
+    return dict(shape_digest=shape, clone_digest=clone, shape_size=shape_size)
+
+
 def extract(data, root):
+    from .dependencies import scan_loads
+    from .lineage import QueryScan
+
     source = Source(data)
     namespace = "."
     pending = []
@@ -340,7 +417,11 @@ def extract(data, root):
                     # A non-lambda assignment can replace a definition during startup.
                     if source.text(field(expr, "function")) in {":", "::"} and lhs is not None and lhs.tag == "variable":
                         rebound_names.add(qualify(namespace, source.text(lhs)))
-                    top_level.append({"line": line(expr), "text": source.text(expr)})
+                    entry = {"line": line(expr), "text": source.text(expr)}
+                    queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
+                    if queries:
+                        entry["lineage"] = queries
+                    top_level.append(entry)
         elif statement.tag not in {"comment", "comment_block", "semicolon", "newline_extra", "shebang"}:
             top_level.append({"line": line(statement), "text": source.text(statement)})
 
@@ -355,18 +436,51 @@ def extract(data, root):
     for name, namespace, lhs, fn in pending:
         body = field(fn, "body")
         facts = []
+        lineage = []
         if body is not None:
-            scan = FunctionScan(source, namespace, arities, local_names(source, body, field(fn, "parameters")))
+            bound = local_names(source, body, field(fn, "parameters"))
+            scan = FunctionScan(source, namespace, arities, bound)
             scan.visit(body)
             facts = sorted(scan.facts, key=lambda f: (f["line"], f["column"], f["kind"], f["target"]))
+            lineage = QueryScan(source, namespace, name, bound).scan(body)
         digest = hashlib.sha256(source.text(fn).encode("utf-8")).hexdigest()
         definitions.append({"name": name, "line": line(lhs), "end_line": int(fn.attrib["erow"]) + 1,
-                            "digest": digest, "facts": facts})
-    return {"definitions": definitions, "diagnostics": [], "top_level": top_level, "withheld": False}
+                            "column": int(lhs.attrib["scol"]) + 1, "end_column": int(fn.attrib["ecol"]) + 1,
+                            "source": source.span(lhs, fn), "digest": digest, "facts": facts, "lineage": lineage,
+                            **fingerprints(source, fn)})
+    return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
+            "load_sites": scan_loads(source, root), "withheld": False}
 
 
 def withheld(at_line, message):
     return {"definitions": [], "diagnostics": [{"line": at_line, "message": message}], "top_level": [], "withheld": True}
+
+
+def mask_script_comments(source):
+    """Mask standalone q script comment blocks and trailing comments before lexing.
+
+    A solitary delimiter starts at column zero. The upstream grammar can otherwise
+    consume it as a continuation of the preceding expression. Keep line numbers
+    and every live token's original UTF-8 byte column.
+    """
+    if not re.search(rb"(?m)^[/\\][ \t\r]*$", source):
+        return source
+    rows = source.split(b"\n")
+    blocked = False
+    trailing = False
+    for i, row in enumerate(rows):
+        marker = row.rstrip(b" \t\r")
+        if trailing:
+            rows[i] = b""
+        elif blocked:
+            rows[i] = b""
+            if marker == b"\\":
+                blocked = False
+        elif marker in {b"/", b"\\"}:
+            rows[i] = b""
+            blocked = marker == b"/"
+            trailing = not blocked
+    return b"\n".join(rows)
 
 
 def analyze_file(source: bytes, library: Path) -> dict:
@@ -379,7 +493,7 @@ def analyze_file(source: bytes, library: Path) -> dict:
     # A unique source file keeps concurrent indexes independent.
     with tempfile.TemporaryDirectory(prefix="atlas-parse-") as tmp:
         path = Path(tmp) / "source.q"
-        path.write_bytes(source)
+        path.write_bytes(mask_script_comments(source))
         proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
                                "--lang-name", "q", "--xml", str(path)], capture_output=True)
     if proc.returncode:
@@ -388,7 +502,17 @@ def analyze_file(source: bytes, library: Path) -> dict:
         error = re.search(rb"\((ERROR|MISSING)[^\n]*?\[(\d+),\s*(\d+)\]", summary)
         if error:
             kind, row, col = error.groups()
-            return withheld(int(row) + 1, f"Grammar recovery ({kind.decode()}) at byte column {int(col)+1}; file definitions withheld.")
+            result = withheld(int(row) + 1, f"Grammar recovery ({kind.decode()}) at byte column {int(col)+1}; file definitions withheld.")
+            # Independent, complete column-zero load commands before the first
+            # recovery retain a usable anchor even in files using a test DSL.
+            from .dependencies import prefix_loads
+            xml = proc.stdout.partition(b"</sources>")[0] + b"</sources>"
+            try:
+                root = ET.fromstring(xml.lstrip()).find("./source/program")
+                result["load_sites"] = prefix_loads(Source(source), root, int(row))
+            except ET.ParseError:
+                pass
+            return result
         raise RuntimeError("Tree-sitter could not parse with the installed q grammar. Check the CLI and parser library.")
     try:
         root = ET.fromstring(proc.stdout.lstrip()).find("./source/program")

@@ -91,6 +91,9 @@ def _tests(report):
             raise ValueError("Unsupported resQ test status.")
         label = " / ".join(_display(_text(raw.get(k), k)) for k in ("suite", "description"))
         result[execution] = {"id": execution, "label": label, "status": status, "functions": [], "locations": {}}
+        file = raw.get("file")
+        if isinstance(file, str) and _path(file):
+            result[execution]["file"] = _path(file)
         parent_ids[execution] = test_id
     return result, parent_ids
 
@@ -207,3 +210,40 @@ def load_evidence(report_path: Path, coverage_path: Path | None, revision: str) 
         diagnostics.append(" · ".join([*labels, message]))
     return {"binding": binding, "tests": [tests[k] for k in sorted(tests)],
             "diagnostics": diagnostics, "limitations": sorted(limitations)}
+
+
+def load_junit(path: Path, revision: str) -> dict:
+    """Read ordinary JUnit suite verdicts. JUnit has no standard test-to-q-symbol attribution."""
+    from collections import Counter
+    import hashlib
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as exc:
+        raise ValueError(f"Invalid JUnit XML: {exc}") from exc
+    tag = lambda elem: elem.tag.rsplit("}", 1)[-1]
+    if tag(root) not in {"testsuite", "testsuites"}:
+        raise ValueError("JUnit requires a testsuite or testsuites root")
+    tests, occurrences = [], Counter()
+
+    def visit(suite, parents):
+        names = parents + ([suite.get("name", "")] if tag(suite) == "testsuite" else [])
+        for case in suite:
+            if tag(case) in {"testsuite", "testsuites"}:
+                visit(case, names)
+            elif tag(case) == "testcase":
+                name = _id(case.get("name"), "JUnit testcase name")
+                cls = case.get("classname", "")
+                identity = json.dumps([names, cls, name], separators=(",", ":"))
+                occurrences[identity] += 1
+                digest = hashlib.sha256(identity.encode()).hexdigest()[:24]
+                suffix = f'-{occurrences[identity]}' if occurrences[identity] > 1 else ""
+                flags = {tag(node) for node in case}
+                status = next((value for flag, value in [("error", "error"), ("failure", "fail"), ("skipped", "skip")]
+                               if flag in flags), "pass")
+                tests.append(dict(id="junit-" + digest + suffix,
+                                  label=" / ".join(_display(x) for x in [*names, cls, name] if x),
+                                  status=status, functions=[], locations={}))
+    visit(root, [])
+    return dict(binding="User-assigned revision " + revision[:12] + " (JUnit)", tests=tests,
+                diagnostics=[], limitations=["JUnit supplies case outcomes without q function coverage."])

@@ -121,5 +121,5 @@ class RenderTests(TestCase):
         table["sites"][0]["side"] = "base"
         for output in (render_html(deepcopy(review)), render_text(deepcopy(review))):
             for val in ("entry.q", "Top-level source edit", "No changes to supported named functions",
-                        "Two synthetic trades", "trade.price", "resQ run"):
+                        "Two synthetic trades", "trade.price", "No test run"):
                 self.assertIn(val, output)

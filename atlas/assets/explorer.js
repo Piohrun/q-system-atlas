@@ -1,0 +1,651 @@
+"use strict";
+(() => {
+  const db = JSON.parse(document.querySelector("#project").textContent);
+  const screen = document.querySelector("#content");
+  const query = document.querySelector("#query");
+  const tests = new Map((db.evidence?.tests || []).map((t) => [t.id, t]));
+  const tableIndex = new Map(db.tables.map((t, i) => [t.name, i]));
+  const scriptIndex = new Map(db.scripts.map((file, i) => [file.path, i]));
+  const capIndex = new Map(db.catalog.map((c, i) => [c.name, i]));
+  const totalUnresolved = db.functions.reduce(
+    (s, f) => s + f.facts.filter((x) => x.kind.startsWith("unresolved-")).length,
+    0,
+  );
+  const validIndex = (list, raw) => (/^\d+$/.test(raw ?? "") && Number(raw) < list.length ? Number(raw) : -1);
+
+  function el(tag, value, cls) {
+    const node = document.createElement(tag);
+    if (value !== undefined) node.textContent = value;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function a(label, route, cls) {
+    const node = el("a", label, cls);
+    node.href = "#" + route;
+    return node;
+  }
+  function title(parent, heading, subtitle) {
+    parent.append(el("h1", heading));
+    if (subtitle) parent.append(el("p", subtitle, "sub"));
+  }
+  function list(parent, items, empty) {
+    if (!items.length) {
+      if (empty) parent.append(el("p", empty, "hint"));
+      return;
+    }
+    const ul = el("ul", undefined, "list");
+    for (const item of items) {
+      const li = el("li");
+      li.append(item);
+      ul.append(li);
+    }
+    parent.append(ul);
+  }
+  function disclosure(parent, name, content) {
+    const detail = el("details");
+    detail.append(el("summary", name), content);
+    parent.append(detail);
+  }
+  function row(parent, label, detail, route) {
+    const link = a("", route, "row");
+    link.append(el("strong", label), el("small", detail));
+    parent.append(link);
+  }
+  function chips(parent, links) {
+    if (!links.length) return;
+    const bar = el("div", undefined, "chips");
+    for (const [label, route] of links) bar.append(a(label, route, "chip"));
+    parent.append(bar);
+  }
+  function source(parent, fn, targetLine, follow = true, lineRoute = (n) => "function/" + fn.id + "/" + n) {
+    parent.append(
+      el("h3", "Source"),
+      el("p", fn.path + " · lines " + fn.line + "–" + fn.end_line, "context mono"),
+    );
+    const box = el("div", undefined, "listing");
+    box.tabIndex = 0;
+    box.setAttribute("aria-label", "q source");
+    const lines = fn.source.split("\n");
+    for (let i = 0; i < lines.length; i++) {
+      const n = fn.line + i;
+      const line = el("div", undefined, n === targetLine ? "code-line focused" : "code-line");
+      const label = a(n, lineRoute(n), "num");
+      label.setAttribute("aria-label", "Line " + n);
+      line.append(label, el("code", lines[i]));
+      box.append(line);
+    }
+    parent.append(box);
+    if (targetLine && follow)
+      requestAnimationFrame(() => box.querySelector(".focused")?.scrollIntoView({ block: "nearest" }));
+  }
+  function testLabel(id) {
+    const test = tests.get(id);
+    if (!test) return el("span", id);
+    const label = test.status + " · " + test.label + " · " + id;
+    const file = scriptIndex.get(test.file);
+    return file !== undefined && db.scripts[file].test_source
+      ? a(label + " · " + test.file, "script/" + file + "/source/1")
+      : el("span", label);
+  }
+  function operations(parent, fn) {
+    if (!fn.lineage.length) return;
+    const body = el("div");
+    for (const op of fn.lineage) {
+      const dest = op.destination || {};
+      const sources = (op.inputs || []).map((item) => item.name + " (" + item.kind + ")");
+      body.append(
+        el("h4", op.operation + " · " + (dest.name || "unnamed result")),
+        el("p", sources.join(", ") + " → " + (dest.kind || "unresolved"), "context"),
+      );
+      list(
+        body,
+        (op.columns || []).map((c) => {
+          const fields = (c.inputs || []).join(", ") || "no resolved input columns";
+          return a(
+            c.role + (c.output ? " · " + c.output : "") + " ← " + fields,
+            "function/" + fn.id + "/" + c.line,
+          );
+        }),
+      );
+      for (const note of op.unknown || []) body.append(el("p", note, "hint"));
+    }
+    disclosure(parent, "Column lineage · " + fn.lineage.length + " operations", body);
+  }
+  function relation(parent, heading, sites, incoming) {
+    const group = el("div");
+    group.append(el("h3", heading));
+    const items = sites.map((site) => {
+      const member = db.functions[site.id];
+      const wrap = el("span");
+      wrap.append(
+        a(member.name, "function/" + site.id + (incoming ? "/" + site.line : "")),
+        el("small", "   " + member.path + (incoming ? ":" + site.line : ""), "context"),
+      );
+      return wrap;
+    });
+    list(group, items, "No resolved candidate sites.");
+    parent.append(group);
+  }
+  function functionDetail(parent, fn, targetLine) {
+    const card = el("article", undefined, "panel");
+    card.append(
+      el("h2", fn.name, "fn-title mono"),
+      a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
+    );
+    if (fn.ambiguous)
+      card.append(
+        el("p", "Multiple source definitions share this name. This view uses the displayed file.", "stale"),
+      );
+    chips(
+      card,
+      fn.capabilities.map((n) => [n, "capability/" + capIndex.get(n)]),
+    );
+    const refs = el("div", undefined, "columns");
+    relation(refs, "Possible callers", fn.callers, true);
+    relation(refs, "Possible calls from here", fn.calls, false);
+    card.append(refs);
+    if (fn.tests.length) {
+      card.append(el("h3", "Tests with attributed function hits"));
+      list(card, fn.tests.map(testLabel));
+    }
+    if (fn.tables.length) {
+      card.append(el("h3", "Tables referenced in source"));
+      chips(
+        card,
+        fn.tables.map((n) => [n, "table/" + tableIndex.get(n)]),
+      );
+    }
+    operations(card, fn);
+    if (fn.facts.length) {
+      const facts = el("div");
+      list(
+        facts,
+        fn.facts.map((f) =>
+          a(f.label + " · " + f.target + "  (line " + f.line + ")", "function/" + fn.id + "/" + f.line),
+        ),
+      );
+      disclosure(card, "Source findings · " + fn.facts.length, facts);
+    }
+    source(card, fn, targetLine);
+    parent.append(card);
+  }
+  function options(parent, label, items, active, makeLabel, makeRoute, extra) {
+    const tier = el("section", undefined, "tier");
+    const head = el("h3", label);
+    head.append(el("span", items.length));
+    const box = el("div", undefined, "options");
+    items.forEach((item, i) => {
+      const link = a(makeLabel(item), makeRoute(item, i), "option" + (active === i ? " active" : ""));
+      if (active === i) link.setAttribute("aria-current", "true");
+      if (extra && extra(item)) link.append(el("small", extra(item)));
+      box.append(link);
+    });
+    tier.append(head, box);
+    parent.append(tier);
+  }
+  function architecture(parts, inspected) {
+    title(
+      screen,
+      "Architecture",
+      db.file_count +
+        " q files · " +
+        db.functions.length +
+        " named functions · " +
+        db.processes.filter((p) => !p.unassigned).length +
+        " declared processes",
+    );
+    if (!db.processes.length) {
+      screen.append(el("p", "No named functions or declared process groups were found.", "hint"));
+      return;
+    }
+    let pi = Math.max(0, validIndex(db.processes, parts[1]));
+    let ni = 0;
+    let fi = 0;
+    let focus = null;
+    if (inspected) {
+      const id = validIndex(db.functions, parts[1]);
+      if (id < 0) {
+        screen.append(el("p", "This source anchor is unavailable.", "stale"));
+        return;
+      }
+      pi = db.processes.findIndex((p) => p.namespaces.some((ns) => ns.functions.includes(id)));
+      if (pi < 0) return;
+      ni = db.processes[pi].namespaces.findIndex((ns) => ns.functions.includes(id));
+      fi = db.processes[pi].namespaces[ni].functions.indexOf(id);
+      focus = /^\d+$/.test(parts[2] || "") ? Number(parts[2]) : null;
+    } else {
+      ni = Math.max(0, validIndex(db.processes[pi].namespaces, parts[2]));
+      fi = Math.max(0, validIndex(db.processes[pi].namespaces[ni]?.functions || [], parts[3]));
+    }
+    const process = db.processes[pi];
+    const namespace = process.namespaces[ni];
+    const ids = namespace?.functions || [];
+    const map = el("div", undefined, "map");
+    map.setAttribute("aria-label", "Process to namespace to function hierarchy");
+    options(
+      map,
+      "Process",
+      db.processes,
+      pi,
+      (p) => p.name,
+      (_, i) => "architecture/" + i,
+    );
+    options(
+      map,
+      "Namespace",
+      process.namespaces,
+      ni,
+      (n) => n.name,
+      (_, i) => "architecture/" + pi + "/" + i,
+    );
+    options(
+      map,
+      "Function",
+      ids,
+      fi,
+      (id) => db.functions[id].name,
+      (_, i) => "architecture/" + pi + "/" + ni + "/" + i,
+      (id) => (db.functions[id].ambiguous ? db.functions[id].path : ""),
+    );
+    screen.append(map);
+    if (process.unassigned)
+      screen.append(el("p", "These files have no matching process declaration.", "hint"));
+    if (ids.length) functionDetail(screen, db.functions[ids[fi]], focus);
+    else screen.append(el("p", "No indexed functions matched this declared process.", "hint"));
+  }
+  function capabilities(index) {
+    title(screen, "Capabilities", "Business names and ownership declared by the team.");
+    if (index < 0) {
+      const box = el("div", undefined, "stack");
+      db.catalog.forEach((c, i) =>
+        row(
+          box,
+          c.name,
+          [c.owner, c.description, c.functions.length + " functions"].filter(Boolean).join(" · "),
+          "capability/" + i,
+        ),
+      );
+      screen.append(box);
+      if (!db.catalog.length) screen.append(el("p", "No capabilities declared in .qatlas.json.", "hint"));
+      return;
+    }
+    const cap = db.catalog[index];
+    const panel = el("article", undefined, "panel");
+    panel.append(el("h2", cap.name), el("p", cap.description));
+    if (cap.owner) panel.append(el("p", "Owner · " + cap.owner, "meta"));
+    if (cap.aliases.length) panel.append(el("p", "Also known as " + cap.aliases.join(", "), "meta"));
+    panel.append(el("h3", "Linked functions"));
+    list(
+      panel,
+      cap.functions.map((id) => a(db.functions[id].name + " · " + db.functions[id].path, "function/" + id)),
+      "No source functions matched the declaration at this commit.",
+    );
+    panel.append(el("h3", "Declared tests"));
+    list(panel, cap.declared_tests.map(testLabel), "No test IDs declared.");
+    panel.append(el("h3", "Tests with attributed hits"));
+    list(panel, cap.observed_tests.map(testLabel), "No per-test hits attached for the linked functions.");
+    if (db.evidence) panel.append(el("p", db.evidence.binding, "hint"));
+    screen.append(panel, a("All capabilities", "catalog", "action"));
+  }
+  function walkthrough(parts) {
+    const index = validIndex(db.tours, parts[1]);
+    title(screen, "Walkthroughs", index < 0 ? "Authored paths through the source at this revision." : "");
+    if (index < 0) {
+      const box = el("div", undefined, "stack");
+      db.tours.forEach((t, i) =>
+        row(
+          box,
+          t.title,
+          t.steps.length + " steps" + (t.description ? " · " + t.description : ""),
+          "tour/" + i + "/0",
+        ),
+      );
+      screen.append(box);
+      if (!db.tours.length) screen.append(el("p", "No walkthroughs declared in .qatlas.json.", "hint"));
+      return;
+    }
+    const tour = db.tours[index],
+      n = Math.max(0, validIndex(tour.steps, parts[2])),
+      step = tour.steps[n];
+    const panel = el("article", undefined, "panel");
+    panel.append(el("h2", tour.title), el("p", tour.description, "hint"));
+    const bar = el("div", undefined, "next");
+    bar.append(
+      n ? a("← Previous", "tour/" + index + "/" + (n - 1), "action") : el("span", "Start"),
+      el("span", "Step " + (n + 1) + " of " + tour.steps.length),
+      n + 1 < tour.steps.length
+        ? a("Next →", "tour/" + index + "/" + (n + 1), "action")
+        : a("All walkthroughs", "tours", "action"),
+    );
+    panel.append(bar, el("h3", step.title || step.symbol), el("p", step.description, "note"));
+    if (step.function === null)
+      panel.append(el("p", "Stale source anchor · " + step.symbol + " in " + step.path, "stale"));
+    else {
+      const fn = db.functions[step.function];
+      panel.append(a("Inspect " + fn.name, "function/" + fn.id, "action"));
+      source(panel, fn, step.line, false);
+    }
+    screen.append(panel);
+  }
+  function tables(index) {
+    title(screen, "Tables", "Source-based reads, possible writes and column roles.");
+    if (index < 0) {
+      const box = el("div", undefined, "stack");
+      db.tables.forEach((t, i) => row(box, t.name, t.sites.length + " source sites", "table/" + i));
+      screen.append(box);
+      if (!db.tables.length)
+        screen.append(el("p", "No table references resolved among the supported forms.", "hint"));
+      return;
+    }
+    const table = db.tables[index],
+      panel = el("article", undefined, "panel");
+    panel.append(el("h2", table.name, "mono"));
+    for (const [heading, sites] of [
+      ["Possible writes", table.sites.filter((s) => s.kind.startsWith("write-"))],
+      ["Inputs and reads", table.sites.filter((s) => !s.kind.startsWith("write-"))],
+    ]) {
+      panel.append(el("h3", heading));
+      list(
+        panel,
+        sites.map((s) =>
+          a(
+            s.label +
+              " " +
+              s.target +
+              " · " +
+              db.functions[s.function].name +
+              " · " +
+              db.functions[s.function].path +
+              ":" +
+              s.line,
+            "function/" + s.function + "/" + s.line,
+          ),
+        ),
+        "No recognized sites.",
+      );
+    }
+    screen.append(panel, a("All tables", "tables", "action"));
+  }
+  function scripts(parts) {
+    const index = validIndex(db.scripts, parts[1]);
+    title(screen, "Scripts", "Source load sites and candidate files at this revision.");
+    if (index < 0) {
+      const box = el("div", undefined, "stack");
+      db.scripts.forEach((file, i) =>
+        row(
+          box,
+          file.path,
+          file.loads.length +
+            " load or computed system sites · " +
+            file.referenced_by.length +
+            " incoming sites",
+          "script/" + i,
+        ),
+      );
+      screen.append(box);
+      if (!db.scripts.length) screen.append(el("p", "No committed .q files in this revision.", "hint"));
+      return;
+    }
+    const file = db.scripts[index];
+    const card = el("article", undefined, "panel");
+    card.append(el("h2", file.path, "fn-title mono"));
+    if (!file.indexed)
+      card.append(
+        el(
+          "p",
+          "Semantic analysis was withheld for this file. Any load sites shown come from complete commands before the first parser error.",
+          "stale",
+        ),
+      );
+    if (file.test_source) {
+      const lines = file.test_source.split("\n");
+      const focus = parts[2] === "source" && /^\d+$/.test(parts[3] || "") ? Number(parts[3]) : null;
+      source(
+        card,
+        { path: file.path, source: file.test_source, line: 1, end_line: lines.length },
+        focus,
+        true,
+        (n) => "script/" + index + "/source/" + n,
+      );
+    }
+    card.append(el("h3", "Loads and computed system commands"));
+    if (!file.loads.length) card.append(el("p", "No recognized load sites.", "hint"));
+    for (const site of file.loads) {
+      const selected = String(site.line) === parts[2] && String(site.column) === parts[3];
+      const block = el("section", undefined, "load-site" + (selected ? " selected" : ""));
+      const anchor = "script/" + index + "/" + site.line + "/" + site.column;
+      block.append(
+        a("Line " + site.line + ", column " + site.column, anchor, "context"),
+        el("pre", site.source, "load-source"),
+        el("p", site.reason, "hint"),
+      );
+      if (site.candidates.length > 1)
+        block.append(el("p", site.candidates.length + " files match this path.", "hint"));
+      if (site.kind === "relative-script" && !site.candidates.length)
+        block.append(el("p", "No matching .q path in this revision.", "hint"));
+      list(
+        block,
+        site.candidates.map((p) => a(p, "script/" + scriptIndex.get(p))),
+      );
+      card.append(block);
+      if (selected) requestAnimationFrame(() => block.scrollIntoView({ block: "nearest" }));
+    }
+    card.append(el("h3", "Potential loaders of this file"));
+    list(
+      card,
+      file.referenced_by.map((ref) =>
+        a(
+          ref.path +
+            ":" +
+            ref.line +
+            " · " +
+            ref.candidate_count +
+            (ref.candidate_count === 1 ? " candidate" : " candidates"),
+          "script/" + scriptIndex.get(ref.path) + "/" + ref.line + "/" + ref.column,
+        ),
+      ),
+      "No matching literal references.",
+    );
+    card.append(el("h3", "Functions in this file"));
+    list(
+      card,
+      db.functions
+        .filter((fn) => fn.path === file.path)
+        .map((fn) => a(fn.name + " · line " + fn.line, "function/" + fn.id)),
+      "No named functions indexed.",
+    );
+    screen.append(card, a("All scripts", "scripts", "action"));
+  }
+  function runtime() {
+    title(screen, "Runtime", "Measurements and message events from the attached capture.");
+    if (db.runtime) screen.append(document.querySelector("#runtime-fragment").content.cloneNode(true));
+    else
+      screen.append(
+        el("p", "Generate this explorer with --trace to include a capture for this commit.", "hint"),
+      );
+  }
+  function gaps() {
+    title(
+      screen,
+      "Analysis gaps",
+      db.diagnostics.length + " source diagnostics · " + totalUnresolved + " unresolved sites",
+    );
+    if (db.evidence) {
+      screen.append(el("h2", "Attached test evidence"), el("p", db.evidence.binding));
+      list(
+        screen,
+        (db.evidence.limitations || []).map((s) => el("span", s)),
+      );
+      list(
+        screen,
+        (db.evidence.diagnostics || []).map((s) => el("span", s)),
+      );
+    }
+    screen.append(el("h2", "Source diagnostics"));
+    list(
+      screen,
+      db.diagnostics.map((d) => el("span", d.path + ":" + d.line + " · " + d.message)),
+      "No source diagnostics.",
+    );
+    screen.append(el("h2", "Unresolved source sites"));
+    for (const fn of db.functions) {
+      const unresolved = fn.facts.filter((f) => f.kind.startsWith("unresolved-"));
+      if (!unresolved.length) continue;
+      const box = el("div");
+      list(
+        box,
+        unresolved.map((f) =>
+          a(f.label + " · " + f.target + " at line " + f.line, "function/" + fn.id + "/" + f.line),
+        ),
+      );
+      disclosure(screen, fn.name + " · " + fn.path + " · " + unresolved.length + " sites", box);
+    }
+    if (!totalUnresolved)
+      screen.append(el("p", "No unresolved sites recorded by the supported rules.", "hint"));
+  }
+  const searchRows = [];
+  function register(label, detail, route, tags) {
+    searchRows.push({ label, detail, route, text: [label, detail, ...tags].join(" ").toLowerCase() });
+  }
+  db.processes.forEach((p, i) =>
+    register(
+      p.name,
+      "Process",
+      "architecture/" + i,
+      p.namespaces.map((n) => n.name),
+    ),
+  );
+  db.catalog.forEach((c, i) =>
+    register(
+      c.name,
+      "Capability · " + (c.description || c.functions.length + " functions"),
+      "capability/" + i,
+      [
+        c.owner,
+        ...c.aliases,
+        ...c.declared_tests,
+        ...c.observed_tests,
+        ...c.functions.map((id) => db.functions[id].name),
+      ],
+    ),
+  );
+  db.functions.forEach((f) =>
+    register(f.name, "Function · " + f.path + ":" + f.line, "function/" + f.id, [
+      ...f.processes,
+      ...f.capabilities,
+      ...f.tables,
+      ...f.tests,
+    ]),
+  );
+  db.tables.forEach((t, i) =>
+    register(
+      t.name,
+      "Table · " + t.sites.length + " source sites",
+      "table/" + i,
+      t.sites.map((s) => s.target),
+    ),
+  );
+  db.scripts.forEach((file, i) =>
+    register(
+      file.path,
+      "Script · " + file.loads.length + " load or computed system sites",
+      "script/" + i,
+      file.loads.map((site) => site.target),
+    ),
+  );
+  db.tours.forEach((t, i) =>
+    register(t.title, "Walkthrough · " + t.steps.length + " steps", "tour/" + i + "/0", [t.description]),
+  );
+  function search(text) {
+    const words = text.toLowerCase().trim().split(/\s+/);
+    const results = searchRows.filter((r) => words.every((w) => r.text.includes(w)));
+    const limit = 75;
+    title(
+      screen,
+      "Search results",
+      results.length + " matches" + (results.length > limit ? " · showing the first " + limit : ""),
+    );
+    const box = el("div", undefined, "stack");
+    results.slice(0, limit).forEach((r) => row(box, r.label, r.detail, r.route));
+    screen.append(box);
+    if (!results.length)
+      screen.append(el("p", "Try a symbol, business name, repository path, or table.", "hint"));
+  }
+  function draw() {
+    screen.replaceChildren();
+    const parts = location.hash.slice(1).split("/");
+    const eventAnchor = /^at-event-\d+$/.test(parts[0]);
+    const view = eventAnchor ? "runtime" : parts[0] || "architecture";
+    const active =
+      { function: "architecture", capability: "catalog", tour: "tours", table: "tables", script: "scripts" }[
+        view
+      ] || view;
+    for (const link of document.querySelectorAll(".rail nav a")) {
+      if (!query.value.trim() && link.hash === "#" + active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    if (query.value.trim()) {
+      search(query.value);
+      return;
+    }
+    switch (view) {
+      case "architecture":
+      case "function":
+        architecture(parts, view === "function");
+        break;
+      case "catalog":
+      case "capability":
+        capabilities(validIndex(db.catalog, parts[1]));
+        break;
+      case "tours":
+      case "tour":
+        walkthrough(parts);
+        break;
+      case "scripts":
+      case "script":
+        scripts(parts);
+        break;
+      case "tables":
+      case "table":
+        tables(validIndex(db.tables, parts[1]));
+        break;
+      case "runtime":
+        runtime();
+        if (eventAnchor)
+          requestAnimationFrame(() =>
+            document.getElementById(parts[0])?.scrollIntoView({ block: "nearest" }),
+          );
+        break;
+      case "gaps":
+        gaps();
+        break;
+      default:
+        architecture([], false);
+    }
+  }
+  query.addEventListener("input", draw);
+  query.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      query.value = "";
+      draw();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link || !link.hash || !query.value) return;
+    query.value = "";
+    if (link.hash === location.hash) draw();
+  });
+  window.addEventListener("hashchange", () => {
+    query.value = "";
+    // Keep the target element alive when navigating between recorded endpoints.
+    if (
+      /^#at-event-\d+$/.test(location.hash) &&
+      screen.querySelector(".at-runtime") &&
+      document.getElementById(location.hash.slice(1))
+    )
+      return;
+    draw();
+  });
+  draw();
+})();

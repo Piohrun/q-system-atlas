@@ -1,0 +1,4 @@
+{"record":"event","seq":1,"kind":"subscribe","topic":"trade","peer":"rdb-1","correlation":"request-1","site":"subscription","rows":null}
+{"record":"event","seq":2,"kind":"filter","topic":"quote","peer":"rdb-1","correlation":"message-1","site":"filtered","rows":null}
+{"record":"event","seq":3,"kind":"send","topic":"trade","peer":"rdb-1","correlation":"message-2","site":"sent","rows":null}
+{"record":"finish","last_seq":3,"dropped":0}

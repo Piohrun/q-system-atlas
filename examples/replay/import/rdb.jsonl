@@ -1,0 +1,4 @@
+{"record":"event","seq":1,"kind":"receive","topic":"trade","peer":"tickerplant-1","correlation":"message-2","site":"received","rows":null}
+{"record":"event","seq":2,"kind":"insert","topic":"trade","peer":"tickerplant-1","correlation":"message-2","site":"inserted","rows":1}
+{"record":"event","seq":3,"kind":"call","topic":".desk.reprice","peer":null,"correlation":"message-2","site":"invoked","rows":null}
+{"record":"finish","last_seq":3,"dropped":0}

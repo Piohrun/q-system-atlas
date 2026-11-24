@@ -11,12 +11,15 @@ from .repository import AtlasError, entries, manifest
 @dataclass
 class Snapshot:
     revision: str
+    config: dict = field(default_factory=dict)
+    analyzer: dict = field(default_factory=dict)
     blobs: dict = field(default_factory=dict)
     hashes: dict = field(default_factory=dict)
     source_lines: dict = field(default_factory=dict)
     definitions: dict = field(default_factory=dict)
     groups: dict = field(default_factory=lambda: defaultdict(list))
     top_level: dict = field(default_factory=dict)
+    load_sites: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
     duplicates: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
@@ -30,13 +33,54 @@ def labels(value, patterns):
         fnmatchcase(value, choice) for choice in choices))
 
 
-def index(repo, revision, library, read, cache):
+APPLICATION_KINDS = {"application-candidate", "call-candidate"}
+SYSTEM_NAMESPACES = {".h", ".j", ".m", ".Q", ".q", ".z"}
+
+
+def candidate_definitions(snapshot, caller, target):
+    """A missing process declaration leaves compatibility open."""
+    scopes = caller["processes"]
+    return [definition for definition in snapshot.groups.get(target, [])
+            if not scopes or not definition["processes"] or not set(scopes).isdisjoint(definition["processes"])]
+
+
+def resolve_applications(snapshot):
+    """Derive scope-sensitive gaps on the revision's definition, never its cached blob."""
+    for caller in snapshot.definitions.values():
+        gaps = []
+        for fact in caller["facts"]:
+            if fact["kind"] not in APPLICATION_KINDS:
+                continue
+            target = fact["target"]
+            if candidate_definitions(snapshot, caller, target):
+                continue
+            definitions = snapshot.groups.get(target, [])
+            if definitions:
+                gap = dict(fact, kind="unresolved-application-other-process",
+                           other_definitions=[{"path": d["path"], "processes": d["processes"]} for d in definitions])
+            elif target.startswith(".") and "." + target.split(".", 2)[1] in SYSTEM_NAMESPACES:
+                gap = dict(fact, kind="unresolved-system-namespace-application")
+            else:
+                gap = dict(fact, kind="unresolved-application")
+            gaps.append(gap)
+        if gaps:
+            caller["application_gaps"] = gaps
+
+
+def facts_with_application_gaps(definition):
+    gaps = definition.get("application_gaps")
+    if not gaps:
+        return definition["facts"]
+    return sorted(definition["facts"] + gaps, key=lambda f: (f["line"], f["column"], f["kind"], f["target"]))
+
+
+def index(repo, revision, library, read, cache, *, persist=None):
     files = entries(repo, revision)
     config_entry = next((f for f in files if f.path == ".qatlas.json"), None)
     if config_entry and (config_entry.mode == "120000" or config_entry.size > 1024 * 1024):
         raise AtlasError(f"{revision[:12]}: .qatlas.json must be a regular file under 1 MiB")
     config = manifest(read(config_entry.oid) if config_entry else None)
-    snap = Snapshot(revision)
+    snap = Snapshot(revision, config=config)
     for entry in files:
         if entry == config_entry:
             continue
@@ -56,7 +100,11 @@ def index(repo, revision, library, read, cache):
                 parsed = {"definitions": [], "withheld": True,
                           "diagnostics": [{"line": 1, "message": "Source must be UTF-8 text without NUL bytes."}]}
             else:
-                parsed = analyze_file(data, library)
+                parsed = persist.get(entry.oid) if persist else None
+                if parsed is None:
+                    parsed = analyze_file(data, library)
+                    if persist:
+                        persist.put(entry.oid, parsed)
             cache[entry.oid] = (parsed, (source or "").split("\n"), hashlib.sha256(data).hexdigest())
         parsed, lines, snap.hashes[path] = cache[entry.oid]
         snap.source_lines[path] = lines
@@ -65,6 +113,7 @@ def index(repo, revision, library, read, cache):
         if parsed.get("withheld"):
             snap.unavailable.add(path)
         snap.top_level[path] = parsed.get("top_level", [])
+        snap.load_sites[path] = parsed.get("load_sites", [])
         processes = labels(path, config["processes"])
         counts = Counter(d["name"] for d in parsed["definitions"])
         for d in parsed["definitions"]:
@@ -74,7 +123,7 @@ def index(repo, revision, library, read, cache):
                     snap.note(path, d["line"], f'{d["name"]} is defined repeatedly here. Its active definition depends on execution order.')
                     snap.duplicates.add(key)
                 continue
-            definition = dict(d, path=path, source="\n".join(lines[d["line"]-1:d["end_line"]]),
+            definition = dict(d, path=path,
                               processes=processes, capabilities=labels(d["name"], config["capabilities"]))
             snap.definitions[key] = definition
             snap.groups[d["name"]].append(definition)
@@ -85,4 +134,5 @@ def index(repo, revision, library, read, cache):
         if ambiguous:
             first = definitions[0]
             snap.note(first["path"], first["line"], f"{name} has multiple source definitions. Use file-specific evidence to distinguish them.")
+    resolve_applications(snap)
     return snap

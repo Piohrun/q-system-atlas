@@ -23,7 +23,7 @@ def command(repo, *args):
     # Do not fetch missing promised objects when reviewing a partial clone offline.
     # A caller in a Git hook may have GIT_DIR or GIT_OBJECT_DIRECTORY for a different repo.
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-    env.update(GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0", LC_ALL="C")
+    env.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0", LC_ALL="C")
     return {"args": ["git", "--no-replace-objects", "-C", str(repo), *args], "env": env}
 
 
@@ -39,22 +39,37 @@ def resolve(repo: Path, ref: str) -> str:
 
 
 def entries(repo, revision):
-    records = git(repo, "ls-tree", "-lrz", "--full-tree", revision)
-    result = []
+    # A long ls-tree asks Git for the size of every file. Select the q paths
+    # first so unrelated missing blobs in a partial clone need no transport.
+    records = git(repo, "ls-tree", "-rz", "--full-tree", revision)
+    selected = []
     for record in records.split(b"\0"):
         if not record:
             continue
         meta, path = record.split(b"\t", 1)
         if not (path.endswith(b".q") or path == b".qatlas.json"):
             continue
-        mode, kind, oid, size = meta.split()
+        mode, kind, oid = meta.split()
         if kind == b"blob":
             try:
                 decoded = path.decode("utf-8")
             except UnicodeDecodeError as exc:
                 raise AtlasError(f"Source path is not UTF-8: {path!r}") from exc
-            result.append(Entry(mode.decode(), oid.decode(), int(size), decoded))
-    return sorted(result, key=lambda entry: entry.path)
+            selected.append((mode.decode(), oid.decode(), decoded))
+    oids = sorted({oid for _, oid, _ in selected})
+    if not oids:
+        return []
+    sizes = subprocess.run(**command(repo, "cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)"),
+                           input=("\n".join(oids) + "\n").encode("ascii"), capture_output=True)
+    if sizes.returncode:
+        raise AtlasError(sizes.stderr.decode(errors="replace").strip() or "Required q objects are unavailable locally")
+    by_id = {}
+    for row in sizes.stdout.splitlines():
+        fields = row.split()
+        if len(fields) != 3 or fields[1] != b"blob":
+            raise AtlasError(f"Required Git blob unavailable locally: {row.decode(errors='replace')}")
+        by_id[fields[0].decode()] = int(fields[2])
+    return sorted((Entry(mode, oid, by_id[oid], path) for mode, oid, path in selected), key=lambda entry: entry.path)
 
 
 @contextmanager
@@ -79,14 +94,14 @@ def blob_reader(repo):
 
 def manifest(data):
     if data is None:
-        return {"processes": {}, "capabilities": {}}
+        return {"processes": {}, "capabilities": {}, "catalog": {}, "tours": {}}
     try:
         obj = json.loads(data)
     except (ValueError, UnicodeError) as exc:
         raise AtlasError(f"Invalid .qatlas.json: {exc}") from exc
     if not isinstance(obj, dict) or type(obj.get("schema_version")) is not int or obj["schema_version"] != 1:
         raise AtlasError(".qatlas.json requires schema_version 1")
-    if set(obj) - {"schema_version", "processes", "capabilities"}:
+    if set(obj) - {"schema_version", "processes", "capabilities", "catalog", "tours"}:
         raise AtlasError("Unknown section in .qatlas.json")
     result = {}
     for key in ("processes", "capabilities"):
@@ -97,4 +112,9 @@ def manifest(data):
         ):
             raise AtlasError(f"Each {key} entry in .qatlas.json needs a name and a list of patterns")
         result[key] = rules
+    if "catalog" in obj or "tours" in obj:
+        from .guide import validate_guide
+        result.update(validate_guide(obj))
+    else:
+        result.update(catalog={}, tours={})
     return result

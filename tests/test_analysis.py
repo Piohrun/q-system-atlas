@@ -27,6 +27,16 @@ class AnalysisTests(unittest.TestCase):
         definition, = self.parse(text)["definitions"]
         return {(fact["kind"], fact["target"]) for fact in definition["facts"]}
 
+    def test_compact_file_preserves_only_each_definition_and_its_byte_columns(self):
+        functions = [f".desk.f{i}:{{[x] x+{i}}}" for i in range(120)]
+        text = 'label:"€";' + ";".join(functions)
+        rows = self.parse(text)["definitions"]
+        self.assertEqual([d["source"] for d in rows], functions)
+        for d in rows:
+            fragment = text.encode()[d["column"] - 1:d["end_column"] - 1]
+            self.assertEqual(fragment.decode(), d["source"])
+        self.assertLess(sum(len(d["source"]) for d in rows), len(text))
+
     def test_symbol_and_binding_update(self):
         quoted = self.facts(".bank.reprice:{[] update px:px*2 from `trade}")
         self.assertIn(("write-table-by-name", "trade"), quoted)
@@ -96,3 +106,27 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"][0]["line"], 2)
         self.assertTrue(analyze_file(b"/\xff", self.library)["withheld"])
         self.assertEqual(self.parse("")["top_level"], [])
+
+    def test_global_modification_and_trapped_value(self):
+        self.assertEqual(self.facts("f:{[v] .items,::v}"), {("modify-binding-by-name", ".items")})
+        self.assertEqual(self.facts("f:{[k;v] countByKey[k]+::v}"), {("modify-binding-by-name", "countByKey")})
+        self.assertIn(("unresolved-indirect-operation", ".:"), self.facts('f:{[k] @[.:;k;0]}'))
+        self.assertTrue(analyze_file(b"f:{[v] .items,::v", self.library)["withheld"])
+
+    def test_structural_fingerprints_and_clone_eligibility(self):
+        def hash_of(code):
+            return self.parse("f:" + code)["definitions"][0]
+        straightforward = hash_of("{[px;qty] px*qty+1}")
+        layout = hash_of("{[px;qty]\n / comment\n px * qty+1}")
+        renamed = hash_of("{[a;b] a*b+1}")
+        for key in ("shape_digest", "clone_digest", "shape_size"):
+            self.assertEqual(straightforward[key], layout[key], key)
+        self.assertGreater(straightforward["shape_size"], 7)
+        self.assertNotEqual(straightforward["shape_digest"], renamed["shape_digest"])
+        self.assertEqual(straightforward["clone_digest"], renamed["clone_digest"])
+        for expr in ("{[a;b] a*b+2}", "{[a;b] b*a+1}"):
+            self.assertNotEqual(renamed["clone_digest"], hash_of(expr)["clone_digest"])
+        for expr in ("{[a] value a}", "{[a] a*global}", "{x+1}", "{[a] a[0]}"):
+            self.assertIsNone(hash_of(expr)["clone_digest"])
+        for a, b in [('{"a b"}', '{"a  b"}'), ('{`one}', '{`two}'), ('{[]1 2}', '{[]12}'), ('{[]1;}', '{[]1}')]:
+            self.assertNotEqual(hash_of(a)["shape_digest"], hash_of(b)["shape_digest"])

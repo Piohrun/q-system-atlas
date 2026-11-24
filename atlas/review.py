@@ -2,7 +2,9 @@
 from collections import Counter, defaultdict
 import json
 
+from .index import APPLICATION_KINDS, candidate_definitions, facts_with_application_gaps
 from .repository import AtlasError
+from .comparison import move_candidates, resolution_diff, scenario_diff, source_basis, verdict_diff
 
 
 def difference(facts, other):
@@ -22,12 +24,9 @@ def callers_by_definition(snapshot, side):
     possible = defaultdict(list)
     for caller in snapshot.definitions.values():
         for fact in caller["facts"]:
-            if fact["kind"] not in {"application-candidate", "call-candidate"}:
+            if fact["kind"] not in APPLICATION_KINDS:
                 continue
-            for callee in snapshot.groups.get(fact["target"], []):
-                a, b = caller["processes"], callee["processes"]
-                if a and b and set(a).isdisjoint(b):
-                    continue
+            for callee in candidate_definitions(snapshot, caller, fact["target"]):
                 possible[(callee["path"], callee["name"])].append(
                     {"name": caller["name"], "path": caller["path"], "line": fact["line"], "side": side})
     return possible
@@ -51,7 +50,7 @@ def table_sites(snapshot, side):
 
 def unresolved_sites(snapshot, side):
     return [dict(f, side=side, name=d["name"], path=d["path"])
-            for d in snapshot.definitions.values() for f in d["facts"]
+            for d in snapshot.definitions.values() for f in facts_with_application_gaps(d)
             if f["kind"].startswith("unresolved-")]
 
 
@@ -141,7 +140,14 @@ def compare(base, head, evidence, states):
     observed = [dict(path=path, name=name, scenario=scenario,
                      base=bo.get((path, name, scenario)), head=ho.get((path, name, scenario)))
                 for path, name, scenario in sorted(bo.keys() | ho.keys())]
-    return dict(schema_version=1, base=base.revision, head=head.revision,
+    for change in changes:
+        change["basis"] = source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"])
+    from .impact import impact_summary
+    return dict(schema_version=1, base=base.revision, head=head.revision, analyzer=head.analyzer,
+                impact=impact_summary(changes, base, head),
+                resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
+                verdict_changes=verdict_diff(evidence),
+                measurement_changes=scenario_diff(observed),
                 files=dict(base=len(base.blobs), head=len(head.blobs)), changed_files=changed_files,
                 changes=changes, tables=tables, observations=observed, evidence=evidence, source_sites=excerpts, unresolved_sites=unresolved,
                 diagnostics=sorted(diagnostics, key=lambda d: (d["side"], d["path"], d["line"], d["message"])))

@@ -5,6 +5,8 @@ from difflib import SequenceMatcher
 from html import escape
 import json
 
+from .profiles import profile_html, profile_lines
+
 
 SIDES = ("base", "head")
 LABELS = {
@@ -23,7 +25,9 @@ LABELS = {
     "function-reference": "Function used as a value",
     "projection-candidate": "Possible function projection",
     "possible-async-ipc": "Possible asynchronous IPC send",
-    "unresolved-application": "Unresolved application",
+    "unresolved-application": "No indexed function (possible external code, runtime binding or data)",
+    "unresolved-application-other-process": "Matching functions appear only in other declared processes",
+    "unresolved-system-namespace-application": "q system namespace application with an unverified runtime binding",
     "unresolved-apply-or-index": "Function call or indexing",
     "unresolved-peer": "Unknown IPC peer",
     "unresolved-functional-columns": "Computed qSQL columns",
@@ -36,6 +40,14 @@ LABELS = {
 
 def fact_label(kind):
     return LABELS.get(kind, kind.replace("-", " ").capitalize())
+
+
+def site_label(site):
+    label = fact_label(site["kind"])
+    if site.get("other_definitions"):
+        places = [d["path"] + " (" + ", ".join(d["processes"]) + ")" for d in site["other_definitions"]]
+        label += " · " + ", ".join(places)
+    return label
 
 
 def safe_text(value):
@@ -78,6 +90,9 @@ def _refs(change):
 class _Index:
     def __init__(self, review):
         self.lines = {}
+        self.symbol_lines = {}
+        clipped = set()
+        end_columns = {}
         self.table_id = {}
         self.fact_table = {}
         self.test_refs = defaultdict(list)
@@ -90,10 +105,18 @@ class _Index:
                 definition = change.get(side)
                 if definition:
                     for line in range(definition["line"], definition["end_line"] + 1):
-                        self.lines.setdefault((side, definition["path"], line), f"change-{i}-{side}-L{line}")
+                        key = side, definition["path"], line
+                        anchor = f"change-{i}-{side}-L{line}"
+                        if key in self.lines or (line == definition["line"] and definition.get("column", 1) > 1):
+                            clipped.add(key)
+                        if line == definition["end_line"] and "end_column" in definition:
+                            end_columns[key] = definition["end_column"]
+                        self.lines.setdefault(key, anchor)
+                        self.symbol_lines[key + (change["name"],)] = anchor
         for site in review.get("source_sites", []):
             key = site["side"], site["path"], site["line"]
-            if key not in self.lines:
+            has_neighbour = key in end_columns and site["source"].encode("utf-8")[end_columns[key] - 1:].strip(b"; \t\r")
+            if key not in self.lines or key in clipped or has_neighbour:
                 self.lines[key] = f"site-{len(self.excerpts)}"
                 self.excerpts[key] = site["source"]
         for i, table in enumerate(review.get("tables", [])):
@@ -108,11 +131,11 @@ class _Index:
                     self.test_refs[side, name].append(test)
 
 
-def _where(index, side, path, line, column=None):
+def _where(index, side, path, line, column=None, owner=None):
     label = _h(_location(path, line))
     if column:
         label += f":{_h(column)}"
-    anchor = index.lines.get((side, path, line))
+    anchor = index.symbol_lines.get((side, path, line, owner)) or index.lines.get((side, path, line))
     return f'<a class="loc" href="#{anchor}">{label}</a>' if anchor else f'<span class="loc">{label}</span>'
 
 
@@ -173,7 +196,7 @@ def _effects(change, index):
             groups.append(
                 f'<li class="effect {side}"><span class="effect-badge"><b aria-hidden="true">{marker}</b> '
                 f'{key.title()}</span><span>{_h(fact_label(fact["kind"]))} {target}</span>'
-                f'{_where(index, side, path, fact["line"], fact["column"])}</li>'
+                f'{_where(index, side, path, fact["line"], fact["column"], change["name"])}</li>'
             )
     if groups:
         return '<ul class="effects">' + "".join(groups) + '</ul>'
@@ -248,11 +271,13 @@ def _change_html(change, i, index):
     for side in SIDES:
         d = change.get(side)
         if d:
-            locations.append(f'{side.title()} {_where(index, side, d["path"], d["line"])}')
+            locations.append(f'{side.title()} {_where(index, side, d["path"], d["line"], d.get("column"), change["name"])}')
     details.append('<p class="locations">' + ' <span aria-hidden="true">·</span> '.join(locations) + '</p>')
     for label, values in _refs(change):
         if values:
             details.append(f'<p class="meta"><strong>{label}</strong> {_h(", ".join(values))}</p>')
+    if change.get("basis"):
+        details.append(f'<p class="meta">{_h(change["basis"])}</p>')
     headline = _headline(change, html=True)
     if headline:
         details.append(f'<p class="headline">{headline}</p>')
@@ -263,7 +288,7 @@ def _change_html(change, i, index):
         for caller in change["callers"]:
             side = caller.get("side", "head" if change.get("head") else "base")
             sites.append(f'{_dec(caller["name"])} <span class="muted">{_h(side.title())}</span> '
-                         f'{_where(index, side, caller["path"], caller["line"])}')
+                         f'{_where(index, side, caller["path"], caller["line"], owner=caller["name"])}')
         details.append('<details class="context"><summary>Possible callers · ' + str(len(sites)) +
                        '</summary>' + _list(sites) + '</details>')
     matches = []
@@ -291,10 +316,13 @@ def _tables_html(review, index):
     if not tables:
         return "".join(chunks) + '<p class="empty">No table access identified by the supported rules.</p>'
     chunks.append('<p class="hint">Recognized source sites for named tables. Open a table to inspect its readers and possible writers.</p>')
+    if any(not t["name"].startswith(".") and any(f["kind"] == "write-table-by-name" for f in t["sites"]) for t in tables):
+        chunks.append('<p class="hint">Unqualified symbol targets depend on the active q namespace at invocation. '
+                      'Matching spellings can refer to different tables.</p>')
     for table in tables:
         side, sites = _table_sites(table)
         rows = [f'{_h(fact_label(s["kind"]))} {_dec(s["target"])} <span class="muted">in</span> {_dec(s["name"])} '
-                + _where(index, side, s["path"], s["line"]) for s in sites]
+                + _where(index, side, s["path"], s["line"], owner=s["name"]) for s in sites]
         chunks.append(f'<details class="table-record"><summary>{_dec(table["name"])} '
                       f'<span>{side.title()} · {_count(len(rows), "site")}</span></summary>'
                       f'<div id="{index.table_id[table["name"]]}">{_list(rows)}</div></details>')
@@ -303,13 +331,17 @@ def _tables_html(review, index):
 
 def _evidence_html(review):
     chunks = [_section_title("Test evidence", "evidence")]
+    verdicts = review.get("verdict_changes", [])
+    if verdicts:
+        chunks.append("<h3>Changed test outcomes</h3>" + _list(
+            f'{_h(v["label"])} · {_h(v["base"] or "unobserved")} → {_h(v["head"] or "unobserved")}' for v in verdicts))
     if not any(review.get("evidence", {}).values()):
-        return "".join(chunks) + '<p class="empty">No resQ run was attached to either revision.</p>'
+        return "".join(chunks) + '<p class="empty">No test run was attached to either revision.</p>'
     for side in SIDES:
         run = review["evidence"].get(side)
         chunks.append(f'<section class="run"><h3>{side.title()} run</h3>')
         if run is None:
-            chunks.append('<p class="hint">No resQ run attached.</p></section>')
+            chunks.append('<p class="hint">No test run attached.</p></section>')
             continue
         chunks.append(f'<p>{_h(run["binding"])}</p>')
         tests = run["tests"]
@@ -328,12 +360,30 @@ def _evidence_html(review):
     return "".join(chunks)
 
 
+def _resolution_lines(review):
+    def describe(side):
+        if side is None:
+            return "No recognized application at this target"
+        if side["candidates"]:
+            return ", ".join(side["candidates"])
+        return fact_label(side["gap"]) if side["gap"] else "No source match"
+
+    for row in review.get("resolution_changes", []):
+        site = (row["head"] or row["base"])["sites"][0]
+        yield (f'{row["caller"]} ({row["path"]}:{site["line"]}) · {row["target"]} · '
+               f'{describe(row["base"])} → {describe(row["head"])}')
+
+
 def _changed_files_html(review):
     files = review.get("changed_files", [])
     if not files:
         return ""
     rows = _list(f'{_h(f["status"].capitalize())} · {_dec(f["path"])}' for f in files)
-    return f'<details class="context"><summary>{_count(len(files), "changed q file")}</summary>{rows}</details>'
+    moves = _list(f'{_dec(m["name"])} · {_h(m["base_path"])} → {_h(m["head_path"])}'
+                  for m in review.get("source_moves", [])) if review.get("source_moves") else ""
+    if moves:
+        moves = "<p>Possible source moves with matching names and syntax</p>" + moves
+    return f'<details class="context"><summary>{_count(len(files), "changed q file")}</summary>{rows}{moves}</details>'
 
 
 def _source_sites_html(index):
@@ -358,8 +408,8 @@ def _unresolved_html(sites, index):
     if not sites:
         return ""
     items = (
-        f'{_h(fact_label(site["kind"]))} {_dec(site["target"])} in {_dec(site["name"])} · '
-        + _where(index, "head", site["path"], site["line"], site["column"]) for site in sites
+        f'{_h(site_label(site))} {_dec(site["target"])} in {_dec(site["name"])} · '
+        + _where(index, "head", site["path"], site["line"], site["column"], site["name"]) for site in sites
     )
     return ('<details class="context"><summary>Unresolved at the head revision · '
             + _count(len(sites), "site") + '</summary>' + _list(items) + '</details>')
@@ -395,12 +445,20 @@ def render_html(review: dict) -> str:
         pieces.extend(_change_html(c, i, index) for i, c in enumerate(changes))
     else:
         pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
+    if review.get("resolution_changes"):
+        pieces.append('<section><h2>Source resolution in unchanged callers</h2>' +
+                      _list(_h(line) for line in _resolution_lines(review)) + '</section>')
+    if "impact" in review and (review["impact"]["groups"] or review["impact"].get("skipped_changes") or review["impact"].get("truncated_groups")):
+        from .impact import render_impact_html
+        pieces.append(render_impact_html(review["impact"]))
     standalone = _standalone_observations(review, index)
     if standalone:
         pieces.append('<section><h2>Scenario observations</h2>')
         for obs in standalone:
             pieces.append(f'<h3>{_dec(obs["name"])} · {_dec(obs["path"])}</h3>' + _observation_html(obs))
         pieces.append('</section>')
+    if "profiles" in review:
+        pieces.append(profile_html(review["profiles"]))
     pieces.extend([_tables_html(review, index), _evidence_html(review), _section_title("Analysis gaps", "gaps")])
     if gaps:
         pieces.append(_list(f'{_h(g["side"].title())} · {_where(index, g["side"], g["path"], g["line"])} '
@@ -424,6 +482,8 @@ def render_text(review: dict) -> str:
         lines.append(f'  {f["status"].capitalize()} q file  {f["path"]}')
     for change in review["changes"]:
         lines.extend(["", f'{change["name"]} · {change["status"]}'])
+        if change.get("basis"):
+            lines.append(f'  {change["basis"]}')
         headline = _headline(change)
         if headline:
             lines.append(f"  {headline}")
@@ -458,6 +518,11 @@ def render_text(review: dict) -> str:
         for obs in index.observations[(change["path"], change["name"])]:
             lines.append(f'  Observed in scenario · {obs["scenario"]} · source blobs matched')
             lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+    if review.get("resolution_changes"):
+        lines.extend(["", "Source resolution in unchanged callers", *_resolution_lines(review)])
+    if "impact" in review and (review["impact"]["groups"] or review["impact"].get("skipped_changes") or review["impact"].get("truncated_groups")):
+        from .impact import render_impact_text
+        lines.extend(["", render_impact_text(review["impact"]).rstrip()])
     for obs in _standalone_observations(review, index):
         lines.append(f'  Observed in scenario · {obs["scenario"]} · {obs["name"]} in {obs["path"]} · source blobs matched')
         lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
@@ -469,11 +534,15 @@ def render_text(review: dict) -> str:
         lines.append(f'  {table["name"]} · {side.title()}')
         for site in sites:
             lines.append(f'    {fact_label(site["kind"])} {site["target"]} in {site["name"]}  {_location(site["path"], site["line"])}')
+    for move in review.get("source_moves", []):
+        lines.append(f'  Matching source across paths: {move["name"]}  {move["base_path"]} → {move["head_path"]}')
     lines.extend(["", "Test evidence"])
+    for v in review.get("verdict_changes", []):
+        lines.append(f'  Changed test outcome: {v["label"]}  {v["base"] or "unobserved"} → {v["head"] or "unobserved"}')
     for side in SIDES:
         run = review.get("evidence", {}).get(side)
         if not run:
-            lines.append(f'  {side.title()} · No resQ run attached.')
+            lines.append(f'  {side.title()} · No test run attached.')
             continue
         lines.append(f'  {side.title()} · {run["binding"]}')
         for test in run["tests"]:
@@ -482,6 +551,8 @@ def render_text(review: dict) -> str:
             lines.append(f'    Run diagnostic  {note}')
         for note in run["limitations"]:
             lines.append(f'    Evidence limitation  {note}')
+    if "profiles" in review:
+        lines.extend(["", "Measured profiles", *profile_lines(review["profiles"])])
     lines.extend(["", "Analysis gaps"])
     if not review["diagnostics"]:
         lines.append("  No source diagnostics were reported.")
@@ -491,7 +562,7 @@ def render_text(review: dict) -> str:
     if sites:
         lines.append(f'  Unresolved at the head revision · {_count(len(sites), "site")}')
         for site in sites[:5]:
-            lines.append(f'    {fact_label(site["kind"])} {site["target"]} in {site["name"]}  '
+            lines.append(f'    {site_label(site)} {site["target"]} in {site["name"]}  '
                          f'{_location(site["path"], site["line"])}:{site["column"]}')
         if len(sites) > 5:
             lines.append('    First five shown. The JSON report includes every unresolved site.')

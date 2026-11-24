@@ -1,0 +1,18 @@
+--- a/grammar.js
++++ b/grammar.js
+@@ -151,5 +151,6 @@
+         $.infix_projection,
+         $.builtin_infix_func,
+         $.implicit_composition,
++        alias(token('.:'), $.builtin_infix_func), // unary value used as a function argument
+         $.assignment_func
+       )),
+@@ -319,6 +320,8 @@
+       ':', // care for this symbol
+       token(choice(
+         '::',
++        // Augmented global assignment forms verified on native q.
++        '+::', ',::',
+         // regular assignment
+         '+:', '-:', '*:', '%:', // math
+         '>:', '<:', '~:', '=:', // comparison

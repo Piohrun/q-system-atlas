@@ -1,0 +1,65 @@
+# Explore a system at a commit
+
+`qatlas explore` reads a local Git tree and builds one HTML file. Open that file in a browser with JavaScript enabled. You can move from a declared process to a namespace, open a function, follow possible callers or callees, and inspect source lines. The page contains its data and browser assets. You can also consume the same model as JSON.
+
+```sh
+./qatlas explore --repo /path/to/project --ref main --html system.html --json system.json
+./qatlas catalog "exposure" --repo /path/to/project --ref main --format json
+./qatlas tour "Follow an intraday price" --repo /path/to/project --ref main --output price.tour
+```
+
+Use the search box for a function name, process, capability alias, path or table column. For example, search for a gateway process, select its namespace and function, and follow **Possible calls from here**. Source lines are available at each end. A function assigned to two processes appears in both hierarchies. **Unassigned files** holds functions without a matching declaration. Runtime-dependent applications, missing syntax and ambiguities have their own entries under **Analysis gaps**.
+
+## Describe capabilities and walkthroughs
+
+Add optional sections to the existing version-one `.qatlas.json` manifest. `capabilities` supplies symbol patterns. The `catalog` section holds manually authored descriptions, ownership, aliases and intended test IDs. A catalogue entry with no matching functions stays visible. Unknown test IDs remain authored links; a provided resQ report supplies observed status and per-test coverage where available.
+
+```json
+{
+  "schema_version": 1,
+  "processes": {"RDB": ["src/*.q"]},
+  "capabilities": {"Intraday repricing": [".desk.reprice", ".desk.close"]},
+  "catalog": {
+    "Intraday repricing": {
+      "description": "Update the stored intraday trade price.",
+      "owner": "Market data engineering",
+      "aliases": ["price update"],
+      "tests": ["test_7aa662b8101a7975ce15eaca7e6a26cc"]
+    }
+  },
+  "tours": {
+    "Follow an intraday price": {
+      "description": "Trace a price from its update to the end-of-day call.",
+      "steps": [
+        {"path": "src/pricing.q", "symbol": ".desk.reprice", "title": "Where prices change", "description": "Inspect the named table argument."},
+        {"path": "src/close.q", "symbol": ".desk.close", "description": "Follow the possible call into repricing."}
+      ]
+    }
+  }
+}
+```
+
+Tour steps resolve a path and symbol against the selected commit. Each opens the current definition line and supports previous/next navigation. The explorer flags stale steps. CodeTour export refuses stale anchors so a walkthrough cannot silently point to another line. Put the exported document in the source repository's `.tours/` directory to use it with the CodeTour extension.
+
+## Attach measurements
+
+```sh
+./qatlas explore --repo /path/to/project --ref HEAD \
+  --report artifacts/test-results.json --coverage artifacts/coverage.json \
+  --trace artifacts/trace.json --html system.html
+```
+
+The resQ importer checks run and revision metadata. Attributed function hits link to the corresponding file and symbol. The independent authored test association remains visible even with no capture. `--junit tests.xml` can supply declared test outcomes when those are all that are available. The source and coverage limitations are visible under **Analysis gaps**. With a trace attached, **Runtime** shows per-process sequence lanes, correlated sends and receives, observed counts and profiles. Static and recorded claims retain their own evidence scopes.
+
+## Follow script dependencies
+
+**Scripts** lists every committed `.q` path, its load sites and its potential loaders. Choose a file to see the exact command, line and byte column. Follow a candidate to inspect its own outgoing references, or follow an incoming site back to its source. Selecting the file path on a function opens the same view. The JSON export exposes this information in `scripts[].loads` and `scripts[].referenced_by`.
+
+Atlas recognizes literal `\l` commands and applications of `system` with a literal load command. For a relative path, it lists every committed path with the same whole-component suffix. A file in the calling script’s directory gets no special priority. The process working directory, installation search directories, deployed files and changes made by earlier commands determine the actual result. A unique repository match is still a candidate. [KX on script loading and working directories](https://code.kx.com/q4m3/14_Introduction_to_kdb%2B/#1482-q-in-da-hood)
+
+The explorer identifies computed load paths, environment expressions, absolute paths, parent traversal and possible directory/database loads separately. A fully computed `system` command is listed with an unknown operation. No deployment path mapping, script execution order or execution count is inferred. Paths in ordinary strings and comments produce no edges. Files withheld by the parser remain listed with their analysis status.
+
+
+When a supplied report names a committed, readable test file, selecting the test opens that file’s source at the chosen revision. This also works for test DSL files whose function analysis was withheld. A complete standalone load before the first parser recovery location can still be followed from that file. No later recovered commands contribute dependencies.
+
+**Analysis gaps** includes applications whose names have no eligible source definition in the chosen revision. An unmatched name can refer to externally deployed code, runtime-created bindings or indexed data. A separate finding identifies names whose indexed functions belong exclusively to other declared processes, and lists those declarations in the JSON export. An unlabelled source file leaves process compatibility open. Names under the documented q system namespaces carry a runtime-binding label when their implementation is absent from the project. [KX system namespaces](https://code.kx.com/q/basics/namespaces/)

@@ -1,0 +1,75 @@
+{
+  "contextMeasurement": {
+    "contextLimit": 10000,
+    "contexts": [
+      {
+        "attempt": 0,
+        "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+        "description": "preserve the row count",
+        "file": "tests/test_pricing.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": "",
+            "hits": 1,
+            "kind": "statement",
+            "metricId": "metric_25e081caed4360ba783d6040c0f63a21",
+            "siteId": "statement_2b196488c3a07893eb8c212fab914bb0"
+          },
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": "",
+            "hits": 1,
+            "kind": "statement",
+            "metricId": "metric_6f8d46a8e39096c36273df92140d8af5",
+            "siteId": "statement_487b85d5263a01098572611a5a674816"
+          },
+          {
+            "contextId": "test_7aa662b8101a7975ce15eaca7e6a26cc",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.reprice",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_c21e5de9895616df8af96d0ee4b767ab",
+            "siteId": ""
+          }
+        ],
+        "suite": "Repricing",
+        "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc"
+      }
+    ],
+    "detail": "test",
+    "enabled": true,
+    "entryLimit": 250000,
+    "schemaVersion": 1,
+    "summary": {
+      "branchHits": 0,
+      "contextsStored": 1,
+      "droppedMetricHits": 0,
+      "functionHits": 1,
+      "metricEntriesStored": 3,
+      "overflowActivations": 0,
+      "statementHits": 2,
+      "truncated": false,
+      "unattributedHits": 0
+    }
+  },
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "kind": "resq-coverage",
+  "runId": "system-demo-base",
+  "schemaVersion": 2,
+  "summary": {
+    "statementMode": true,
+    "statementSiteInstrumentationComplete": false
+  }
+}

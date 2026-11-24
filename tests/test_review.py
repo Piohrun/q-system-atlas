@@ -83,6 +83,9 @@ class RevisionReviewTests(unittest.TestCase):
         change, = doc["changes"]
         self.assertEqual(change["status"], "removed")
         self.assertEqual(change["callers"][0]["side"], "base")
+        caller, = [r for r in doc["resolution_changes"] if r["caller"] == ".desk.close"]
+        self.assertEqual(caller["base"]["candidates"], ["src/pricing.q"])
+        self.assertEqual(caller["head"]["candidates"], [])
         self.assertTrue(any(f["target"] == "trade.px" for f in change["removed"]))
 
     def test_read_from_a_table_binding_is_discoverable(self):

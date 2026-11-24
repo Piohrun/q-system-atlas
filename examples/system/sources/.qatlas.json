@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "processes": {
+    "Intraday RDB": ["src/*.q", "risk/*.q", "analytics/*.q"],
+    "Risk gateway": ["gateway/*.q", "risk/*.q"],
+    "Tickerplant": ["feed/*.q"]
+  },
+  "capabilities": {
+    "Intraday repricing": [".desk.reprice", ".desk.close", ".desk.mark", ".desk.notional"],
+    "Exposure reporting": [".risk.*", ".gateway.prices"],
+    "Trade distribution": [".feed.publish", ".gateway.route"]
+  },
+  "catalog": {
+    "Intraday repricing": {
+      "description": "Update prices held by the intraday trade service.",
+      "owner": "Market data engineering",
+      "aliases": ["price update", "marks"],
+      "tests": ["test_7aa662b8101a7975ce15eaca7e6a26cc"]
+    },
+    "Exposure reporting": {
+      "description": "Compute gross exposure by desk for active trades.",
+      "owner": "Risk engineering",
+      "aliases": ["position value", "notional"]
+    },
+    "Trade distribution": {
+      "description": "Forward trade updates over the configured IPC connection.",
+      "owner": "Market data engineering"
+    }
+  },
+  "tours": {
+    "Follow an intraday price": {
+      "description": "Trace a price from its mutation to a risk report, then inspect where a runtime peer must be observed.",
+      "steps": [
+        {"path":"src/pricing.q","symbol":".desk.reprice","title":"Where the price changes","description":"The named table target allows this operation to change stored trade prices."},
+        {"path":"analytics/exposure.q","symbol":".risk.exposure","title":"What the risk team reads","description":"Price and size determine gross exposure. Active selects the rows and desk groups them."},
+        {"path":"gateway/request.q","symbol":".gateway.route","title":"Where source evidence ends","description":"The update message has a literal method. The identity of the peer depends on the handle supplied at runtime."}
+      ]
+    }
+  }
+}

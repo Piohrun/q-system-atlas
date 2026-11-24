@@ -1,0 +1,61 @@
+# Follow a q field through the system
+
+A developer changes how a desk computes gross exposure. The query below produces three different dependencies. Price and quantity provide the amount, symbol determines the group, and size controls which rows reach the sum.
+
+```q
+.desk.exposure:select gross:sum px*qty by desk:sym from .feed.trade where size>10
+```
+
+```sh
+./qatlas lineage .feed.trade.px --repo /path/to/project --ref HEAD
+./qatlas lineage .desk.exposure.gross --direction upstream --repo /path/to/project
+./qatlas lineage .feed.trade.px --direction downstream --format html --repo /path/to/project > lineage.html
+```
+
+The first command finds the query and shows its other inputs alongside price. The second traces from the named output field to `.feed.trade.px` and `.feed.trade.qty`. The third follows possible consumers of price. All three read committed Git blobs. Omit the target to browse all recognized operations. Use `--format json` for an agent or CI script.
+
+## Reading an operation
+
+Every operation identifies its Git path, one-based source line and UTF-8 byte column. The end position is exclusive. The JSON supplies a span and the original q expression for each field claim. A field has one of these roles.
+
+| Role | How to interpret it |
+| --- | --- |
+| `value` | The expression produces an output. An alias names that output. Constants can produce an output with no source columns. |
+| `group` | The input partitions rows. A named grouping expression also produces an output key. |
+| `filter` | The input can change which rows reach the result. |
+| `join-key` | The field participates in matching rows across named inputs. |
+| `drop` | A delete mentions this field as a removal target. |
+
+`destination.kind` distinguishes a named table write, a named binding receiving a result, a function return, a local binding, or an intermediate expression. For example, `{[] select px from trade}` produces a return, and `{[] .cache.marks:select px from trade}` assigns a named binding. An update using a literal table-name symbol writes that table if it executes successfully. Updating an inline table value produces a value. An argument or global binding can contain either a table value or a name symbol, so its mutation effect is binding-dependent. Writes to named q tables can be in memory.
+
+A table-name symbol without a leading dot carries `resolution: "invocation-namespace"`. Calling the same function once from root and once from `.desk` can update two different tables when it uses the symbol named `trade`. Direct lookup keeps the spelling and source site. A directional walk stops at that symbol. A fully qualified symbol named `.desk.trade` identifies its namespace and can connect across operations.
+
+For template qSQL, source-level names are column candidates. Schema, namespace lookup and runtime locals determine which names resolve. For functional qSQL, a symbol in a parse-tree operand denotes a column, while an enlisted literal symbol can be data. A supported arithmetic expression can have several inputs. Arbitrary q functions, computed dictionaries, dynamic sources, implicit columns and join output ownership carry an explicit limitation or no per-field mapping. A projection that contains a function Atlas cannot interpret retains its expression and location.
+
+## Walking between operations
+
+A directional lookup follows named assignments, named-table writes and named output fields, plus a function's final or explicit return as an endpoint. Edges include the operation that introduced them and the number of hops from the seed. Filter and join-key edges lead to the result as a whole. A table-level trace can follow a source and destination even when their field layout is unknown.
+
+Queries in two files can connect when their declared process labels overlap. Without a label, the walk stays inside the file. A branch stops at multiple recognized producers of the same output and reports the alternatives. Runtime routing, source load order, conditional execution, updates through computed names and other writers can change the actual path. The walk does not infer a network hop across two processes with a same-named table. Cycles have finite output because each scoped endpoint is expanded once.
+
+The directional report also includes source operations that directly mention the seed but have an unresolved continuation. The direct lookup includes function and destination names, input bindings, candidate source columns and known result fields. A top-level query is attributed to its source path. Nesting inside a named function retains that function as owner. Local temporaries, anonymous lambdas and dynamic evaluation currently bound the inter-operation trace.
+
+## Recognized syntax
+
+- Template `select`, `exec`, `update` and `delete`, including expression aliases, grouping and predicates.
+- Functional `?` with four through six complete arguments and `!` with four, including literal projection dictionaries, filter lists, selected arithmetic or aggregate parse trees, simple exec and literal delete fields. Row limits and sorting are indicated. Constructed query fragments and overloaded three-argument forms need runtime context. [KX functional qSQL](https://code.kx.com/q/basics/funsql/)
+- Selected `aj`, `ej`, keyed and union joins, including literal common key lists when present. For `aj`, `lj` and `pj` families where supported, a literal left table-name can be updated in place on newer q versions. Atlas retains that version dependency. [KX as-of joins](https://code.kx.com/q/ref/aj/) · [KX left joins](https://code.kx.com/q/ref/lj/) · [KX plus join](https://code.kx.com/q/ref/pj/)
+- `insert` and `upsert` record the target and supplied records. Source expressions do not establish record layout. [KX insert](https://code.kx.com/q/ref/insert/) · [KX upsert](https://code.kx.com/q/ref/upsert/)
+
+The static analyzer separately reports computed operations such as `eval`, `value`, trap/amend and unknown IPC peers. Repeated definitions, malformed source and skipped files appear in snapshot diagnostics. A clean parse can still contain unsupported semantics.
+
+## What was exercised
+
+The optional native oracle defines a small trade table and executes equivalent template and functional queries, a value update, a named-table update, two global modifications, trapped value and a namespace-dependent table update. It exits nonzero if the observed results change.
+
+```sh
+python3 -m unittest discover -s tests -p test_lineage.py
+q tests/fixtures/lineage.q -q < /dev/null
+```
+
+The grammar patch is reproducible from the upstream revision and local diff in `vendor/q-grammar/UPSTREAM`. With the patched parser, all 256 upstream grammar cases passed. On TorQ commit `e901a32e044f14b7d3b3a6a117119ed8c6b36f99`, 218 of 218 tracked q files parsed without recovery, compared with 206 using the original parser. The integrated Atlas index retained 1,158 named function records, found 650 lineage operations including 24 top-level operations, and emitted 41 source diagnostics. Of those 650 operations, 598 had at least one explicit limitation. On kdb+tick commit `85c08ff192b0a103b323246c7300a37919be6159`, all three files parsed, with 14 named function records and one query operation. These counts measure coverage on those revisions. No public corpus program was loaded in q. [TorQ revision](https://github.com/AquaQAnalytics/TorQ/tree/e901a32e044f14b7d3b3a6a117119ed8c6b36f99) · [kdb+tick revision](https://github.com/KxSystems/kdb-tick/tree/85c08ff192b0a103b323246c7300a37919be6159)

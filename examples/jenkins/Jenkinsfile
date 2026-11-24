@@ -1,0 +1,17 @@
+// Use inside the same agent workspace as the application's checkout and test stages.
+node('atlas-linux') {
+    def bundle
+    stage('Atlas review') {
+        bundle = sh(script: '"$ATLAS_HOME/examples/jenkins/review.sh" collect', returnStdout: true).trim()
+        archiveArtifacts artifacts: "${bundle}/review.html,${bundle}/review.json,${bundle}/review.txt",
+                         followSymlinks: false, allowEmptyArchive: false
+    }
+    stage('Head test outcome') {
+        if (fileExists("${bundle}/junit.xml")) {
+            junit testResults: "${bundle}/junit.xml", allowEmptyResults: false, skipPublishingChecks: true
+        }
+        withEnv(["ATLAS_REVIEW_DIR=${bundle}"]) {
+            sh '"$ATLAS_HOME/examples/jenkins/review.sh" check-head'
+        }
+    }
+}

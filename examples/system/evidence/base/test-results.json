@@ -1,0 +1,39 @@
+{
+  "diagnostics": [
+    {
+      "message": "Statement instrumentation is partial.",
+      "phase": "coverage",
+      "severity": "warning",
+      "type": "coverage"
+    }
+  ],
+  "framework": "resQ",
+  "frameworkVersion": "2.3.0",
+  "run": {
+    "completion": {
+      "complete": true,
+      "missingExecutionIds": [],
+      "reason": "completed",
+      "resultCount": 1,
+      "selectedTestCount": 1,
+      "state": "complete",
+      "truncated": false
+    },
+    "id": "system-demo-base",
+    "vcs": {
+      "dirty": false,
+      "sha": "e1f22efea4f431851cf82a894753d91c10687fce"
+    }
+  },
+  "schemaVersion": 2,
+  "tests": [
+    {
+      "caseId": "",
+      "description": "preserve the row count",
+      "file": "tests/test_pricing.q",
+      "status": "pass",
+      "suite": "Repricing",
+      "testId": "test_7aa662b8101a7975ce15eaca7e6a26cc"
+    }
+  ]
+}

@@ -7,7 +7,7 @@ import subprocess
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
 
-def create_demo(repo: Path) -> tuple[str, str]:
+def create_demo(repo: Path, *, system: bool = False) -> tuple[str, str]:
     fixture = EXAMPLES / "pricing"
     repo.mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -24,6 +24,8 @@ def create_demo(repo: Path) -> tuple[str, str]:
 
     git("init", "-q", "--template=", "--object-format=sha1", "--initial-branch=demo")
     shutil.copytree(fixture / "common", repo, dirs_exist_ok=True)
+    if system:
+        shutil.copytree(EXAMPLES / "system/sources", repo, dirs_exist_ok=True)
     commits = []
     for side in ("base", "head"):
         shutil.copyfile(fixture / side / "pricing.q", repo / "src/pricing.q")

@@ -1,3 +1,9 @@
-Generated parser, scanner and headers from Gchouchou/tree-sitter-q
+Generated C parser, scanner and headers from Gchouchou/tree-sitter-q
 https://github.com/Gchouchou/tree-sitter-q/tree/67ef3907fe2623bb527b2e46284e80aa5d4c275d
-Upstream files are unchanged. See LICENSE and tree-sitter-LICENSE.
+Source license: LICENSE (MIT). Tree-sitter header license: tree-sitter-LICENSE.
+
+The Atlas patch global-operations.patch accepts +:: and ,:: global modification
+and .: (value) as a first-class argument. To reproduce the only changed
+vendored C file, check out the revision above, git apply global-operations.patch,
+run tree-sitter generate --abi 15 with tree-sitter CLI 0.26.11, and copy src/parser.c.
+The scanner and headers come unchanged from the pinned upstream commit.

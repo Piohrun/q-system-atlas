@@ -1,0 +1,211 @@
+"""Describe a revision for an engineer, emit an offline explorer, or export an authored tour."""
+import argparse
+from collections import defaultdict
+from pathlib import Path
+
+from .dependencies import script_dependencies
+from .evidence import load_evidence
+from .index import facts_with_application_gaps
+from .render import fact_label, safe_text, site_label
+from .repository import AtlasError
+from .review import callers_by_definition, table_sites
+
+
+def build_explorer(snap, evidence=None, runtime=None):
+    """Keep source candidates, authored declarations and observed test hits independently attributable."""
+    keys = sorted(snap.definitions, key=lambda key: (key[1], key[0]))
+    identifiers = {key: index for index, key in enumerate(keys)}
+    incoming = callers_by_definition(snap, "head")
+    calls = defaultdict(list)
+    callers = defaultdict(list)
+    for target, sites in incoming.items():
+        for site in sites:
+            source = (site["path"], site["name"])
+            calls[source].append({"id": identifiers[target], "line": site["line"]})
+            callers[target].append({"id": identifiers[source], "line": site["line"]})
+    tests = {t["id"]: t for t in (evidence or {}).get("tests", [])}
+    matched = defaultdict(list)
+    for test in tests.values():
+        for name in test["functions"]:
+            for d in snap.groups.get(name, []):
+                paths = test.get("locations", {}).get(name, [])
+                if d["path"] in paths or (not paths and not d["ambiguous"]):
+                    matched[d["path"], name].append(test["id"])
+
+    config = snap.config
+    table_rows = []
+    table_refs = defaultdict(set)
+    for name, sites in sorted(table_sites(snap, "head").items()):
+        rows = []
+        for site in sites:
+            key = site["path"], site["name"]
+            rows.append({"function": identifiers[key], "kind": site["kind"], "label": fact_label(site["kind"]),
+                         "target": site["target"], "line": site["line"], "column": site["column"]})
+            table_refs[key].add(name)
+        table_rows.append({"name": name, "sites": rows})
+    functions = []
+    groups = {(label, False): defaultdict(list) for label in config["processes"]}
+    cap_members = defaultdict(list)
+    for key in keys:
+        d = snap.definitions[key]
+        index = identifiers[key]
+        namespace = d["name"].rpartition(".")[0] or "."
+        for label in d["processes"]:
+            groups[label, False][namespace].append(index)
+        if not d["processes"]:
+            groups.setdefault(("", True), defaultdict(list))[namespace].append(index)
+        for label in d["capabilities"]:
+            cap_members[label].append(index)
+        functions.append({
+            "id": index, "name": d["name"], "namespace": namespace, "path": d["path"], "line": d["line"],
+            "end_line": d["end_line"], "source": d["source"], "ambiguous": d["ambiguous"],
+            "processes": d["processes"], "capabilities": d["capabilities"],
+            "facts": [dict(f, label=site_label(f)) for f in facts_with_application_gaps(d)],
+            "lineage": d.get("lineage", []), "calls": calls[key], "callers": callers[key],
+            "tables": sorted(table_refs[key]), "tests": sorted(matched[key]),
+        })
+    scripts = script_dependencies(snap)
+    test_paths = {t.get("file") for t in tests.values()}
+    for script in scripts:
+        path = script["path"]
+        if path in test_paths and path in snap.source_lines:
+            lines = snap.source_lines[path]
+            if lines and any(lines) and not any("\x00" in text for text in lines):
+                script["test_source"] = "\n".join(lines)
+    catalog = []
+    for name in sorted(set(config["capabilities"]) | set(config.get("catalog", {}))):
+        detail = config.get("catalog", {}).get(name, {})
+        members = cap_members[name]
+        test_ids = sorted({test for i in members for test in functions[i]["tests"]})
+        catalog.append({"name": name, "owner": detail.get("owner", ""), "description": detail.get("description", ""),
+                        "aliases": detail.get("aliases", []), "functions": members,
+                        "declared_tests": detail.get("tests", []), "observed_tests": test_ids})
+    tours = []
+    for title, spec in sorted(config.get("tours", {}).items()):
+        steps = []
+        for step in spec["steps"]:
+            key = step["path"], step["symbol"]
+            definition = snap.definitions.get(key)
+            steps.append(dict(step, function=identifiers.get(key), line=definition["line"] if definition else None))
+        tours.append({"title": title, "description": spec.get("description", ""), "steps": steps})
+    processes = [{"name": label or "Unassigned files", "unassigned": unassigned,
+                  "namespaces": [{"name": n, "functions": members[n]} for n in sorted(members)]}
+                 for (label, unassigned), members in sorted(groups.items(), key=lambda g: (g[0][1], g[0][0]))]
+    return {"schema_version": 1, "revision": snap.revision, "analyzer": snap.analyzer, "file_count": len(snap.blobs), "functions": functions,
+            "processes": processes, "catalog": catalog, "scripts": scripts, "tables": table_rows, "tours": tours, "runtime": runtime,
+            "evidence": evidence, "diagnostics": snap.diagnostics}
+
+
+def tour_document(project, title):
+    tour = next((t for t in project["tours"] if t["title"] == title), None)
+    if tour is None:
+        raise AtlasError(f"No walkthrough named {title!r} at this revision")
+    if any(s["function"] is None for s in tour["steps"]):
+        raise AtlasError(f"{title!r} has unresolved source anchors. Update its manifest steps before exporting.")
+    steps = [{k: v for k, v in {"file": s["path"], "line": s["line"], "description": s["description"],
+                                 "title": s.get("title")}.items() if v is not None} for s in tour["steps"]]
+    return {"title": title, "ref": project["revision"], "steps": steps}
+
+
+def catalog_search(project, query):
+    words = query.casefold().split()
+    rows = []
+    for cap in project["catalog"]:
+        functions = [project["functions"][i] for i in cap["functions"]]
+        terms = [cap["name"], cap["owner"], cap["description"], *cap["aliases"], *cap["declared_tests"],
+                 *cap["observed_tests"], *(f["name"] for f in functions), *(f["path"] for f in functions),
+                 *(p for f in functions for p in f["processes"])]
+        haystack = " ".join(terms).casefold()
+        if all(w in haystack for w in words):
+            rows.append(dict(cap, functions=[{"name": d["name"], "path": d["path"], "line": d["line"]} for d in functions]))
+    return rows
+
+
+def _project(args):
+    from .workspace import snapshot
+    snap = snapshot(args.repo, args.ref, getattr(args, "cache", None))
+    evidence, runtime = None, None
+    if getattr(args, "coverage", None) and not args.report:
+        raise AtlasError("--coverage requires --report")
+    if getattr(args, "report", None):
+        evidence = load_evidence(args.report, args.coverage, snap.revision)
+    if getattr(args, "junit", None):
+        from .evidence import load_junit
+        evidence = load_junit(args.junit, snap.revision)
+    if getattr(args, "trace", None):
+        from .runtime import load_trace
+        runtime = load_trace(args.trace, snap.revision, repo=args.repo)
+    return build_explorer(snap, evidence, runtime)
+
+
+def explore(args):
+    from .cli import canonical, write_file
+    from .explorer_view import render_explorer
+    outputs = [v.resolve() for v in (args.html, args.json) if v]
+    inputs = [v.resolve() for v in (args.trace, args.report, args.junit, args.coverage, args.cache) if v]
+    if len(set(outputs)) != len(outputs) or set(inputs) & set(outputs):
+        raise AtlasError("Explorer inputs and output files must use distinct paths")
+    project = _project(args)
+    if args.html:
+        write_file(args.html, render_explorer(project))
+    if args.json:
+        write_file(args.json, canonical(project))
+    if not outputs:
+        print(canonical(project), end="")
+    else:
+        print(f'Indexed {project["file_count"]} q files and {len(project["functions"])} named functions at {project["revision"][:12]}.')
+
+
+def catalog(args):
+    from .cli import canonical
+    project = _project(args)
+    rows = catalog_search(project, args.query)
+    if args.format == "json":
+        print(canonical({"revision": project["revision"], "capabilities": rows}), end="")
+        return
+    if not rows:
+        print("No matching capability declarations.")
+    for row in rows:
+        print(safe_text(row["name"] + ("  ·  " + row["owner"] if row["owner"] else "")))
+        if row["description"]:
+            print("  " + safe_text(row["description"]))
+        for d in row["functions"]:
+            print(safe_text(f'  {d["name"]}  {d["path"]}:{d["line"]}'))
+        for key, label in (("declared_tests", "Declared test"), ("observed_tests", "Attributed test")):
+            for test in row[key]:
+                print(safe_text(f'  {label}  {test}'))
+
+
+def export_tour(args):
+    from .cli import canonical, write_file
+    if args.output and args.cache and args.output.resolve() == args.cache.resolve():
+        raise AtlasError("Use distinct cache and tour output paths")
+    result = tour_document(_project(args), args.title)
+    if args.output:
+        write_file(args.output, canonical(result))
+    else:
+        print(canonical(result), end="")
+
+
+def add_commands(sub: argparse._SubParsersAction):
+    ex = sub.add_parser("explore", help="Build an interactive offline system explorer.")
+    ex.set_defaults(action=explore)
+    ex.add_argument("--html", type=Path, metavar="FILE")
+    ex.add_argument("--json", type=Path, metavar="FILE")
+    ex.add_argument("--trace", type=Path, help="Matched runtime capture for this revision.")
+    cat = sub.add_parser("catalog", help="Search declared capabilities, source and linked tests.")
+    cat.set_defaults(action=catalog)
+    cat.add_argument("query", nargs="?", default="")
+    cat.add_argument("--format", choices=("text", "json"), default="text")
+    tour = sub.add_parser("tour", help="Export an authored walkthrough as a commit-pinned CodeTour.")
+    tour.set_defaults(action=export_tour)
+    tour.add_argument("title")
+    tour.add_argument("--output", type=Path, metavar="FILE")
+    for cmd in (ex, cat):
+        reports = cmd.add_mutually_exclusive_group()
+        reports.add_argument("--report", type=Path, help="resQ v2 report for the chosen revision.")
+        reports.add_argument("--junit", type=Path, help="JUnit XML with user-assigned revision binding.")
+        cmd.add_argument("--coverage", type=Path, help="Coverage from the same resQ run.")
+    for cmd in (ex, cat, tour):
+        cmd.add_argument("--repo", type=Path, default=Path("."))
+        cmd.add_argument("--ref", default="HEAD")

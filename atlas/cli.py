@@ -1,34 +1,19 @@
 """Command-line entry points for review, table lookup and the self-contained demo."""
 import argparse
-from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from . import __version__
 from .demo import EXAMPLES, create_demo
-from .evidence import load_evidence
-from .index import index
+from .evidence import load_evidence, load_junit
+from .workspace import grammar, snapshot as load_snapshot, snapshots
 from .render import fact_label, render_html, render_text, safe_text
-from .repository import AtlasError, blob_reader, resolve
+from .repository import AtlasError, resolve
 from .review import compare, observations, table_sites, unresolved_sites
-
-
-@contextmanager
-def grammar():
-    sources = Path(__file__).resolve().parent.parent / "vendor/q-grammar/src"
-    for tool in ("git", "cc", "tree-sitter"):
-        if not shutil.which(tool):
-            raise AtlasError(f"Missing {tool}. See README.md for the offline prerequisites.")
-    with TemporaryDirectory(prefix="qatlas-parser-") as tmp:
-        library = Path(tmp) / "q.so"
-        subprocess.run(["cc", "-std=c11", "-shared", "-fPIC", "-O2", "-I", sources,
-                        sources / "parser.c", sources / "scanner.c", "-o", library], check=True)
-        yield library
 
 
 def canonical(document):
@@ -47,25 +32,47 @@ def write_file(path, content):
             temporary.unlink(missing_ok=True)
 
 
-def build_review(args):
+def review_context(args):
+    """Bind each artifact to the same immutable revisions used for both views."""
+    from .runtime import load_trace
+
     repo = args.repo.resolve()
     revisions = [resolve(repo, ref) for ref in (args.base, args.head)]
-    evidence = {}
-    paths = []
+    evidence, traces = {}, {}
+    inputs = {args.cache.resolve()} if getattr(args, "cache", None) else set()
     for side, revision in zip(("base", "head"), revisions):
-        report, coverage, state = (getattr(args, f"{side}_{kind}") for kind in ("report", "coverage", "state"))
+        report, coverage, state, junit, trace = (
+            getattr(args, f"{side}_{kind}", None) for kind in ("report", "coverage", "state", "junit", "trace"))
+        if junit and report:
+            raise AtlasError(f"Choose --{side}-junit or --{side}-report for one test run.")
         if coverage and not report:
             raise AtlasError(f"--{side}-coverage requires --{side}-report")
-        paths.extend(p.resolve() for p in (report, coverage, state) if p)
-        evidence[side] = load_evidence(report, coverage, revision) if report else None
-    destinations = [p.resolve() for p in (args.html, args.json) if p]
-    if len(set(destinations)) != len(destinations) or set(destinations).intersection(paths):
-        raise AtlasError("Use different files for HTML, JSON and input evidence.")
-    with grammar() as lib, blob_reader(repo) as read:
-        cache = {}
-        base, head = (index(repo, rev, lib, read, cache) for rev in revisions)
+        files = {p.resolve() for p in (report, coverage, state, junit, trace) if p}
+        if args.cache and args.cache.resolve() in files:
+            raise AtlasError("Use different files for the cache and input evidence.")
+        inputs.update(files)
+        run = None
+        if report:
+            run = load_evidence(report, coverage, revision)
+        elif junit:
+            run = load_junit(junit, revision)
+        evidence[side] = run
+        traces[side] = load_trace(trace, revision, repo=repo) if trace else None
+    outputs = [getattr(args, key, None) for key in ("html", "json")]
+    destinations = [p.resolve() for p in outputs if p]
+    if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
+        raise AtlasError("Use different files for outputs, cache and input evidence.")
+    base, head = snapshots(repo, revisions, args.cache)
     states = observations(args.base_state, base), observations(args.head_state, head)
-    return compare(base, head, evidence, states)
+    review = compare(base, head, evidence, states)
+    if any(traces.values()):
+        from .profiles import profile_comparison
+        review["profiles"] = profile_comparison(traces)
+    return review, head, traces["head"]
+
+
+def build_review(args):
+    return review_context(args)[0]
 
 
 def output_review(args):
@@ -85,8 +92,7 @@ def output_review(args):
 def table(args):
     repo = args.repo.resolve()
     revision = resolve(repo, args.ref)
-    with grammar() as lib, blob_reader(repo) as read:
-        snapshot = index(repo, revision, lib, read, {})
+    snapshot = load_snapshot(repo, revision, getattr(args, "cache", None))
     inventory = table_sites(snapshot, "head")
     if args.name in inventory:
         sites = inventory[args.name]
@@ -94,7 +100,7 @@ def table(args):
         sites = [s for rows in inventory.values() for s in rows if s["target"] == args.name and "-column-" in s["kind"]]
     uncertain = [s for s in unresolved_sites(snapshot, "head")
                  if s["kind"] in {"unresolved-update-target", "unresolved-table-input", "unresolved-functional-columns"}]
-    doc = dict(schema_version=1, revision=revision, target=args.name, sites=sites,
+    doc = dict(schema_version=1, revision=revision, analyzer=snapshot.analyzer, target=args.name, sites=sites,
                unresolved_table_operations=uncertain, diagnostics=snapshot.diagnostics)
     if args.format == "json":
         sys.stdout.write(canonical(doc))
@@ -105,6 +111,9 @@ def table(args):
     if not sites:
         print("  No matching source sites in the supported syntax.")
     print("Scope: recognized named functions and literal qSQL roles. Dynamic targets may be unresolved.")
+    if any(site["kind"] in {"write-table-by-name", "write-column-by-name"} and not site["target"].startswith(".")
+           for site in sites):
+        print("An unqualified symbol target depends on the active q namespace at invocation.")
     if uncertain:
         print(f"  {len(uncertain)} table operations have unresolved inputs or columns across the revision.")
         print("  Use --format json to inspect their source sites.")
@@ -126,18 +135,30 @@ def demo(args):
         output_review(args)
 
 
+def register_commands(sub):
+    from . import duplicates, explore, import_trace, lineage, runtime, system_demo
+    for module in (duplicates, explore, import_trace, lineage, runtime, system_demo):
+        module.add_commands(sub)
+
+
+def add_review_inputs(parser):
+    parser.add_argument("--repo", type=Path, default=Path("."), help="Repository to read (default: current directory).")
+    parser.add_argument("--base", required=True, help="Base commit or ref.")
+    parser.add_argument("--head", default="HEAD", help="Head commit or ref (default: HEAD).")
+    for side in ("base", "head"):
+        parser.add_argument(f"--{side}-trace", type=Path, help=f"Source-verified runtime capture for {side}.")
+        parser.add_argument(f"--{side}-junit", type=Path, help=f"Alternative JUnit XML test outcomes for {side}.")
+        parser.add_argument(f"--{side}-report", type=Path, help=f"resQ v2 test-results.json for {side}.")
+        parser.add_argument(f"--{side}-coverage", type=Path, help=f"resQ v2 coverage.json for the same {side} run.")
+        parser.add_argument(f"--{side}-state", type=Path, help=f"Source-hash-bound scenario observations for {side}.")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="qatlas", description="Review q source changes across Git revisions.")
+    parser = argparse.ArgumentParser(prog="qatlas", description="Explore a q system and review changes between Git revisions.")
     parser.add_argument("--version", action="version", version=f"Q System Atlas {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     review = sub.add_parser("review", help="Compare two committed trees and attach optional test evidence.")
-    review.add_argument("--repo", type=Path, default=Path("."), help="Repository to read (default: current directory).")
-    review.add_argument("--base", required=True, help="Base commit or ref.")
-    review.add_argument("--head", default="HEAD", help="Head commit or ref (default: HEAD).")
-    for side in ("base", "head"):
-        review.add_argument(f"--{side}-report", type=Path, help=f"resQ v2 test-results.json for {side}.")
-        review.add_argument(f"--{side}-coverage", type=Path, help=f"resQ v2 coverage.json for the same {side} run.")
-        review.add_argument(f"--{side}-state", type=Path, help=f"Source-hash-bound scenario observations for {side}.")
+    add_review_inputs(review)
     example = sub.add_parser("demo", help="Review the bundled two-revision pricing example.")
     example.add_argument("--keep-repo", type=Path, help="Keep the example Git repository in this new directory.")
     for cmd in (review, example):
@@ -149,9 +170,16 @@ def main(argv=None):
     lookup.add_argument("--repo", type=Path, default=Path("."))
     lookup.add_argument("--ref", default="HEAD")
     lookup.add_argument("--format", choices=("text", "json"), default="text")
+    review.set_defaults(action=output_review)
+    example.set_defaults(action=demo)
+    lookup.set_defaults(action=table)
+    register_commands(sub)
+    for command_parser in sub.choices.values():
+        command_parser.add_argument("--cache", type=Path, default=argparse.SUPPRESS, metavar="SQLITE", help="Reuse parsed Git blobs across invocations.")
+    parser.add_argument("--cache", type=Path, metavar="SQLITE", help="Optional local parse cache.")
     args = parser.parse_args(argv)
     try:
-        {"review": output_review, "demo": demo, "table": table}[args.command](args)
+        args.action(args)
     except BrokenPipeError:
         return 0
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
