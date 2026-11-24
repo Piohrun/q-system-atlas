@@ -80,12 +80,15 @@ def _location(row, sources):
 
 def _streams(doc, sources, limitations):
     streams, seen = {}, defaultdict(set)
+    segment_indexes = {}
     for row in _list(doc, "processes"):
         pid = _text(row, "id")
         if pid in streams or type(row.get("complete")) is not bool:
             raise AtlasError("Capture needs distinct process instances and a completion flag per instance")
         streams[pid] = dict(id=pid, label=_text(row, "label"), last_seq=_int(row, "last_seq"),
                             dropped=_int(row, "dropped"), complete=row["complete"])
+        if "segments" in row:
+            segment_indexes[pid] = row["segments"]
     if not streams:
         raise AtlasError("Capture needs at least one process instance")
     events = []
@@ -156,6 +159,22 @@ def _streams(doc, sources, limitations):
                 raise AtlasError("Dispatch owner and subject are limited to 512 UTF-8 bytes each.")
             event["dispatch_site"] = dict(loc, column=_int(site, "column", 1), rule=site["rule"], q_type=typ, **names)
         events.append(event)
+    if bool(segment_indexes) != ("probe_manifest" in doc):
+        raise AtlasError("A segmented trace must retain its raw probe manifest receipt and process segment index.")
+    if segment_indexes:
+        from .trace_segments import receipt, validate_index
+        receipt(doc["probe_manifest"])
+        artifacts = set()
+        for pid, rows in segment_indexes.items():
+            stream = streams[pid]
+            stream["segments"] = validate_index(rows, stream, seen[pid], doc["schema_version"])
+            for segment in stream["segments"]:
+                digest = segment["artifact"]["sha256"]
+                if digest in artifacts:
+                    raise AtlasError("The same raw segment cannot close two distinct sequence intervals or processes.")
+                artifacts.add(digest)
+            if not stream["complete"]:
+                limitations.add(f"{pid} ends at checkpoint #{stream['last_seq']}. Later attempts and losses are unknown.")
     for pid, stream in streams.items():
         stream["missing"] = stream["last_seq"] - len(seen[pid])
         if stream["dropped"] > stream["missing"]:
@@ -302,6 +321,7 @@ def validate_trace(document, revision, *, repo=None):
                 sources=[sources[k] for k in sorted(sources)], processes=[streams[k] for k in sorted(streams)],
                 events=events, deliveries=deliveries, profiles=_profiles(doc, sources, streams),
                 **({"trace_schema_version": 2} if version == 2 else {}),
+                **({"probe_manifest": {k:doc["probe_manifest"][k] for k in ("sha256","bytes")}} if "probe_manifest" in doc else {}),
                 **({"spans": spans} if spans else {}),
                 **({"timer_delivery": timer_observations} if timer_observations is not None else {}),
                 **({"workload_sha256": doc["workload_sha256"]} if "workload_sha256" in doc else {}),

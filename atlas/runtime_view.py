@@ -263,6 +263,20 @@ def render_runtime(data):
     for stream in data["processes"]:
         out.append(f'<p>{h(stream["label"])} · {len(events_by_process[stream["id"]])} recorded events, '
                    f'{stream["missing"]} missing, {stream["dropped"]} producer-reported drops.</p>')
+        if "segments" in stream:
+            out.append(f'<details><summary>Recording segments for {h(stream["id"])}</summary><ol>')
+            for part in stream["segments"]:
+                state = "finished" if part["complete"] else "checkpoint"
+                extent = (f'attempts {part["first_seq"]}–{part["last_seq"]}' if part["first_seq"] <= part["last_seq"]
+                          else f'no attempts after #{part["last_seq"]}')
+                item = (f'{extent} · {part["recorded"]} recorded, {part["missing"]} missing, '
+                        f'{part["dropped"]} producer-reported drops · {state}')
+                out.append(f'<li>{h(item)}<br><small>{part["artifact"]["bytes"]} bytes · SHA-256 '
+                           f'<code>{h(part["artifact"]["sha256"])}</code></small></li>')
+            out.append('</ol></details>')
+    if "probe_manifest" in data:
+        manifest = data["probe_manifest"]
+        out.append(f'<p>Original probe manifest · {manifest["bytes"]} bytes · SHA-256 <code>{h(manifest["sha256"])}</code></p>')
     if data["limitations"]:
         out.append('<ul>' + "".join(f'<li>{h(g)}</li>' for g in data["limitations"]) + '</ul>')
     out.append('<p class="at-meta">Coverage is limited to the instrumented sites in this run.</p></section>')
@@ -282,6 +296,9 @@ def render_runtime_text(data):
     lines = [data["scenario"], f'{data["revision"]} · {data["runtime"]} · {data["run_id"]}', ""]
     for p in data["processes"]:
         lines.append(f'{p["label"]} ({p["id"]})')
+        if "segments" in p:
+            label = "finished" if p["complete"] else "checkpointed prefix"
+            lines.append(f'  {len(p["segments"])} closed segments · {label} through #{p["last_seq"]} · {p["dropped"]} producer-reported drops')
         for e in data["events"]:
             if e["process"] == p["id"]:
                 token = f' · ID {e["correlation"]}' if e["correlation"] else ''

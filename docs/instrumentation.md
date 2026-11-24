@@ -70,3 +70,27 @@ python3 examples/instrumentation/benchmark.py > fresh-overhead.json
 ```
 
 The raw results include all 54 timing records, loss counts and hashes of both q sources. The benchmark uses the same workload and checks the final sum in every mode. [Raw measurements](../examples/instrumentation/benchmark-observed.json) · [Benchmark runner](../examples/instrumentation/benchmark.py)
+
+## When the process runs longer than one buffer
+
+A version 2 probe manifest can list an ordered series of closed JSONL files for each q process. This lets a recorder release a bounded buffer after publishing it, and lets a reviewer recover the last checkpoint after a worker dies. Each stream supplies either its original single-file `log` or a nonempty `segments` array. The following example shows the structure. The digest in an actual manifest must be the full lowercase SHA-256 of the original file bytes.
+
+```json
+{
+  "id": "book@1",
+  "label": "booking worker",
+  "segments": [
+    {"log": "book.000001.jsonl", "bytes": 321, "sha256": "<64 lowercase hex digits>"}
+  ]
+}
+```
+
+Each file ends with one trailer. A checkpoint preserves a prefix. A finish trailer may appear only in the final supplied file. The run and process must match the manifest, and the first interval starts at sequence 1. A subsequent interval starts at the previous last attempted sequence plus one. A checkpoint with zero attempts uses `last_seq = first_seq - 1`. Profiles summarize an explicitly reported measurement and occupy no event sequence. A repeated summary for the same site and method requires a separate run or aggregation by the producer.
+
+```json
+{"record":"checkpoint-v2","run_id":"bounded-crash","process":"book@1","segment":1,"first_seq":1,"last_seq":2,"dropped":0}
+```
+
+Use the existing `qatlas import-trace` and `qatlas trace` commands. The replay shows recorded events, missing sequence positions and producer-reported drops for each segment. When the last file closes with a checkpoint, later attempts and losses are unknown. A missing file that the manifest explicitly lists fails validation. To review a deliberately shortened prefix, retain a separately identified manifest containing the available consecutive closed files. Its byte receipt distinguishes it from the longer manifest. The digest binds the file content to that manifest. Producer identity and source mapping remain declarations by the collector.
+
+`qatlas bundle --replay` and `qatlas attach --trace` retain the original manifest receipt and every segment's byte count and digest. The SQLite observation records can be read after the application checkout and raw recordings have been removed. For a production collector, persist the segment bytes and manifest update before acknowledging the buffer. The [native recorder experiment](../examples/recording_segments/protocol.json) includes a killed worker and a restarted worker using separate identities. The [offline reader qualification](../examples/trace_segments/check.py) compares segmented and single-file imports of the same native q traffic.
