@@ -1,0 +1,72 @@
+{
+  "browser_destinations": [
+    {
+      "blob": "2a2f6ab3c59620431ee2d0997e6def732b672761",
+      "own_excerpt": "add:{$[(count w x)>i:w[x;;0]?.z.w;.[`.u.w;(x;i;1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;0#v])}",
+      "public_revision": "0ef58b62a4f8a625265185e902f4122dc1ab72ff",
+      "side": "intermediate"
+    },
+    {
+      "column": 113,
+      "line": 14,
+      "public_revision": "afc67eda6dfbb2ca89322f702db23ee68c2c7be3",
+      "side": "head",
+      "source_sha256": "8ae3d715e1996168645c1c84ce5faa70232e620e1c97e5d5568f966caf3e7c3f"
+    }
+  ],
+  "public": {
+    "changed_function": ".u.add",
+    "first_edit": {
+      "after": {
+        "clipped_left": true,
+        "clipped_right": false,
+        "column": 113,
+        "excerpt": "1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;@[0#v;`sym;`g#]])}",
+        "line": 14
+      },
+      "before": {
+        "clipped_left": true,
+        "clipped_right": false,
+        "column": 113,
+        "excerpt": "1);union;y];w[x],:enlist(.z.w;y)];(x;$[99=type v:value x;sel[v]y;0#v])}",
+        "line": 13
+      }
+    },
+    "head_blob": "21f42e444d505cb0f4555aa0b0f3acffdb974422",
+    "overlay_to_upstream": {
+      "2afbf5699b4d21b63fb285d702fe598257a95978": "afc67eda6dfbb2ca89322f702db23ee68c2c7be3",
+      "2d22ecb6b75e7e30c6b1d8f0c8377c1505457bc8": "a7c0083cf5b82d812af03c060e4cff67d941cbdf",
+      "87886acf65963e62237f7ca4e0707c16acd2004a": "92d62eb3241933184a8a54b013aee101b6cf9ec4",
+      "a2b9da630093609f86921e3f6decf659f2b75336": "0ef58b62a4f8a625265185e902f4122dc1ab72ff"
+    },
+    "public_code_executed": false,
+    "source_bytes_verified_on_both_sides": true,
+    "syntax_events": 1,
+    "target": "Subscriber registration"
+  },
+  "synthetic": {
+    "cache_equal": true,
+    "commits": {
+      "base": "4e6744bb681320839278b69e51f1a5b59fd93d72",
+      "broaden": "c043e885e03ffa584826f112a961d9a52e56b2c8",
+      "catalog_only": "be236750669b249f89a524544d5561d2560bc0ac",
+      "guide": "1f356c4d53db9935b0860e286d853888b27176ab",
+      "recover": "e2eab0b02438bcc1dd6e367e50b5f5c15b66c3a3",
+      "removed": "51ec80f2187fe1f4c64bfd79d17152232d7059d7",
+      "repeat": "516cb43b59d1202fc27ad7313a47cb202906c7e5",
+      "revert": "ef0e05ed76909b3b48c63b6b92965ce4ad7b60db",
+      "unrelated_guide": "02198f85866d4a562b024065e5f54ce18857dad8",
+      "unrelated_q": "8e7045b86af921222b592fc6c53f54aaacd51db6",
+      "writer": "0100363cb0004c201efe29d70922fbccb33e5a64"
+    },
+    "events": 8,
+    "new_test_ids": [
+      "close named state",
+      "close row count"
+    ],
+    "old_test_ids": [
+      "close row count"
+    ],
+    "transitions": 10
+  }
+}

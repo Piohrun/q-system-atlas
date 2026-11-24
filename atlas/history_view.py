@@ -33,15 +33,42 @@ def context(row):
     return list(dict.fromkeys(lines))
 
 
+def declaration_lines(declaration):
+    value = declaration["value"]
+    if not value:
+        return ["No declaration for this capability at this revision."]
+    catalog = value["catalog"] or {}
+    lines = []
+    if catalog.get("description"):
+        lines.append(catalog["description"])
+    for label, content in (("Owner", catalog.get("owner")), ("Aliases", catalog.get("aliases")),
+                           ("Declared tests", catalog.get("tests")), ("Function patterns", value["patterns"])):
+        if content:
+            lines.append(label + " · " + (", ".join(content) if isinstance(content, list) else content))
+    paths = [declaration["patterns_pointer"]] if value["patterns"] else []
+    if value["catalog"] is not None:
+        paths.append(declaration["catalog_pointer"])
+    lines.append(".qatlas.json · " + " · ".join(paths) + " · Git blob " + declaration["blob"])
+    return lines
+
+
+def declaration_html(declaration):
+    return "".join(f"<p>{_h(line)}</p>" for line in declaration_lines(declaration))
+
+
 def render_text(doc):
     out = [f'Q System Atlas · {doc["kind"].title()} history · {doc["target"]}',
            f'{doc["base"][:12]} → {doc["head"][:12]} · {doc["transitions_examined"]} first-parent comparisons',
            f'{len(doc["baseline"]["sites"])} baseline sites · {len(doc["head_state"]["sites"])} head sites']
+    if "declaration" in doc["head_state"]:
+        out.extend(["", "Head declaration", *declaration_lines(doc["head_state"]["declaration"])])
     for event in doc["events"]:
         out.extend(["", f'{event["revision"][:12]} · {event["subject"]}'])
         for change in event["changes"]:
             out.append("  " + change["change"])
             for side in ("before", "after"):
+                if "declarations" in change:
+                    out.extend(f"    {side} · {text}" for text in declaration_lines(change["declarations"][side]))
                 for r in change[side]:
                     code = " ".join(r["excerpt"].splitlines())
                     snippet = code if len(code) <= 140 else code[:139] + "…"
@@ -101,11 +128,19 @@ def render_html(doc):
         for ch in event["changes"]:
             parts.append(f'<h3>{_h(ch["change"].capitalize())}</h3><div class="cols">')
             for side, rev in (("before",event["parent"]),("after",event["revision"])):
-                parts.append(f'<div class="panel"><strong>{side.title()}</strong>{links(ch[side],rev)}')
+                detail = declaration_html(ch["declarations"][side]) if "declarations" in ch else links(ch[side],rev)
+                parts.append(f'<div class="panel"><strong>{side.title()}</strong>{detail}')
                 if focus := ch.get("first_edit", {}).get(side):
                     snippet = ("…" if focus["clipped_left"] else "") + focus["excerpt"] + ("…" if focus["clipped_right"] else "")
                     parts.append(f'<p class="meta">First source edit · line {focus["line"]}, byte column {focus["column"]}</p>'
                                  f'<pre>{_h(snippet)}</pre>')
+                    if model:
+                        for tree in ("base", "head"):
+                            if rev == model[tree]:
+                                url = available_link(tree, ch["path"], focus["line"], focus["column"])
+                                if url:
+                                    parts.append(f'<p><a href="{_h(url)}">Open the first edit in the {tree} source</a></p>')
+                                break
                 if ch.get("paths_" + side):
                     parts.append("<p>" + _h(", ".join(ch["paths_" + side])) + "</p>")
                 parts.append("</div>")
@@ -116,6 +151,7 @@ def render_html(doc):
     parts.append("<h2>Range boundaries</h2>")
     for title, state in (("Baseline",doc["baseline"]),("Head",doc["head_state"])):
         parts.append(f'<details><summary>{title} · {len(state["sites"])} sites · {_h(state["revision"][:12])}</summary>'
+                     + (declaration_html(state["declaration"]) if "declaration" in state else "")
                      + links(state["sites"],state["revision"]) + "</details>")
     parts.append("<h2>Coverage</h2><ul>" + "".join(f"<li>{_h(l)}</li>" for l in doc["limitations"]) + "</ul>")
     for point in doc["coverage"]:
@@ -134,7 +170,7 @@ def render_html(doc):
         if model:
             for side in ("base", "head"):
                 if rev == model[side]:
-                    url = available_link(side, row["path"], row["line"])
+                    url = available_link(side, row["path"], row["line"], row["column"])
                     if url:
                         parts.append(f'<p><a href="{_h(url)}">Open the full {_h(side)} source at line {row["line"]}</a></p>')
                     break

@@ -41,3 +41,17 @@ python3 examples/history/check_public.py --tick /staged/kdb-tick --torq /staged/
 ./qatlas history .wdb.startup --path code/wdb/origstartup.q --repo /staged/TorQ \
   --base a4aff2e1a0ebb1b4e2aa0cc6f45e30087eeb06e7 --head 7e9f4bcda2986709e6fc68c768d01931d462e602
 ```
+
+## Follow a business capability
+
+An engineer who knows the name of a business process can follow the matching q definitions and the catalog entry across a range of commits.
+
+```sh
+./qatlas history 'Intraday repricing' --kind capability --repo ./project --base LAST_RELEASE --head HEAD
+./qatlas bundle --repo ./project --base LAST_RELEASE --head HEAD \
+  --history 'Intraday repricing' --history-kind capability --out ./closing-review
+```
+
+Use the exact catalog name. Each revision supplies its own patterns, owner, aliases and declared test IDs. Membership can change when a pattern expands to include an existing function. The history distinguishes that event from an edit to the function. A capability may have an owner and zero matching q definitions. The `--path` option limits implementation sites and preserves the capability’s declaration across the project.
+
+Open **Capabilities**, select the capability, then choose **Follow this capability through Git history**. An intermediate commit retains its original q excerpt and blob. For either bundled revision the first differing source byte links to the local source browser. An unchanged capability and a reverted code edit can have different histories even if their two endpoints look identical. [Synthetic and public-source checks](../examples/capability_history/README.md)

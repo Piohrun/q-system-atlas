@@ -54,9 +54,11 @@ def source_site(snap, path, span, owner, role, shape, context, text=None, conten
     return row
 
 
-def function_sites(snap, target, path):
+def function_sites(snap, target, path, *, capability=False):
     sites = []
-    for d in snap.groups.get(target, []):
+    pattern = {target: snap.config.get("capabilities", {}).get(target, [])} if capability else {}
+    definitions = (d for d in snap.definitions.values() if target in d["capabilities"]) if capability else snap.groups.get(target, [])
+    for d in definitions:
         if path and d["path"] != path:
             continue
         apps = []
@@ -65,19 +67,19 @@ def function_sites(snap, target, path):
                 if f["kind"] in APPLICATION_KINDS:
                     candidates = candidate_definitions(snap, d, f["target"])
                     apps.append((phase, f["kind"], f["target"], sorted((c["path"], c["ambiguous"]) for c in candidates)))
-        scope = dict(processes=d["processes"], capabilities=d["capabilities"], ambiguous=d["ambiguous"],
+        scope = dict(processes=d["processes"], capabilities=[target] if capability else d["capabilities"], ambiguous=d["ambiguous"],
                      applications=[dict(phase=p, kind=k, target=t, candidates=matches) for p,k,t,matches in apps])
         capture = captured_projection(d)
         if capture:
             scope["captured_projection"] = capture
-        sites.append(source_site(snap, d["path"], d, target, "definition", d["shape_digest"], scope,
+        sites.append(source_site(snap, d["path"], d, d["name"], "definition", d["shape_digest"], scope,
                                  d["source"], d["digest"]))
     for (file, name), records in snap.runtime_bindings.items():
-        if name == target and (not path or file == path):
+        if (labels(name, pattern) if capability else name == target) and (not path or file == path):
             for r in records:
                 guards = r.get("guards", [])
                 context = {"guards": [g["syntax_sha256"] for g in guards]} if guards else {}
-                site = source_site(snap, file, r, target, "guarded binding" if guards else "runtime binding",
+                site = source_site(snap, file, r, name, "guarded binding" if guards else "runtime binding",
                                    fingerprint(r["source"]), context, r["source"])
                 if guards:
                     site["guards"] = guards
@@ -130,16 +132,28 @@ def data_sites(snap, target, kind, path):
 
 
 def target_state(snap, target, kind, path):
-    sites = function_sites(snap, target, path) if kind == "function" else data_sites(snap, target, kind, path)
+    if kind in ("function", "capability"):
+        sites = function_sites(snap, target, path, capability=kind == "capability")
+    else:
+        sites = data_sites(snap, target, kind, path)
     if len(sites) > MAX_SITES:
         raise AtlasError(f"More than {MAX_SITES} sites for {target} at {snap.revision[:12]}. Narrow the history with --path.")
     withheld_bindings = [dict(path=p, name=n) for p, n in sorted(snap.duplicates)
                          if (kind != "function" or n == target) and (not path or p == path)]
+    if kind == "capability":
+        pattern = {target: snap.config.get("capabilities", {}).get(target, [])}
+        withheld_bindings = [r for r in withheld_bindings if labels(r["name"], pattern)]
     duplicate = [r["path"] for r in withheld_bindings] if kind == "function" else []
     unavailable = sorted(p for p in snap.unavailable if not path or p == path)
     sites.sort(key=lambda r: (r["path"], r["owner"], r["line"], r["column"], r["role"]))
-    return dict(revision=snap.revision, sites=sites, withheld_paths=unavailable, repeated_bindings=duplicate,
-                withheld_bindings=withheld_bindings)
+    state = dict(revision=snap.revision, sites=sites, withheld_paths=unavailable, repeated_bindings=duplicate,
+                 withheld_bindings=withheld_bindings)
+    if kind == "capability":
+        from .guide_changes import capability_declarations, pointer
+        state["declaration"] = dict(manifest=".qatlas.json", blob=snap.manifest_blob,
+                                    patterns_pointer=pointer("capabilities", target), catalog_pointer=pointer("catalog", target),
+                                    value=capability_declarations(snap).get(target))
+    return state
 
 
 def keyed_sites(state):
@@ -185,9 +199,9 @@ def transition(before, after, kind):
         if uncertain:
             label = "binding or source uncertain"
         elif not left:
-            label = "source site introduced"
+            label = "source joined capability" if kind == "capability" else "source site introduced"
         elif not right:
-            label = "source site withdrawn"
+            label = "source left capability" if kind == "capability" else "source site withdrawn"
         elif [(s["role"], s["syntax_sha256"]) for s in left] != [(s["role"], s["syntax_sha256"]) for s in right]:
             label = "q syntax changed"
         elif [s["context"] for s in left] != [s["context"] for s in right]:
@@ -208,11 +222,21 @@ def transition(before, after, kind):
     if before["repeated_bindings"] != after["repeated_bindings"]:
         changes.append(dict(change="repeated definitions changed", path=None, owner=None, before=[], after=[],
                             paths_before=before["repeated_bindings"], paths_after=after["repeated_bindings"]))
+    if kind == "capability":
+        a, b = before["declaration"], after["declaration"]
+        if a["value"] != b["value"]:
+            changes.insert(0, dict(change="capability declaration changed", path=".qatlas.json", owner=None,
+                                   before=[], after=[], declarations=dict(before=a, after=b)))
+        if before["withheld_bindings"] != after["withheld_bindings"]:
+            def bindings(state):
+                return [r["name"] + " in " + r["path"] for r in state["withheld_bindings"]]
+            changes.append(dict(change="matching repeated bindings changed", path=None, owner=None, before=[], after=[],
+                                paths_before=bindings(before), paths_after=bindings(after)))
     return changes
 
 
 def build_history(repo, target, base, head="HEAD", *, kind="function", path=None, max_commits=25, cache=None):
-    if kind not in {"function", "table", "field"} or not target:
+    if kind not in {"function", "table", "field", "capability"} or not target:
         raise AtlasError("Supply a target name and a supported history kind.")
     repo = Path(repo).resolve()
     commits = first_parent_range(repo, base, head, max_commits)
@@ -247,18 +271,20 @@ def build_history(repo, target, base, head="HEAD", *, kind="function", path=None
                     "Unavailable source and repeated definitions can conceal changes. The baseline is the start of the selected range.",
                 ] + (["Table and field histories cover direct named table literals and recognized q queries. "
                       "Dynamic schemas, computed columns, implicit fields and arbitrary writes can be absent. "
-                      "Unqualified table-name symbols depend on the invocation namespace."] if kind != "function" else []))
+                      "Unqualified table-name symbols depend on the invocation namespace."] if kind in ("table","field") else []) +
+                (["Capabilities use the catalog name and q name patterns declared at each revision. Membership can change through a source edit or a manifest edit.",
+                  "Listed tests are declared identifiers. This source history does not establish that they ran or passed."] if kind == "capability" else []))
 
 
 def add_commands(sub):
     from .cli import canonical, write_file
     from .history_view import render_html, render_text
-    cmd = sub.add_parser("history", help="Follow a q function, dataset or field through committed source history.")
-    cmd.add_argument("target", help="Exact q function, named dataset or qualified field.")
+    cmd = sub.add_parser("history", help="Follow a business capability, q function, dataset or field through committed source history.")
+    cmd.add_argument("target", help="Exact capability name, q function, named dataset or qualified field.")
     cmd.add_argument("--repo", type=Path, default=Path("."))
     cmd.add_argument("--base", required=True, help="Inclusive first-parent baseline.")
     cmd.add_argument("--head", default="HEAD")
-    cmd.add_argument("--kind", choices=("function", "table", "field"), default="function")
+    cmd.add_argument("--kind", choices=("function", "table", "field", "capability"), default="function")
     cmd.add_argument("--path", help="Restrict source sites to this exact repository-relative q path.")
     cmd.add_argument("--max-commits", type=int, default=25, help="Maximum number of parent-to-child comparisons (1–100).")
     cmd.add_argument("--format", choices=("text", "html", "json"), default="text")

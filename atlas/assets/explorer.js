@@ -450,6 +450,11 @@
     const cap = db.catalog[index];
     const panel = el("article", undefined, "panel");
     panel.append(el("h2", cap.name), el("p", cap.description));
+    if (cap.history_href) {
+      const history = el("a", "Follow this capability through Git history", "action");
+      history.href = cap.history_href;
+      panel.append(history);
+    }
     if (cap.owner) panel.append(el("p", "Owner · " + cap.owner, "meta"));
     if (cap.aliases.length) panel.append(el("p", "Also known as " + cap.aliases.join(", "), "meta"));
     panel.append(el("h3", "Linked functions"));

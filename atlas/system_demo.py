@@ -152,6 +152,10 @@ def build_bundle(args):
                                  kind=getattr(args, "history_kind", None) or "function", cache=args.cache,
                                  max_commits=(25 if getattr(args, "history_limit", None) is None else args.history_limit))
         report("Change history", "history", timeline, render_history)
+        if timeline["kind"] == "capability":
+            for capability in project["catalog"]:
+                if capability["name"] == timeline["target"]:
+                    capability["history_href"] = "history.html"
     elif any(getattr(args, k, None) is not None for k in ("history_base", "history_kind", "history_limit")):
         raise AtlasError("Supply --history TARGET when selecting history options.")
     exported = 0
@@ -252,9 +256,9 @@ def add_commands(sub):
     real.add_argument("--base-stack-samples", action="append", type=Path, help="Include native stacks bound to the base revision.")
     real.add_argument("--stack-workload", type=Path, help="Bind a shared workload to compare adjacent native frames across the supplied revisions.")
     real.add_argument("--replay", action="append", type=Path, help="Include an additional source-checked head capture. Repeat for multiple runs.")
-    real.add_argument("--history", metavar="TARGET", help="Include a first-parent history for an exact function, table or field.")
+    real.add_argument("--history", metavar="TARGET", help="Include a first-parent history for a capability, function, table or field.")
     real.add_argument("--history-base", help="Start the history at this earlier revision (defaults to the review base).")
-    real.add_argument("--history-kind", choices=["function", "table", "field"])
+    real.add_argument("--history-kind", choices=["function", "table", "field", "capability"])
     real.add_argument("--history-limit", type=int, help="Maximum number of history transitions to allow.")
     for side in ("base", "head"):
         real.add_argument(f"--{side}-eod-observation", action="append", type=Path, metavar="CAPTURE",
