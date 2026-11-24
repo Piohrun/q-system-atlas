@@ -112,7 +112,8 @@
       list(
         body,
         (op.columns || []).map((c) => {
-          const fields = (c.inputs || []).join(", ") || "no resolved input columns";
+          const local = (c.local_inputs || []).map((name) => op.inputs[0].name + "." + name + " (function-local)");
+          const fields = [...c.inputs, ...local].join(", ") || "no resolved input columns";
           return a(
             c.role + (c.output ? " · " + c.output : "") + " ← " + fields,
             "function/" + fn.id + "/" + c.line,

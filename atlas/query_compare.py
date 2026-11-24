@@ -14,8 +14,8 @@ def records(snapshot):
 
 
 def identity(op):
-    inputs = tuple((i["kind"], i["name"], i.get("resolution"), i.get("role")) for i in op["inputs"])
-    columns = tuple((c["role"], c["output"], tuple(c["inputs"])) for c in op["columns"])
+    inputs = tuple((i["kind"], i["name"], i.get("resolution"), i.get("role"), "local_origin" in i) for i in op["inputs"])
+    columns = tuple((c["role"], c["output"], tuple(c["inputs"]), tuple(c.get("local_inputs", ()))) for c in op["columns"])
     return (op["syntax_sha256"], inputs, columns, op["effect"], tuple(op["processes"]),
             op.get("phase"), tuple(op.get("iterator_path", ())),
             tuple((g["form"], g["branch"], g["syntax_sha256"]) for g in op.get("guards", ())))

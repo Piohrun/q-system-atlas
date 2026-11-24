@@ -40,6 +40,19 @@ Queries in two files can connect when their declared process labels overlap. Wit
 
 The directional report also includes source operations that directly mention the seed but have an unresolved continuation. The direct lookup includes function and destination names, input bindings, candidate source columns and known result fields. A top-level query is attributed to its source path. Nesting inside a named function retains that function as owner. Queries inside an immediately applied literal iterator carry the enclosing operators, outermost first. A query evaluated while constructing a named projection has a top-level execution context and names the projection it contributes to. Local temporaries, deferred lambdas and dynamic evaluation can bound the inter-operation trace.
 
+### Follow a function-local result
+
+```q
+.demo.fees:{[]
+  batch:select gross:px*qty from .demo.trades where live;
+  scaled:select fee:gross*2 from batch;
+  select total:sum fee from scaled}
+```
+
+For `./qatlas lineage .demo.fees.total --direction upstream`, the first hop identifies the local `scaled.fee` that supplied the sum. The second identifies `batch.gross`. The third gives the named input fields `.demo.trades.px` and `.demo.trades.qty`. Live rows are selected by the separate `filter` dependency. Each local identity includes its function, path, assignment line and byte column. A later assignment to the same name has a distinct identity. The q fixture observes a total of 40, and independently checks two same-named temporaries, an overwrite and two alternative branch outcomes. [Executable fixture](../tests/fixtures/local_lineage.q)
+
+The rule requires adjacent, direct template selects in a named function. A field hop also requires the producer to name the output explicitly. Branches, intervening statements, nested lambdas, unsupported operators and computed table sources can end the walk. A global value or argument with a similar field name cannot supply the missing proof. On the pinned TorQ revision it connects the two assignments to `xinvalidpairs` at lines 35 and 36. The first selects possible invalid combinations from the configuration table. The next filters that local result. Atlas shows the table-level path and retains uncertainty about the iterator inside the projection. Those rules found one such pair in TorQ and none in the pinned KX and Finance samples. [TorQ source](https://github.com/DataIntellectTech/TorQ/blob/e901a32e044f14b7d3b3a6a117119ed8c6b36f99/code/common/checkinputs.q#L33)
+
 ## Recognized syntax
 
 - Template `select`, `exec`, `update` and `delete`, including expression aliases, grouping and predicates.

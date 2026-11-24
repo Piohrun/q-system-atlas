@@ -113,6 +113,7 @@ class QueryScan:
         dataset = row["inputs"][0]
         if input_names is None:
             input_names = self.read_expression(node, functional, dataset, row)
+        input_names = list(dict.fromkeys(input_names))
         # An expression result or supplied table is identifiable only in its local scope.
         if dataset["kind"] in {"binding", "named-table"}:
             inputs = [dataset["name"] + "." + n for n in input_names]
@@ -120,8 +121,11 @@ class QueryScan:
             inputs = []
             if input_names:
                 self.note(row, "The source table for these fields is unresolved: " + ", ".join(input_names))
-        row["columns"].append(dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
-                                   expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node)))
+        col = dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
+                   expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node))
+        if dataset["kind"] == "argument-or-local" and input_names:
+            col["candidate_fields"] = list(dict.fromkeys(input_names))
+        row["columns"].append(col)
 
     def template(self, node, dest):
         table = field(node, "table")
@@ -283,7 +287,7 @@ class QueryScan:
                     if body is not None:
                         bound = local_names(self.source, body, field(operand, "parameters"))
                         inner = QueryScan(self.source, self.namespace, self.owner, bound)
-                        for row in inner.scan(body):
+                        for row in inner.scan(body, local_flows=False):
                             row.setdefault("enclosing_iterator", operator)
                             row["iterator_path"] = [operator, *row.get("iterator_path", [])]
                             if row["destination"]["kind"] == "return":
@@ -318,9 +322,12 @@ class QueryScan:
                 out = node.tag == "func_body" and child.get("field") == "output"
                 self.walk(child, {"kind": "return" if out else "intermediate", "name": self.owner})
 
-    def scan(self, body):
+    def scan(self, body, *, local_flows=True):
         if body is not None:
             self.walk(body, {"kind": "intermediate", "name": self.owner})
+            if local_flows and not self.top_scope and body.tag == "func_body" and len(self.records) >= 2:
+                from .local_lineage import link_local_selects
+                link_local_selects(self, body)
         return self.records
 
 
@@ -368,6 +375,12 @@ def collect_lineage(snapshot, target=None, direction=None):
     return data
 
 
+def display_inputs(col, op):
+    local_table = op["inputs"][0]["name"]
+    local = [f"{local_table}.{name} (function-local)" for name in col.get("local_inputs", [])]
+    return ", ".join([*col["inputs"], *local])
+
+
 def render_lineage(data):
     from .render import safe_text
 
@@ -400,7 +413,7 @@ def render_lineage(data):
         if op["columns"]:
             rows.append('<table><thead><tr><th>Output</th><th>Role</th><th>Source candidates</th><th>Expression</th></tr></thead><tbody>')
             for c in op["columns"]:
-                rows.append(f'<tr><td>{e(c["output"] or "—")}</td><td>{e(c["role"])}</td><td>{e(", ".join(c["inputs"]) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
+                rows.append(f'<tr><td>{e(c["output"] or "—")}</td><td>{e(c["role"])}</td><td>{e(display_inputs(c, op) or "—")}</td><td><code>{e(c["expression"])}</code></td></tr>')
             rows.append("</tbody></table>")
         for reason in op["unknown"]:
             rows.append(f'<p>{e(reason)}</p>')
@@ -460,7 +473,7 @@ def run(args):
             if op.get("iterator_path"):
                 print(safe_text("  Inside iterator " + " → ".join(op["iterator_path"])))
             for c in op["columns"]:
-                print(safe_text(f'  {c["role"]}  {c["output"] or "rows"} ← {", ".join(c["inputs"]) or "see expression"}  [{c["expression"]}]'))
+                print(safe_text(f'  {c["role"]}  {c["output"] or "rows"} ← {display_inputs(c, op) or "see expression"}  [{c["expression"]}]'))
             for reason in op["unknown"]:
                 print(safe_text("  " + reason))
         if not data["operations"]:

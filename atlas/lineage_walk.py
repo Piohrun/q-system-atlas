@@ -4,14 +4,25 @@ from collections import defaultdict, deque
 
 def endpoint_name(endpoint):
     _, name, column = endpoint
+    if isinstance(name, tuple):
+        path, function, line, col, binding = name
+        name = f"{function}::{binding} [{path}:{line}:{col}]"
     return name + ("." + column if column is not None else "")
+
+
+def local_identity(op, item):
+    origin = item["local_origin"]
+    return (op["path"], op["function"], origin["line"], origin["column"], item["name"])
 
 
 def endpoints(op):
     dest = op["destination"]
     if dest.get("resolution") == "invocation-namespace":
         return
-    if dest["kind"] in {"named-table", "named-binding"}:
+    dest_name = dest["name"]
+    if dest.get("local_origin"):
+        dest_kind, dest_name = "local-result", local_identity(op, dest)
+    elif dest["kind"] in {"named-table", "named-binding"}:
         dest_kind = "dataset"
     elif dest["kind"] == "return":
         dest_kind = "function-return"
@@ -22,24 +33,29 @@ def endpoints(op):
         return
     datasets = [i["name"] for i in op["inputs"] if i["kind"] in {"binding", "named-table"}
                 and i.get("resolution") != "invocation-namespace"]
-    out = (dest_kind, dest["name"], None)
+    out = (dest_kind, dest_name, None)
+    local = next((local_identity(op, item) for item in op["inputs"] if item.get("local_origin")), None)
+    if local:
+        yield ("local-result", local, None), out, "table"
     for name in datasets:
         yield ("dataset", name, None), out, "table"
     for col in op["columns"]:
+        role = col["role"]
+        if role in {"value", "group"} and col["output"] is not None:
+            target = (dest_kind, dest_name, col["output"])
+        elif role in {"filter", "join-key"}:
+            target = out
+        else:
+            continue
+        if local:
+            for field in col.get("local_inputs", []):
+                yield ("local-result", local, field), target, role
         for raw in col["inputs"]:
             matches = [(name, raw[len(name) + 1:]) for name in datasets if raw.startswith(name + ".")]
             # A q symbol can contain dots. Preserve boundaries from the query inputs.
-            if len(matches) != 1:
-                continue
-            name, input_col = matches[0]
-            role = col["role"]
-            if role in {"value", "group"} and col["output"] is not None:
-                target = (dest_kind, dest["name"], col["output"])
-            elif role in {"filter", "join-key"}:
-                target = out
-            else:
-                continue
-            yield ("dataset", name, input_col), target, role
+            if len(matches) == 1:
+                name, input_col = matches[0]
+                yield ("dataset", name, input_col), target, role
 
 
 def walk(operations, seed, direction):
