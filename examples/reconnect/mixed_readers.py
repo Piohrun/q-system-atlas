@@ -61,8 +61,9 @@ def wire_check(old, new):
         report.update(original=receipt["original"],protected=receipt["trace"],raw_upgrade=raw)
         current = lambda *args: success(new,*args)
         prior = lambda *args: success(old,*args)
-        def evidence(cli,store,token="orphan"):
-            return json.loads(success(cli,"evidence",token,"--store",store,"--project","reconnect","--revision",rev,"--format","json"))
+        def evidence(cli,store,token="orphan",rules=None):
+            opts=["--rules",rules] if rules is not None else []
+            return json.loads(success(cli,"evidence",token,"--store",store,"--project","reconnect","--revision",rev,"--format","json",*opts))
         def index(cli,store):
             success(cli,"index","--repo",repo,"--project","reconnect","--store",store)
         def attach(cli,store,capture):
@@ -128,6 +129,18 @@ def wire_check(old, new):
         assert attachment["trace_schema_version"]==2 and attachment["receipts"]["trace"]==receipt["trace"]
         report["current_protected"]=dict(trace=decoded,bundle=bundled,orphan_rows=types,rules=good["rules"],
                                          attachment_receipt=attachment["receipts"]["trace"],schema_version=attachment["trace_schema_version"])
+        # Upgrade one existing store while keeping the unsafe historic conclusion reproducible under its old rules.
+        index(new,db)
+        current("attach","--repo",repo,"--project","reconnect","--store",db,"--trace",protected,"--rules",good["rules"])
+        ambiguous=rejected(new,"Multiple analyzers indexed this revision","evidence","orphan","--store",db,"--project",
+                           "reconnect","--revision",rev,"--format","json")
+        historical=evidence(new,db,rules=bad["rules"])
+        corrected=evidence(new,db,rules=good["rules"])
+        assert historical["observations"]==bad["observations"] and corrected["observations"]==good["observations"]
+        report["upgraded_store"]=dict(unselected=ambiguous,unchanged_historical_receipt=prior_answer["attachment_receipt"],
+                protected_receipt=attachment["receipts"]["trace"],historic_orphan_edges=sum(
+                    r["kind"]=="IPC delivery" for r in historical["observations"]["rows"]),current_orphan_edges=sum(
+                    r["kind"]=="IPC delivery" for r in corrected["observations"]["rows"]))
         native_repo=work/"native-v2-repo"
         native_revision=fixture(native_repo)
         native_spec=HERE/"recorded-v2/manifest.json"
