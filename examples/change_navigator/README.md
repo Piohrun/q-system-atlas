@@ -27,3 +27,14 @@ unshare -Urn sh -c 'ip link set lo up && python3 examples/change_navigator/measu
 ```
 
 The qualification builds the same bundle with an empty then populated parse cache three times. It checks file hashes, all expected cohorts, the maximum displayed row count and five actual source links in each of three fresh Firefox sessions. The recorded interaction times include WebDriver input and browser rendering on the test workstation. [Firefox driver](verify.py)
+
+
+## Measured run
+
+The two revisions each contain 1,030 q files. The review produced 324 changed-function records across a change touching 326 q files. The navigator returned 329 rows, including 193 q-syntax changes, 128 layout changes, one ownership change, two definition records, three top-level records and two file records. One definition was removed, and the other had an unreadable syntax tree on the head revision. The 128 matching RDB predicate changes occupied four pages. [Frozen classifications and source assertions](verify.py)
+
+On an Intel Core Ultra 7 155H workstation running Fedora 45 and Firefox 160, the median empty-cache build took 7.30 seconds and the warm-cache build took 1.23 seconds. All ten output files were byte-identical across the six builds. Their combined size was 18,563,020 bytes, compared with 17,785,915 bytes in the earlier baseline bundle. The interval between those two commits also contains other Atlas changes. Peak build memory was 107,100 KiB. [Build samples and artifact hashes](qualification.json)
+
+Three Firefox sessions with private loopback rendered at most 40 results at a time. Across 51 filter operations, the median elapsed time was 81 ms. The 15 direct source jumps took a median 48 ms and matched the selected revision, path, blob, line, UTF-8 byte column and selected character. Back restored the assigned scope and page. A separate two-path control verified the possible-move links in both directions. A fourth session compared every byte of the selected source lines with Git, including both forms of the changed price predicate. [Browser samples and source receipts](qualification.json)
+
+The implementation archive passed all 324 repository tests with networking disabled. [Test command and result](qualification.json)

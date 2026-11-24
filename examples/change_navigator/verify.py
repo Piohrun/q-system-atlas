@@ -89,10 +89,11 @@ def browse(folder,repo,model):
             blob=subprocess.check_output(["git","-C",repo,"rev-parse",model[side]+":"+row["path"]],text=True).strip()
             assert blob==ref["blob"]
             source=subprocess.check_output(["git","-C",repo,"cat-file","blob",blob]).split(b"\n")[ref["line"]-1]
-            if required_text: assert required_text in got[4] and required_text.encode() in source
+            assert got[4].encode("utf-8")==source,(got[4],source)
+            if required_text: assert required_text in got[4]
             if ref.get("column"):
                 assert got[5]==source[ref["column"]-1:].decode()[0],(got,ref,source)
-            samples.append(dict(side=side,path=row["path"],symbol=row["symbol"],blob=blob,line=ref["line"],column=ref.get("column"),marked=got[5]))
+            samples.append(dict(side=side,path=row["path"],symbol=row["symbol"],blob=blob,line=ref["line"],column=ref.get("column"),marked=got[5],source_line=got[4]))
             browser.command("Back")
             browser.wait("document.querySelector('#change-results') !== null")
         browser.command("Navigate",{"url":(folder/"index.html").as_uri()})
@@ -194,8 +195,8 @@ def browse_path_move():
                 browser.click("#change-results a",f"Possible move · matching {side} definition in {path}")
                 browser.wait("document.querySelector('.source-line.current mark') !== null")
                 hit=browser.js("""const loc=new URLSearchParams(location.hash.slice(1)), line=document.querySelector('.source-line.current');
-                    return [loc.get('side'),loc.get('path'),loc.get('line'),loc.get('column'),line.querySelector('mark').textContent]""")
-                assert hit==[side,path,"1","1","."],hit
+                    return [loc.get('side'),loc.get('path'),loc.get('line'),loc.get('column'),line.querySelector('mark').textContent,line.querySelector('code').textContent]""")
+                assert hit==[side,path,"1","1",".",content.rstrip("\n")],hit
                 blob=git("rev-parse",f"{revision}:{path}")
                 assert blob==row["possible_move"]["blob"] and git("cat-file","blob",blob)==content.strip()
                 browser.command("Back")
