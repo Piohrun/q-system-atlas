@@ -204,7 +204,7 @@ def sites(snapshot, target):
                 keys.add(f["binding"] + "." + f["field"])
             if target is None or target in keys:
                 out.append(dict(site, path=path, function=name, processes=processes,
-                                blob=snapshot.blobs[path], source_sha256=snapshot.hashes[path]))
+                                blob=snapshot.blobs.get(path), source_sha256=snapshot.hashes.get(path)))
     return sorted(out, key=lambda s: (s["path"], s["line"], s["column"], s["end_line"], s["end_column"]))
 
 
