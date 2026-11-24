@@ -14,10 +14,12 @@ Open `price-review/index.html` in a browser. No web server is needed.
 
 1. Open **Change review**. In `.desk.reprice`, one backtick changes the target of a qSQL update. Both runs passed “preserve the row count” and returned two rows. The stored prices were `[10, 20]` before the edit and `[20, 40]` after it. The source, test verdict and state measurement each have their own provenance.
 2. Return to the explorer and search for **marks**. Open **Intraday repricing** to find the owning team, its functions and the test that executed the pricing code. **Walkthroughs → Follow an intraday price** leads from that write to a consumer in the risk report and to an IPC dispatch with an unknown peer.
-3. Open **Runtime replay**. A tickerplant filtered a quote and sent a trade. Follow the delivery link to the receiving RDB, then inspect the insert and the pricing call. Each revision has one real timing measurement. Repeated workloads are needed to assess a performance regression.
+3. Open **Runtime replay**. A tickerplant filtered a quote and sent a trade. Follow the delivery link to the receiving RDB, then inspect the insert and the pricing call. Open **Repeated profiles** for the measurements from six fresh processes on each revision. The median rose, and the two distributions overlap. Expand a site to inspect each reading.
 4. Open **Data lineage** and expand `.risk.exposure`. Price and size determine gross exposure, desk groups the records, and active selects the rows. **Duplicate candidates** lets you expand both notional definitions and compare their source.
 
 The command reconstructs two synthetic Git commits and replays archived evidence captured from native q and public resQ 2.3.0. A rerun with the same inputs produces identical reports. The smaller `./qatlas demo --html review.html` example remains available.
+
+On seven actual changes from TorQ and kdb+tick, Atlas 0.3 matched 34 checked source claims. One example is a hook that used to be defined as a literal function. The revised q code tries to retain a hook already installed in the running process. Atlas shows both assignments and marks the new value unresolved. [Historical cases and reproducible checks](docs/public-reviews.md)
 
 ## Use it on a project
 
@@ -48,6 +50,7 @@ Each input is optional. Supply a report when attaching resQ coverage.
 | JUnit XML | `--base-junit` or `--head-junit` supplies that side's case verdicts. JUnit records are explicitly assigned to a revision by the caller and carry no inferred q coverage. |
 | State capture | Matches the scenario name, qualified function, Git path and digest of the measured source file. Added, changed and missing values remain distinguishable, including JSON null. [Example](examples/system/evidence/head/state.json) |
 | Trace and profile | Verifies revision-scoped source digests and line bounds. Per-process sequences and propagated IDs connect recorded sends and receives. Profile comparisons require the same scenario, collector, runtime, process instance ID, source path, method and clock or sampling interval. A capture can be read on its own. [Runtime guide](docs/runtime.md) |
+| Repeated profiles | Pass `--workload workload.json --base-run before/runs/*.json --head-run after/runs/*.json` to include a separate report with individual readings, sample sizes, medians and ranges. Atlas gives reasons for withholding a comparison when captures are incomplete or incompatible. [Profile guide](docs/profiles.md) |
 
 The Jenkins recipe archives a review before applying the head-test failure gate. All three sample builds were verified on a disposable controller and a separate agent. It consumes results from a separately installed test framework. Atlas and resQ can be upgraded independently. [Jenkins integration](docs/jenkins.md)
 
@@ -63,10 +66,11 @@ The following commands use the synthetic Git repository created above.
 ./qatlas duplicates --repo ./example-project --format json
 ./qatlas trace examples/replay/trace.json --repo ./example-project --html replay.html
 ./qatlas tour "Follow an intraday price" --repo ./example-project --output repricing.tour
+./qatlas review --repo ./example-project --base HEAD~1 --head HEAD --format brief
 ./qatlas review --repo ./example-project --base HEAD~1 --head HEAD --json review.json
 ```
 
-In the change review, **Potential source impact** lists possible indirect callers and consumers of newly added or removed named writes. An engineer can see which source expression uses the changed field and why it was included. An unqualified symbol such as `trade` can refer to different tables as the invocation namespace changes. [Impact guide](docs/impact.md)
+In the change review, **Changed q queries** shows the source on each side. **Potential source impact** connects added, removed, rewritten or reordered writes with readers. Changing only the formula for a mark leads to readers of that mark. Changing a filter can affect every field written by the update. An unqualified symbol such as `trade` can refer to different tables as the invocation namespace changes. [Impact guide](docs/impact.md)
 
 The lineage command also supports `--direction upstream` and `--direction downstream` for named dataset or field dependencies. It retains source locations and the role of each dependency. [Lineage guide](docs/lineage.md)
 
@@ -76,7 +80,13 @@ The duplicate finder groups whole functions by their concrete syntax, ignoring l
 
 On Linux, provide Python 3.10+, Git (2.29+ for reconstructing the example), `cc` with C11 support and the Tree-sitter CLI. The tested CLI is **0.26.11** with `parse --lib-path --lang-name q --xml` support. Copy this source and pre-stage those system tools using your normal software distribution. Run `./qatlas --help` for all commands. Python uses only its standard library. The pinned grammar and C headers are included. Static analysis, replay and rendering use no network, models, embeddings or API keys.
 
-Atlas builds the grammar in a temporary directory once per indexing invocation. The optional SQLite cache stores parse results keyed by Git blob identity and the implementation/tool version. Each revision still resolves declarations, paths and relationships separately. Static report data includes the Atlas version, parser CLI version and a fingerprint of the analysis implementation. The HTML, JSON and optional cache can contain application source. Store them with the same access controls as the repository. A browser can read the HTML without the analysis toolchain. Fresh runtime capture requires an instrumented test process and a locally licensed q installation.
+By default Atlas compiles its grammar in a temporary directory once per indexing invocation. For compiler-free analyst machines, an administrator runs `./qatlas prepare-parser --out ./parser` once on a compatible host and distributes that directory. Set `QATLAS_PARSER_DIR` to its absolute path. Git, Python and the matching Tree-sitter CLI remain prerequisites for analysis. [Offline deployment guide](docs/offline-parser.md)
+
+The optional SQLite cache stores parse results keyed by Git blob identity and the implementation/tool version. Each revision still resolves declarations, paths and relationships separately. Static report data includes the Atlas version, parser CLI version and a fingerprint of the analysis implementation. The HTML, JSON and optional cache can contain application source. Store them with the same access controls as the repository. A browser can read the HTML without the analysis toolchain. Fresh runtime capture requires an instrumented test process and a locally licensed q installation.
+
+## Try it with four reviewers
+
+Run `python3 examples/pilot/pilot.py prepare --participants 4 --cohort round1 --out ./study`. Each reviewer gets two changes, one with Atlas and one with their usual source materials. Both conditions receive the same underlying evidence for a given change. The facilitator can compare the time it took to give a correct, source-backed explanation, and count unsupported claims. The kit includes two runnable exercises and supports a team's own revisions. [Facilitator instructions](examples/pilot/README.md)
 
 ## Analysis scope
 
@@ -90,4 +100,4 @@ The index considers tracked regular UTF-8 `.q` files up to 4 MiB. Recovery, ambi
 python3 -m unittest discover -s tests -v
 ```
 
-The Git reader, parser, lineage and change analysis, evidence adapters and HTML renderers live under `atlas/`. The project's own code is MIT-licensed. The vendored grammar and Tree-sitter headers retain their original notices. The grammar pin and regeneration procedure are documented alongside the C source. [Upstream provenance](vendor/q-grammar/UPSTREAM) · [Verification and scope](docs/verification.md)
+The Git reader, parser, lineage and change analysis, evidence adapters and HTML renderers live under `atlas/`. The project's own code is MIT-licensed. The vendored grammar and Tree-sitter headers retain their original notices. The grammar pin and regeneration procedure are documented alongside the C source. [Design and research decisions](docs/design.md) · [Upstream provenance](vendor/q-grammar/UPSTREAM) · [Verification and scope](docs/verification.md) · [Public-system benchmarks](docs/scale.md)

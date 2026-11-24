@@ -28,6 +28,8 @@ def build_explorer(snap, evidence=None, runtime=None):
     for test in tests.values():
         for name in test["functions"]:
             for d in snap.groups.get(name, []):
+                if d.get("reassigned_in_file"):
+                    continue
                 paths = test.get("locations", {}).get(name, [])
                 if d["path"] in paths or (not paths and not d["ambiguous"]):
                     matched[d["path"], name].append(test["id"])
@@ -58,12 +60,29 @@ def build_explorer(snap, evidence=None, runtime=None):
             cap_members[label].append(index)
         functions.append({
             "id": index, "name": d["name"], "namespace": namespace, "path": d["path"], "line": d["line"],
-            "end_line": d["end_line"], "source": d["source"], "ambiguous": d["ambiguous"],
+            "end_line": d["end_line"], "source": d["source"], "ambiguous": d["ambiguous"], "projection": d.get("projection"),
+            "reassigned_in_file": bool(d.get("reassigned_in_file")),
             "processes": d["processes"], "capabilities": d["capabilities"],
             "facts": [dict(f, label=site_label(f)) for f in facts_with_application_gaps(d)],
             "lineage": d.get("lineage", []), "calls": calls[key], "callers": callers[key],
             "tables": sorted(table_refs[key]), "tests": sorted(matched[key]),
         })
+    for key in keys:
+        definition = snap.definitions[key]
+        if "construction_inputs" in definition:
+            caller = functions[identifiers[key]]
+            caller["construction_inputs"] = []
+            for arg in definition["construction_inputs"]:
+                facts = []
+                for fact in arg["facts"]:
+                    sites = []
+                    for match in fact.get("candidates", []):
+                        target = identifiers[match["path"], match["name"]]
+                        functions[target].setdefault("used_at_construction", []).append(
+                            {"id": caller["id"], "line": fact["line"], "column": fact["column"]})
+                        sites.append(target)
+                    facts.append(dict(fact, label=site_label(dict(fact, phase=arg["phase"])), function_ids=sites))
+                caller["construction_inputs"].append(dict(arg, facts=facts))
     scripts = script_dependencies(snap)
     test_paths = {t.get("file") for t in tests.values()}
     for script in scripts:

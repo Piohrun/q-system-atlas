@@ -23,7 +23,14 @@ def linked_page(document):
 def build_bundle(args):
     from .lineage import render_lineage_document
 
-    review, head, trace = review_context(args)
+    profile_inputs = (getattr(args, "workload", None), getattr(args, "base_run", None), getattr(args, "head_run", None))
+    if any(profile_inputs) and not all(profile_inputs):
+        raise AtlasError("To include repeated profiles, supply --workload, --base-run and --head-run.")
+    if all(profile_inputs) and args.cache and args.cache.resolve() in {
+            p.resolve() for p in (args.workload, *args.base_run, *args.head_run)}:
+        raise AtlasError("Use different files for the parse cache and profile inputs.")
+    review, indexed, trace = review_context(args)
+    base, head = indexed
     project = build_explorer(head, review["evidence"]["head"], trace)
     lineage = collect_lineage(head)
     duplicates = find_duplicates(head)
@@ -39,6 +46,11 @@ def build_bundle(args):
     report("Data lineage", "lineage", lineage, render_lineage_document)
     if trace:
         report("Runtime replay", "trace", trace, render_runtime_document)
+    if all(profile_inputs):
+        from .profile_runs import build_profile_report
+        from .profile_runs_view import render_html as render_profiles
+        profiles = build_profile_report(args.repo, base.revision, head.revision, *profile_inputs, indexed=indexed)
+        report("Repeated profiles", "profiles", profiles, render_profiles)
     report("Duplicate candidates", "duplicates", duplicates, render_duplicates)
     for tour in project["tours"]:
         if all(step["function"] is not None for step in tour["steps"]):
@@ -93,12 +105,19 @@ def system_demo(args):
                 setattr(args, f"{side}_{field}", path / file)
         args.head_trace = EXAMPLES / "replay/trace.json"
         args.base_trace = EXAMPLES / "replay/base-trace.json"
+        args.workload = EXAMPLES / "profiles/workload.json"
+        args.base_run = sorted((EXAMPLES / "profiles/runs").glob("base-*.json"))
+        args.head_run = sorted((EXAMPLES / "profiles/runs").glob("head-*.json"))
         bundle(args)
 
 
 def add_commands(sub):
     real = sub.add_parser("bundle", help="Build a browsable offline review and canonical JSON for a project.")
     add_review_inputs(real)
+    real.add_argument("--workload", type=Path, help="Workload descriptor for the optional repeated profile comparison.")
+    for side in ("base", "head"):
+        real.add_argument(f"--{side}-run", nargs="+", action="extend", type=Path, metavar="FILE",
+                          help=f"Workload-bound repeated profile captures at the {side} revision.")
     real.add_argument("--out", type=Path, required=True, help="Destination directory for this immutable review.")
     real.set_defaults(action=bundle)
     demo = sub.add_parser("system-demo", help="Build the trading-system example with captured runtime and test evidence.")

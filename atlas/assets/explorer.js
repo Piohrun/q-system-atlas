@@ -7,8 +7,12 @@
   const tableIndex = new Map(db.tables.map((t, i) => [t.name, i]));
   const scriptIndex = new Map(db.scripts.map((file, i) => [file.path, i]));
   const capIndex = new Map(db.catalog.map((c, i) => [c.name, i]));
+  function unresolvedFacts(fn) {
+    const startup = (fn.construction_inputs || []).flatMap((arg) => arg.facts);
+    return [...fn.facts, ...startup].filter((f) => f.kind.startsWith("unresolved-"));
+  }
   const totalUnresolved = db.functions.reduce(
-    (s, f) => s + f.facts.filter((x) => x.kind.startsWith("unresolved-")).length,
+    (s, f) => s + unresolvedFacts(f).length,
     0,
   );
   const validIndex = (list, raw) => (/^\d+$/.test(raw ?? "") && Number(raw) < list.length ? Number(raw) : -1);
@@ -107,6 +111,7 @@
           );
         }),
       );
+      if (op.iterator_path) body.append(el("p", "Inside iterator " + op.iterator_path.join(" → "), "hint"));
       for (const note of op.unknown || []) body.append(el("p", note, "hint"));
     }
     disclosure(parent, "Column lineage · " + fn.lineage.length + " operations", body);
@@ -132,7 +137,11 @@
       el("h2", fn.name, "fn-title mono"),
       a(fn.path + ":" + fn.line, "script/" + scriptIndex.get(fn.path), "context mono"),
     );
-    if (fn.ambiguous)
+    if (fn.projection)
+      card.append(el("p", "Projected function · remaining arguments: " + fn.projection.remaining.join(", "), "hint"));
+    if (fn.reassigned_in_file)
+      card.append(el("p", "This file also assigns a computed value or data to the same name. Its active binding depends on execution.", "stale"));
+    else if (fn.ambiguous)
       card.append(
         el("p", "Multiple source definitions share this name. This view uses the displayed file.", "stale"),
       );
@@ -144,6 +153,23 @@
     relation(refs, "Possible callers", fn.callers, true);
     relation(refs, "Possible calls from here", fn.calls, false);
     card.append(refs);
+    if (fn.construction_inputs?.length) {
+      const inputs = el("div");
+      for (const arg of fn.construction_inputs) {
+        inputs.append(a(arg.parameter + " ← " + arg.expression, "function/" + fn.id + "/" + arg.line));
+        list(inputs, arg.facts.map((fact) => {
+          const item = el("span", fact.label + " · " + fact.target + " ");
+          for (const id of fact.function_ids) {
+            const target = db.functions[id];
+            item.append(a(target.path + ":" + target.line, "function/" + id + "/" + target.line), " ");
+          }
+          return item;
+        }));
+        operations(inputs, {id: fn.id, lineage: arg.lineage});
+      }
+      disclosure(card, "Inputs evaluated at projection construction", inputs);
+    }
+    if (fn.used_at_construction) relation(card, "Used to construct a projection at startup", fn.used_at_construction, true);
     if (fn.tests.length) {
       card.append(el("h3", "Tests with attributed function hits"));
       list(card, fn.tests.map(testLabel));
@@ -489,7 +515,7 @@
     );
     screen.append(el("h2", "Unresolved source sites"));
     for (const fn of db.functions) {
-      const unresolved = fn.facts.filter((f) => f.kind.startsWith("unresolved-"));
+      const unresolved = unresolvedFacts(fn);
       if (!unresolved.length) continue;
       const box = el("div");
       list(

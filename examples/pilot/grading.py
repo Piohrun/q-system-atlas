@@ -1,0 +1,155 @@
+"""Blind manual grading and deterministic paired summaries for an Atlas pilot."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+from statistics import median
+
+PROTOCOL = "q-atlas-comprehension-v1"
+
+
+def encode(obj):
+    return (json.dumps(obj, indent=2, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n").encode()
+
+
+def digest(value):
+    return hashlib.sha256(encode(value)).hexdigest()
+
+
+def read_responses(study, directory):
+    plan = json.loads((study / "facilitator/plan.json").read_bytes())
+    if plan["protocol"] != PROTOCOL:
+        raise ValueError("Unrecognized pilot protocol.")
+    roster = {r["id"]: r for r in plan["roster"]}
+    found = {}
+    if not directory.is_dir():
+        raise ValueError("Choose a responses directory.")
+    for path in sorted(directory.glob("*.json")):
+        doc = json.loads(path.read_bytes())
+        if (not isinstance(doc, dict) or doc.get("study") != plan["study"] or
+                not isinstance(doc.get("id"), str) or doc["id"] not in roster):
+            raise ValueError(f"{path.name}: response belongs to another packet or study.")
+        token = doc["id"]
+        if token in found:
+            raise ValueError(f"{path.name}: duplicate response for one period.")
+        duration = doc.get("elapsed_seconds")
+        if type(duration) is not int or not 0 < duration <= plan["time_limit_seconds"]:
+            raise ValueError(f"{path.name}: enter positive whole elapsed seconds within the time limit.")
+        if (doc.get("status") not in ("completed", "time_limit") or
+                doc["status"] == "time_limit" and duration != plan["time_limit_seconds"]):
+            raise ValueError(f"{path.name}: use completed or time_limit, recording the limit for time_limit.")
+        answers = doc.get("answers")
+        if not isinstance(answers, dict) or answers.keys() != plan["questions"].keys():
+            raise ValueError(f"{path.name}: keep all four answer fields.")
+        for item in answers.values():
+            if not isinstance(item, dict) or set(item) != {"answer", "evidence"} or not all(isinstance(v, str) for v in item.values()):
+                raise ValueError(f"{path.name}: each item requires answer and evidence text.")
+        found[token] = doc
+    return plan, roster, found
+
+
+def grade_id(study_id, token, answers):
+    return digest([study_id, token, answers])[:24]
+
+
+def blind(args):
+    plan, roster, responses = read_responses(args.study, args.responses or args.study / "returned")
+    if not responses:
+        raise ValueError("Collect at least one completed or timed-out response before grading.")
+    rows = []
+    for token, doc in responses.items():
+        rows.append({"id": grade_id(plan["study"], token, doc["answers"]), "case": roster[token]["case"],
+                     "answers": doc["answers"], "marks": {
+                         q: {"correct": None, "cited": None, "overclaim": None} for q in plan["questions"]}})
+    rows.sort(key=lambda r: r["id"])
+    # Exclusive creation protects marks already entered by the grader.
+    with args.out.open("xb") as stream:
+        stream.write(encode({"study": plan["study"], "questions": plan["questions"], "rows": rows}))
+    print(f"{len(rows)} masked responses ready. Give the grader the generated file and the facilitator rubric.")
+
+
+def score(study, directory, grade_path):
+    plan, roster, responses = read_responses(study, directory)
+    document = json.loads(grade_path.read_bytes())
+    if not isinstance(document, dict) or document.get("study") != plan["study"] or not isinstance(document.get("rows"), list):
+        raise ValueError("Grades belong to another study or have an invalid format.")
+    grades = {}
+    for g in document["rows"]:
+        if not isinstance(g, dict) or not isinstance(g.get("id"), str) or g["id"] in grades:
+            raise ValueError("Invalid or repeated grade ID.")
+        grades[g["id"]] = g
+    by_person = {}
+    statuses = {mode: Counter(completed=0, time_limit=0, missing=0) for mode in ("source", "atlas")}
+    for token, row in roster.items():
+        person = by_person.setdefault(row["participant"], {})
+        case, mode = row["case"], row["condition"]
+        if token not in responses:
+            statuses[mode]["missing"] += 1
+            continue
+        doc = responses[token]
+        answers = doc["answers"]
+        gid = grade_id(plan["study"], token, answers)
+        g = grades.pop(gid, None)
+        if g is None or g.get("answers") != answers or g.get("case") != case:
+            raise ValueError("Response or case differs from the masked grading file. Regenerate grades for the current responses.")
+        marks = g.get("marks")
+        if not isinstance(marks, dict) or marks.keys() != plan["questions"].keys():
+            raise ValueError("All four questions need marks.")
+        points = overclaims = 0
+        for q, mark in marks.items():
+            if (not isinstance(mark, dict) or set(mark) != {"correct", "cited", "overclaim"} or
+                    any(type(v) is not bool for v in mark.values())):
+                raise ValueError(f"Set all three marks for grade {gid} {q} to true or false.")
+            if (mark["correct"] or mark["overclaim"]) and not answers[q]["answer"].strip():
+                raise ValueError("A blank answer cannot receive a correctness point or contain an overclaim.")
+            if mark["cited"] and (not mark["correct"] or not answers[q]["evidence"].strip()):
+                raise ValueError("A citation point requires a correct answer and an evidence reference.")
+            points += int(mark["correct"]) + int(mark["cited"])
+            overclaims += int(mark["overclaim"])
+        person[mode] = {"case": case, "period": row["period"], "status": doc["status"],
+                        "points": points, "overclaims": overclaims, "seconds": doc["elapsed_seconds"]}
+        statuses[mode][doc["status"]] += 1
+    if grades:
+        raise ValueError("Grading file contains a review absent from the current responses.")
+    pairs = [p for p in by_person.values() if len(p) == 2]
+    finished = [p for p in pairs if all(r["status"] == "completed" for r in p.values())]
+    supported = [p for p in finished if all(r["points"] == 8 and not r["overclaims"] for r in p.values())]
+
+    def delta(rows, field):
+        return median([p["atlas"][field] - p["source"][field] for p in rows]) if rows else None
+
+    return {"protocol": PROTOCOL, "study": plan["study"], "max_points_per_case": 8,
+            "enrolled": len(by_person), "graded_responses": len(responses), "status_by_condition": statuses,
+            "paired_scored": len(pairs), "paired_completed": len(finished), "paired_full_credit_without_overclaims": len(supported),
+            "median_paired_atlas_minus_source": {"points": delta(pairs, "points"), "overclaims": delta(pairs, "overclaims"),
+                                                "completed_seconds": delta(finished, "seconds"),
+                                                "full_credit_without_overclaims_seconds": delta(supported, "seconds")},
+            "by_participant": by_person}
+
+
+def add_commands(commands):
+    masked = commands.add_parser("blind", help="Prepare anonymous answers and an empty marks sheet.")
+    scored = commands.add_parser("score", help="Print paired descriptive outcomes as JSON.")
+    for sub in (masked, scored):
+        sub.add_argument("--study", required=True, type=Path)
+        sub.add_argument("--responses", type=Path, help="Defaults to the study's returned directory.")
+    masked.add_argument("--out", required=True, type=Path)
+    scored.add_argument("--grades", required=True, type=Path)
+    masked.set_defaults(action=blind)
+    scored.set_defaults(action=print_score)
+
+
+def print_score(args):
+    report = score(args.study, args.responses or args.study / "returned", args.grades)
+    print(encode(report).decode(), end="")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    add_commands(cli.add_subparsers(dest="command", required=True))
+    options = cli.parse_args()
+    try:
+        options.action(options)
+    except (ValueError, OSError) as exc:
+        cli.exit(1, f"pilot: {exc}\n")

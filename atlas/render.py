@@ -5,6 +5,8 @@ from difflib import SequenceMatcher
 from html import escape
 import json
 
+from .startup import render_startup_html, render_startup_text
+from .query_compare import render_queries_html, render_queries_text
 from .profiles import profile_html, profile_lines
 
 
@@ -21,7 +23,10 @@ LABELS = {
     "update-table-value": "Update of table value",
     "column-map-candidate": "Possible column mapping",
     "call-candidate": "Possible function call",
+    "value-attribute-candidate": "Possible attribute on a value field",
+    "unresolved-computed-application": "Call or indexing through a computed value",
     "application-candidate": "Possible application",
+    "iterator-application-candidate": "Possible application through a q iterator",
     "function-reference": "Function used as a value",
     "projection-candidate": "Possible function projection",
     "possible-async-ipc": "Possible asynchronous IPC send",
@@ -44,6 +49,8 @@ def fact_label(kind):
 
 def site_label(site):
     label = fact_label(site["kind"])
+    if site.get("phase") == "projection-construction":
+        label += " at projection construction"
     if site.get("other_definitions"):
         places = [d["path"] + " (" + ", ".join(d["processes"]) + ")" for d in site["other_definitions"]]
         label += " · " + ", ".join(places)
@@ -232,7 +239,7 @@ def _headline(change, html=False):
 
 def _matched(index, change, side):
     definition = change.get(side)
-    if not definition:
+    if not definition or definition.get("reassigned_in_file"):
         return []
     matches = []
     for test in index.test_refs.get((side, change["name"]), []):
@@ -264,6 +271,14 @@ def _standalone_observations(review, index):
     return [o for key, rows in index.observations.items() if key not in listed for o in rows]
 
 
+def _construction_lines(definition):
+    for arg in definition.get("construction_inputs", []):
+        yield f'Startup input {arg["parameter"]} ← {arg["expression"]} [{definition["path"]}:{arg["line"]}:{arg["column"]}]'
+        for fact in arg["facts"]:
+            matches = ", ".join(f'{d["path"]}:{d["line"]}' for d in fact.get("candidates", []))
+            yield f'{site_label(fact)} {fact["target"]}' + (f' · candidate source {matches}' if matches else "")
+
+
 def _change_html(change, i, index):
     details = [f'<article class="change" id="change-{i}"><header class="change-head">'
                f'<span class="status">{_h(change["status"])}</span><h3>{_dec(change["name"])}</h3></header>']
@@ -281,6 +296,15 @@ def _change_html(change, i, index):
     headline = _headline(change, html=True)
     if headline:
         details.append(f'<p class="headline">{headline}</p>')
+    for side, statements in change.get("runtime_bindings", {}).items():
+        for stmt in statements:
+            details.append(f'<p>{_h(side.title())} runtime assignment · {_h(stmt["path"])}:{stmt["line"]}</p>'
+                           f'<pre>{_h(stmt["source"])}</pre>')
+    for side in SIDES:
+        rows = list(_construction_lines(change.get(side) or {}))
+        if rows:
+            details.append('<details class="context"><summary>' + side.title() + ' projection construction</summary>' +
+                           _list(_h(row) for row in rows) + '</details>')
     details.append(_effects(change, index))
     details.extend(_observation_html(obs) for obs in index.observations[(change["path"], change["name"])])
     if change.get("callers"):
@@ -299,7 +323,9 @@ def _change_html(change, i, index):
     if matches:
         details.append('<details class="context" open><summary>Tests with attributed function hits</summary>' +
                        _list(matches) + '</details>')
-    if any(change.get(s) and change[s].get("ambiguous") for s in SIDES):
+    if any(change.get(s) and change[s].get("reassigned_in_file") for s in SIDES):
+        details.append('<p class="hint">The same file also assigns another value to this name. Path-level test hits cannot select this body.</p>')
+    elif any(change.get(s) and change[s].get("ambiguous") for s in SIDES):
         details.append('<p class="hint">Multiple definitions share this name. Only file-specific hits can be attributed here.</p>')
     details.extend([_source_panels(change, i), '</article>'])
     return "".join(details)
@@ -429,7 +455,14 @@ def render_html(review: dict) -> str:
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
     files = review["files"]
-    nav = (("changes", "Changes"), ("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps"))
+    nav = [("changes", "Functions")]
+    if review.get("startup_changes"):
+        nav.append(("startup", "Top-level code"))
+    if review.get("query_changes"):
+        nav.append(("query-changes", "Queries"))
+    if review.get("impact", {}).get("groups"):
+        nav.append(("impact", "Impact"))
+    nav.extend([("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps")])
     header = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
               '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">'
               '<title>Change review · Q System Atlas</title><style>' + STYLE + '</style></head><body>'
@@ -445,6 +478,8 @@ def render_html(review: dict) -> str:
         pieces.extend(_change_html(c, i, index) for i, c in enumerate(changes))
     else:
         pieces.append('<p class="empty">No changes to supported named functions were identified.</p>')
+    pieces.append(render_startup_html(review.get("startup_changes", [])))
+    pieces.append(render_queries_html(review.get("query_changes", [])))
     if review.get("resolution_changes"):
         pieces.append('<section><h2>Source resolution in unchanged callers</h2>' +
                       _list(_h(line) for line in _resolution_lines(review)) + '</section>')
@@ -484,6 +519,9 @@ def render_text(review: dict) -> str:
         lines.extend(["", f'{change["name"]} · {change["status"]}'])
         if change.get("basis"):
             lines.append(f'  {change["basis"]}')
+        for side, statements in change.get("runtime_bindings", {}).items():
+            for stmt in statements:
+                lines.append(f'  {side.title()} runtime assignment · {stmt["path"]}:{stmt["line"]}  {stmt["source"]}')
         headline = _headline(change)
         if headline:
             lines.append(f"  {headline}")
@@ -500,6 +538,7 @@ def render_text(review: dict) -> str:
             for fact in change.get(key, []):
                 lines.append(f'    {key.title()}  {fact_label(fact["kind"])} {fact["target"]}'
                              f'  [{_location(d["path"], fact["line"])}:{fact["column"]}]')
+            lines.extend(f"    {row}" for row in _construction_lines(d))
             changed_lines = sorted(altered[side])
             for pos in changed_lines[:6]:
                 lines.append(f'      {pos + d["line"]:>4} │ {sources[side][pos]}')
@@ -507,7 +546,9 @@ def render_text(review: dict) -> str:
                 lines.append(f'           … {_count(len(changed_lines) - 6, "more changed line")}')
             for test in _matched(index, change, side):
                 lines.append(f'    Test  {test["status"]}  {test["label"]} [{test["id"]}]')
-            if d.get("ambiguous"):
+            if d.get("reassigned_in_file"):
+                lines.append("    Another assignment in the same file makes the active binding uncertain.")
+            elif d.get("ambiguous"):
                 lines.append("    Multiple definitions share this name. Only file-specific hits can be attributed here.")
         for caller in change.get("callers", []):
             side = caller.get("side", "head" if change.get("head") else "base").title()
@@ -518,6 +559,8 @@ def render_text(review: dict) -> str:
         for obs in index.observations[(change["path"], change["name"])]:
             lines.append(f'  Observed in scenario · {obs["scenario"]} · source blobs matched')
             lines.extend(f'    {key}  {base} → {head}' for key, base, head in _measurements(obs))
+    lines.extend(render_startup_text(review.get("startup_changes", [])))
+    lines.extend(render_queries_text(review.get("query_changes", [])))
     if review.get("resolution_changes"):
         lines.extend(["", "Source resolution in unchanged callers", *_resolution_lines(review)])
     if "impact" in review and (review["impact"]["groups"] or review["impact"].get("skipped_changes") or review["impact"].get("truncated_groups")):

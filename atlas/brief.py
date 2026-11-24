@@ -1,0 +1,83 @@
+"""A bounded terminal summary for a human reviewing a large q change."""
+from collections import Counter
+import json
+
+from .render import safe_text
+
+
+def render_brief(review, limit=8):
+    def clip(text, width):
+        return text if len(text) <= width else text[:width - 1] + "…"
+
+    def section(title, entries):
+        rows = list(entries)
+        if not rows:
+            return
+        lines.extend(["", f"{title} ({len(rows)})"])
+        lines.extend("  " + clip(row.replace("\r", " ").replace("\n", " "), 350) for row in rows[:limit])
+        if len(rows) > limit:
+            lines.append(f"  … {len(rows) - limit} more in the full review.")
+
+    def reading(value, present):
+        if not present:
+            return "unobserved"
+        text = json.dumps(value, ensure_ascii=False, sort_keys=True)
+        return clip(text, 100)
+
+    def query_label(row):
+        site = (row["head"] or row["base"])[0]
+        title = f'{row["function"]} · {row["operation"]} · {row["status"]} · {row["path"]}:{site["line"]}'
+        excerpts = []
+        for side in ("base", "head"):
+            ops = row[side]
+            if ops:
+                excerpts.append(f'{side} {clip(ops[0]["source_excerpt"], 82)}' +
+                                (f' (+{len(ops) - 1} more)' if len(ops) > 1 else ""))
+        return title + " · " + " → ".join(excerpts)
+
+    def count(items, noun):
+        return f"{len(items)} {noun}" + ("" if len(items) == 1 else "s")
+
+    lines = ["Q System Atlas · Review brief", f'{review["base"][:12]} → {review["head"][:12]} · '
+             f'{count(review["changed_files"], "changed q file")} · {count(review["changes"], "changed function record")}']
+    for side in ("base", "head"):
+        run = review["evidence"].get(side)
+        if run is None:
+            lines.append(side.title() + " tests · no run attached")
+        else:
+            counts = Counter(test["status"] for test in run["tests"])
+            outcomes = ", ".join(f"{n} {status}" for status, n in sorted(counts.items()))
+            lines.append(f'{side.title()} tests · {outcomes or "no cases"} · {run["binding"]}')
+    section("Scenario measurements", (
+        f'{row["scenario"]} · {row["measurement"]} · {reading(row["base"], row["base_present"])} → '
+        f'{reading(row["head"], row["head_present"])} · {row["name"]}'
+        for row in review["measurement_changes"]))
+    section("Changed test outcomes", (f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}'
+                                     for r in review["verdict_changes"]))
+    source = []
+    for change in review["changes"]:
+        d = change.get("head") or change["base"]
+        source.append(f'{change["name"]} · {change["basis"]} · {change["path"]}:{d["line"]}')
+        for side, statements in change.get("runtime_bindings", {}).items():
+            source[-1] += f' · {side} assignment at line {statements[0]["line"]}'
+    section("Changed functions", source)
+    section("Changed q queries", (query_label(row) for row in review["query_changes"]))
+    section("Top-level source", (
+        f'{r["path"]} · ' + ", ".join(f'{side} line {r[side][0]["line"]}' for side in ("base", "head") if r[side])
+        for r in review["startup_changes"] if r["base"] or r["head"]))
+    section("Changed resolution in unchanged callers", (
+        f'{r["caller"]} · {r["target"]} · {r["path"]}' for r in review["resolution_changes"]))
+    consumers = []
+    for g in review["impact"]["groups"]:
+        for r in g["consumers"]:
+            w = r["write"]
+            dataset = w["dataset"] + ("." + w["field"] if w["field"] else "")
+            uncertainty = " · namespace-dependent" if r["invocation_namespace"] else ""
+            consumers.append(f'{g["side"]} · {dataset} → {r["name"]} · {r["role"]} · {r["path"]}:{r["line"]}{uncertainty}')
+    section("Possible downstream consumers", dict.fromkeys(consumers))
+    limits = list(review["impact"]["limitations"])
+    limits.extend(f'{g["name"]} · {message}' for g in review["impact"]["groups"] for message in g["limitations"])
+    section("Impact limits", dict.fromkeys(limits))
+    lines.append(f'\n{len(review["diagnostics"])} source diagnostics · {len(review["unresolved_sites"])} unresolved head sites. '
+                 'Full source and evidence are available in HTML and JSON.')
+    return safe_text("\n".join(lines)) + "\n"

@@ -4,6 +4,8 @@ import json
 
 from .index import APPLICATION_KINDS, candidate_definitions, facts_with_application_gaps
 from .repository import AtlasError
+from .query_compare import query_changes
+from .startup import startup_changes
 from .comparison import move_candidates, resolution_diff, scenario_diff, source_basis, verdict_diff
 
 
@@ -49,9 +51,13 @@ def table_sites(snapshot, side):
 
 
 def unresolved_sites(snapshot, side):
-    return [dict(f, side=side, name=d["name"], path=d["path"])
-            for d in snapshot.definitions.values() for f in facts_with_application_gaps(d)
-            if f["kind"].startswith("unresolved-")]
+    sites = []
+    for d in snapshot.definitions.values():
+        loc = dict(side=side, name=d["name"], path=d["path"])
+        sites.extend(dict(f, **loc) for f in facts_with_application_gaps(d) if f["kind"].startswith("unresolved-"))
+        for arg in d.get("construction_inputs", []):
+            sites.extend(dict(f, phase=arg["phase"], **loc) for f in arg["facts"] if f["kind"].startswith("unresolved-"))
+    return sites
 
 
 def observations(filename, snapshot):
@@ -105,6 +111,11 @@ def compare(base, head, evidence, states):
         a, b = base.definitions.get(key), head.definitions.get(key)
         uncertain = (a is None and (path in base.unavailable or key in base.duplicates) or
                      b is None and (path in head.unavailable or key in head.duplicates))
+        bindings = {}
+        for side, definition, snap in (("base", a, base), ("head", b, head)):
+            if definition is None and key in snap.runtime_bindings:
+                bindings[side] = snap.runtime_bindings[key]
+        uncertain = uncertain or bool(bindings)
         if uncertain:
             status = "uncertain"
         elif a is None:
@@ -119,7 +130,7 @@ def compare(base, head, evidence, states):
             status = "modified"
         af, bf = (a["facts"] if a else []), (b["facts"] if b else [])
         preferred = b or a
-        changes.append(dict(name=name, path=path, status=status, base=a, head=b,
+        changes.append(dict(name=name, path=path, status=status, base=a, head=b, runtime_bindings=bindings,
                             added=[] if uncertain else difference(bf, af),
                             removed=[] if uncertain else difference(af, bf),
                             callers=callers["head" if b else "base"].get(key, []),
@@ -141,11 +152,13 @@ def compare(base, head, evidence, states):
                      base=bo.get((path, name, scenario)), head=ho.get((path, name, scenario)))
                 for path, name, scenario in sorted(bo.keys() | ho.keys())]
     for change in changes:
-        change["basis"] = source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"])
+        change["basis"] = ("Binding assigned at runtime. Its callable value is unresolved." if change["runtime_bindings"]
+                           else source_basis(change["status"], change["base"], change["head"], change["added"], change["removed"]))
     from .impact import impact_summary
     return dict(schema_version=1, base=base.revision, head=head.revision, analyzer=head.analyzer,
                 impact=impact_summary(changes, base, head),
-                resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
+                startup_changes=startup_changes(base, head, changed_files),
+                query_changes=query_changes(base, head), resolution_changes=resolution_diff(base, head), source_moves=move_candidates(changes),
                 verdict_changes=verdict_diff(evidence),
                 measurement_changes=scenario_diff(observed),
                 files=dict(base=len(base.blobs), head=len(head.blobs)), changed_files=changed_files,

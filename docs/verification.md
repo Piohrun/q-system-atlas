@@ -1,6 +1,8 @@
 # What Atlas has been checked against
 
-The release checks cover two different questions. On small synthetic systems we know which source relationships and runtime effects to expect. On public q systems we measure how much the parser accepts and how often the analyzer reports gaps. The team’s review time and comprehension require a separate measurement with human reviewers.
+Atlas 0.3 matched 34 of 34 source claims across seven historical kdb+tick and TorQ changes. The archived 0.2 CLI matched 25. Five changes guided the fixes. Two further changes supplied nine held-out checks. A green check means that the report surfaced the specified evidence at the selected revision. This sample does not establish accuracy across all q programs. [Cases, expected answers and source citations](public-reviews.md)
+
+Synthetic replays exercise observable effects such as the price stored after an update. Public corpus audits measure parser coverage and explicit gaps. A separate reviewer exercise measures time and comprehension. [Pilot protocol and materials](../examples/pilot/README.md)
 
 ## Reproduce a review
 
@@ -26,20 +28,20 @@ On a Linux host that allows unprivileged user namespaces, prefix the test, index
 | Can a CI job publish review evidence? | A disposable Jenkins LTS 2.580.2 controller and separate worker ran three builds. The resQ JSON/coverage and passing JUnit builds succeeded. Jenkins recorded the failed JUnit case and served its review artifacts. | Generic JUnit supplies verdicts. Other distributions called resQkit need to emit a supported format. [Jenkins verification](jenkins.md) |
 | What is still unknown? | Explorer shows dynamic applications, unresolvable peers, cross-process candidates, system-namespace calls and parser recovery with source locations. | An absence of recognized sites cannot rule out dynamically constructed code. |
 
-All 81 Python tests passed with networking disabled. The release validation host used Python 3.15.2, Git 2.56.1, GCC 16.2.1 and Tree-sitter 0.26.11.
+All 111 Python tests passed with networking disabled. The release validation host used Python 3.15.2, Git 2.56.1, GCC 16.2.1 and Tree-sitter 0.26.11. Prepared-parser tests also removed the compiler from the analyst PATH. [Offline deployment](offline-parser.md)
 
-Headless Firefox exercised the architecture, capability search, test source, script loads, tour, table view, lineage, correlated delivery, impact report and sibling-report navigation at 1250 and 390 CSS pixels. The generated pages required no remote resources.
+Headless Firefox exercised the architecture, capability search, test source, script loads, tour, table view, lineage, correlated delivery, impact and repeated profile readings at 1250 and 390 CSS pixels. The generated pages required no remote resources. The separate profile experiment shows all twelve recorded runs and their distributions. [Profile measurements](profiles.md)
 
 ## Public source coverage
 
 | Pinned project | Tracked q files accepted by the patched grammar | Indexed named definitions | Lineage operations | Operations with an explicit limitation |
 | --- | ---: | ---: | ---: | ---: |
-| TorQ | 218 / 218 | 1,158 | 650 | 598 |
+| TorQ | 218 / 218 | 1,166 | 659 | 607 |
 | kdb+tick | 3 / 3 | 14 | 1 | 1 |
 
-On TorQ, 24 lineage operations occur outside named function bodies. The run emitted 41 source diagnostics and identified 26 script load or computed system-command sites. The original unpatched grammar accepted 206 of the same 218 files. The patched grammar also passed all 256 upstream grammar cases. None of the public corpus files were executed. [TorQ revision](https://github.com/AquaQAnalytics/TorQ/tree/e901a32e044f14b7d3b3a6a117119ed8c6b36f99) · [kdb+tick revision](https://github.com/KxSystems/kdb-tick/tree/85c08ff192b0a103b323246c7300a37919be6159) · [Grammar patch and regeneration](../vendor/q-grammar/UPSTREAM)
+On TorQ, 24 lineage operations occur outside named function bodies. The run emitted 42 source diagnostics and identified 26 script load or computed system-command sites. The original unpatched grammar accepted 206 of the same 218 files. The patched grammar also passed all 256 upstream grammar cases. None of the public corpus files were executed. [TorQ revision](https://github.com/AquaQAnalytics/TorQ/tree/e901a32e044f14b7d3b3a6a117119ed8c6b36f99) · [kdb+tick revision](https://github.com/KxSystems/kdb-tick/tree/85c08ff192b0a103b323246c7300a37919be6159) · [Grammar patch and regeneration](../vendor/q-grammar/UPSTREAM)
 
-On this host the TorQ audit took about 2.9 seconds with a cold parse cache and 0.4 seconds on a repeat run. Both runs were network-disabled and produced identical counts. These are single-host observations.
+An additional benchmark measures indexing, reviewing and generating a complete HTML and JSON bundle on a four-file, 527-line historical TorQ change. It records cold and warm times, file sizes, memory use and file equality. [Results and reproduction commands](scale.md)
 
 Run the public-source audit against already-staged clones.
 
@@ -56,13 +58,17 @@ To reproduce the optional native checks on a host with an already licensed q ins
 
 ```sh
 q tests/fixtures/lineage.q -q < /dev/null
+q tests/fixtures/attributes.q -q < /dev/null
+q tests/fixtures/projections.q -q < /dev/null
+q tests/fixtures/iterator_lineage.q -q < /dev/null
+python3 examples/pilot/pilot.py verify-native
 python3 examples/system/capture_tests.py --resq /path/to/resq/bin/resq --out ./measured-tests
 python3 examples/replay/capture.py --ref HEAD~1 --run-id repeated-base --output ./before-trace.json
 python3 examples/replay/capture.py --ref HEAD --run-id repeated-head --output ./after-trace.json
 ```
 
-The nine native assertions cover value versus named-table updates, global modification, functional queries and a namespace-dependent write at invocation. A fresh timing capture will vary. The q runtime and its licensing are external to Atlas. This host required access to its license service to record fresh q evidence. Replaying the recorded results and building the static reports worked in a network-disabled namespace.
+The native fixtures ran 33 checks across named-table updates, global modification, functional queries, value attributes, projections, iterator scope and projection construction. Four separate native runs also matched the archived pilot observations. Fresh timings vary. This host required access to its q license service to record fresh native evidence. Replaying recorded results and building the reports worked in a network-disabled namespace.
 
 ## Measure the benefit with a team
 
-Use comparable changes from a team-owned project and counterbalance the order in which reviewers use Atlas and their current tools. Ask each reviewer to identify the changed behavior, a downstream consumer, the matching assertion, and one dependency the evidence leaves open. Record time to a correct source-backed answer and record incorrect claims of certainty. Compare both accuracy and elapsed time. This release has engineering verification on public and synthetic inputs. It has no measured reduction in human review time or cognitive debt yet.
+The ready-to-run pilot counterbalances two changes and two tool conditions. Each reviewer identifies the changed behavior, a downstream consumer, the matching assertion and one dependency the evidence leaves open. The facilitator collects time and citations, blinds the responses for grading, and computes paired results. Substitute two team-owned changes using the local materials manifest. No human responses have been collected for this release. [Pilot instructions](../examples/pilot/README.md)

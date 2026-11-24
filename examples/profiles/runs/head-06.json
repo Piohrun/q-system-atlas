@@ -1,0 +1,127 @@
+{
+  "events": [
+    {
+      "correlation": "request-1",
+      "kind": "subscribe",
+      "line": 10,
+      "peer": "rdb-1",
+      "process": "tickerplant-1",
+      "seq": 1,
+      "source": "publisher",
+      "topic": "trade"
+    },
+    {
+      "correlation": "message-1",
+      "kind": "filter",
+      "line": 15,
+      "peer": "rdb-1",
+      "process": "tickerplant-1",
+      "seq": 2,
+      "source": "publisher",
+      "topic": "quote"
+    },
+    {
+      "correlation": "message-2",
+      "kind": "send",
+      "line": 17,
+      "peer": "rdb-1",
+      "process": "tickerplant-1",
+      "seq": 3,
+      "source": "publisher",
+      "topic": "trade"
+    },
+    {
+      "correlation": "message-2",
+      "kind": "receive",
+      "line": 9,
+      "peer": "tickerplant-1",
+      "process": "rdb-1",
+      "seq": 1,
+      "source": "subscriber",
+      "topic": "trade"
+    },
+    {
+      "correlation": "message-2",
+      "kind": "insert",
+      "line": 11,
+      "peer": "tickerplant-1",
+      "process": "rdb-1",
+      "rows": 1,
+      "seq": 2,
+      "source": "subscriber",
+      "topic": "trade"
+    },
+    {
+      "correlation": "message-2",
+      "kind": "call",
+      "line": 12,
+      "peer": null,
+      "process": "rdb-1",
+      "seq": 3,
+      "source": "subscriber",
+      "topic": ".desk.reprice"
+    }
+  ],
+  "kind": "atlas-trace",
+  "processes": [
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "tickerplant-1",
+      "label": "Tickerplant",
+      "last_seq": 3
+    },
+    {
+      "complete": true,
+      "dropped": 0,
+      "id": "rdb-1",
+      "label": "Intraday RDB",
+      "last_seq": 3
+    }
+  ],
+  "producer": "Atlas native replay probe v1",
+  "profiles": [
+    {
+      "clock": "q .z.p wall clock",
+      "count": 1,
+      "duration_ns": 4818,
+      "function": ".desk.reprice",
+      "line": 1,
+      "method": "timed-calls",
+      "process": "rdb-1",
+      "source": "pricing"
+    }
+  ],
+  "revision": "2c333c8d3f7023b5a2528136f4d741a8e8aab8e7",
+  "run_id": "ffb1e3561aaf41f6aa8e0ea2982af1f1-head-06",
+  "runtime": "q 4.1 \u00b7 2026.05.01",
+  "scenario": "One trade through the intraday RDB",
+  "schema_version": 1,
+  "sources": [
+    {
+      "id": "pricing",
+      "path": "src/pricing.q",
+      "scope": "revision",
+      "sha256": "cebb32e6b8e2f8fb31b20a00a5dd175e4a15e609b26e8f06c0421dfde6949f55"
+    },
+    {
+      "id": "publisher",
+      "path": "examples/replay/publisher.q",
+      "scope": "harness",
+      "sha256": "9a0092080e215a9f452c26810c93f2f38e3ea0b9ed278e6b78af85c816d35d4b"
+    },
+    {
+      "id": "subscriber",
+      "path": "examples/replay/subscriber.q",
+      "scope": "harness",
+      "sha256": "7b27a8e58db56e599105dd5bed5034f00967bb384494efe2ff68d104875af710"
+    },
+    {
+      "id": "probe",
+      "path": "examples/replay/probe.q",
+      "scope": "harness",
+      "sha256": "15d11add3fe7a0a388150c25a72900b17270db9b9948b11497a5991778cd82cd"
+    }
+  ],
+  "workload_sha256": "8ce2b2cf8290ec5eb797d85ea5c01ab4da142ffcd415b598700f9f2f9ec2b783"
+}

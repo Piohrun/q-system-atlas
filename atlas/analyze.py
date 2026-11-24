@@ -86,17 +86,89 @@ def local_names(source, body, params):
     return names
 
 
+ITERATOR_WORDS = {"each", "peach", "prior", "over", "scan"}
+
+
+def literal_arity(source, fn):
+    formals = field(fn, "parameters")
+    if formals is not None:
+        return len(parts(formals))
+    # q implicitly binds x, then y and z when referenced. A template's column
+    # expressions compile to parse trees. Its table expression is an argument.
+    rank = 1
+    body = field(fn, "body")
+    pending = list(body) if body is not None else []
+    while pending:
+        node = pending.pop()
+        if node.tag == "func_definition":
+            continue
+        if node.tag == "sql_expression":
+            table = field(node, "table")
+            if table is not None:
+                pending.append(table)
+            continue
+        if node.tag == "variable":
+            rank = max(rank, {"y": 2, "z": 3}.get(source.text(node), 1))
+        pending.extend(node)
+    return rank
+
+
+def iterator_application(source, node, bound):
+    """Return an applied iterator, its operand, evaluated arguments and projection flag."""
+    from .lineage import unparen
+    fn = unparen(field(node, "function"))
+    left, right = field(node, "parameter1"), field(node, "parameter2")
+    params = field(node, "parameters")
+    name = source.text(fn)
+    if name in ITERATOR_WORDS and name not in bound:
+        args = parts(params) if params is not None else [left, right]
+        if len(args) != 2 or args[0] is None:
+            return None
+        operand, arguments = unparen(args[0]), args[1:]
+    elif fn is not None and fn.tag == "infix_mod_func":
+        name = source.text(field(fn, "modifier"))
+        if name not in {"'", "':", "/", "\\", "/:", "\\:"}:
+            return None
+        operand = unparen(field(fn, "function"))
+        arguments = parts(params) if params is not None else [arg for arg in (left, right) if arg is not None]
+    elif (fn is not None and fn.tag == "func_definition" and left is not None and left.tag == "func_app"
+          and params is None and right is None and field(left, "parameters") is None and field(left, "parameter2") is None):
+        # The pinned grammar parses a literal followed by over/scan/prior as
+        # lambda (over xs). Parenthesized or bracketed ordinary calls differ.
+        name = source.text(field(left, "function"))
+        if name not in {"over", "scan", "prior"} or name in bound or field(left, "parameter1") is None:
+            return None
+        operand, arguments = fn, [field(left, "parameter1")]
+    else:
+        return None
+    projected = not arguments or any(arg is None for arg in arguments)
+    if operand is not None and operand.tag == "func_definition":
+        rank = literal_arity(source, operand)
+        supplied = len(arguments)
+        if name in {"each", "'"}:
+            projected |= supplied < rank
+        elif name in {"/:", "\\:"}:
+            projected |= supplied < 2 or supplied < rank
+        else:
+            # Fold, scan and prior provide an accumulator/previous item.
+            projected |= supplied + 1 < rank
+    return name, operand, arguments, projected
+
+
 class FunctionScan:
-    def __init__(self, source, namespace, arities, bound):
+    def __init__(self, source, namespace, arities, bound, *, spans=False):
         self.source = source
         self.text = source.text
         self.namespace = namespace
         self.arities = arities
+        self.spans = spans
         self.bound = bound
         self.facts = []
 
     def emit(self, node, kind, target, *, relative_symbol=False):
         fact = {"kind": kind, "target": target, "line": line(node), "column": int(node.attrib["scol"]) + 1}
+        if self.spans:
+            fact.update(end_line=int(node.get("erow")) + 1, end_column=int(node.get("ecol")) + 1)
         if relative_symbol:
             fact["resolution"] = "invocation-namespace"
         self.facts.append(fact)
@@ -221,13 +293,47 @@ class FunctionScan:
         if any(note.startswith(("Unresolved functional", "A delete requires")) for note in row["unknown"]):
             self.emit(columns, "unresolved-functional-columns", self.text(columns))
 
+    def iterator(self, operator, operand, projected=False):
+        if operand is None:
+            return
+        if operand.tag == "variable":
+            raw = self.text(operand)
+            target = qualify(self.namespace, raw)
+            if raw in self.bound:
+                self.emit(operand, "unresolved-apply-or-index", raw)
+            elif target in self.arities or raw not in COMMON_PRIMITIVES:
+                self.emit(operand, "projection-candidate" if projected else "iterator-application-candidate", target)
+            else:
+                return
+            self.facts[-1]["iterator"] = operator
+        elif operand.tag == "func_definition" and not projected:
+            body = field(operand, "body")
+            if body is not None:
+                inner = FunctionScan(self.source, self.namespace, self.arities,
+                                     local_names(self.source, body, field(operand, "parameters")), spans=self.spans)
+                inner.visit(body)
+                self.facts.extend(dict(f, enclosing_iterator=f.get("enclosing_iterator", operator),
+                                       iterator_path=[operator, *f.get("iterator_path", [])]) for f in inner.facts)
+        else:
+            self.visit(operand)
+
     def application(self, node):
-        fn = field(node, "function")
+        from .lineage import unparen
+        operator = field(node, "function")
+        fn = unparen(operator)
         params = field(node, "parameters")
         left = field(node, "parameter1")
         right = field(node, "parameter2")
         name = self.text(fn)
         args = parts(params) if params is not None else []
+        iteration = iterator_application(self.source, node, self.bound)
+        if iteration:
+            op, operand, arguments, projected = iteration
+            self.iterator(op, operand, projected)
+            for arg in arguments:
+                if arg is not None:
+                    self.visit(arg)
+            return
         if is_functional(name, args):
             self.query_calls(node)
             self.functional(node, name, args)
@@ -252,7 +358,12 @@ class FunctionScan:
         if name in {".", "@"} and args and all(arg is not None for arg in args):
             # These operators dispatch on runtime types. The dyad can apply/index;
             # three or four arguments can also trap or amend a named object.
-            self.emit(fn, "unresolved-indirect-operation", self.text(args[0]))
+            from .attribute_facts import value_attribute_fact
+            attr = value_attribute_fact(self.source, args) if name == "@" else None
+            if attr is not None:
+                self.facts.append(attr)
+            else:
+                self.emit(fn, "unresolved-indirect-operation", self.text(args[0]))
         elif name in {"value", "get", "eval", "system"} and name not in self.bound:
             self.emit(fn, "unresolved-" + name, self.text(left if params is None else params))
         elif name in {"insert", "upsert", "set"} and name not in self.bound:
@@ -288,16 +399,17 @@ class FunctionScan:
         elif fn is not None and fn.tag == "func_app":
             # Negative-handle send of a literal message tuple, e.g. neg[h] (`upd;t;x).
             handle = field(fn, "parameters")
-            handles = parts(handle) if handle is not None else []
+            handles = parts(handle) if handle is not None else [field(fn, "parameter1")]
             message = parts(left) if left is not None and left.tag == "list_definition" else []
-            if self.text(field(fn, "function")) == "neg" and len(handles) == 1 and handles[0] is not None and message:
-                method = regular_symbol(message[0])
-                if method:
-                    self.emit(node, "possible-async-ipc", method)
-                    self.emit(fn, "unresolved-peer", self.text(handles[0]))
+            if (self.text(field(fn, "function")) == "neg" and "neg" not in self.bound and len(handles) == 1
+                    and handles[0] is not None and message and regular_symbol(message[0])):
+                self.emit(node, "possible-async-ipc", regular_symbol(message[0]))
+                self.emit(fn, "unresolved-peer", self.text(handles[0]))
+            else:
+                self.emit(fn, "unresolved-computed-application", self.text(fn))
             self.visit(fn)
         for child in node:
-            if child is not fn:
+            if child is not operator:
                 self.visit(child)
 
     def visit(self, node):
@@ -323,71 +435,89 @@ class FunctionScan:
 # These q words are parsed as ordinary variable nodes in prefix use. A visible
 # source definition or a local binding above always takes precedence.
 COMMON_PRIMITIVES = frozenset("""
-abs all any asc attr avg avgs ceiling cols count cut deltas desc dev differ distinct enlist
+if do while abs all any asc attr avg avgs ceiling cols count cut deltas desc dev differ distinct enlist
 exec exit fills first flip floor group hopen hclose key keys last lower max maxs med meta
 min mins neg not null parse prev prd rank ratios raze read0 read1 reverse rsum show sqrt
 ssr string sum sums tables til type upper var where xbar
 """.split())
 
 
-def fingerprints(source, fn):
-    """Hash concrete syntax and, for closed arithmetic lambdas, parameter positions."""
-    trivia = {"comment", "comment_block", "newline_extra"}
-    arithmetic = set("+ - * % & | < > = <= >= <> ~ div mod".split())
-    allowed = {"func_body", "parameter_pass", "parenthesis_exp", "list_definition",
-               "func_app", "builtin_infix_func", "variable", "semicolon", "number", "number_list"}
-    params = field(fn, "parameters")
-    names = [source.text(p) for p in parts(params)] if params is not None else []
-    rename = {name: i for i, name in enumerate(names)}
-    eligible = params is not None and len(rename) == len(names) and all(identifier(n) for n in names)
+def syntax_encoding(source, root, inspect=None, rename=None):
+    """Represent a concrete q tree without source coordinates or comment trivia."""
     size = 0
-
-    def encode(node, normalize):
-        nonlocal eligible, size
-        tag = node.tag
-        role = node.get("field", "")
-        if node is not fn and tag not in allowed:
-            eligible = False
-        # Keep literal bytes intact, including whitespace inside strings.
-        if tag in {"variable", "symbol", "char", "string"}:
-            raw = source.text(node)
-            if tag == "variable" and (raw not in rename or role == "function"):
-                eligible = False
+    def encode(node):
+        nonlocal size
+        tag, role = node.tag, node.get("field", "")
+        if inspect is not None:
+            inspect(node, role)
+        if tag in {"variable", "symbol", "char", "string"} or (not len(node) and tag not in {"parameter_pass", "list_definition", "func_body"}):
+            value = source.text(node)
             size += 1
-            return [tag, role, rename[raw] if normalize and tag == "variable" and raw in rename else raw]
-        if tag == "func_app" and source.text(field(node, "function")) not in arithmetic:
-            eligible = False
-        if tag == "builtin_infix_func" and source.text(node) not in arithmetic:
-            eligible = False
-        result = [tag, role]
-        # XML text and tails contain anonymous concrete tokens, such as brackets.
-        # They omit layout between tokens. Named atomic nodes keep their exact text.
-        if not len(node) and tag not in {"parameter_pass", "list_definition", "func_body"}:
-            size += 1
-            return [tag, role, source.text(node)]
+            return [tag, role, rename.get(value, value) if rename and tag == "variable" else value]
         gaps = (node.text or "").split()
-        result.extend(gaps)
+        result = [tag, role, *gaps]
         size += len(gaps)
         for child in node:
-            if child.tag not in trivia:
-                result.append(encode(child, normalize))
+            if child.tag not in {"comment", "comment_block", "newline_extra"}:
+                result.append(encode(child))
             gaps = (child.tail or "").split()
             result.extend(gaps)
             size += len(gaps)
         return result
+    value = encode(root)
+    return hashlib.sha256(json.dumps(value, separators=(",", ":")).encode()).hexdigest(), size
 
-    def digest(tree):
-        return hashlib.sha256(json.dumps(tree, separators=(",", ":")).encode()).hexdigest()
 
-    shape = digest(encode(fn, False))
-    shape_size = size
-    clone = digest(encode(fn, True)) if eligible else None
-    return dict(shape_digest=shape, clone_digest=clone, shape_size=shape_size)
+def fingerprints(source, rhs):
+    """Also normalize formal parameters for closed arithmetic lambdas."""
+    arithmetic = set("+ - * % & | < > = <= >= <> ~ div mod".split())
+    allowed = {"func_body", "parameter_pass", "parenthesis_exp", "list_definition",
+               "func_app", "builtin_infix_func", "variable", "semicolon", "number", "number_list"}
+    params = field(rhs, "parameters")
+    names = [source.text(p) for p in parts(params)] if params is not None else []
+    rename = {name: i for i, name in enumerate(names)}
+    eligible = rhs.tag == "func_definition" and params is not None and len(rename) == len(names) and all(identifier(n) for n in names)
+
+    def inspect(node, role):
+        nonlocal eligible
+        if node is not rhs and node.tag not in allowed:
+            eligible = False
+        if node.tag == "variable" and (source.text(node) not in rename or role == "function"):
+            eligible = False
+        if node.tag == "func_app" and source.text(field(node, "function")) not in arithmetic:
+            eligible = False
+        if node.tag == "builtin_infix_func" and source.text(node) not in arithmetic:
+            eligible = False
+
+    shape, size = syntax_encoding(source, rhs, inspect)
+    clone = syntax_encoding(source, rhs, rename=rename)[0] if eligible else None
+    return dict(shape_digest=shape, clone_digest=clone, shape_size=size)
+
+
+def named_callable(source, rhs):
+    """Recognize a literal lambda and provable partial application of an explicitly declared lambda."""
+    if rhs.tag == "func_definition":
+        return rhs, None
+    fn, args = field(rhs, "function"), field(rhs, "parameters")
+    if rhs.tag != "func_app" or fn is None or fn.tag != "func_definition" or args is None:
+        return None, None
+    formals = field(fn, "parameters")
+    if formals is None:
+        return None, None
+    names = [source.text(p) for p in parts(formals)]
+    arguments = parts(args)
+    if not arguments or len(arguments) > len(names) or not all(identifier(n) for n in names):
+        return None, None
+    bound = {names[i]: source.text(arg) for i, arg in enumerate(arguments) if arg is not None}
+    remaining = [name for name in names if name not in bound]
+    if not remaining:
+        return None, None
+    return fn, dict(bound=bound, remaining=remaining)
 
 
 def extract(data, root):
     from .dependencies import scan_loads
-    from .lineage import QueryScan
+    from .lineage import QueryScan, position
 
     source = Source(data)
     namespace = "."
@@ -409,15 +539,20 @@ def extract(data, root):
             for expr in statement:
                 if expr.tag in {"semicolon", "comment", "comment_block", "newline_extra"}:
                     continue
-                lhs, fn = field(expr, "parameter1"), field(expr, "parameter2")
-                if (source.text(field(expr, "function")) in {":", "::"} and lhs is not None and
-                        lhs.tag == "variable" and fn is not None and fn.tag == "func_definition"):
-                    pending.append((qualify(namespace, source.text(lhs)), namespace, lhs, fn))
+                lhs, rhs = field(expr, "parameter1"), field(expr, "parameter2")
+                assignment = (source.text(field(expr, "function")) in {":", "::"} and lhs is not None
+                              and lhs.tag == "variable" and rhs is not None)
+                name = qualify(namespace, source.text(lhs)) if assignment else None
+                fn, projection = named_callable(source, rhs) if assignment else (None, None)
+                if fn is not None:
+                    pending.append((name, namespace, lhs, fn, rhs, projection))
                 else:
-                    # A non-lambda assignment can replace a definition during startup.
-                    if source.text(field(expr, "function")) in {":", "::"} and lhs is not None and lhs.tag == "variable":
-                        rebound_names.add(qualify(namespace, source.text(lhs)))
                     entry = {"line": line(expr), "text": source.text(expr)}
+                    if assignment:
+                        rebound_names.add(name)
+                        if rhs.tag not in {"number", "string", "symbol", "char", "number_list", "temporal", "symbol_list",
+                                           "byte_list", "temporal_list", "table_definition"}:
+                            entry["runtime_binding"] = name
                     queries = QueryScan(source, namespace, "<top level>", set(), top_scope=True).scan(expr)
                     if queries:
                         entry["lineage"] = queries
@@ -427,13 +562,16 @@ def extract(data, root):
 
     counts = Counter(item[0] for item in pending)
     arities = {}
-    for name, _, _, fn in pending:
+    for name, _, _, fn, _, projection in pending:
         if name in rebound_names:
             continue
         params = field(fn, "parameters")
-        arities[name] = len(parts(params)) if params is not None and counts[name] == 1 else None
+        if counts[name] != 1 or params is None:
+            arities[name] = None
+        else:
+            arities[name] = len(projection["remaining"]) if projection is not None else len(parts(params))
     definitions = []
-    for name, namespace, lhs, fn in pending:
+    for name, namespace, lhs, fn, rhs, projection in pending:
         body = field(fn, "body")
         facts = []
         lineage = []
@@ -443,11 +581,26 @@ def extract(data, root):
             scan.visit(body)
             facts = sorted(scan.facts, key=lambda f: (f["line"], f["column"], f["kind"], f["target"]))
             lineage = QueryScan(source, namespace, name, bound).scan(body)
-        digest = hashlib.sha256(source.text(fn).encode("utf-8")).hexdigest()
-        definitions.append({"name": name, "line": line(lhs), "end_line": int(fn.attrib["erow"]) + 1,
-                            "column": int(lhs.attrib["scol"]) + 1, "end_column": int(fn.attrib["ecol"]) + 1,
-                            "source": source.span(lhs, fn), "digest": digest, "facts": facts, "lineage": lineage,
-                            **fingerprints(source, fn)})
+        digest = hashlib.sha256(source.text(rhs).encode("utf-8")).hexdigest()
+        definitions.append({"name": name, "line": line(lhs), "end_line": int(rhs.attrib["erow"]) + 1,
+                            "column": int(lhs.attrib["scol"]) + 1, "end_column": int(rhs.attrib["ecol"]) + 1,
+                            "source": source.span(lhs, rhs), "digest": digest, "facts": facts, "lineage": lineage,
+                            **fingerprints(source, rhs)})
+        if name in rebound_names:
+            definitions[-1]["reassigned_in_file"] = True
+        if projection is not None:
+            definitions[-1]["projection"] = projection
+            formals = parts(field(fn, "parameters"))
+            construction = []
+            for formal, arg in zip(formals, parts(field(rhs, "parameters"))):
+                if arg is None:
+                    continue
+                scan = FunctionScan(source, namespace, arities, set(), spans=True)
+                scan.visit(arg)
+                inputs = QueryScan(source, namespace, name, set(), top_scope=True).scan(arg)
+                construction.append(dict(parameter=source.text(formal), phase="projection-construction",
+                                         expression=source.text(arg), facts=scan.facts, lineage=inputs, **position(arg)))
+            definitions[-1]["construction_inputs"] = construction
     return {"definitions": definitions, "diagnostics": [], "top_level": top_level,
             "load_sites": scan_loads(source, root), "withheld": False}
 

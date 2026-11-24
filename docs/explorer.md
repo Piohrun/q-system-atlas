@@ -51,6 +51,12 @@ Tour steps resolve a path and symbol against the selected commit. Each opens the
 
 The resQ importer checks run and revision metadata. Attributed function hits link to the corresponding file and symbol. The independent authored test association remains visible even with no capture. `--junit tests.xml` can supply declared test outcomes when those are all that are available. The source and coverage limitations are visible under **Analysis gaps**. With a trace attached, **Runtime** shows per-process sequence lanes, correlated sends and receives, observed counts and profiles. Static and recorded claims retain their own evidence scopes.
 
+## Inspect a projection and its inputs
+
+For `.book.proj:{[f;x] f[x]}[.cfg.init[]]`, q evaluates `.cfg.init[]` when the script creates the projection. Open `.book.proj` and expand **Inputs evaluated at projection construction** to find the source range of the bound input and any candidate implementation of `.cfg.init`. Opening that implementation reveals the reverse link to the projection. The later `f[x]` application has a separate finding in the projection body. Runtime values determine what `f` does.
+
+Open **Column lineage** on a function containing `{select px from .book.tab} each xs` to inspect the query, its columns and the enclosing iterator. A nested literal can show several iterator steps. An uncalled lambda or an iterator expression awaiting more arguments supplies no evidence that its body ran. These findings describe potential operations. An empty input can prevent execution.
+
 ## Follow script dependencies
 
 **Scripts** lists every committed `.q` path, its load sites and its potential loaders. Choose a file to see the exact command, line and byte column. Follow a candidate to inspect its own outgoing references, or follow an incoming site back to its source. Selecting the file path on a function opens the same view. The JSON export exposes this information in `scripts[].loads` and `scripts[].referenced_by`.

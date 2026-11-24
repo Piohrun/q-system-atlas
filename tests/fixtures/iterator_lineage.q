@@ -1,0 +1,34 @@
+/ Fresh q worker with synthetic in-memory inputs only.
+.book.tab:([]px:1 2;qty:3 4);
+.book.fixed:{[xs] {select gross:px*qty from .book.tab where qty>0} each xs};
+.book.glyph:{[xs] ({select px from .book.tab}') xs};
+.book.bracket:{[xs] each[{select px from .book.tab};xs]};
+.book.nested:{[xs] {{select px from .book.tab} each x} each xs};
+.book.scoped:{[outer] {[inner] select px from inner} each outer};
+.book.fold:{[xs] {[a;b] select px from .book.tab} over xs};
+.book.partial:{[xs] {[a;b] select px from .book.tab}'[xs]};
+.book.holes:{[xs] {[a;b] select px from .book.tab}'[;xs]};
+.book.deferred:{[] {select px from .book.tab}};
+.book.bare:{[] {select px from .book.tab}'};
+.atest.starts:0;
+.cfg.init:{[] .atest.starts+:1;{x*2}};
+.book.proj:{[f;x] f[x]}[.cfg.init[]];
+.book.snapshot:{[t;k] select from t where px>k}[select px from .book.tab;];
+.atest.check:{[ok] if[not ok;-2 "iterator lineage or projection startup oracle failed";exit 1]};
+.atest.check[1=.atest.starts];
+.atest.check[42~.book.proj[21]];
+.atest.check[1=.atest.starts];
+.atest.expected:select px from .book.tab;
+.atest.check[(2#enlist select gross:px*qty from .book.tab where qty>0)~.book.fixed[1 2]];
+.atest.check[(2#enlist .atest.expected)~.book.glyph[1 2]];
+.atest.check[(2#enlist .atest.expected)~.book.bracket[1 2]];
+.atest.check[(enlist enlist .atest.expected)~.book.nested[enlist enlist 1]];
+.atest.check[(enlist .atest.expected)~.book.scoped[enlist .book.tab]];
+.atest.check[.atest.expected~.book.fold[1 2]];
+.atest.check[104h=type .book.partial[1 2]];
+.atest.check[104h=type .book.holes[1 2]];
+.atest.check[100h=type .book.deferred[]];
+.atest.check[106h=type .book.bare[]];
+.atest.check[(select px from .book.tab where px>1)~.book.snapshot[1]];
+-1 "14 iterator lineage and startup checks passed";
+exit 0

@@ -3,7 +3,7 @@ from html import escape
 import json
 from pathlib import Path
 
-from .analyze import field, identifier, is_functional, line, parts, qualify, regular_symbol
+from .analyze import field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
 
 OPERATORS = frozenset("+ - * % & | < > = <= >= <> ~ ! div mod in within like wavg wsum xbar xprev".split())
 UNARY = frozenset("abs avg count dev distinct first last max min neg null prd sqrt sum sums".split())
@@ -29,6 +29,7 @@ def unparen(node):
 
 class QueryScan:
     def __init__(self, source, namespace, owner, bound, *, top_scope=False):
+        self.source = source
         self.text = source.text
         self.namespace = namespace
         self.owner = owner
@@ -59,6 +60,7 @@ class QueryScan:
             if effect == "named-write":
                 destination = table.copy()
         row = dict(operation=operation, inputs=inputs, destination=destination, effect=effect,
+                   syntax_sha256=syntax_encoding(self.source, node)[0],
                    columns=[], unknown=[], **position(node))
         if write and effect == "binding-dependent":
             row["unknown"].append("An update or delete through this input may receive a table value or a table-name symbol.")
@@ -118,7 +120,7 @@ class QueryScan:
             if input_names:
                 self.note(row, "The source table for these fields is unresolved: " + ", ".join(input_names))
         row["columns"].append(dict(output=output, role=role, inputs=list(dict.fromkeys(inputs)),
-                                   expression=self.text(node), **position(node)))
+                                   expression=self.text(node), syntax_sha256=syntax_encoding(self.source, node)[0], **position(node)))
 
     def template(self, node, dest):
         table = field(node, "table")
@@ -126,6 +128,8 @@ class QueryScan:
             return
         verb = (node.text or "").strip().split()[0]
         row = self.record(node, verb, [self.dataset(table)], dest, verb in {"update", "delete"})
+        row["selection_sha256"] = [syntax_encoding(self.source, child)[0] for child in node
+                                   if child.get("field") != "columns" and child.tag not in TRIVIA]
         limit = node.find("limit_expression")
         if limit is not None:
             self.note(row, "Limit or ordering affects the result: " + self.text(limit))
@@ -177,6 +181,7 @@ class QueryScan:
     def functional(self, node, name, args, dest):
         target, predicates, groups, projections = args[:4]
         row = self.record(node, "functional " + name, [self.dataset(target)], dest, name == "!")
+        row["selection_sha256"] = [syntax_encoding(self.source, arg)[0] for arg in (*args[:3], *args[4:])]
         if len(args) > 4:
             self.note(row, "Optional functional arguments can limit or order the result.")
         if self.text(predicates).strip() != "()":
@@ -254,6 +259,26 @@ class QueryScan:
             param = field(node, "parameters")
             left, right = field(node, "parameter1"), field(node, "parameter2")
             args = parts(param) if param is not None else [i for i in (left, right) if i is not None]
+            iteration = iterator_application(self.source, node, self.bound)
+            if iteration:
+                operator, operand, arguments, projected = iteration
+                if operand is not None and operand.tag == "func_definition" and not projected:
+                    body = field(operand, "body")
+                    if body is not None:
+                        bound = local_names(self.source, body, field(operand, "parameters"))
+                        inner = QueryScan(self.source, self.namespace, self.owner, bound)
+                        for row in inner.scan(body):
+                            row.setdefault("enclosing_iterator", operator)
+                            row["iterator_path"] = [operator, *row.get("iterator_path", [])]
+                            if row["destination"]["kind"] == "return":
+                                row["destination"] = {"kind": "iterator-result", "name": self.owner}
+                            self.records.append(row)
+                elif operand is not None and operand.tag != "func_definition":
+                    self.walk(operand, {"kind": "intermediate", "name": self.owner})
+                for arg in arguments:
+                    if arg is not None:
+                        self.walk(arg, {"kind": "intermediate", "name": self.owner})
+                return
             if param is not None and is_functional(name, args):
                 self.functional(node, name, args, dest)
             elif name in JOIN and name not in self.bound and all(i is not None for i in args):
@@ -289,6 +314,12 @@ def collect_lineage(snapshot, target=None, direction=None):
 
     operations = []
     contexts = list(snapshot.definitions.values())
+    for definition in snapshot.definitions.values():
+        for item in definition.get("construction_inputs", []):
+            if item["lineage"]:
+                contexts.append(dict(name="<top level>", path=definition["path"], processes=definition["processes"],
+                                     lineage=[dict(op, phase=item["phase"], construction_of=definition["name"])
+                                              for op in item["lineage"]]))
     for path, statements in snapshot.top_level.items():
         for stmt in statements:
             if "lineage" in stmt:
@@ -298,6 +329,8 @@ def collect_lineage(snapshot, target=None, direction=None):
     for d in contexts:
         for row in d.get("lineage", []):
             keys = {d["name"], row["destination"]["name"], *(i["name"] for i in row["inputs"])}
+            if "construction_of" in row:
+                keys.add(row["construction_of"])
             for col in row["columns"]:
                 keys.update(col["inputs"])
                 if col["output"]:
@@ -339,6 +372,10 @@ def render_lineage(data):
         dest = op["destination"]
         rows.append(f'<details><summary><code>{e(op["function"])}</code> · {e(op["operation"])} · {e(op["path"])}:{op["line"]}</summary>')
         rows.append(f'<p>{e(datasets)} → {e(dest["kind"])} <code>{e(dest["name"])}</code> · {e(op["effect"])}</p>')
+        if op.get("construction_of"):
+            rows.append("<p>While constructing <code>" + e(op["construction_of"]) + "</code> at startup.</p>")
+        if op.get("iterator_path"):
+            rows.append('<p>Inside iterator <code>' + e(" → ".join(op["iterator_path"])) + '</code></p>')
         if op["columns"]:
             rows.append('<table><thead><tr><th>Output</th><th>Role</th><th>Source candidates</th><th>Expression</th></tr></thead><tbody>')
             for c in op["columns"]:
@@ -395,6 +432,10 @@ def run(args):
             inputs = ", ".join(i["name"] for i in op["inputs"])
             dest = op["destination"]
             print(safe_text(f'{op["path"]}:{op["line"]}  {op["function"]}  {op["operation"]}  {inputs} → {dest["kind"]} {dest["name"]} ({op["effect"]})'))
+            if op.get("construction_of"):
+                print(safe_text("  While constructing " + op["construction_of"] + " at startup"))
+            if op.get("iterator_path"):
+                print(safe_text("  Inside iterator " + " → ".join(op["iterator_path"])))
             for c in op["columns"]:
                 print(safe_text(f'  {c["role"]}  {c["output"] or "rows"} ← {", ".join(c["inputs"]) or "see expression"}  [{c["expression"]}]'))
             for reason in op["unknown"]:

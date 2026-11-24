@@ -2,29 +2,31 @@
 from contextlib import contextmanager, nullcontext
 import hashlib
 import json
+import os
 from pathlib import Path
-import shutil
 import sqlite3
 import subprocess
 from tempfile import TemporaryDirectory
 
 from . import __version__
 from .index import index
+from .prepare_parser import SOURCES, compile_grammar, require_tool, verify_bundle
 from .repository import AtlasError, blob_reader, resolve
 
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = PACKAGE.parent / "vendor/q-grammar/src"
 
 
 @contextmanager
 def grammar():
-    for tool in ("git", "cc", "tree-sitter"):
-        if not shutil.which(tool):
-            raise AtlasError(f"Missing {tool}. See README.md for the offline prerequisites.")
+    require_tool("git")
+    require_tool("tree-sitter")
+    prepared = os.environ.get("QATLAS_PARSER_DIR")
+    if prepared is not None:
+        yield verify_bundle(Path(prepared))
+        return
     with TemporaryDirectory(prefix="qatlas-parser-") as tmp:
         library = Path(tmp) / "q.so"
-        subprocess.run(["cc", "-std=c11", "-shared", "-fPIC", "-O2", "-I", SOURCES,
-                        SOURCES / "parser.c", SOURCES / "scanner.c", "-o", library], check=True)
+        compile_grammar(library)
         yield library
 
 

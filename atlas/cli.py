@@ -68,7 +68,7 @@ def review_context(args):
     if any(traces.values()):
         from .profiles import profile_comparison
         review["profiles"] = profile_comparison(traces)
-    return review, head, traces["head"]
+    return review, (base, head), traces["head"]
 
 
 def build_review(args):
@@ -81,7 +81,10 @@ def output_review(args):
         write_file(args.html, render_html(review))
     if args.json:
         write_file(args.json, canonical(review))
-    if args.format == "html":
+    if args.format == "brief":
+        from .brief import render_brief
+        print(render_brief(review), end="")
+    elif args.format == "html":
         print(render_html(review))
     elif args.format == "json":
         sys.stdout.write(canonical(review))
@@ -136,8 +139,8 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import duplicates, explore, import_trace, lineage, runtime, system_demo
-    for module in (duplicates, explore, import_trace, lineage, runtime, system_demo):
+    from . import duplicates, explore, import_trace, lineage, prepare_parser, profile_runs, runtime, system_demo
+    for module in (duplicates, explore, import_trace, lineage, prepare_parser, profile_runs, runtime, system_demo):
         module.add_commands(sub)
 
 
@@ -162,7 +165,7 @@ def main(argv=None):
     example = sub.add_parser("demo", help="Review the bundled two-revision pricing example.")
     example.add_argument("--keep-repo", type=Path, help="Keep the example Git repository in this new directory.")
     for cmd in (review, example):
-        cmd.add_argument("--format", choices=("text", "html", "json"), default="text", help="Standard output format.")
+        cmd.add_argument("--format", choices=("text", "brief", "html", "json"), default="text", help="Standard output format.")
         cmd.add_argument("--html", type=Path, metavar="FILE", help="Also write a standalone HTML review.")
         cmd.add_argument("--json", type=Path, metavar="FILE", help="Also write canonical JSON.")
     lookup = sub.add_parser("table", help="Find recognized table or column reads and writes at a revision.")

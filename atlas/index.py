@@ -20,6 +20,7 @@ class Snapshot:
     groups: dict = field(default_factory=lambda: defaultdict(list))
     top_level: dict = field(default_factory=dict)
     load_sites: dict = field(default_factory=dict)
+    runtime_bindings: dict = field(default_factory=dict)
     unavailable: set = field(default_factory=set)
     duplicates: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
@@ -33,7 +34,7 @@ def labels(value, patterns):
         fnmatchcase(value, choice) for choice in choices))
 
 
-APPLICATION_KINDS = {"application-candidate", "call-candidate"}
+APPLICATION_KINDS = {"application-candidate", "call-candidate", "iterator-application-candidate"}
 SYSTEM_NAMESPACES = {".h", ".j", ".m", ".Q", ".q", ".z"}
 
 
@@ -44,27 +45,39 @@ def candidate_definitions(snapshot, caller, target):
             if not scopes or not definition["processes"] or not set(scopes).isdisjoint(definition["processes"])]
 
 
+def application_gap(snapshot, fact):
+    target = fact["target"]
+    definitions = snapshot.groups.get(target, [])
+    if definitions:
+        return dict(fact, kind="unresolved-application-other-process",
+                    other_definitions=[{"path": d["path"], "processes": d["processes"]} for d in definitions])
+    if target.startswith(".") and "." + target.split(".", 2)[1] in SYSTEM_NAMESPACES:
+        return dict(fact, kind="unresolved-system-namespace-application")
+    return dict(fact, kind="unresolved-application")
+
+
 def resolve_applications(snapshot):
     """Derive scope-sensitive gaps on the revision's definition, never its cached blob."""
     for caller in snapshot.definitions.values():
         gaps = []
         for fact in caller["facts"]:
-            if fact["kind"] not in APPLICATION_KINDS:
-                continue
-            target = fact["target"]
-            if candidate_definitions(snapshot, caller, target):
-                continue
-            definitions = snapshot.groups.get(target, [])
-            if definitions:
-                gap = dict(fact, kind="unresolved-application-other-process",
-                           other_definitions=[{"path": d["path"], "processes": d["processes"]} for d in definitions])
-            elif target.startswith(".") and "." + target.split(".", 2)[1] in SYSTEM_NAMESPACES:
-                gap = dict(fact, kind="unresolved-system-namespace-application")
-            else:
-                gap = dict(fact, kind="unresolved-application")
-            gaps.append(gap)
+            if fact["kind"] in APPLICATION_KINDS and not candidate_definitions(snapshot, caller, fact["target"]):
+                gaps.append(application_gap(snapshot, fact))
         if gaps:
             caller["application_gaps"] = gaps
+        if "construction_inputs" in caller:
+            inputs = []
+            for item in caller["construction_inputs"]:
+                facts = []
+                for fact in item["facts"]:
+                    if fact["kind"] in APPLICATION_KINDS:
+                        matches = candidate_definitions(snapshot, caller, fact["target"])
+                        if not matches:
+                            facts.append(application_gap(snapshot, fact))
+                        fact = dict(fact, candidates=[{"name": d["name"], "path": d["path"], "line": d["line"]} for d in matches])
+                    facts.append(fact)
+                inputs.append(dict(item, facts=facts))
+            caller["construction_inputs"] = inputs
 
 
 def facts_with_application_gaps(definition):
@@ -114,6 +127,10 @@ def index(repo, revision, library, read, cache, *, persist=None):
             snap.unavailable.add(path)
         snap.top_level[path] = parsed.get("top_level", [])
         snap.load_sites[path] = parsed.get("load_sites", [])
+        for statement in snap.top_level[path]:
+            if "runtime_binding" in statement:
+                key = path, statement["runtime_binding"]
+                snap.runtime_bindings.setdefault(key, []).append({"path": path, "line": statement["line"], "source": statement["text"]})
         processes = labels(path, config["processes"])
         counts = Counter(d["name"] for d in parsed["definitions"])
         for d in parsed["definitions"]:
@@ -130,7 +147,10 @@ def index(repo, revision, library, read, cache, *, persist=None):
     for name, definitions in sorted(snap.groups.items()):
         ambiguous = len(definitions) > 1 or any(key[1] == name for key in snap.duplicates)
         for d in definitions:
-            d["ambiguous"] = ambiguous
+            d["ambiguous"] = ambiguous or bool(d.get("reassigned_in_file"))
+            if d.get("reassigned_in_file"):
+                snap.note(d["path"], d["line"], f"{name} also has a non-lambda assignment in this file. "
+                          "A function hit identified only by path and name cannot select this body.")
         if ambiguous:
             first = definitions[0]
             snap.note(first["path"], first["line"], f"{name} has multiple source definitions. Use file-specific evidence to distinguish them.")

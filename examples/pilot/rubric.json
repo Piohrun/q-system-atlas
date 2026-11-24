@@ -1,0 +1,14 @@
+{
+  "depth": {
+    "behavior": "The predicate lots>10 became lots>=10. BB, whose size is 10, enters the result. The observed symbols change from [CC] to [BB, CC]. Cite rule.q:2 and the base and head state observations.",
+    "consumer": ".depth.snapshot calls .depth.screen directly, so its returned rows can now include BB. Cite service.q:1. Accept .depth.send as an indirect consumer when both links in service.q are cited.",
+    "test": "The check passed twice. It asserts that every returned lots value is positive, which does not distinguish 10 from values above 10 or assert the complete symbol list. Cite check.q:1 and the check_passed observations.",
+    "unknown": "The recipient of .depth.send depends on the runtime handle h. No send, receive or host identity was captured. Cite service.q:2 and the probe or available capture contents. A handle-to-peer mapping or correlated observed delivery would resolve the recipient for a particular run."
+  },
+  "availability": {
+    "behavior": "The output free changed from cap-used to cap-reserved. The observed values change from [40, 55, 70] to [45, 63, 81] for X, Y, Z. Cite rule.q:2 and the base and head state observations.",
+    "consumer": ".limits.report calls .credit.available directly, so its free values can change. Cite service.q:1. Accept .limits.apply as an indirect consumer when both links in service.q are cited.",
+    "test": "The check passed twice. It asserts that three rows exist and does not assert the values in free. Cite check.q:1 and the check_passed observations.",
+    "unknown": "The handler used by .limits.apply depends on the supplied fn and its binding. No invocation of that handler was captured. Cite service.q:2 and the probe or available capture contents. An observed call with its resolved binding would identify the handler for that run."
+  }
+}

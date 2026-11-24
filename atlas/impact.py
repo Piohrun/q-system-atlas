@@ -3,8 +3,9 @@ from collections import Counter, defaultdict, deque
 from html import escape
 
 from .lineage import collect_lineage
+from .query_compare import reordered_writes
+from .index import APPLICATION_KINDS
 
-CALL_KINDS = {"call-candidate", "application-candidate"}
 READ_ROLES = {"value", "filter", "group", "join-key"}
 MAX_GROUPS = 120
 MAX_CALL_NODES = 2000
@@ -39,7 +40,7 @@ class ImpactIndex:
         self.relative_tables = set()
         for d in sorted(snapshot.definitions.values(), key=source_ref):
             for fact in d["facts"]:
-                if fact["kind"] in CALL_KINDS:
+                if fact["kind"] in APPLICATION_KINDS:
                     for scope in scopes(d["path"], d["processes"]):
                         self.callers[scope, fact["target"]].append((d, fact))
 
@@ -133,13 +134,17 @@ def write_sites(operations):
         for col in op["columns"]:
             if col["output"] and (col["role"] in {"value", "drop"} or
                                   (col["role"] == "group" and dest["kind"] == "named-binding")):
-                fields.append((col["output"], col["role"], col["line"], col["column"]))
+                fields.append((col["output"], col["role"], col["line"], col["column"],
+                               col.get("syntax_sha256"), col["expression"]))
         # Whole replacements and row mutations can affect readers of other fields.
         if not fields or dest["kind"] == "named-binding" or op["operation"] in {"insert", "upsert"}:
-            fields.append((None, "table", op["line"], op["column"]))
-        for field, role, line, column in fields:
+            fields.append((None, "table", op["line"], op["column"], op["syntax_sha256"], None))
+        context = op.get("selection_sha256", [])
+        for field, role, line, column, expression_digest, expression in fields:
             sites.append(dict(dataset=dest["name"], field=field, role=role, operation=op["operation"],
                               path=op["path"], line=line, column=column, processes=op["processes"],
+                              expression=expression, formula_sha256=expression_digest, selection_sha256=context,
+                              iterator_path=op.get("iterator_path", []), phase=op.get("phase"),
                               relative_symbol=dest.get("resolution") == "invocation-namespace"))
     return sites
 
@@ -173,17 +178,33 @@ def additional_writes(definition, operations):
 
 
 def write_delta(current, other):
-    def signature(w):
+    def target(w):
         return (w["dataset"], w["field"], w["role"], w["operation"], tuple(w["processes"]), w["relative_symbol"])
+
+    def signature(w):
+        return (target(w), w.get("formula_sha256"), tuple(w.get("selection_sha256", [])),
+                w.get("phase"), tuple(w.get("iterator_path", ())))
+
     counts = Counter(signature(w) for w in other)
-    delta = []
+    unmatched = []
     for w in current:
         k = signature(w)
         if counts[k]:
             counts[k] -= 1
         else:
-            delta.append(w)
-    return delta
+            unmatched.append(w)
+    old_targets = Counter()
+    for key, number in counts.items():
+        old_targets[key[0]] += number
+    new_targets = Counter(target(w) for w in unmatched)
+    result = []
+    for w in unmatched:
+        key = target(w)
+        change = "site-delta"
+        if old_targets[key] and new_targets[key]:
+            change = "query-changed" if old_targets[key] == new_targets[key] == 1 else "unmatched-sites"
+        result.append(dict(w, change=change))
+    return result
 
 
 def impact_summary(changes, base_snapshot, head_snapshot, *, max_depth=4, max_results=40):
@@ -221,6 +242,7 @@ def impact_summary(changes, base_snapshot, head_snapshot, *, max_depth=4, max_re
         writes = {s: write_sites(i.operations.get(key, ())) for s, i in indices.items()}
         for s, i in indices.items():
             writes[s].extend(additional_writes(sides[s], i.operations.get(key, ())))
+        reorder = reordered_writes(indices["base"].operations.get(key, []), indices["head"].operations.get(key, []))
         for side, other in (("head", "base"), ("base", "head")):
             g = group(key, side)
             bounds = set()
@@ -231,6 +253,8 @@ def impact_summary(changes, base_snapshot, head_snapshot, *, max_depth=4, max_re
                      if w["operation"] not in {"modify-binding-by-name", "replace-binding-by-name"}
                      or any((scope, table) in indices[side].consumers for scope in scopes(w["path"], w["processes"])
                             for table in indices[side].reader_tables(w, scope))]
+            for sequence in reorder:
+                delta.extend(dict(w, change="reordered") for w in write_sites(sequence[side]))
             if delta:
                 g["writes"] = delta[:max_results]
                 if len(delta) > max_results:
@@ -272,8 +296,15 @@ def group_details(group):
     for write in group["writes"]:
         target = write["dataset"] + ("." + write["field"] if write["field"] is not None else "")
         change = "Added" if group["side"] == "head" else "Removed"
+        if write.get("change") == "query-changed":
+            change = "Revised" if group["side"] == "head" else "Previous"
+        elif write.get("change") == "reordered":
+            change = "Reordered"
+        elif write.get("change") == "unmatched-sites":
+            change = "Unpaired"
+        expression = " · " + write["expression"] if write.get("expression") else ""
         qualifier = " · invocation namespace unresolved" if write["relative_symbol"] else ""
-        lines.append(f'{change} write site · {target} · {write["operation"]} at {write["path"]}:{write["line"]}:{write["column"]}{qualifier}')
+        lines.append(f'{change} write site · {target} · {write["operation"]} at {write["path"]}:{write["line"]}:{write["column"]}{expression}{qualifier}')
     for row in group["consumers"]:
         write = row["write"]
         target = write["dataset"] + ("." + write["field"] if write["field"] is not None else "")
