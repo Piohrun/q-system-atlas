@@ -1,0 +1,222 @@
+{
+  "atlas_commit": "6b08e0fb250b125528ac80b31ec37c831cdfb501",
+  "checks": {
+    "offline_suite_passed": 305,
+    "offline_suite_seconds": 65.07,
+    "validation_network": "Denied outside a private namespace, with loopback enabled for Firefox. Licensed q executed separately on synthetic data only."
+  },
+  "fresh_native": {
+    "base_run_receipts": [
+      {
+        "bytes": 25640,
+        "sha256": "761d9c34819fd69f9c8138b18af185d59492995708fe37129e8f753348488e98"
+      },
+      {
+        "bytes": 12145,
+        "sha256": "e39acdc26c88d15984c7b91664a8853348a1e5c259e36c12e06338a912e30471"
+      }
+    ],
+    "head_receipt": {
+      "bytes": 12232,
+      "sha256": "3c842379385f1ee42a5c23d52e9e81510e2d13d6cbc33ff9e943d6159acd22a3"
+    },
+    "new_q_instances": true,
+    "observations": "Run and process identifiers and wall-clock windows differ between captures. The six confirmed, four non-foreign and six withheld outcomes repeat.",
+    "runtime": "4.1 2026.05.01",
+    "unchanged_conditions": true
+  },
+  "frozen_conditions_commit": "9447c41ad16fb0e6cee4c0b633945fb365d2e190",
+  "offline_browser": {
+    "base": "859ba65b7b49cde613a6ba14b4c24ed2184f6ae4",
+    "browser_destinations": [
+      {
+        "case": "lookup-base-1",
+        "entry": "review",
+        "function": ".fk.desk",
+        "source": [
+          "base",
+          "src/app.q",
+          7,
+          22,
+          "t"
+        ]
+      },
+      {
+        "case": "lookup-head-6",
+        "entry": "review",
+        "function": ".fk.desk",
+        "source": [
+          "head",
+          "src/app.q",
+          7,
+          22,
+          "t"
+        ]
+      },
+      {
+        "case": "lookup-head-10",
+        "entry": "explorer",
+        "function": ".fk.region",
+        "source": [
+          "head",
+          "src/app.q",
+          8,
+          24,
+          "t"
+        ]
+      },
+      {
+        "case": "lookup-head-11",
+        "entry": "explorer",
+        "function": ".fk.unmeasured",
+        "source": [
+          "head",
+          "src/app.q",
+          12,
+          28,
+          "t"
+        ]
+      }
+    ],
+    "cases": 11,
+    "firefox": "Mozilla Firefox 160.0",
+    "head": "359b8d15e5e2f3840dd0ec5b6433faa79302c0f7",
+    "receipts": {
+      "base": {
+        "bytes": 25640,
+        "sha256": "1f9d85c794ccff5ab81ed6afae0981e532c66c8af614df744eb36b7371950a18"
+      },
+      "head": {
+        "bytes": 12232,
+        "sha256": "49cb65117d4aa3a4ed5cf493b5939ad898e5ec815b8e5d4dff396f991a44838f"
+      }
+    },
+    "source_occurrences": [
+      {
+        "name": ".fk.desk",
+        "selector": "trader.desk",
+        "side": "base",
+        "windows": 6
+      },
+      {
+        "name": ".fk.minute",
+        "selector": "ts.minute",
+        "side": "base",
+        "windows": 1
+      },
+      {
+        "name": ".fk.missing",
+        "selector": "trader.missing",
+        "side": "base",
+        "windows": 1
+      },
+      {
+        "name": ".fk.plain",
+        "selector": "qty",
+        "side": "base",
+        "windows": 1
+      },
+      {
+        "name": ".fk.region",
+        "selector": "trader.area.region",
+        "side": "base",
+        "windows": 2
+      },
+      {
+        "name": ".fk.desk",
+        "selector": "trader.area.region",
+        "side": "head",
+        "windows": 1
+      },
+      {
+        "name": ".fk.minute",
+        "selector": "ts.minute",
+        "side": "head",
+        "windows": 1
+      },
+      {
+        "name": ".fk.missing",
+        "selector": "trader.missing",
+        "side": "head",
+        "windows": 1
+      },
+      {
+        "name": ".fk.plain",
+        "selector": "qty",
+        "side": "head",
+        "windows": 1
+      },
+      {
+        "name": ".fk.region",
+        "selector": "trader.area.region",
+        "side": "head",
+        "windows": 1
+      },
+      {
+        "name": ".fk.unmeasured",
+        "selector": "trader.desk",
+        "side": "head",
+        "windows": 0
+      }
+    ]
+  },
+  "reproducible_recorded_cli": {
+    "analyzer": {
+      "atlas_version": "0.5.0-dev.2",
+      "parser_cli": "tree-sitter 0.26.11",
+      "rules_sha256": "9c2697d1370fd0cb4f17dd8bcaf7f0c394e82abc90e71d94b590e4b52bcb4fc2"
+    },
+    "capture_receipts": [
+      {
+        "bytes": 25640,
+        "sha256": "1f9d85c794ccff5ab81ed6afae0981e532c66c8af614df744eb36b7371950a18"
+      },
+      {
+        "bytes": 12145,
+        "sha256": "ddd275b2c435993b5e51c3b7ee37ad5c704e47d78868d1047232ca278a65a228"
+      }
+    ],
+    "cases": {
+      "K01": "native",
+      "K02": "native",
+      "K03": "native",
+      "K04": "native",
+      "K05": "native",
+      "K06": "native",
+      "K07": "native",
+      "K08": "native",
+      "K09": "native",
+      "K10": "altered artifact",
+      "K11": "altered artifact",
+      "K12": "native",
+      "K13": "altered artifact",
+      "K14": "altered artifact"
+    },
+    "conditions_sha256": "e605975ee342ac463926e547170b629d1a169b42efe515740fcd9b5e4088212e",
+    "native_control_rows": [
+      [
+        "fx",
+        "credit"
+      ],
+      [
+        "SE",
+        "NE"
+      ],
+      [
+        "rates",
+        "equity"
+      ],
+      [
+        "NW",
+        "SW"
+      ]
+    ],
+    "q_windows": {
+      "no remote field": 4,
+      "observed agreement": 6,
+      "withheld": 6
+    },
+    "revision": "859ba65b7b49cde613a6ba14b4c24ed2184f6ae4"
+  },
+  "scope": "Synthetic, explicitly instrumented direct projections. Altered-document controls validate rejection and are labelled separately."
+}
