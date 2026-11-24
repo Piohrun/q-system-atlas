@@ -1,0 +1,8 @@
+{
+  "purpose": "Qualify the shallow indexed-assignment field rule and confirm a same-spelling dictionary key remains a non-table. Check a named callable symbol in the ternary @ form against the existing direct-function control. Frozen before these indexed-assignment measurements.",
+  "cases": [
+    ["A48","shallowIndex","{[] .am.tbl[`qty]+:3}","[]","literal table-column indexed augmentation; inspect stored rows"],
+    ["A49","shallowMap","{[] .am.map[`qty]+:3}","[]","same selector and operator on a dictionary; no table write"],
+    ["A50","namedFunction","{[] @[`.atlasprobe.box;3;neg]}","[]","symbol naming a function; compare with a callable passed by value"]
+  ]
+}
