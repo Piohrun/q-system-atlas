@@ -1,0 +1,534 @@
+{
+  "kind": "atlas-profile-comparison",
+  "schema_version": 1,
+  "workload_sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+  "base": "3f252a84ce79b3c4fba92439950e6cba2e54dc20",
+  "head": "3f252a84ce79b3c4fba92439950e6cba2e54dc20",
+  "analyzer": {
+    "atlas_version": "0.5.0-dev",
+    "parser_cli": "tree-sitter 0.26.11",
+    "rules_sha256": "0585de0c6dafe5ea494473cf54ae8022008429da7fd6cc11690dcb920524df8c"
+  },
+  "minimum_runs_per_side": 5,
+  "runs": {
+    "base": [
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-1-1",
+        "limitations": [],
+        "capture_sha256": "d0106b36cbb68496e49d21f2f51815af1456568511bb44122f74d9d6b3d16270"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-1-2",
+        "limitations": [],
+        "capture_sha256": "08dde53ef92137f2fd34432211c3ce8da7bf4615d2815a98753b501988177687"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-1-3",
+        "limitations": [],
+        "capture_sha256": "f068544ed76f605bfcd0252822902ca1ac2dc62e9db2309162707774ecb50478"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-1-4",
+        "limitations": [],
+        "capture_sha256": "b8817af182e32f3b10667ebf4926c7dcc5045ac9610b92c3359ee73045dc333b"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-1-5",
+        "limitations": [],
+        "capture_sha256": "fb02080511380e68eab5e2cada898816f60fcc39373d12b3b6b994909772c2c6"
+      }
+    ],
+    "head": [
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-2-1",
+        "limitations": [],
+        "capture_sha256": "9fef0984989d6c1b98524e0e491702ae0d42755581c8b07fb9eb298d1ae4e666"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-2-2",
+        "limitations": [],
+        "capture_sha256": "b2bbc85956844af949ac7138996605d20736023593c9c5ada8d2b1dc722ea39a"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-2-3",
+        "limitations": [],
+        "capture_sha256": "44848f90ef7a676953b390df79a62ecce57959a5ea3bd895f46788e2c301d1a6"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-2-4",
+        "limitations": [],
+        "capture_sha256": "44fb3ba2698e4dab0158b55908a1b5ac2d3414415c496370499ce8ba6176ea9b"
+      },
+      {
+        "scenario": "Two callers share a q workload",
+        "producer": "Atlas synthetic .Q.prf0 sampler",
+        "runtime": "q 4.1 2026.05.01",
+        "run_id": "native-series-2-5",
+        "limitations": [],
+        "capture_sha256": "92137e6349d1a6db533a9b54104c4ed98f3683b3d5590d12cedfdb5e0bbd18c3"
+      }
+    ]
+  },
+  "sites": [
+    {
+      "process": "worker-1",
+      "process_label": "synthetic-worker",
+      "function": ".sample.left",
+      "scope": "revision",
+      "path": "worker.q",
+      "method": "stack-samples",
+      "clock": null,
+      "interval_ns": 10000000,
+      "unit": "% of snapshots",
+      "sides": {
+        "base": {
+          "readings": [
+            {
+              "run_id": "native-series-1-1",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-2",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-3",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-4",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-5",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 50.0,
+            "q1": 50.0,
+            "median": 50.0,
+            "q3": 50.0,
+            "maximum": 50.0
+          },
+          "outlier_run_ids": []
+        },
+        "head": {
+          "readings": [
+            {
+              "run_id": "native-series-2-1",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-2",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-3",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-4",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-5",
+              "line": 8,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 50.0,
+            "q1": 50.0,
+            "median": 50.0,
+            "q3": 50.0,
+            "maximum": 50.0
+          },
+          "outlier_run_ids": []
+        }
+      },
+      "delta": 0.0,
+      "middle_halves_overlap": true,
+      "limitations": []
+    },
+    {
+      "process": "worker-1",
+      "process_label": "synthetic-worker",
+      "function": ".sample.right",
+      "scope": "revision",
+      "path": "worker.q",
+      "method": "stack-samples",
+      "clock": null,
+      "interval_ns": 10000000,
+      "unit": "% of snapshots",
+      "sides": {
+        "base": {
+          "readings": [
+            {
+              "run_id": "native-series-1-1",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-2",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-3",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-4",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-5",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 50.0,
+            "q1": 50.0,
+            "median": 50.0,
+            "q3": 50.0,
+            "maximum": 50.0
+          },
+          "outlier_run_ids": []
+        },
+        "head": {
+          "readings": [
+            {
+              "run_id": "native-series-2-1",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-2",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-3",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-4",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-5",
+              "line": 9,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 5,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 50.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 50.0,
+            "q1": 50.0,
+            "median": 50.0,
+            "q3": 50.0,
+            "maximum": 50.0
+          },
+          "outlier_run_ids": []
+        }
+      },
+      "delta": 0.0,
+      "middle_halves_overlap": true,
+      "limitations": []
+    },
+    {
+      "process": "worker-1",
+      "process_label": "synthetic-worker",
+      "function": ".sample.spin",
+      "scope": "revision",
+      "path": "worker.q",
+      "method": "stack-samples",
+      "clock": null,
+      "interval_ns": 10000000,
+      "unit": "% of snapshots",
+      "sides": {
+        "base": {
+          "readings": [
+            {
+              "run_id": "native-series-1-1",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-2",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-3",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-4",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-1-5",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 100.0,
+            "q1": 100.0,
+            "median": 100.0,
+            "q3": 100.0,
+            "maximum": 100.0
+          },
+          "outlier_run_ids": []
+        },
+        "head": {
+          "readings": [
+            {
+              "run_id": "native-series-2-1",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-2",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-3",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-4",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            },
+            {
+              "run_id": "native-series-2-5",
+              "line": 2,
+              "sha256": "3658fdc4fee38402309dfc5c32bfcae391bda4dfbd5226e228d395b70ad640a7",
+              "count": 10,
+              "duration_ns": null,
+              "samples_taken": 10,
+              "value": 100.0,
+              "limitations": []
+            }
+          ],
+          "missing_runs": [],
+          "summary": {
+            "runs": 5,
+            "minimum": 100.0,
+            "q1": 100.0,
+            "median": 100.0,
+            "q3": 100.0,
+            "maximum": 100.0
+          },
+          "outlier_run_ids": []
+        }
+      },
+      "delta": 0.0,
+      "middle_halves_overlap": true,
+      "limitations": []
+    }
+  ],
+  "limitations": []
+}

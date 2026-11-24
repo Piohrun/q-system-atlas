@@ -33,6 +33,13 @@ def build_bundle(args):
     captures = getattr(args, "replay", []) or []
     if args.cache and any(args.cache.resolve() == p.resolve() for p in captures):
         raise AtlasError("Use different files for the parse cache and runtime captures.")
+    from .stack_samples import build_stack_report, read_stack_input, render_report
+    stack_docs = []
+    for file in getattr(args, "stack_samples", None) or []:
+        src, dest = file.resolve(), args.out.resolve()
+        if (args.cache and src == args.cache.resolve()) or src == dest or dest in src.parents:
+            raise AtlasError("Use separate paths for native stack input, parse cache and output bundle.")
+        stack_docs.append(read_stack_input(file))
     review, indexed, trace = review_context(args)
     base, head = indexed
     from .runtime_activity import compare_writes
@@ -71,6 +78,13 @@ def build_bundle(args):
             capture["write_comparison"] = compare_writes(capture, head)
             report(capture["scenario"], f"replay-{i}", capture, render_runtime_document)
             capture_pages.append((f"replay-{i}.html", capture))
+    stack_reports = [build_stack_report(doc, head) for doc in stack_docs]
+    run_keys = [(raw["run_id"], raw["process"]) for raw in stack_reports]
+    if len(set(run_keys)) != len(run_keys):
+        raise AtlasError("Each native stack input needs a distinct run and process pair.")
+    for i, (_, raw) in enumerate(sorted(zip(run_keys, stack_reports), key=lambda pair: pair[0]), 1):
+        title = f'Native stacks · {raw["scenario"]} · {raw["process"]} · {raw["run_id"]}'
+        report(title, f"stacks-{i}", raw, lambda data: render_report(data, html=True))
     if all(profile_inputs):
         from .profile_runs import build_profile_report
         from .profile_runs_view import render_html as render_profiles
@@ -161,6 +175,7 @@ def add_commands(sub):
     real = sub.add_parser("bundle", help="Build a browsable offline review and canonical JSON for a project.")
     add_review_inputs(real)
     real.add_argument("--workload", type=Path, help="Workload descriptor for the optional repeated profile comparison.")
+    real.add_argument("--stack-samples", action="append", type=Path, help="Include a native q stack capture for the head revision. Repeat for distinct run/process pairs.")
     real.add_argument("--replay", action="append", type=Path, help="Include an additional source-checked head capture. Repeat for multiple runs.")
     real.add_argument("--history", metavar="TARGET", help="Include a first-parent history for an exact function, table or field.")
     real.add_argument("--history-base", help="Start the history at this earlier revision (defaults to the review base).")

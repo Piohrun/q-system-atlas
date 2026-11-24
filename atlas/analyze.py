@@ -717,6 +717,8 @@ def extract(data, root, *, initial_namespace="."):
                             "column": int(lhs.attrib["scol"]) + 1, "end_column": int(rhs.attrib["ecol"]) + 1,
                             "source": source.span(lhs, rhs), "digest": digest, "facts": facts, "lineage": lineage,
                             **fingerprints(source, rhs)})
+        if rhs.tag == "func_definition":
+            definitions[-1]["lambda_location"] = dict(line=line(rhs), column=int(rhs.attrib["scol"]) + 1)
         if name in rebound_names:
             definitions[-1]["reassigned_in_file"] = True
         if name in conditional_names:
