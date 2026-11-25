@@ -38,7 +38,7 @@ def check(path, review):
             scope = scopes.get(process, {}).get("head") or {}
             incomplete = bool(scope.get("gap_count") or scope.get("limited") or not scope.get("present"))
         else:
-            incomplete = not endpoint or not endpoint["complete"]
+            incomplete = not endpoint or not endpoint["complete"] or bool(endpoint.get("analysis_gap_count"))
         if not endpoint:
             status, reason = "needs-review", "The process is absent from the candidate revision."
         elif entry["algorithm"] != versions[layer]:

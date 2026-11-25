@@ -20,6 +20,10 @@ class ReleaseReviewWorkflow(unittest.TestCase):
             self.assertEqual(scopes["Pricing"]["base"]["sha256"], scopes["Pricing"]["head"]["sha256"])
             self.assertIn("trade.px", [e["target"] for e in scopes["Book"]["added"]])
             processes = {p["process"]: p for p in review["release_impact"]["processes"]}
+            self.assertEqual(processes["Book"]["status"], "reload-review")
+            self.assertTrue(processes["Book"]["base"]["complete"])
+            self.assertTrue(processes["Book"]["incomplete_evidence"])
+            self.assertGreater(processes["Book"]["base"]["analysis_gap_count"], 0)
             self.assertEqual(processes["Pricing"]["source_status"], "reload-review")
             self.assertEqual(processes["Pricing"]["status"], "uncertain")
             self.assertEqual([r["match"] for r in processes["Pricing"]["deployed"]], ["base", "unverified"])

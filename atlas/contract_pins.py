@@ -45,6 +45,8 @@ def _read(project, path):
 
 
 def attach(report, snapshot, upstream):
+    from .release_impact import flag_incomplete
+
     sources = {}
     for project, path in upstream:
         if not label(project) or project in sources:
@@ -79,9 +81,8 @@ def attach(report, snapshot, upstream):
         row = by_process[check["process"]]
         row["reasons"].append(dict(kind="external-contract", message=check["reason"]))
         if check["status"] == "unverified":
-            row["status"] = "uncertain"
-            row["advice"] = "Verify the upstream contract artifact before choosing a release action."
-        elif row["status"] in {"no-known-change", "layout-only", "reload-review"}:
+            flag_incomplete(row, "Verify the upstream contract artifact before choosing a release action.")
+        elif row["status"] in {"no-known-change", "layout-only", "reload-review", "uncertain"}:
             row["status"] = "contract-review"
             row["advice"] = "Check the upstream wire contract with the producer and coordinate rollout order."
 

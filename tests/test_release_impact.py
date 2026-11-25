@@ -4,6 +4,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from atlas.demo import fixture_git
+from atlas.map_delta import compare as map_delta
 from atlas.release_impact import compare
 from atlas.workspace import snapshots
 
@@ -167,7 +168,8 @@ class ReleaseImpactTests(unittest.TestCase):
         a,b = self.history([{"book.q":".book.p:{[x;y]x+y}\n.book.cb:.book.p[3;]\n"},
                             {"book.q":".book.p:{[x;y]x*y}\n.book.cb:.book.p[3;]\n"}])
         row = self.report(a,b)["Book"]
-        self.assertEqual(row["status"],"uncertain")
+        self.assertEqual(row["status"],"restart-review")
+        self.assertTrue(row["incomplete_evidence"])
         self.assertIn("captured-function", {r["kind"] for r in row["reasons"]})
 
     def test_consumer_exposes_unchanged_missing_artifact(self):
@@ -184,9 +186,11 @@ class ReleaseImpactTests(unittest.TestCase):
         a,b = self.history([{"book.q":"\\l shared.q\n","shared.q":".calc:{[s;x] (value s) x}\n","notes.q":"note:{x}\n"},
                             {"notes.q":"note:{x+1}\n"}])
         book = self.report(a,b)["Book"]
-        self.assertEqual(book["status"], "uncertain")
+        self.assertEqual(book["status"], "no-known-change")
+        self.assertTrue(book["head"]["complete"])
+        self.assertTrue(book["incomplete_evidence"])
         self.assertTrue(book["head"]["startup_complete"])
-        self.assertTrue(any(g.get("path")=="shared.q" and g.get("line")==1 for g in book["head"]["gaps"]))
+        self.assertTrue(any(g.get("path")=="shared.q" and g.get("line")==1 for g in book["head"]["analysis_gaps"]))
 
     def test_cross_file_captured_function_in_dispatch_table(self):
         for registration in (".book.cb:.book.p[3;]",".book.map:(enlist `fee)!enlist .book.p"):
@@ -195,7 +199,49 @@ class ReleaseImpactTests(unittest.TestCase):
                                    "ops.q":".book.p:{[x;y]x+y}\n","registration.q":registration+"\n"},
                                   {"ops.q":".book.p:{[x;y]x*y}\n"}])
                 row=self.report(a,b)["Book"]
-                self.assertEqual(row["status"],"uncertain")
+                self.assertEqual(row["status"],"restart-review")
                 self.assertEqual(row["source_status"],"restart-review")
+                self.assertTrue(row["incomplete_evidence"])
                 self.assertTrue(any(r["kind"]=="captured-function" and r.get("head",{}).get("path")=="registration.q"
                                     for r in row["reasons"]))
+
+    def test_analysis_gaps_do_not_block_inventory_or_body_review(self):
+        source = ".book.dynamic:{[s;x] (value s) x}\n"
+        a, b = self.history([{"book.q": source + ".book.f:{x+1}\n"},
+                             {"book.q": source + ".book.f:{x+2}\n"}])
+        extra = {side: {"Book": self.inventory()} for side in ("base", "head")}
+        report = compare(a, b, map_delta(a, b), extra)["processes"][0]
+        self.assertEqual(report["status"], "reload-review")
+        self.assertTrue(report["incomplete_evidence"])
+        for side in ("base", "head"):
+            self.assertTrue(report[side]["complete"])
+            self.assertEqual(report[side]["gap_count"], 0)
+            self.assertGreater(report[side]["analysis_gap_count"], 0)
+
+    def test_startup_gap_cannot_hide_a_restart_or_peer_contract_review(self):
+        config = self.config({"Book":"book.q", "Risk":"risk.q"})
+        config["deployment"] = {"ipc_aliases":{"Risk":{".risk.book":"Book"}}}
+        a, b = self.history([
+            {"book.q":".book.t:([]px:`float$());\nsystem \"l \",getenv `RULES\n",
+             "risk.q":'system "l ",getenv `RISK_RULES\n'},
+            {"book.q":".book.t:([]px:`long$());\nsystem \"l \",getenv `RULES\n"},
+        ], config)
+        rows = self.report(a, b)
+        self.assertEqual(rows["Book"]["status"], "restart-review")
+        self.assertEqual(rows["Risk"]["status"], "contract-review")
+        for role in rows.values():
+            self.assertTrue(role["incomplete_evidence"])
+            self.assertFalse(role["head"]["complete"])
+
+    def test_withheld_callback_is_incomplete_evidence_of_an_interface_edit(self):
+        config = self.config({"Gateway":"gateway.q", "Risk":"risk.q"})
+        config["deployment"] = {"ipc_aliases":{"Risk":{".risk.gateway":"Gateway"}}}
+        a, b = self.history([
+            {"gateway.q":".z.pg:{x}\n", "risk.q":".risk.f:{x}\n"},
+            {"gateway.q":".z.pg:{[x]\n"},
+        ], config)
+        rows = self.report(a, b)
+        self.assertEqual(rows["Gateway"]["status"], "uncertain")
+        self.assertTrue(rows["Gateway"]["incomplete_evidence"])
+        self.assertEqual(rows["Risk"]["status"], "no-known-change")
+        self.assertFalse(any(row["kind"] == "interface" for row in rows["Gateway"]["reasons"]))

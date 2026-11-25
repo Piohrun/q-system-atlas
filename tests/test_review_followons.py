@@ -98,7 +98,8 @@ class Followons(unittest.TestCase):
         check, = model["upstream_contracts"]["checks"]
         self.assertEqual((check["upstream_revision"], check["upstream_sha256"]), (PRIOR, NEW))
         contract_pins.attach(model, snap, [])
-        self.assertEqual(model["processes"][0]["status"], "uncertain")
+        self.assertEqual(model["processes"][0]["status"], "contract-review")
+        self.assertTrue(model["processes"][0]["incomplete_evidence"])
 
     def test_suggests_only_revision_attributed_paths_in_candidate(self):
         a = Snapshot(PRIOR, blobs={"test.q":"old","deleted.q":"yes"})

@@ -123,3 +123,11 @@ class DeploymentReceipt(unittest.TestCase):
             with self.assertRaises(AtlasError):
                 self.run_attach()
             self.assertNotIn("deployed", self.row)
+
+    def test_instance_gap_preserves_known_restart_review(self):
+        self.row.update(status="restart-review", advice="Read the restart runbook.")
+        self.record["reload_history_complete"] = False
+        self.run_attach()
+        self.assertEqual(self.row["status"], "restart-review")
+        self.assertTrue(self.row["incomplete_evidence"])
+        self.assertEqual(self.row["deployed"][0]["match"], "unverified")

@@ -21,6 +21,14 @@ ADVICE = {
     "layout-only": "Committed bytes changed. Confirm the unchanged indexed syntax and deployment policy before deciding whether to roll out the artifact.",
     "no-known-change": "The declared inputs match. Verify the deployed instance and any runtime changes before deciding to skip a rollout.",
 }
+KNOWN_ACTIONS = {"restart-review", "contract-review", "added-process", "removed-process"}
+
+
+def flag_incomplete(row, advice=None):
+    row["incomplete_evidence"] = True
+    if row["status"] not in KNOWN_ACTIONS:
+        row["status"] = "uncertain"
+        row["advice"] = advice or ADVICE["uncertain"]
 
 
 def _json(value):
@@ -159,6 +167,7 @@ class _Revision:
         extra = self.inventories.get(name, {})
         ctx = snap.load_contexts.get(name, {})
         gaps = list(extra.get("gaps", ()))
+        analysis_gaps = []
         if not extra.get("declared_complete"):
             gaps.append({"reason": "Deployment input inventory has not been declared complete."})
         if not ctx:
@@ -180,7 +189,7 @@ class _Revision:
                                  **_location(path, note)))
                 continue
             if path in self.duplicates:
-                gaps.append(dict(reason="Repeated definitions are withheld from the file syntax index.", path=path))
+                analysis_gaps.append(dict(reason="Repeated definitions are withheld from the file syntax index.", path=path))
             if path not in self.syntax:
                 self.syntax[path] = _syntax_file(snap, path, self.by_path[path])
             syntax[path], skeleton[path] = self.syntax[path]
@@ -188,11 +197,11 @@ class _Revision:
                 target = (d.get("projection") or {}).get("target")
                 if target:
                     captures[target].append((d["name"], _location(path, d), "captures"))
-                if path not in self.paths[name]:
+                if not mapping and path not in self.paths[name]:
                     for fact in facts_with_application_gaps(d):
                         if fact["kind"].startswith("unresolved-"):
-                            gaps.append(dict(reason=f'Loaded function {d["name"]} has a {fact["kind"]} site for {fact["target"]}.',
-                                             **_location(path, fact)))
+                            analysis_gaps.append(dict(reason=f'Loaded function {d["name"]} has a {fact["kind"]} site for {fact["target"]}.',
+                                                      **_location(path, fact)))
             for stmt in snap.top_level.get(path, ()):
                 binding = stmt.get("runtime_binding")
                 if binding:
@@ -216,18 +225,15 @@ class _Revision:
             if not wire.get("sha256"):
                 gaps.append(dict(reason=f"The declared wire contract {wire_name} has no content digest.", path=wire["path"]))
         if mapping.get("limited"):
-            gaps.append(dict(reason="The process dependency map exceeded its analysis bound."))
-        map_gaps = mapping.get("gap_count", 0)
-        # Emit a bounded set of coordinates alongside a full count. The raw
-        # fingerprints identify only the known inputs when evidence is missing.
+            analysis_gaps.append(dict(reason="The process dependency map exceeded its analysis bound."))
         unique = list({_json(row): row for row in gaps}.values())
-        gap_count = len(unique) + map_gaps
+        analysis_gap_count = len(analysis_gaps) + mapping.get("gap_count", 0)
         for evidence in mapping.get("gaps", ()):
             description = evidence["kind"]
             if evidence.get("target"):
                 description += f' ({evidence["target"]})'
-            unique.append(dict(reason=f'{description}. {evidence["reason"]}',
-                               **{k: evidence[k] for k in ("path", "line", "column", "pointer") if k in evidence}))
+            analysis_gaps.append(dict(reason=f'{description}. {evidence["reason"]}',
+                                     **{k: evidence[k] for k in ("path", "line", "column", "pointer") if k in evidence}))
         options = dict(launch_flags=extra.get("launch_flags", []), runtime_id=extra.get("runtime_id"))
         startup = dict(config=ctx.get("config"), loads=loads)
         fingerprint_options = dict(options)
@@ -238,9 +244,10 @@ class _Revision:
                 contracts["external contract pin", alias] = [_json(pin)]
                 contract_sites["external contract pin", alias] = {"path": ".qatlas.json"}
         assets = [[kind, path, val] for (kind, path), val in sorted(files.items())]
-        side = dict(revision=snap.revision, path_count=len(files), complete=not gap_count and bool(ctx.get("complete")),
+        side = dict(revision=snap.revision, path_count=len(files), complete=not unique and bool(ctx.get("complete")),
                     startup_complete=bool(ctx.get("complete")), declared_complete=bool(extra.get("declared_complete")),
-                    gaps=unique[:MAX_EXAMPLES], gap_count=gap_count, load_order=loads, **options,
+                    gaps=unique[:MAX_EXAMPLES], gap_count=len(unique), load_order=loads, **options,
+                    analysis_gaps=analysis_gaps[:MAX_EXAMPLES], analysis_gap_count=analysis_gap_count,
                     semantic_sha256=_digest("q syntax and startup", [name, startup, syntax]),
                     release_sha256=_digest("declared deployment", [name, startup, fingerprint_options, assets]),
                     contract_sha256=_digest("candidate interfaces", [[*key, val] for key, val in sorted(contracts.items())]),
@@ -346,10 +353,24 @@ def _changes(old, new, revisions, files):
                 reasons.append(_reason("reload-side-effects", f"Reloading {path} would also evaluate its other startup expressions.", base, head))
 
     for key in sorted(old["contracts"].keys() | new["contracts"].keys()):
-        if old["contracts"].get(key) != new["contracts"].get(key):
-            reasons.append(_reason("interface", f'{key[0].capitalize()} {key[1]} changed.', old["sites"].get(key), new["sites"].get(key)))
+        if old["contracts"].get(key) == new["contracts"].get(key):
+            continue
+        before, after = old["sites"].get(key), new["sites"].get(key)
+        if key[0] == "wire contract":
+            a, b = old["wires"].get(key[1]), new["wires"].get(key[1])
+            if a and b and a["path"] == b["path"] and a["consumers"] == b["consumers"] and not (a["sha256"] and b["sha256"]):
+                continue
+        if key[0] == "IPC handler dependency" and not all(model["ctx"].get("complete") for model in (old, new)):
+            continue
+        if bool(before) != bool(after):
+            visible = before or after
+            other = revisions[1 if before else 0]
+            if visible["path"] in other.snap.unavailable or visible["path"] in other.duplicates:
+                continue
+        reasons.append(_reason("interface", f'{key[0].capitalize()} {key[1]} changed.', before, after))
     status = _status(reasons)
-    if status == "no-known-change" and old["side"]["release_sha256"] != new["side"]["release_sha256"]:
+    if (status == "no-known-change" and old["side"]["complete"] and new["side"]["complete"]
+            and old["side"]["release_sha256"] != new["side"]["release_sha256"]):
         reasons.append(_reason("deployment-input", "The declared deployment fingerprint changed. Inspect the modeled inputs and changed files."))
         status = "restart-review"
     return status, reasons
@@ -357,13 +378,13 @@ def _changes(old, new, revisions, files):
 
 def _status(reasons):
     kinds = {row["kind"] for row in reasons}
-    if "unavailable-source" in kinds:
-        return "uncertain"
     if kinds & {"startup-order", "runtime", "deployment-input", "source-set", "startup-source", "handler",
                 "reload-side-effects", "captured-function", "redefined-binding"}:
         return "restart-review"
     if kinds & {"interface", "peer-interface"}:
         return "contract-review"
+    if "unavailable-source" in kinds:
+        return "uncertain"
     if "function-body" in kinds:
         return "reload-review"
     return "layout-only" if "layout" in kinds else "no-known-change"
@@ -417,7 +438,8 @@ def compare(base, head, map_delta, inputs=None):
         if old == new:
             continue
         previous, current = set(old.get("consumers", ())), set(new.get("consumers", ()))
-        changed_artifact = (old.get("path"), old.get("sha256")) != (new.get("path"), new.get("sha256"))
+        changed_artifact = (old.get("path") != new.get("path") or
+                            (old.get("sha256") and new.get("sha256") and old["sha256"] != new["sha256"]))
         affected = previous | current if changed_artifact else previous ^ current
         for consumer in sorted(affected):
             if consumer == publisher:
@@ -433,11 +455,12 @@ def compare(base, head, map_delta, inputs=None):
     for row in rows.values():
         row["peers"].sort()
         row["source_status"] = row["status"]
-        for side in SIDES:
-            model = row[side]
-            if model and not model["complete"]:
-                row["status"] = "uncertain"
         row["advice"] = ADVICE[row["status"]]
+        models = [row[side] for side in SIDES if row[side]]
+        closure_gap = any(not model["complete"] for model in models)
+        row["incomplete_evidence"] = closure_gap or any(model["analysis_gap_count"] for model in models)
+        if closure_gap:
+            flag_incomplete(row)
     wire_artifacts = {side: [dict(process=process, contract=contract, path=value["path"], sha256=value.get("sha256"))
                              for (process, contract), value in sorted(registry.items())]
                       for side, registry in zip(SIDES, wires)}

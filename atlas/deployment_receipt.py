@@ -35,6 +35,8 @@ def _match(instance, row):
 
 
 def attach(report, path):
+    from .release_impact import flag_incomplete
+
     raw = Path(path).read_bytes()
     doc = json.loads(raw)
     if (not isinstance(doc, dict) or type(doc.get("schema_version")) is not int or doc["schema_version"] != 1
@@ -78,11 +80,10 @@ def attach(report, path):
         instances = process.get("deployed", [])
         unresolved = [r["instance"] for r in instances if r["match"] in {"neither", "unverified"}]
         if unresolved:
-            process["status"] = "uncertain"
+            flag_incomplete(process, "Review the recorded instance history, declared inputs and live bindings before "
+                                     "choosing a restart or reload.")
             process["reasons"].append(dict(kind="instance-evidence", message=(
                 f"The receipt leaves {len(unresolved)} of {len(instances)} reported instances outside a verified build comparison.")))
-            process["advice"] = ("Review the recorded instance history, declared inputs and live bindings before "
-                                 "choosing any restart or reload. The Git findings still apply to the compared source.")
         elif {"head", "base"} <= {r["match"] for r in instances}:
             process["reasons"].append(dict(kind="mixed-instance-builds", message="Reported instances match different release endpoints."))
             process["advice"] += " Review each instance separately during this mixed rollout."

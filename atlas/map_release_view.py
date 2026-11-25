@@ -126,11 +126,12 @@ def _pages(items, render, title):
     return "".join(parts)
 
 
-def _gap_details(info, side):
+def _gap_details(info, side, *, analysis=False, label="gaps"):
     if not info:
         return ""
-    gaps = info.get("gaps", [])
-    total = info.get("gap_count", len(gaps))
+    prefix = "analysis_" if analysis else ""
+    gaps = info.get(prefix + "gaps", [])
+    total = info.get(prefix + "gap_count", len(gaps))
     if not total:
         return ""
     items = []
@@ -138,7 +139,7 @@ def _gap_details(info, side):
         where = _source(gap, side)
         items.append('<li>' + _h(gap.get("reason") or gap.get("message") or gap.get("kind") or "Unresolved input")
                      + (' · ' + where if where else '') + '</li>')
-    return (f'<details class="mr-detail"><summary>{side.title()} gaps · {total}</summary><ul>{"".join(items)}</ul>'
+    return (f'<details class="mr-detail"><summary>{side.title()} {label} · {total}</summary><ul>{"".join(items)}</ul>'
             + _remaining(total, len(items), "gaps") + '</details>')
 
 
@@ -366,7 +367,8 @@ def _modeled_inputs(info, side):
             ns = step.get("namespace")
             body.append(f'<li>{where}' + (f' · namespace <code>{_h(ns)}</code>' if ns else '') + '</li>')
         body.append('</ol>' + _remaining(len(order), min(len(order), PREVIEW), "load steps") + '</details>')
-    body.append(_gap_details(info, side))
+    body.append(_gap_details(info, side, label="deployment input gaps"))
+    body.append(_gap_details(info, side, analysis=True, label="call and lineage analysis gaps"))
     return "".join(body)
 
 
@@ -413,8 +415,15 @@ def _process_card(process, opened, known):
     name, status = process["process"], process["status"]
     title = STATUS.get(status, _label(status))
     parts = [f'<details class="mr-card"{" open" if opened else ""}>'
-             f'<summary>{_h(name)} <span>{_h(title)}</span></summary>',
+             f'<summary>{_h(name)} <span>{_h(title)}'
+             + (' · Evidence incomplete' if process.get("incomplete_evidence") else '') + '</span></summary>',
              f'<p id="{process_anchor(name)}" class="mr-reading mr-target" tabindex="-1"><strong>Advice</strong> · {_h(process["advice"])}</p>']
+    if process.get("incomplete_evidence"):
+        models = [process[side] for side in SIDES if process.get(side)]
+        if any(not model["complete"] for model in models):
+            parts.append('<p>Deployment inputs are incomplete. Verify the input gaps before choosing a release action.</p>')
+        if any(model.get("analysis_gap_count") for model in models):
+            parts.append('<p>Some calls or data relationships are unresolved. Check this evidence when assessing behavior or compatibility.</p>')
     git_status = process.get("source_status")
     if git_status and git_status != status:
         finding = {"added-process":"Process declaration added", "removed-process":"Process declaration removed",
