@@ -58,6 +58,13 @@ class Workflows(unittest.TestCase):
                         self.assertTrue((dest / href.split("#")[0]).is_file(), (page, href))
                 if page.name != "index.html":
                     self.assertIn("index.html", links.links)
+            for page in dest.glob("*.html"):
+                with self.subTest(page=page.name):
+                    html = page.read_text()
+                    self.assertIn('aria-label="Bundle navigation"', html)
+                    self.assertIn('Content-Security-Policy', html)
+                    self.assertIn(f'data-page="{page.name}" aria-current="page"', html)
+                    self.assertIn('id="atlas-shell-pages"', html)
             read = lambda stem: json.loads((dest / "data" / (stem + ".json")).read_bytes())
             review, trace, clone = read("review"), read("trace"), read("duplicates")
             self.assertEqual(review["changes"][0]["name"], ".desk.reprice")

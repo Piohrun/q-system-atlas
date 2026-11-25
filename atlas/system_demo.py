@@ -1,7 +1,6 @@
 """Build a portable review directory from committed source and optional run evidence."""
 import os
 from pathlib import Path
-import re
 from tempfile import TemporaryDirectory
 
 from .cli import add_review_inputs, canonical, review_context
@@ -14,11 +13,6 @@ from .render import render_html
 from .repository import AtlasError
 from .runtime_view import render_runtime_document
 from .source_browser import bundle_citations, render_source, source_model
-
-
-def linked_page(document):
-    link = '<p style="margin:1rem 0"><a href="index.html">← System explorer</a></p>'
-    return re.sub(r'(<main\b[^>]*>)', lambda match: match[0] + link, document, count=1)
 
 
 def build_bundle(args):
@@ -83,7 +77,7 @@ def build_bundle(args):
     def report(title, stem, data, render):
         links.append(dict(title=title, href=stem + ".html"))
         with bundle_citations(sources):
-            docs[stem + ".html"] = linked_page(render(data))
+            docs[stem + ".html"] = render(data)
         docs["data/" + stem + ".json"] = canonical(data)
 
     lookup_model = None
@@ -216,9 +210,10 @@ def build_bundle(args):
     docs["data/review.json"] = canonical(review)
     docs["data/system.json"] = canonical(project)
     with bundle_citations(sources):
-        docs["review.html"] = linked_page(render_html(review, investigations)).replace(
-            "← System explorer</a>", "← System explorer</a> · <a href=\"index.html#changes\">Browse changes</a>", 1)
+        docs["review.html"] = render_html(review, investigations)
         docs["index.html"] = render_explorer(project)
+    from .bundle_shell import apply as apply_shell
+    apply_shell(docs, links, head.revision)
     return docs
 
 

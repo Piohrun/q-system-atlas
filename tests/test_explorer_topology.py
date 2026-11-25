@@ -90,7 +90,18 @@ def firefox_check():
             declared = browser.js("return location.hash")
             go(bundle/"index.html")
             browser.click("main .architecture-review")
-            browser.wait("location.pathname.endsWith('/review.html')")
+            browser.wait("location.pathname.endsWith('/index.html') && "
+                         "document.querySelector('#atlas-frame iframe')?.contentDocument?.querySelector('#review-takeaway')")
+            browser.click('.atlas-shell a[data-page="lineage.html"]')
+            linked = 'document.querySelector("#atlas-frame iframe")?.contentDocument?.querySelector(".at-fig svg a[href^=source]")'
+            browser.wait("!!(" + linked + ")")
+            browser.js(f"const a={linked};a.dispatchEvent(new a.ownerDocument.defaultView.MouseEvent('click',{{bubbles:true,cancelable:true}}));")
+            browser.wait("decodeURIComponent(location.hash).includes('source.html#') && "
+                         "document.querySelector('#atlas-frame iframe')?.contentDocument?.querySelector('#jump')")
+            browser.command("Back")
+            browser.wait("decodeURIComponent(location.hash).includes('lineage.html')")
+            browser.command("Back")
+            browser.wait("decodeURIComponent(location.hash).includes('review.html')")
             browser.command("Back")
             browser.wait("!!document.querySelector('.pm-tabs')")
             browser.click('.pm-tabs a[href^="#topology/observed/"]')

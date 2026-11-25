@@ -44,7 +44,7 @@ In the development version, choose **Call paths** to ask how one function can re
   --cache ./atlas-cache.sqlite --out ./pricing-review
 ```
 
-This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` to browse the system. Each HTML report can be opened locally. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
+This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` for one workspace with System, Change review, Lineage, Runtime when captured, and Source. Use **Open separately** for a report’s direct local URL. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
 
 A personal coding agent can use the [Atlas review skill](skills/atlas-review/SKILL.md) with these same local files.
 

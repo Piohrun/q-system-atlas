@@ -1,11 +1,13 @@
 """Bounded, source-linked change neighborhoods in a standalone PR review."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from heapq import nsmallest
 import json
+from textwrap import wrap
 
 from .change_explanation import source_detail
 from .evidence import revision_binding_kind
 from .index import APPLICATION_KINDS
+from .review import TABLE_FACTS
 from .test_plan_view import _anchor
 
 
@@ -19,7 +21,7 @@ STYLE = """
 .route-map{margin-top:1rem}.route-map fieldset{min-width:0;margin:0;padding:.6rem .8rem;border:1px solid var(--edge)}.route-map legend{font-weight:600}.route-map fieldset>label{margin-right:1rem;white-space:nowrap}
 .route-map a:focus-visible,.route-map summary:focus-visible,.route-map input:focus-visible{outline:3px solid #a74d12;outline-offset:3px}
 .route-graph{margin:.8rem 0}.route-graph>summary{padding:.5rem 0}.route-map ol{list-style:none;margin:.4rem 0;padding:0}
-.route-canvas{overflow:auto;margin:.6rem 0;border:1px solid var(--edge);background:#f9faf6}.neighborhood-svg{width:100%;height:auto;min-width:44rem;display:block;font:12px system-ui,sans-serif;fill:var(--ink)}
+.route-canvas{overflow:auto;margin:.6rem 0;border:1px solid var(--edge);background:#f9faf6}.neighborhood-svg{width:100%;height:auto;min-width:49rem;display:block;font:13px system-ui,sans-serif;fill:var(--ink)}
 .route-axis{font-size:11px;font-weight:650;fill:var(--soft)}.network-edge{fill:none;stroke-width:2;stroke:#54657c}.network-edge.added{stroke:#216344;stroke-width:3}.network-edge.removed{stroke:#944717;stroke-width:2.5;stroke-dasharray:5 4}
 .network-node rect{fill:#fffefa;stroke:#869891}.network-node.focal rect{fill:#20483e;stroke:#13392f}.network-node.focal text{fill:white}.network-node text{font-weight:650}.network-node .route-node-detail{font-size:10px;font-weight:400}
 .network-node:hover rect,.network-node:focus rect{stroke:#aa510d;stroke-width:3}.route-key li:target{outline:2px solid #a65b11;outline-offset:2px}.route-key li{margin:.35em 0}
@@ -28,8 +30,9 @@ STYLE = """
 """
 
 
-def _short(value, limit):
-    return value if len(value) <= limit else value[:limit-1] + "…"
+def _wrapped(value, width):
+    rows = wrap(value, width, max_lines=2, placeholder="…")
+    return rows or [value]
 
 
 def _key(row):
@@ -199,7 +202,9 @@ class _Neighborhood:
         self.edges = {}
 
     def node(self, key, label, role, layer, side, reference, *, caption=None):
-        row = self.nodes.setdefault(key, dict(id=len(self.nodes), label=label, role=role, caption=caption or role, layer=layer, refs={}))
+        row = self.nodes.setdefault(key, dict(id=len(self.nodes), label=label, roles={}, captions={}, layer=layer, refs={}))
+        row["roles"][role] = None
+        row["captions"][caption or role] = None
         row["refs"].setdefault(side, {})[reference] = None
         return key
 
@@ -210,27 +215,33 @@ class _Neighborhood:
         from .render import _h
         prefix = self.prefix
         columns = [[(key, n) for key, n in self.nodes.items() if n["layer"] == layer] for layer in range(4)]
-        height = max(160, max(map(len,columns))*67 + 42)
-        coords = {key:(16+level*221, 27 + (j+.5)*(height-38)/len(column))
+        height = max(180, max(map(len,columns))*85 + 42)
+        coords = {key:(16+level*237, 27 + (j+.5)*(height-38)/len(column))
                   for level, column in enumerate(columns) for j,(key,_) in enumerate(column)}
         group_id = prefix + '-diagram'
         parts = [f'<details class="route-graph"{" open" if first else ""}><summary>{title}</summary>',
                  f'<div class="route-canvas" tabindex="0" role="region" aria-label="Scrollable graph for {_h(self.nodes["focus"]["label"])}">',
-                 f'<svg id="{group_id}" class="neighborhood-svg" viewBox="0 0 865 {height}" role="group" aria-labelledby="{prefix}-title {prefix}-desc">',
+                 f'<svg id="{group_id}" class="neighborhood-svg" viewBox="0 0 938 {height}" role="group" aria-labelledby="{prefix}-title {prefix}-desc">',
                  f'<title id="{prefix}-title">Change neighborhood for {_h(self.nodes["focus"]["label"])}</title>',
                  f'<desc id="{prefix}-desc">Follow arrows from possible callers and observed tests to the changed function, source operands and possible readers. Select a node to inspect its citations. Text relationships follow the diagram.</desc>',
                  '<defs>']
         for kind, color in (("present","#54657c"),("added","#216344"),("removed","#944717")):
-            parts.append(f'<marker id="{prefix}-{kind}" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="{color}"/></marker>')
+            parts.append(f'<marker id="{prefix}-{kind}" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 Z" fill="{color}"/></marker>')
         parts.append('</defs>')
         for j, label in enumerate(("Callers and tests","Changed function","Source targets","Possible readers")):
-            parts.append(f'<text class="route-axis" x="{16+j*221}" y="17">{label}</text>')
+            parts.append(f'<text class="route-axis" x="{16+j*237}" y="17">{label}</text>')
         records = []
+        parallels = Counter((start, end) for start, end, _, _ in self.edges)
+        slots = Counter()
         for (start,end,label,kind), sides in self.edges.items():
             side = "both" if len(sides)==2 else next(iter(sides))
             src,dst = self.nodes[start],self.nodes[end]
             x,y = coords[start]; tx,ty = coords[end]
-            left,right=x+171,tx-4
+            pair = start, end
+            offset = (slots[pair] - (parallels[pair] - 1) / 2) * min(11, 48 / parallels[pair])
+            slots[pair] += 1
+            y, ty = y + offset, ty + offset
+            left,right=x+195,tx-4
             cx=(left+right)/2
             prefix_text = "Base and head" if side == "both" else side.title()
             words = f'{prefix_text} · {src["label"]} → {dst["label"]} · {label}'
@@ -243,11 +254,22 @@ class _Neighborhood:
             sides = "Base + head" if side=="both" else side.title()
             id_ = f'{prefix}-site-{n["id"]}'
             name = _h(n["label"])
-            desc = _h(n["role"])
+            roles = sorted(n["roles"], key=lambda role: (not role.startswith("Possible write"), role))
+            desc = _h(" · ".join(roles))
+            caption = next(iter(n["captions"])) if len(n["captions"]) == 1 else "Multiple source relationships"
+            if any("write" in role.lower() for role in roles) and any(
+                    "read" in role.lower() or "input" in role.lower() for role in roles):
+                caption = "Read and write evidence"
+            title_lines, detail_lines = _wrapped(n["label"], 25), _wrapped(caption, 31)
+            position = y - (len(title_lines) * 15 + len(detail_lines) * 12) / 2 + 11
+            copy = []
+            for css, lines, step in (("route-node-label", title_lines, 15), ("route-node-detail", detail_lines, 12)):
+                for line in lines:
+                    copy.append(f'<text class="{css}" x="{x+8}" y="{position:.1f}">{_h(line)}</text>')
+                    position += step
             parts.append(f'<a data-node="{n["id"]}" data-side="{side}" class="network-node{" focal" if key=="focus" else ""}" href="#{id_}" aria-label="{name}, {desc}, {sides}. Inspect citations">'
-                         f'<title>{name} · {desc} · {sides}</title><rect x="{x}" y="{y-22:.1f}" rx="6" width="171" height="44"/>'
-                         f'<text x="{x+8}" y="{y-3:.1f}">{_h(_short(n["label"],20))}</text>'
-                         f'<text class="route-node-detail" x="{x+8}" y="{y+13:.1f}">{_h(_short(n["caption"],23))}</text></a>')
+                         f'<title>{name} · {desc} · {sides}</title><rect x="{x}" y="{y-34:.1f}" rx="6" width="195" height="68"/>'
+                         + "".join(copy) + '</a>')
             links = []
             for s,refs in n["refs"].items():
                 links.append(f'<span data-side="{s}">{s.title()} · ' + ' · '.join(refs) + '</span>')
@@ -266,6 +288,11 @@ def _graph(review, index, i, groups, binding, tests, first):
     c = review["changes"][i]
     name,path = c["name"],c["path"]
     graph, omitted = _Neighborhood(i), []
+    scoped_operands = defaultdict(set)
+    for side in SIDES:
+        for row in groups.get((_key(c), side), {}).get("consumers", [])[:MAX_PER_KIND]:
+            w = row["write"]
+            scoped_operands[_target(w)].add(("write", row["scope_kind"] + " " + row["scope"], w["dataset"], w["field"]))
     for side, delta, sign in (("base","removed","− Removed site"),("head","added","+ Added site")):
         definition = c.get(side)
         if not definition:
@@ -305,12 +332,16 @@ def _graph(review, index, i, groups, binding, tests, first):
             condition = " if both names resolve to the same dataset" if row["invocation_namespace"] else ""
             graph.edge(target,node,"possible "+row["role"]+" reader in "+scope+condition,side)
         facts = c.get(delta, [])
-        # Reuse the scoped write already drawn from the impact index. Other lexical
-        # operands stay separate from scoped reader links, even if their text matches.
+        # Share the visual operand only when a single scoped target has this spelling.
+        # The separate edges and citations retain the basis for read and write sites.
         remaining = [f for f in facts if not (f["kind"] in {"write-column-by-name","write-table-by-name"}
                      and (f["target"],f["line"]) in plotted)]
         for f in limited(remaining,"source effects"):
-            node = graph.node(("operand",f["kind"],f["target"]),f["target"],fact_label(f["kind"]),2,side,point(f))
+            operand = ("operand", f["kind"], f["target"])
+            if f["kind"] in TABLE_FACTS | {"unresolved-update-target"}:
+                scopes = scoped_operands[f["target"]]
+                operand = next(iter(scopes)) if len(scopes) == 1 else ("data operand", f["target"])
+            node = graph.node(operand,f["target"],fact_label(f["kind"]),2,side,point(f))
             graph.edge(focus,node,sign+" · "+site_label(f),side,delta)
         changed_calls = {(f["kind"],f["line"],f.get("column")) for f in facts if f["kind"] in APPLICATION_KINDS}
         calls = [f for f in definition.get("facts", []) if f["kind"] in APPLICATION_KINDS

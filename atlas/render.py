@@ -624,11 +624,20 @@ def render_html(review: dict, investigations=None) -> str:
     if review.get("impact", {}).get("groups"):
         nav.append(("impact", "Impact"))
     nav.extend([("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps")])
+    primary = {"review-takeaway", "map-delta", "release-impact", "changes", "test-plan"}
+    main_links, detail_links = [], []
+    for anchor, name in nav:
+        (main_links if anchor in primary else detail_links).append(f'<a href="#{anchor}">{name}</a>')
+    more = '<details class="report-more"><summary>More sections</summary><div>' + "".join(detail_links) + '</div></details>'
+    section_style = (".report-more{position:relative;font-size:inherit}.report-more summary{padding:0}"
+                     ".report-more div{position:absolute;z-index:4;right:0;background:#234438;border-radius:4px;"
+                     "min-width:12rem;padding:.4rem .8rem}.report-more a{display:block;padding:.25rem 0}"
+                     "@media(max-width:690px){.report-more div{position:static}}")
     header = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
               '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">'
-              '<title>Change review · Q System Atlas</title><style>' + STYLE + OVERVIEW_STYLE + MAP_STYLE + '</style></head><body>'
+              '<title>Change review · Q System Atlas</title><style>' + STYLE + OVERVIEW_STYLE + MAP_STYLE + section_style + '</style></head><body>'
               '<header class="top"><div class="wrap"><span class="brand">Q System Atlas</span><nav aria-label="Report sections">'
-              + "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in nav) + '</nav></div></header>')
+              + "".join(main_links) + more + '</nav></div></header>')
     ids = ' &nbsp;→&nbsp; '.join(f'{s.title()} <code title="{_h(review[s])}">{_h(review[s][:12])}</code>' for s in SIDES)
     from .scenarios import support_line
     support = review.get("scenario_support", {})

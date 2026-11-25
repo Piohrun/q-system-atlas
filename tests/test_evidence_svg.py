@@ -73,7 +73,9 @@ class LineageDiagramTests(unittest.TestCase):
         self.assertIn(symbol,link.get("aria-label"))
         self.assertIn(path,link.find("s:title",NS).text)
         self.assertEqual(parse_qs(urlsplit(link.get("href")).fragment)["path"],[path])
-        self.assertIn("…",link.find("s:text",NS).text)
+        visible = [row.text for row in link.findall("s:text", NS)]
+        self.assertEqual(len(visible), 2)
+        self.assertIn("…", visible[-1])
 
     def test_relative_symbol_links_show_the_single_statement_resolution_boundary(self):
         op=operation()

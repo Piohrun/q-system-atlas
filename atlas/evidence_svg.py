@@ -1,6 +1,7 @@
 """Bounded, interactive SVGs for offline query and message evidence."""
 from collections import defaultdict, deque
 from html import escape
+from textwrap import wrap
 from typing import NamedTuple
 
 from .lineage_walk import endpoint_name, endpoints
@@ -125,10 +126,16 @@ def _lineage_panel(index, diagram, op, scope, edges, extra):
     name = "at-lineage-"+str(diagram)
     outputs = list(dict.fromkeys((edge.destination, edge.role) for edge in edges))
     w = 820
-    height = 42 + 48*len(edges)
+    height = 42 + 67*len(edges)
 
     def center(i, n):
         return round(40 + (height-50)*(i+.5)/n)
+
+    def field_label(value, x, y, clip):
+        labels = wrap(value, width=38, max_lines=2, placeholder="…") or [value]
+        start = y - 7 if len(labels) == 2 else y
+        return "".join(f'<text x="{x}" y="{start+14*i}" class="label" clip-path="url(#{name}-{clip})">{h(label)}</text>'
+                       for i, label in enumerate(labels))
 
     lines = [f'<figure class="at-fig"><figcaption><strong>{h(title)}</strong> · {h(scope)} · '
              f'<a href="#lineage-op-{index}">{h(op["path"])}:{op["line"]}:{op["column"]}</a></figcaption>',
@@ -149,8 +156,8 @@ def _lineage_panel(index, diagram, op, scope, edges, extra):
                      f'<title>{h(a)} → {h(b)} · {h(role)} · {h(cite)}</title>'
                      f'<path d="M316 {y} C390 {y} 418 {end} 498 {end}" fill="none" stroke="{line_color}" stroke-width="2"{dash}/>'
                      f'<path d="M492 {end-4} l8 4 -8 4" fill="{line_color}"/>'
-                     f'<rect x="12" y="{y-15}" width="304" height="30" rx="5" fill="#e4f1f2" stroke="#799da4"/>'
-                     f'<text x="23" y="{y+5}" class="label" clip-path="url(#{name}-left)">{h(short(a,37))}</text></a>')
+                     f'<rect x="12" y="{y-22}" width="304" height="44" rx="5" fill="#e4f1f2" stroke="#799da4"/>'
+                     + field_label(a, 23, y+5, "left") + '</a>')
     for j,(b,role) in enumerate(outputs):
         y = center(j, len(outputs))
         related = [edge for edge in edges if (edge.destination, edge.role) == (b, role)]
@@ -158,9 +165,9 @@ def _lineage_panel(index, diagram, op, scope, edges, extra):
         suffix=" · multiple producers" if ambiguous else ""
         url = related[0].url
         lines.append(f'<a href="{escape(url, quote=True)}" aria-label="{h(b)} · {h(role+suffix)}"><title>{h(b)} · {h(role+suffix)}</title>'
-                     f'<rect x="506" y="{y-20}" width="301" height="40" rx="5" fill="#f1eddb" stroke="#a99c6a"/>'
-                     f'<text x="517" y="{y-1}" class="label" clip-path="url(#{name}-right)">{h(short(b,36))}</text>'
-                     f'<text x="517" y="{y+14}" class="meta" clip-path="url(#{name}-right)">{h(short(role+suffix,46))}</text></a>')
+                     f'<rect x="506" y="{y-27}" width="301" height="54" rx="5" fill="#f1eddb" stroke="#a99c6a"/>'
+                     + field_label(b, 517, y-6, "right") +
+                     f'<text x="517" y="{y+17}" class="meta" clip-path="url(#{name}-right)">{h(short(role+suffix,46))}</text></a>')
     lines.append('</svg></div>')
     if extra:
         lines.append('<p>Showing a bounded selection of field relationships. Open the statement for the full evidence.</p>')

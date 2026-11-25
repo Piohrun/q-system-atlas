@@ -1,0 +1,23 @@
+.atlas-shell{position:sticky;top:0;z-index:5;background:#173a34;color:#fff;border-bottom:1px solid #33564e;font:14px/1.35 system-ui,sans-serif}
+.atlas-shell-inner{max-width:1450px;margin:auto;padding:.45rem clamp(1rem,3vw,2.4rem);display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap}
+.atlas-shell a{color:inherit;text-decoration:none;border-radius:4px;padding:.42rem .55rem;display:inline-block}
+.atlas-shell a:hover,.atlas-shell a[aria-current=page]{background:#30564b;text-decoration:underline;text-underline-offset:3px}
+.atlas-shell a:focus-visible,.atlas-shell summary:focus-visible{outline:2px solid #f1ce7b;outline-offset:3px}
+.atlas-shell-name{font-weight:700;white-space:nowrap;margin-left:-.55rem}
+.atlas-shell nav{display:flex;align-items:center;gap:.12rem;flex-wrap:wrap;flex:1}
+.atlas-shell-more{position:relative;margin:0;padding:0;border:0}
+.atlas-shell-more summary{cursor:pointer;padding:.42rem .55rem;white-space:nowrap}
+.atlas-shell-more[open]{background:#254b40;border-radius:4px}
+.atlas-shell-menu{position:absolute;top:100%;right:0;width:min(17rem,85vw);max-height:65vh;overflow:auto;background:#254b40;padding:.45rem;border:1px solid #406458;border-radius:4px;box-shadow:0 6px 12px #142a2440}
+.atlas-shell-more a{display:block}
+.atlas-shell code{font:12px/1.35 ui-monospace,monospace;color:#d9ebe2}
+.atlas-open-separately{font-size:.83rem}
+.atlas-shell [hidden],#atlas-explorer[hidden],#atlas-frame[hidden]{display:none}
+#atlas-explorer .mast{display:none}
+.atlas-embedded .atlas-shell,.atlas-embedded .top .brand{display:none}
+body.atlas-report-legacy{max-width:none;margin:0;padding:0}
+.atlas-report-legacy>main{box-sizing:border-box;max-width:73rem;margin:1.55rem auto;padding:0 1rem}
+.atlas-frame-open{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+#atlas-frame iframe{display:block;border:0;width:100%;height:100%;background:#fafbf6}
+@media(max-width:680px){.atlas-shell-inner{gap:.15rem .5rem}.atlas-shell nav{flex-basis:100%;order:3}.atlas-shell code{margin-left:auto}.atlas-shell-menu{position:static}}
+@media print{.atlas-shell{display:none}}

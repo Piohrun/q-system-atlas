@@ -77,14 +77,21 @@ class ReviewOverview(unittest.TestCase):
         nodes = {n.attrib['data-node']:n for n in svg.findall('a')}
         focal, = [ident for ident, n in nodes.items() if n.attrib['class'] == 'network-node focal']
         self.assertIn('.desk.reprice',nodes[focal].attrib['aria-label'])
-        scoped_field, = [ident for ident, n in nodes.items()
-                         if n.attrib['aria-label'].startswith('trade.px, Possible write · process Intraday RDB,')]
+        scoped_field, = [ident for ident, n in nodes.items() if n.attrib['aria-label'].startswith('trade.px, ')]
+        self.assertIn('Possible write · process Intraday RDB', nodes[scoped_field].attrib['aria-label'])
+        self.assertIn('Possible column input', nodes[scoped_field].attrib['aria-label'])
+        self.assertEqual(sum(n.attrib['aria-label'].startswith('trade, ') for n in nodes.values()), 1)
+        test = next(n for n in nodes.values() if n.attrib['aria-label'].startswith('Repricing / preserve'))
+        self.assertEqual(" ".join(t.text for t in test.findall("text") if t.attrib["class"] == "route-node-label"),
+                         "Repricing / preserve the row count")
         edges = [e for e in svg.findall('path') if 'data-from' in e.attrib]
         for e in edges:
             self.assertIn(e.attrib['data-from'], nodes)
             self.assertIn(e.attrib['data-to'], nodes)
-        added_write, = [e for e in edges if e.attrib['data-from']==focal and e.attrib['data-to']==scoped_field]
-        self.assertEqual((added_write.attrib['class'],added_write.attrib['data-side']),('network-edge added','head'))
+        relationships = [e for e in edges if e.attrib['data-from']==focal and e.attrib['data-to']==scoped_field]
+        self.assertEqual(len(relationships), 2)
+        self.assertEqual(len({e.attrib["d"] for e in relationships}), 2)
+        self.assertTrue(all((e.attrib['class'], e.attrib['data-side']) == ('network-edge added','head') for e in relationships))
         branches = [e for e in edges if e.attrib['data-from']==scoped_field]
         self.assertEqual(len({e.attrib['data-to'] for e in branches}),3)
         self.assertTrue(all(e.attrib['class']=='network-edge present' and e.attrib['data-side']=='head' for e in branches))
