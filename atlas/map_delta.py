@@ -256,6 +256,12 @@ class Inventory:
                         for kind, label in sorted(spec.items()):
                             scope.edge(Edge("declares " + kind, Node("table", name), Node(kind, label), "declared"), site)
         for process, spec in sorted(self.snap.config.get("release_inputs", {}).items()):
+            for alias, pin in sorted(spec.get("external_contracts", {}).items()):
+                site = declaration("release_inputs", process, "external_contracts", alias)
+                self.scopes["process", process].edge(
+                    Edge("pins external contract", Node("contract pin", alias, owner=process),
+                         Node("external contract", pin["contract"], owner=pin["project"]),
+                         "declared", via=pin["process"]), site)
             for name, contract in sorted(spec.get("contracts", {}).items()):
                 entity = Node("contract", name, owner=process)
                 site = declaration("release_inputs", process, "contracts", name)

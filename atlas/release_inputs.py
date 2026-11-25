@@ -38,7 +38,7 @@ def validate_inputs(value, processes):
         raise AtlasError("release_inputs must map declared process names to input inventories.")
     result = {}
     for process, entry in value.items():
-        if not isinstance(entry, dict) or set(entry) - {"files", "launch_flags", "runtime_id", "complete", "contracts"}:
+        if not isinstance(entry, dict) or set(entry) - {"files", "launch_flags", "runtime_id", "complete", "contracts", "external_contracts"}:
             raise AtlasError(f"Unexpected release_inputs fields for {process}.")
         files = entry.get("files", [])
         flags = entry.get("launch_flags", [])
@@ -50,8 +50,10 @@ def validate_inputs(value, processes):
             raise AtlasError(f"release_inputs.launch_flags for {process} requires an ordered list of arguments.")
         if type(complete) is not bool or (runtime is not None and not label(runtime)) or (complete and not runtime):
             raise AtlasError(f"release_inputs for {process} needs a boolean complete and a runtime_id for a complete declaration.")
+        from .contract_pins import validate as validate_pins
         result[process] = dict(files=sorted(set(files)), launch_flags=flags, runtime_id=runtime, complete=complete,
-                               contracts=_contracts(entry.get("contracts", {}), processes))
+                               contracts=_contracts(entry.get("contracts", {}), processes),
+                               external_contracts=validate_pins(entry.get("external_contracts", {})))
     return result
 
 

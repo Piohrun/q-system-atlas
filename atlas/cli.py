@@ -61,12 +61,35 @@ def review_context(args):
         if run:
             receipts[side].update(run["artifacts"])
         traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side]) if trace else None
+    mutation_inputs = {}
+    for side in ("base", "head"):
+        report = getattr(args, side + "_mutation", None)
+        receipt = getattr(args, side + "_mutation_receipt", None)
+        if receipt and not report:
+            raise AtlasError(f"--{side}-mutation-receipt requires --{side}-mutation.")
+        if report:
+            mutation_inputs[side] = report, receipt
+            for path in (report, receipt):
+                if path:
+                    if args.cache and path.resolve() == args.cache.resolve():
+                        raise AtlasError("Use different paths for mutation evidence and parse cache.")
+                    inputs.add(path.resolve())
     deployment_receipt = getattr(args, "deployment_receipt", None)
     if deployment_receipt:
         receipt_path = deployment_receipt.resolve()
         if args.cache and receipt_path == args.cache.resolve():
             raise AtlasError("Use different paths for the deployment receipt and parse cache.")
         inputs.add(receipt_path)
+    upstream_reviews = [(project, Path(path)) for project, path in (getattr(args, "upstream_review", None) or [])]
+    for _, path in upstream_reviews:
+        if args.cache and path.resolve() == args.cache.resolve():
+            raise AtlasError("Use separate paths for upstream reviews and parse cache.")
+        inputs.add(path.resolve())
+    guide_evidence = getattr(args, "guide_evidence", None)
+    if guide_evidence:
+        if args.cache and guide_evidence.resolve() == args.cache.resolve():
+            raise AtlasError("Use different paths for guide evidence and parse cache.")
+        inputs.add(guide_evidence.resolve())
     outputs = [getattr(args, key, None) for key in ("html", "json")]
     destinations = [p.resolve() for p in outputs if p]
     if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
@@ -87,9 +110,26 @@ def review_context(args):
     digest_cache = {}
     release_inputs = {side: inventory(repo, snap, digest_cache) for side, snap in (("base", base), ("head", head))}
     review["release_impact"] = compare_release(base, head, review["map_delta"], release_inputs)
+    from .test_suggestions import build as test_suggestions
+    review["test_suggestions"] = test_suggestions(review, base, head)
+    if guide_evidence:
+        from .guide_evidence import check as check_guides
+        review["guide_evidence"] = check_guides(guide_evidence, review)
+    from .contract_pins import attach as attach_contracts
+    attach_contracts(review["release_impact"], head, upstream_reviews)
     if deployment_receipt:
         from .deployment_receipt import attach as attach_deployment
         attach_deployment(review["release_impact"], deployment_receipt)
+    if mutation_inputs:
+        from .resq_quality import mutations
+        review["mutation"] = {}
+        for side, snap in (("base", base), ("head", head)):
+            if side in mutation_inputs:
+                model = mutations(*mutation_inputs[side], snap, review["changes"], side)
+                review["mutation"][side] = model
+                receipts[side]["resq_mutation"] = model["artifact"]
+                if model.get("source_receipt"):
+                    receipts[side]["resq_mutation_source_receipt"] = model["source_receipt"]
     review["artifacts"] = receipts
     if base.load_contexts or head.load_contexts:
         from .load_context import context_diff
@@ -178,6 +218,9 @@ def register_commands(sub):
 
 
 def add_review_inputs(parser):
+    parser.add_argument("--upstream-review", nargs=2, action="append", metavar=("PROJECT", "FILE"),
+                        help="Supply a named upstream Atlas review JSON for external contract pins.")
+    parser.add_argument("--guide-evidence", type=Path, metavar="FILE", help="Check fingerprints recorded when guides were reviewed.")
     parser.add_argument("--deployment-receipt", type=Path, metavar="FILE",
                         help="Compare an offline receipt of deployed process builds and subsequent reloads.")
     parser.add_argument("--repo", type=Path, default=Path("."), help="Repository to read (default: current directory).")
@@ -188,6 +231,8 @@ def add_review_inputs(parser):
         parser.add_argument(f"--{side}-junit", type=Path, help=f"Alternative JUnit XML test outcomes for {side}.")
         parser.add_argument(f"--{side}-report", type=Path, help=f"resQ v2 test-results.json for {side}.")
         parser.add_argument(f"--{side}-coverage", type=Path, help=f"resQ v2 coverage.json for the same {side} run.")
+        parser.add_argument(f"--{side}-mutation", type=Path, help=f"resQ mutation-report.json for {side}.")
+        parser.add_argument(f"--{side}-mutation-receipt", type=Path, help=f"Source and report checksums for the {side} mutation run.")
         parser.add_argument(f"--{side}-state", type=Path, help=f"Source-hash-bound scenario observations for {side}.")
 
 

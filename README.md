@@ -27,6 +27,8 @@ On seven actual changes from TorQ and kdb+tick, Atlas 0.4 matched 34 checked sou
 
 The review also compares the underlying dependency map across commits and lists advisory release impact per declared process. A changed expression can leave the map intact, while a changed wire contract can send a consumer with identical local code to compatibility review. [Worked release comparison and deployment receipts](docs/release-impact.md)
 
+CI can also attach resQ mutation and benchmark results, export candidate tests to run first, and check saved guide fingerprints or upstream contract pins. [Evidence setup and examples](docs/review-followons.md)
+
 ## Further investigations
 
 A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.

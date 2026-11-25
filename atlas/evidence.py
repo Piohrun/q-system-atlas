@@ -259,6 +259,10 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
     if _object(report.get("completeness", {}), "completeness").get("evidenceComplete") is False:
         limitations.add("The resQ report profile omitted some evidence.")
     details = {}
+    if "benchmarkAnalysis" in report:
+        from .resq_quality import benchmark_analysis
+        if benchmark := benchmark_analysis(report["benchmarkAnalysis"]):
+            details["benchmark_analysis"] = benchmark
     if coverage_path is None:
         limitations.add("No coverage artifact was supplied.")
     else:

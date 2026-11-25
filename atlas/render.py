@@ -131,6 +131,11 @@ class _Index:
         self.table_id = {}
         self.fact_table = {}
         self.test_refs = defaultdict(list)
+        self.mutations = defaultdict(list)
+        for side, run in review.get("mutation", {}).items():
+            for row in run["rows"]:
+                if "change_index" in row:
+                    self.mutations[row["change_index"]].append((side, row))
         self.test_bindings = {}
         self.observations = defaultdict(list)
         self.excerpts = {}
@@ -431,6 +436,10 @@ def _change_html(change, i, index, investigation=None):
     if investigation is not None:
         from .investigation import render_investigation
         details.append(render_investigation(investigation))
+    if survivors := index.mutations.get(i):
+        from .resq_quality import mutation_cards
+        details.append('<details class="context" open><summary>Surviving mutants · ' + str(len(survivors))
+                       + '</summary>' + mutation_cards(survivors, index) + '</details>')
     details.extend([_source_panels(change, i), '</article>'])
     return "".join(details)
 
@@ -571,6 +580,15 @@ def render_html(review: dict, investigations=None) -> str:
     from .test_plan_view import test_plan_html
     from .review_overview import STYLE as OVERVIEW_STYLE, overview_html
     from .map_release_view import STYLE as MAP_STYLE, render_map_delta, render_release_impact
+    from .resq_quality import render_quality
+    quality = render_quality(review)
+    from .contract_pins import render as render_contracts
+    contract_model = review.get("release_impact", {}).get("upstream_contracts")
+    contracts = render_contracts(contract_model) if contract_model else ""
+    from .guide_evidence import render as render_guides
+    from .test_suggestions import render as render_suggestions
+    guides = render_guides(review["guide_evidence"]) if review.get("guide_evidence") else ""
+    suggestions = render_suggestions(review["test_suggestions"]) if review.get("test_suggestions") else ""
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
     files = review["files"]
@@ -581,6 +599,14 @@ def render_html(review: dict, investigations=None) -> str:
         nav.insert(2, ("release-impact", "Release impact"))
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
+    if contracts:
+        nav.append(("external-contracts", "Contract pins"))
+    if guides:
+        nav.append(("guide-evidence", "Guide freshness"))
+    if suggestions:
+        nav.append(("test-suggestions", "Test suggestions"))
+    if quality:
+        nav.append(("test-quality", "Mutation and benchmarks"))
     if review.get("clone_changes"):
         nav.append(("clone-changes", "Matching source"))
     if review.get("guide_changes"):
@@ -667,7 +693,7 @@ def render_html(review: dict, investigations=None) -> str:
         pieces.append('</section>')
     if "profiles" in review:
         pieces.append(profile_html(review["profiles"]))
-    pieces.extend([_tables_html(review, index), _evidence_html(review)])
+    pieces.extend([suggestions, quality, contracts, guides, _tables_html(review, index), _evidence_html(review)])
     artifacts = _artifact_lines(review)
     if artifacts:
         pieces.append('<details><summary>Original evidence checksums</summary>' +
@@ -701,8 +727,9 @@ def render_text(review: dict) -> str:
     files = review["files"]
     lines = ["Q System Atlas · Change review", f'Base {review["base"]} → Head {review["head"]}',
              f'{_count(len(review["changes"]), "function change")} · Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}']
-    from .brief import map_release_summary
+    from .brief import evidence_summary, map_release_summary
     lines.extend(map_release_summary(review, 30))
+    lines.extend(evidence_summary(review))
     if review.get("scenario_support", {}).get("total"):
         from .scenarios import support_line
         lines.append(support_line(review["scenario_support"]))

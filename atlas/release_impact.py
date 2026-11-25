@@ -230,12 +230,19 @@ class _Revision:
                                **{k: evidence[k] for k in ("path", "line", "column", "pointer") if k in evidence}))
         options = dict(launch_flags=extra.get("launch_flags", []), runtime_id=extra.get("runtime_id"))
         startup = dict(config=ctx.get("config"), loads=loads)
+        fingerprint_options = dict(options)
+        pins = snap.config.get("release_inputs", {}).get(name, {}).get("external_contracts", {})
+        if pins:
+            fingerprint_options["external_contracts"] = pins
+            for alias, pin in pins.items():
+                contracts["external contract pin", alias] = [_json(pin)]
+                contract_sites["external contract pin", alias] = {"path": ".qatlas.json"}
         assets = [[kind, path, val] for (kind, path), val in sorted(files.items())]
         side = dict(revision=snap.revision, path_count=len(files), complete=not gap_count and bool(ctx.get("complete")),
                     startup_complete=bool(ctx.get("complete")), declared_complete=bool(extra.get("declared_complete")),
                     gaps=unique[:MAX_EXAMPLES], gap_count=gap_count, load_order=loads, **options,
                     semantic_sha256=_digest("q syntax and startup", [name, startup, syntax]),
-                    release_sha256=_digest("declared deployment", [name, startup, options, assets]),
+                    release_sha256=_digest("declared deployment", [name, startup, fingerprint_options, assets]),
                     contract_sha256=_digest("candidate interfaces", [[*key, val] for key, val in sorted(contracts.items())]),
                     topology_sha256=mapping.get("sha256"))
         return dict(side=side, files=files, syntax=syntax, skeleton=skeleton, startup=startup,
@@ -431,6 +438,10 @@ def compare(base, head, map_delta, inputs=None):
             if model and not model["complete"]:
                 row["status"] = "uncertain"
         row["advice"] = ADVICE[row["status"]]
+    wire_artifacts = {side: [dict(process=process, contract=contract, path=value["path"], sha256=value.get("sha256"))
+                             for (process, contract), value in sorted(registry.items())]
+                      for side, registry in zip(SIDES, wires)}
     return dict(schema_version=1, algorithm=FORMAT, base=base.revision, head=head.revision, advisory=True,
+                wire_artifacts=wire_artifacts,
                 scope_note="Fingerprints cover committed source, declared inputs and candidate interfaces. Live bindings, state and the deployment actually running need instance evidence.",
                 processes=list(rows.values()))

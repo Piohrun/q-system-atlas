@@ -26,6 +26,24 @@ def map_release_summary(review, limit):
     return rows
 
 
+def evidence_summary(review):
+    rows = []
+    for side in ("base", "head"):
+        if run := review.get("mutation", {}).get(side):
+            rows.append(f'{side.title()} mutation evidence · {run["counts"].get("survived", 0)} survivors')
+        bench = (review.get("evidence", {}).get(side) or {}).get("benchmark_analysis")
+        if bench:
+            counts = Counter(row["classification"] for row in bench["comparisons"])
+            findings = " · ".join(f"{n} {status}" for status, n in sorted(counts.items()))
+            rows.append(f'{side.title()} resQ benchmarks · {findings or "no comparisons"} · baseline {bench["baseline_path"]}')
+    if model := review.get("guide_evidence"):
+        count = sum(row["status"] != "match" for row in model["guides"])
+        rows.append(f"Guide freshness · {count} of {len(model['guides'])} need review or verification")
+    if tests := review.get("test_suggestions", {}).get("test_files"):
+        rows.append(f"Early CI feedback · {len(tests)} suggested test files · retain the full suite")
+    return rows
+
+
 def render_brief(review, limit=8):
     def clip(text, width):
         return text if len(text) <= width else text[:width - 1] + "…"
@@ -62,6 +80,7 @@ def render_brief(review, limit=8):
     lines = ["Q System Atlas · Review brief", f'{review["base"][:12]} → {review["head"][:12]} · '
              f'{count(review["changed_files"], "changed q file")} · {count(review["changes"], "changed function record")}']
     lines.extend(map_release_summary(review, limit))
+    lines.extend(evidence_summary(review))
     for side in ("base", "head"):
         run = review["evidence"].get(side)
         if run is None:
