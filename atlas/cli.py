@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from . import __version__
 from .demo import EXAMPLES, create_demo
-from .evidence import load_evidence, load_junit
+from .evidence import VERIFIED_RESQ_BINDINGS, load_benchmark_evidence, load_evidence, load_junit
 from .workspace import grammar, snapshot as load_snapshot, snapshots
 from .render import fact_label, render_html, render_text, safe_text
 from .repository import AtlasError, resolve
@@ -34,24 +34,37 @@ def write_file(path, content):
 
 def review_context(args):
     """Bind each artifact to the same immutable revisions used for both views."""
+    from .evidence_manifest import SIDES, review_inputs
     from .runtime import load_trace
 
     repo = args.repo.resolve()
     revisions = [resolve(repo, ref) for ref in (args.base, args.head)]
     evidence, traces = {}, {}
     receipts = {"base": {}, "head": {}}
-    inputs = {args.cache.resolve()} if getattr(args, "cache", None) else set()
-    for side, revision in zip(("base", "head"), revisions):
-        report, coverage, state, junit, trace = (
-            getattr(args, f"{side}_{kind}", None) for kind in ("report", "coverage", "state", "junit", "trace"))
+    cache = args.cache.resolve() if args.cache else None
+    manifest_path = getattr(args, "evidence_manifest", None)
+    if manifest_path and manifest_path.resolve() == cache:
+        raise AtlasError("Use different files for the cache and evidence manifest.")
+    paths, manifest_receipt = review_inputs(args)
+    inputs = {p.resolve() for fields in paths.values() for p in fields.values()}
+    if manifest_path:
+        inputs.add(manifest_path.resolve())
+    if cache in inputs:
+        raise AtlasError("Use different files for the cache and input evidence.")
+    if cache:
+        inputs.add(cache)
+    if manifest_path and getattr(args, "out", None):
+        destination = args.out.resolve()
+        if any(destination == path or destination in path.parents for path in inputs if path != cache):
+            raise AtlasError("Use separate paths for review evidence inputs and the output bundle.")
+    benchmark_evidence, mutation_inputs = {}, {}
+    for side, revision in zip(SIDES, revisions):
+        fields = paths[side]
+        report, coverage, junit, trace = (fields.get(kind) for kind in ("report", "coverage", "junit", "trace"))
         if junit and report:
-            raise AtlasError(f"Choose --{side}-junit or --{side}-report for one test run.")
+            raise AtlasError(f"Choose {side} JUnit or a resQ report for the primary test run.")
         if coverage and not report:
-            raise AtlasError(f"--{side}-coverage requires --{side}-report")
-        files = {p.resolve() for p in (report, coverage, state, junit, trace) if p}
-        if args.cache and args.cache.resolve() in files:
-            raise AtlasError("Use different files for the cache and input evidence.")
-        inputs.update(files)
+            raise AtlasError(f"The {side} coverage artifact requires its matching resQ test report.")
         run = None
         if report:
             run = load_evidence(report, coverage, revision)
@@ -60,20 +73,21 @@ def review_context(args):
         evidence[side] = run
         if run:
             receipts[side].update(run["artifacts"])
+        if benchmark_path := fields.get("benchmark_report"):
+            benchmark = load_benchmark_evidence(benchmark_path, revision)
+            if coverage and run["revision_binding"] not in VERIFIED_RESQ_BINDINGS:
+                raise AtlasError(f"The {side} coverage run must report the matching Git commit without a dirty-tree flag.")
+            if run and run["run_id"] == benchmark["run_id"]:
+                raise AtlasError(f"The {side} primary and separate benchmark runs must have distinct run IDs. "
+                                 "Use the primary report alone for benchmarks measured in the same run.")
+            benchmark_evidence[side] = benchmark
+            receipts[side]["resq_benchmark_report"] = benchmark["artifact"]
         traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side]) if trace else None
-    mutation_inputs = {}
-    for side in ("base", "head"):
-        report = getattr(args, side + "_mutation", None)
-        receipt = getattr(args, side + "_mutation_receipt", None)
-        if receipt and not report:
-            raise AtlasError(f"--{side}-mutation-receipt requires --{side}-mutation.")
-        if report:
-            mutation_inputs[side] = report, receipt
-            for path in (report, receipt):
-                if path:
-                    if args.cache and path.resolve() == args.cache.resolve():
-                        raise AtlasError("Use different paths for mutation evidence and parse cache.")
-                    inputs.add(path.resolve())
+        mutation, receipt = fields.get("mutation"), fields.get("mutation_receipt")
+        if receipt and not mutation:
+            raise AtlasError(f"The {side} mutation receipt requires a mutation report.")
+        if mutation:
+            mutation_inputs[side] = mutation, receipt
     deployment_receipt = getattr(args, "deployment_receipt", None)
     if deployment_receipt:
         receipt_path = deployment_receipt.resolve()
@@ -97,8 +111,8 @@ def review_context(args):
     from .text_edits import add_executable_edits
     with grammar() as library:
         base, head = snapshots(repo, revisions, args.cache, library=library)
-        states = (observations(args.base_state, base, receipts=receipts["base"]),
-                  observations(args.head_state, head, receipts=receipts["head"]))
+        states = (observations(paths["base"].get("state"), base, receipts=receipts["base"]),
+                  observations(paths["head"].get("state"), head, receipts=receipts["head"]))
         review = compare(base, head, evidence, states)
         add_executable_edits(review["changes"], library)
         from .test_source import attach as attach_test_source
@@ -131,6 +145,10 @@ def review_context(args):
                 if model.get("source_receipt"):
                     receipts[side]["resq_mutation_source_receipt"] = model["source_receipt"]
     review["artifacts"] = receipts
+    if manifest_receipt:
+        review["evidence_manifest"] = manifest_receipt
+    if benchmark_evidence:
+        review["benchmark_evidence"] = benchmark_evidence
     if base.load_contexts or head.load_contexts:
         from .load_context import context_diff
         review["load_context_changes"] = context_diff(base.load_contexts, head.load_contexts)
@@ -218,6 +236,8 @@ def register_commands(sub):
 
 
 def add_review_inputs(parser):
+    parser.add_argument("--evidence-manifest", type=Path, metavar="FILE",
+                        help="Attach per-revision evidence, including separate resQ benchmark runs.")
     parser.add_argument("--upstream-review", nargs=2, action="append", metavar=("PROJECT", "FILE"),
                         help="Supply a named upstream Atlas review JSON for external contract pins.")
     parser.add_argument("--guide-evidence", type=Path, metavar="FILE", help="Check fingerprints recorded when guides were reviewed.")

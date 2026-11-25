@@ -137,6 +137,21 @@ def mutation_cards(survivors, index):
     return '<ul>' + "".join(rows) + '</ul>' + extra
 
 
+def benchmark_runs(review, side):
+    for key in ("evidence", "benchmark_evidence"):
+        run = review.get(key, {}).get(side)
+        if run and run.get("benchmark_analysis"):
+            yield run, key == "benchmark_evidence"
+
+
+def benchmark_gate_status(gate):
+    if gate["deferred"]:
+        return "deferred"
+    if not gate["enabled"]:
+        return "disabled"
+    return "passed" if gate["passed"] else "failed"
+
+
 def render_quality(review):
     from .render import _h
     from .source_browser import citation
@@ -160,15 +175,17 @@ def render_quality(review):
             extra = (f'<p>Showing 100 of {len(run["rows"])} survivors. All are in the review JSON.</p>'
                      if len(run["rows"]) > 100 else "")
             sections.append(f'<h3>{side.title()} mutation results</h3><p>{_h(counts)}</p><p>{note}</p><ul>{"".join(rows)}</ul>{extra}')
-        run = review.get("evidence", {}).get(side) or {}
-        if bench := run.get("benchmark_analysis"):
+        for run, separate in benchmark_runs(review, side):
+            bench = run["benchmark_analysis"]
             gate = bench["gate"]
-            gate_label = ("deferred" if gate["deferred"] else "disabled" if not gate["enabled"]
-                          else "passed" if gate["passed"] else "failed")
-            sections.append(f'<h3>{side.title()} performance verdicts</h3><p>resQ reported {_h(run["binding"])}. '
+            title = "separate benchmark run" if separate else "performance verdicts"
+            run_label = f'Run <code>{_h(run["run_id"])}</code>. ' if run.get("run_id") else ""
+            sections.append(f'<h3>{side.title()} {title}</h3><p>{run_label}Revision binding · {_h(run["binding"])}. '
                             f'Compared with its configured baseline <code>{_h(bench["baseline_path"])}</code> '
-                            f'({_h(bench["baseline_status"])}). Its gate was {gate_label}. '
+                            f'({_h(bench["baseline_status"])}). Its gate was {benchmark_gate_status(gate)}. '
                             f'{_h(bench["method"])} with {_h(bench["correction"])} correction.</p>')
+            if separate and run["limitations"]:
+                sections.append(f'<p>{_h(" ".join(run["limitations"]))}</p>')
             if gate["reasons"]:
                 sections.append(f'<p>Gate reasons · {_h(", ".join(gate["reasons"]))}</p>')
             rows = []

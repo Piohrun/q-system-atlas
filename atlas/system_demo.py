@@ -9,7 +9,7 @@ from .duplicates import find_duplicates, render_duplicates
 from .explore import build_explorer, tour_document
 from .explorer_view import render_explorer
 from .lineage import collect_lineage
-from .render import render_html
+from .render import render_html, render_text
 from .repository import AtlasError
 from .runtime_view import render_runtime_document
 from .source_browser import bundle_citations, render_source, source_model
@@ -209,6 +209,7 @@ def build_bundle(args):
             project["tables"][table]["scopes"][scope].setdefault("review_changes", []).append(location)
     docs["data/review.json"] = canonical(review)
     docs["data/system.json"] = canonical(project)
+    docs["review.txt"] = render_text(review)
     with bundle_citations(sources):
         docs["review.html"] = render_html(review, investigations)
         docs["index.html"] = render_explorer(project)

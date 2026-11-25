@@ -5,6 +5,7 @@ import json
 from .deployment import change_description
 from .guide_changes import summary as guide_summary
 from .render import safe_text
+from .resq_quality import benchmark_gate_status, benchmark_runs
 
 
 def map_release_summary(review, limit):
@@ -31,11 +32,13 @@ def evidence_summary(review):
     for side in ("base", "head"):
         if run := review.get("mutation", {}).get(side):
             rows.append(f'{side.title()} mutation evidence · {run["counts"].get("survived", 0)} survivors')
-        bench = (review.get("evidence", {}).get(side) or {}).get("benchmark_analysis")
-        if bench:
+        for run, separate in benchmark_runs(review, side):
+            bench = run["benchmark_analysis"]
             counts = Counter(row["classification"] for row in bench["comparisons"])
             findings = " · ".join(f"{n} {status}" for status, n in sorted(counts.items()))
-            rows.append(f'{side.title()} resQ benchmarks · {findings or "no comparisons"} · baseline {bench["baseline_path"]}')
+            label = f'separate resQ benchmark run {run["run_id"]}' if separate else "resQ benchmarks"
+            rows.append(f'{side.title()} {label} · {findings or "no comparisons"} · '
+                        f'gate {benchmark_gate_status(bench["gate"])} · baseline {bench["baseline_path"]}')
     if model := review.get("guide_evidence"):
         count = sum(row["status"] != "match" for row in model["guides"])
         rows.append(f"Guide freshness · {count} of {len(model['guides'])} need review or verification")

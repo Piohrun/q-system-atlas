@@ -3,7 +3,7 @@ node('atlas-linux') {
     def bundle
     stage('Atlas review') {
         bundle = sh(script: '"$ATLAS_HOME/examples/jenkins/review.sh" collect', returnStdout: true).trim()
-        archiveArtifacts artifacts: "${bundle}/review.html,${bundle}/review.json,${bundle}/review.txt",
+        archiveArtifacts artifacts: "${bundle}/**/*", excludes: "${bundle}/junit.xml",
                          followSymlinks: false, allowEmptyArchive: false
     }
     stage('Head test outcome') {

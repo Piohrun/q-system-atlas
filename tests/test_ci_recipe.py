@@ -1,4 +1,5 @@
 """Run the Jenkins agent's actual shell stages on the two-revision system fixture."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,8 +36,12 @@ class PipelineRecipeTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         directory = self.repo / proc.stdout.strip()
         self.assertIn("<html", (directory / "review.html").read_text())
+        self.assertIn("review.html", (directory / "index.html").read_text())
+        self.assertTrue((directory / "source.html").is_file())
+        self.assertTrue((directory / "data/system.json").is_file())
+        self.assertTrue((directory / "walkthrough.tour").is_file())
         self.assertGreater((directory / "review.txt").stat().st_size, 0)
-        review = json.loads((directory / "review.json").read_bytes())
+        review = json.loads((directory / "data/review.json").read_bytes())
         self.assertEqual([review["base"], review["head"]], [self.base, self.head])
         return directory, review
 
@@ -49,6 +54,77 @@ class PipelineRecipeTests(unittest.TestCase):
         self.assertTrue(review["measurement_changes"])
         self.assertEqual(review["profiles"]["pairs"][0]["function"], ".desk.reprice")
         self.assertEqual(self.stage("check-head", ATLAS_REVIEW_DIR=directory.name).returncode, 0)
+
+    def separate_runs(self, directory):
+        manifest_path = directory / "evidence.json"
+        head = EVIDENCE / "head"
+        shutil.copy(head / "test-results.json", directory / "correctness.json")
+        shutil.copy(head / "coverage.json", directory / "coverage.json")
+        report = json.loads((head / "test-results.json").read_bytes())
+        report["run"]["id"] = "benchmark-run"
+        report["tests"][0]["status"] = "fail"
+        report["benchmarkAnalysis"] = dict(
+            kind="resq-benchmark-analysis", schemaVersion=1, enabled=True,
+            baselinePath="benchmarks.json", baselineStatus="loaded",
+            method=dict(name="rank-sum", multipleComparison="Holm"),
+            gate=dict(enabled=True, passed=False, deferred=False, reasons=["synthetic regression"]),
+            comparisons=[])
+        manifest_path.write_text(json.dumps(dict(schema_version=1, head=dict(
+            report="correctness.json", coverage="coverage.json", benchmark_report="benchmarks.json"))))
+        (directory / "benchmarks.json").write_text(json.dumps(report))
+        return manifest_path, report
+
+    def test_separate_benchmark_manifest_preserves_correctness_gate(self):
+        with tempfile.TemporaryDirectory(dir=self.repo, prefix="separate runs ") as tmp:
+            manifest, _ = self.separate_runs(Path(tmp))
+            bundle, review = self.collect(ATLAS_EVIDENCE_MANIFEST=manifest.relative_to(self.repo),
+                                          ATLAS_BASE_RESULTS=EVIDENCE / "base")
+            run = review["evidence"]["head"]
+            benchmark = review["benchmark_evidence"]["head"]
+            self.assertEqual(run["tests"][0]["status"], "pass")
+            self.assertEqual(run["tests"][0]["functions"], [".desk.reprice"])
+            self.assertEqual((benchmark["run_id"], benchmark["revision"]), ("benchmark-run", self.head))
+            self.assertEqual(benchmark["revision_binding"], "resq-commit")
+            self.assertFalse(benchmark["benchmark_analysis"]["gate"]["passed"])
+            for path, receipt in (
+                (manifest, review["evidence_manifest"]),
+                (Path(tmp) / "benchmarks.json", review["artifacts"]["head"]["resq_benchmark_report"]),
+            ):
+                self.assertEqual(receipt["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+            self.assertIn("Head separate benchmark run", (bundle / "review.html").read_text())
+            self.assertIn("benchmark-run · no comparisons · gate failed", (bundle / "review.txt").read_text())
+            self.assertEqual(self.stage("check-head", ATLAS_REVIEW_DIR=bundle.name).returncode, 0)
+
+    def test_separate_evidence_rejects_conflicting_or_unbound_runs(self):
+        before = set(self.repo.glob("atlas-review-*"))
+        with tempfile.TemporaryDirectory() as tmp:
+            manifest, report = self.separate_runs(Path(tmp))
+            benchmarks = Path(tmp) / "benchmarks.json"
+            for run_id, vcs, error in (
+                ("benchmark-run", dict(sha=self.base), "differs from the requested Git revision"),
+                ("benchmark-run", {}, "must report the matching Git commit"),
+                ("benchmark-run", dict(sha=self.head, dirty=True), "without a dirty-tree flag"),
+                ("system-demo-head", dict(sha=self.head), "must have distinct run IDs"),
+            ):
+                with self.subTest(run_id=run_id, vcs=vcs):
+                    report["run"].update(id=run_id, vcs=vcs)
+                    benchmarks.write_text(json.dumps(report))
+                    result = self.stage("collect", ATLAS_EVIDENCE_MANIFEST=manifest)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(error, result.stderr)
+            report["run"].update(id="benchmark-run", vcs=dict(sha=self.head))
+            benchmarks.write_text(json.dumps(report))
+            primary = Path(tmp) / "correctness.json"
+            correctness = json.loads(primary.read_bytes())
+            correctness["run"]["vcs"]["dirty"] = True
+            primary.write_text(json.dumps(correctness))
+            dirty = self.stage("collect", ATLAS_EVIDENCE_MANIFEST=manifest)
+            self.assertNotEqual(dirty.returncode, 0)
+            self.assertIn("The head coverage run must report the matching Git commit", dirty.stderr)
+            overlap = self.stage("collect", ATLAS_EVIDENCE_MANIFEST=manifest, ATLAS_HEAD_RESULTS=EVIDENCE / "head")
+            self.assertNotEqual(overlap.returncode, 0)
+            self.assertIn("Set head.report in the evidence manifest or by flag once", overlap.stderr)
+        self.assertEqual(set(self.repo.glob("atlas-review-*")), before)
 
     def test_junit_failure_remains_available_for_archiving(self):
         source = self.repo / "head results.xml"

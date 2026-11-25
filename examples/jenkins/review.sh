@@ -15,8 +15,16 @@ collect)
     [[ -n ${ATLAS_BASE:-} ]] || die "Set ATLAS_BASE to a locally available base commit or ref."
     cd -- "$ATLAS_HOME"
     bundle=$(mktemp -d -- "$WORKSPACE/atlas-review-$BUILD_NUMBER.XXXXXXXX")
-    trap 'rm -rf -- "$bundle"' EXIT
-    args=(review "--repo=$WORKSPACE" "--base=$ATLAS_BASE" "--head=${ATLAS_HEAD:-HEAD}")
+    junit_copy=
+    cleanup() {
+        rm -rf -- "$bundle"
+        if [[ -n $junit_copy ]]; then rm -f -- "$junit_copy"; fi
+    }
+    trap cleanup EXIT
+    args=(bundle "--repo=$WORKSPACE" "--base=$ATLAS_BASE" "--head=${ATLAS_HEAD:-HEAD}" "--out=$bundle")
+    if [[ -n ${ATLAS_EVIDENCE_MANIFEST:-} ]]; then
+        args+=("--evidence-manifest=$(workspace_path "$ATLAS_EVIDENCE_MANIFEST")")
+    fi
     for side in base head; do
         prefix=ATLAS_${side^^}
         results_var=${prefix}_RESULTS
@@ -35,22 +43,24 @@ collect)
         elif [[ -n $junit ]]; then
             junit=$(workspace_path "$junit")
             if [[ $side == head ]]; then
-                cp -- "$junit" "$bundle/junit.xml"
-                junit=$bundle/junit.xml
+                junit_copy=$(mktemp -- "$WORKSPACE/.atlas-junit-$BUILD_NUMBER.XXXXXXXX")
+                cp -- "$junit" "$junit_copy"
+                junit=$junit_copy
             fi
             args+=("--$side-junit=$junit")
         fi
         if [[ -n ${!state_var:-} ]]; then args+=("--$side-state=$(workspace_path "${!state_var}")"); fi
         if [[ -n ${!trace_var:-} ]]; then args+=("--$side-trace=$(workspace_path "${!trace_var}")"); fi
     done
-    "$ATLAS_HOME/qatlas" "${args[@]}" "--html=$bundle/review.html" "--json=$bundle/review.json" > "$bundle/review.txt"
+    "$ATLAS_HOME/qatlas" "${args[@]}" >/dev/null
+    if [[ -n $junit_copy ]]; then mv -- "$junit_copy" "$bundle/junit.xml"; fi
     trap - EXIT
     printf '%s\n' "${bundle##*/}"
     ;;
 check-head)
     [[ ${ATLAS_REVIEW_DIR:-} =~ ^atlas-review-[0-9]+\.[a-zA-Z0-9]+$ &&
        $ATLAS_REVIEW_DIR == "atlas-review-$BUILD_NUMBER."* ]] || die "Set ATLAS_REVIEW_DIR to this build's collect output."
-    python3 -I - "$WORKSPACE/$ATLAS_REVIEW_DIR/review.json" "${ATLAS_HEAD_EXIT:-0}" <<'PY'
+    python3 -I - "$WORKSPACE/$ATLAS_REVIEW_DIR/data/review.json" "${ATLAS_HEAD_EXIT:-0}" <<'PY'
 import json
 import sys
 

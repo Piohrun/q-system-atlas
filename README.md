@@ -70,7 +70,7 @@ Each input is optional. Supply a report when attaching resQ coverage.
 | Trace and profile | Verifies revision-scoped source digests and line bounds. Per-process sequences and propagated IDs connect recorded sends and receives. Profile comparisons require the same scenario, collector, runtime, process instance ID, source path, method and clock or sampling interval. A capture can be read on its own. [Runtime guide](docs/runtime.md) |
 | Repeated profiles | Pass `--workload workload.json --base-run before/runs/*.json --head-run after/runs/*.json` to include a separate report with individual readings, sample sizes, medians and ranges. Atlas gives reasons for withholding a comparison when captures are incomplete or incompatible. [Profile guide](docs/profiles.md) |
 
-The Jenkins recipe archives a review before applying the head-test failure gate. All three sample builds were verified on a disposable controller and a separate agent. It consumes results from a separately installed test framework. Atlas and resQ can be upgraded independently. [Jenkins integration](docs/jenkins.md)
+The Jenkins recipe archives the full offline workspace before applying the head-test gate. A single evidence manifest can attach separate resQ coverage and benchmark runs for the same commit. Atlas and resQ can be upgraded independently. [Jenkins integration](docs/jenkins.md)
 
 ### Reopen evidence after the checkout is gone
 

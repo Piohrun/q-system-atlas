@@ -28,6 +28,25 @@ A resQ v1 mutation report lacks a Git revision. A CI producer can record the rev
 
 Pass a resQ v2 report with `benchmarkAnalysis` using the ordinary `--head-report` or `--base-report` switch. Atlas displays the runner's baseline path, method, classification, gate, sample counts, median effect and adjusted p-value. The resQ baseline is the configured baseline for that run and can be an unrelated historical commit. Run binding and workload or environment limits are visible alongside the results. [resQ mutation format](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/docs/MUTATION.md) · [resQ performance baselines](https://github.com/Piohrun/resq/blob/a3a84159bff04d218b53fcec11b932de42072728/docs/PERFORMANCE.md)
 
+### Attach coverage and benchmarks from separate runs
+
+Pass `--evidence-manifest artifacts/atlas-evidence.json` to `qatlas review` or `qatlas bundle`. For Jenkins, set `ATLAS_EVIDENCE_MANIFEST=artifacts/atlas-evidence.json`. Write the manifest beside the directories it references.
+
+```json
+{
+  "schema_version": 1,
+  "head": {
+    "report": "coverage-run/test-results.json",
+    "coverage": "coverage-run/coverage.json",
+    "benchmark_report": "benchmark-run/test-results.json"
+  }
+}
+```
+
+The primary `report` supplies correctness results and must match `coverage` by run ID and framework version. The `benchmark_report` supplies its own resQ v2 report with enabled `benchmarkAnalysis` and a distinct run ID. Both reports must record the reviewed commit and have no dirty-tree flag set when combining coverage and separate benchmarks. Atlas preserves the coverage attribution and displays the benchmark verdict, run ID and revision binding independently. The review JSON records the original manifest and report hashes.
+
+Use the same fields under `base` for the base commit. Either side may also declare `state`, `trace`, `mutation`, or `mutation_receipt`. Use `junit` in place of `report` when only JUnit correctness results are available. Paths may be absolute or relative to the manifest file. Ordinary evidence flags can supply fields omitted from the manifest. Specify each field once.
+
 ## Run likely tests first
 
 Attach revision-attributed resQ reports and coverage to an ordinary review. The JSON's `test_suggestions.test_files` lists existing head test paths with reasons from recorded hits, possible callers or readers, and declared test intent. The paths can be passed as separate arguments to resQ for an early run. Use repository-relative arguments such as `./tests/test_pricing.q`. `mutation_source_files` lists the changed q files with an indexed function change as possible mutation inputs. Keep the full CI gate. The suggestions reflect supplied evidence and can miss unobserved, dynamic or external dependencies. After a test changes, review its current assertions and rerun it.

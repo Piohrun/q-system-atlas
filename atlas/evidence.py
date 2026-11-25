@@ -6,6 +6,9 @@ from typing import Optional
 import re
 
 
+VERIFIED_RESQ_BINDINGS = {"resq-commit", "ci-commit"}
+
+
 def _object(value, field):
     if not isinstance(value, dict):
         raise ValueError(f"{field} must be a JSON object.")
@@ -245,19 +248,39 @@ def _attribute(measurement, tests, parents, limitations, site_hits):
         row["functions"] = list(row["locations"])
 
 
-def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: str) -> dict:
-    """Read report fields needed for review, checking provenance before attribution."""
-    report, receipt = _load(report_path, "test-results.json")
-    artifacts = {"resq_report": receipt}
+def _run_provenance(report, revision):
     run = _object(report.get("run"), "run")
     run_id = _id(run.get("id"), "run.id")
     limitations = set()
     binding, revision_binding = _binding(report, run, revision, limitations)
-    tests, parents = _tests(report)
     if _object(run.get("completion", {}), "run.completion").get("complete") is False:
         limitations.add("resQ reported an incomplete test run.")
     if _object(report.get("completeness", {}), "completeness").get("evidenceComplete") is False:
         limitations.add("The resQ report profile omitted some evidence.")
+    return dict(binding=binding, revision_binding=revision_binding, run_id=run_id), limitations
+
+
+def load_benchmark_evidence(path: Path, revision: str) -> dict:
+    """Check a dedicated resQ benchmark report against an immutable Git revision."""
+    from .resq_quality import benchmark_analysis
+
+    report, receipt = _load(path, "benchmark test-results.json")
+    provenance, limitations = _run_provenance(report, revision)
+    if provenance["revision_binding"] not in VERIFIED_RESQ_BINDINGS:
+        raise ValueError("A separate benchmark run must report the matching Git commit without a dirty-tree flag.")
+    analysis = benchmark_analysis(report.get("benchmarkAnalysis", {"enabled": False}))
+    if analysis is None:
+        raise ValueError("A separate benchmark run requires enabled benchmarkAnalysis in its resQ report.")
+    return dict(provenance, revision=revision, framework_version=report["frameworkVersion"],
+                artifact=receipt, benchmark_analysis=analysis, limitations=sorted(limitations))
+
+
+def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: str) -> dict:
+    """Read report fields needed for review, checking provenance before attribution."""
+    report, receipt = _load(report_path, "test-results.json")
+    artifacts = {"resq_report": receipt}
+    provenance, limitations = _run_provenance(report, revision)
+    tests, parents = _tests(report)
     details = {}
     if "benchmarkAnalysis" in report:
         from .resq_quality import benchmark_analysis
@@ -269,7 +292,7 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         coverage, artifacts["resq_coverage"] = _load(coverage_path, "coverage.json")
         if coverage.get("kind") != "resq-coverage":
             raise ValueError("Expected a resq-coverage artifact.")
-        if coverage.get("runId") != run_id:
+        if coverage.get("runId") != provenance["run_id"]:
             raise ValueError("The report and coverage run IDs differ.")
         if coverage.get("frameworkVersion") != report.get("frameworkVersion"):
             raise ValueError("The report and coverage framework versions differ.")
@@ -288,7 +311,7 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         message = _display(_text(raw.get("message"), "diagnostic message"))
         labels = [_display(_text(raw[key], key)) for key in ("severity", "phase") if key in raw]
         diagnostics.append(" · ".join([*labels, message]))
-    return {**details, "binding": binding, "revision_binding": revision_binding, "run_id": run_id, "artifacts": artifacts,
+    return {**details, **provenance, "artifacts": artifacts,
             "tests": [tests[k] for k in sorted(tests)],
             "diagnostics": diagnostics, "limitations": sorted(limitations)}
 
