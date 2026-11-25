@@ -5,7 +5,7 @@ from fnmatch import fnmatchcase
 import hashlib
 from typing import Optional
 
-from .analyze import analyze_file
+from .analyze import analyze_batch
 from .repository import AtlasError, INVALID_SOURCE, entries, manifest, source_skip_reason
 from .script_text import read_q_text
 
@@ -105,6 +105,46 @@ def facts_with_application_gaps(definition):
     return sorted(definition["facts"] + gaps, key=lambda f: (f["line"], f["column"], f["kind"], f["target"]))
 
 
+def _cache_sources(files, library, read, cache, persist):
+    pending = {}
+    length = 0
+
+    def flush():
+        if not pending:
+            return
+        for oid, parsed in zip(pending, analyze_batch([data for data, _, _ in pending.values()], library)):
+            _, lines, digest = pending[oid]
+            cache[oid] = parsed, lines, digest
+            if persist:
+                persist.put(oid, parsed)
+        pending.clear()
+
+    for entry in files:
+        oid = entry.oid
+        if entry.path == ".qatlas.json" or source_skip_reason(entry) or oid in cache or oid in pending:
+            continue
+        data = read(oid)
+        source, partial = read_q_text(data)
+        lines, digest = (source or "").split("\n"), hashlib.sha256(data).hexdigest()
+        if source is None:
+            parsed = {"definitions": [], "withheld": True, "unreadable": INVALID_SOURCE,
+                      "diagnostics": [{"line": 1, "message": INVALID_SOURCE}]}
+        else:
+            parsed = persist.get(oid) if persist else None
+        if parsed is not None:
+            cache[oid] = parsed, lines, digest
+            continue
+        if partial or length + len(data) > 256 * 1024 or len(pending) >= 24:
+            flush()
+            length = 0
+        pending[oid] = data, lines, digest
+        length += len(data)
+        if partial:
+            flush()
+            length = 0
+    flush()
+
+
 def index(repo, revision, library, read, cache, *, persist=None):
     files = entries(repo, revision)
     config_entry = next((f for f in files if f.path == ".qatlas.json"), None)
@@ -112,6 +152,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
         raise AtlasError(f"{revision[:12]}: .qatlas.json must be a regular file under 1 MiB")
     config = manifest(read(config_entry.oid) if config_entry else None)
     snap = Snapshot(revision, config=config, manifest_blob=config_entry.oid if config_entry else None)
+    _cache_sources(files, library, read, cache, persist)
     for entry in files:
         if entry == config_entry:
             continue
@@ -124,19 +165,6 @@ def index(repo, revision, library, read, cache, *, persist=None):
             snap.unreadable[path] = reason
             snap.note(path, 1, reason)
             continue
-        if entry.oid not in cache:
-            data = read(entry.oid)
-            source, _ = read_q_text(data)
-            if source is None:
-                parsed = {"definitions": [], "withheld": True,
-                          "unreadable": INVALID_SOURCE, "diagnostics": [{"line": 1, "message": INVALID_SOURCE}]}
-            else:
-                parsed = persist.get(entry.oid) if persist else None
-                if parsed is None:
-                    parsed = analyze_file(data, library)
-                    if persist:
-                        persist.put(entry.oid, parsed)
-            cache[entry.oid] = (parsed, (source or "").split("\n"), hashlib.sha256(data).hexdigest())
         parsed, lines, snap.hashes[path] = cache[entry.oid]
         if parsed.get("unreadable"):
             snap.unreadable[path] = parsed["unreadable"]

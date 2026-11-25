@@ -80,7 +80,7 @@ class ResolutionTests(TestCase):
 
             # A shared parsed object is reused across these revisions, and again
             # from SQLite in the opposite order. Each pass must resolve afresh.
-            with patch("atlas.index.analyze_file", side_effect=AssertionError("unexpected cold parse")):
+            with patch("atlas.index.analyze_batch", side_effect=AssertionError("unexpected cold parse")):
                 warm = snapshots(repo, reversed(refs), cache)
             self.assertEqual([unresolved(s) for s in warm], list(reversed(expected)))
             with closing(sqlite3.connect(cache)) as conn:

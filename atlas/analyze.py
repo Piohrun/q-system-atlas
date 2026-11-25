@@ -935,6 +935,39 @@ def analyze_file(source: bytes, library: Path, *, extractor=extract) -> dict:
     return result
 
 
+def analyze_batch(sources, library):
+    """Parse clean files together; preserve the individual parser's recovery on any failure."""
+    def individual():
+        return [analyze_file(source, library) for source in sources]
+
+    if len(sources) < 2:
+        return individual()
+    from .script_text import read_q_text
+    for source in sources:
+        text, partial = read_q_text(source)
+        if text is None or partial:
+            return individual()
+    with tempfile.TemporaryDirectory(prefix="atlas-parse-") as tmp:
+        paths = []
+        for i, source in enumerate(sources):
+            path = Path(tmp) / f"{i}.q"
+            path.write_bytes(mask_script_comments(source))
+            paths.append(str(path))
+        proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
+                               "--lang-name", "q", "--xml", *paths], capture_output=True)
+    if proc.returncode:
+        return individual()
+    try:
+        root = ET.fromstring(proc.stdout.lstrip())
+        programs = [node.find("program") for node in root]
+        if ([node.get("name") for node in root] != paths or
+                any(program is None or program.find(".//ERROR") is not None for program in programs)):
+            return individual()
+        return [extract(source, program) for source, program in zip(sources, programs)]
+    except (ET.ParseError, RecursionError):
+        return individual()
+
+
 def _analyze_text(source, library, extractor):
     # Some CLI versions materialize stdin at a shared predictable pathname.
     # A unique source file keeps concurrent indexes independent.

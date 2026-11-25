@@ -110,7 +110,7 @@ class Workflows(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             db = Path(tmp) / "cache"
             base, head = snapshots(self.repo, [self.base, self.head], db)
-            with patch("atlas.index.analyze_file", side_effect=AssertionError("warm cache attempted a parse")):
+            with patch("atlas.index.analyze_batch", side_effect=AssertionError("warm cache attempted a parse")):
                 warm = snapshot(self.repo, "HEAD", db)
             self.assertEqual(warm.definitions, head.definitions)
             self.assertNotEqual(base.definitions, head.definitions)

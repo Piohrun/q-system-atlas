@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from atlas.analyze import analyze_file
+from atlas.analyze import analyze_batch, analyze_file
 
 
 class AnalysisTests(unittest.TestCase):
@@ -26,6 +26,12 @@ class AnalysisTests(unittest.TestCase):
     def facts(self, text):
         definition, = self.parse(text)["definitions"]
         return {(fact["kind"], fact["target"]) for fact in definition["facts"]}
+
+    def test_batch_preserves_recovery_and_executable_prefix(self):
+        clean = [b"/ comm\nf:{x+1}\n", b"\\d .ns\nf:{exec px from t}\n"]
+        for sources in (clean, [clean[0], b"bad:{[x]\n", clean[1]],
+                        [clean[0], b"f:{x}\n\\\\\nignored\n", clean[1]]):
+            self.assertEqual(analyze_batch(sources, self.library), [analyze_file(s, self.library) for s in sources])
 
     def test_compact_file_preserves_only_each_definition_and_its_byte_columns(self):
         functions = [f".desk.f{i}:{{[x] x+{i}}}" for i in range(120)]
