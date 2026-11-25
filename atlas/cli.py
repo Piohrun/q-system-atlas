@@ -61,6 +61,12 @@ def review_context(args):
         if run:
             receipts[side].update(run["artifacts"])
         traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side]) if trace else None
+    deployment_receipt = getattr(args, "deployment_receipt", None)
+    if deployment_receipt:
+        receipt_path = deployment_receipt.resolve()
+        if args.cache and receipt_path == args.cache.resolve():
+            raise AtlasError("Use different paths for the deployment receipt and parse cache.")
+        inputs.add(receipt_path)
     outputs = [getattr(args, key, None) for key in ("html", "json")]
     destinations = [p.resolve() for p in outputs if p]
     if len(set(destinations)) != len(destinations) or set(destinations) & inputs:
@@ -74,6 +80,16 @@ def review_context(args):
         add_executable_edits(review["changes"], library)
         from .test_source import attach as attach_test_source
         attach_test_source(review["test_plan"], (base, head), evidence, library)
+    from .map_delta import compare as compare_map
+    from .release_impact import compare as compare_release
+    from .release_inputs import inventory
+    review["map_delta"] = compare_map(base, head)
+    digest_cache = {}
+    release_inputs = {side: inventory(repo, snap, digest_cache) for side, snap in (("base", base), ("head", head))}
+    review["release_impact"] = compare_release(base, head, review["map_delta"], release_inputs)
+    if deployment_receipt:
+        from .deployment_receipt import attach as attach_deployment
+        attach_deployment(review["release_impact"], deployment_receipt)
     review["artifacts"] = receipts
     if base.load_contexts or head.load_contexts:
         from .load_context import context_diff
@@ -162,6 +178,8 @@ def register_commands(sub):
 
 
 def add_review_inputs(parser):
+    parser.add_argument("--deployment-receipt", type=Path, metavar="FILE",
+                        help="Compare an offline receipt of deployed process builds and subsequent reloads.")
     parser.add_argument("--repo", type=Path, default=Path("."), help="Repository to read (default: current directory).")
     parser.add_argument("--base", required=True, help="Base commit or ref.")
     parser.add_argument("--head", default="HEAD", help="Head commit or ref (default: HEAD).")

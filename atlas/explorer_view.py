@@ -23,6 +23,8 @@ def render_explorer(project):
         style += "\n" + (ASSETS / "change_navigator.css").read_text(encoding="utf-8")
         change_nav = '<a href="#changes">Changes</a>'
     script = "\n".join((ASSETS / name).read_text(encoding="utf-8") for name in scripts)
+    release_nav = ('<a href="review.html#map-delta">Map changes</a><a href="review.html#release-impact">Release impact</a>'
+                   if project.get("release_review") else "")
     trace = ""
     if project.get("runtime") is not None:
         from .runtime_view import render_runtime, RUNTIME_STYLE
@@ -46,7 +48,7 @@ def render_explorer(project):
 <header class="mast"><div class="mast-inner"><a class="brand" href="#architecture"><span class="mark" aria-hidden="true">q</span>Q System Atlas</a>
 {related}<span class="revision" title="{rev}">Git <code>{rev[:12]}</code></span></div></header>
 <div class="frame"><aside class="rail"><nav aria-label="System explorer">
-<a href="#architecture">Architecture</a>{topology_nav}{change_nav}{path_nav}<a href="#catalog">Capabilities</a><a href="#tours">Walkthroughs</a>
+<a href="#architecture">Architecture</a>{topology_nav}{change_nav}{release_nav}{path_nav}<a href="#catalog">Capabilities</a><a href="#tours">Walkthroughs</a>
 <a href="#scripts">Scripts</a><a href="#tables">Tables</a><a href="#runtime">Runtime</a><a href="#gaps">Analysis gaps</a></nav></aside>
 <main id="page" tabindex="-1"><div class="searchbox"><label for="query">Search the system</label>
 <input type="search" id="query" placeholder="Function, process, capability, script or table" autocomplete="off"></div>

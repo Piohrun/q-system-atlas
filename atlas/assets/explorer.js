@@ -384,6 +384,11 @@
       fi = Math.max(0, validIndex(db.processes[pi].namespaces[ni]?.functions || [], parts[3]));
     }
     const process = db.processes[pi];
+    if (process.release_anchor && parts[1] !== undefined && !inspected) {
+      const release = el("a", "Release impact for " + process.name);
+      release.href = "review.html#" + encodeURIComponent(process.release_anchor);
+      screen.append(release);
+    }
     const namespace = process.namespaces[ni];
     const ids = namespace?.functions || [];
     const map = el("div", undefined, "map");

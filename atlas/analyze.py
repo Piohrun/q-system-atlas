@@ -738,7 +738,7 @@ def extract(data, root, *, initial_namespace="."):
             lhs = view_expression(source, statement)
             if lhs is not None:
                 name = source.text(lhs)  # Script views use the root namespace, including after \d.
-                top_level.append(view_record(source, statement, lhs))
+                top_level.append(dict(view_record(source, statement, lhs), syntax_sha256=syntax_encoding(source, statement)[0]))
                 known_lambdas.clear()
                 rebound_names.add(name)
                 continue
@@ -763,9 +763,10 @@ def extract(data, root, *, initial_namespace="."):
                 if fn is not None:
                     if name == ".z.ts" and source.text(field(expr, "function")) == ":":
                         timer_sites.append(timer_handler(source, namespace, rhs))
-                    pending.append((name, namespace, lhs, fn, rhs, projection))
+                    pending.append((name, namespace, lhs, fn, rhs, projection, source.text(field(expr, "function"))))
                 else:
-                    entry = {"line": line(expr), "text": source.text(expr)}
+                    entry = {"line": line(expr), "column": int(expr.get("scol")) + 1, "text": source.text(expr),
+                             "syntax_sha256": syntax_encoding(source, expr)[0]}
                     if source.text(field(expr, "function")) == "if":
                         conditional_inputs.append((entry, expr, namespace))
                     if assignment:
@@ -777,6 +778,10 @@ def extract(data, root, *, initial_namespace="."):
                             table_literals[name] = position(lhs)
                         if rhs.tag not in PASSIVE_LITERALS and rhs.tag != "table_definition":
                             entry.update(runtime_binding=name, **position(expr))
+                            target, args = field(rhs, "function"), field(rhs, "parameters")
+                            if (target is not None and target.tag == "variable" and args is not None
+                                    and any(arg is None for arg in parts(args))):
+                                entry["possible_projection_target"] = qualify(namespace, source.text(target))
                     if not assignment or rhs.tag not in PASSIVE_LITERALS or name == ".z.ts":
                         startup = collect_startup(source, namespace, expr)
                         if startup:
@@ -793,7 +798,7 @@ def extract(data, root, *, initial_namespace="."):
 
     counts = Counter(item[0] for item in pending)
     arities = {}
-    for name, _, _, fn, _, projection in pending:
+    for name, _, _, fn, _, projection, _ in pending:
         if name in rebound_names:
             continue
         params = field(fn, "parameters")
@@ -811,7 +816,7 @@ def extract(data, root, *, initial_namespace="."):
     definitions = []
     from .clone_statements import MAX_FILE as clone_file_limit, capture as clone_statements
     clone_rows, clone_omissions, clone_budget = {}, [], clone_file_limit
-    for name, namespace, lhs, fn, rhs, projection in pending:
+    for name, namespace, lhs, fn, rhs, projection, assignment_operator in pending:
         body = field(fn, "body")
         facts = []
         lineage = []
@@ -835,7 +840,8 @@ def extract(data, root, *, initial_namespace="."):
         digest = hashlib.sha256(source.text(rhs).encode("utf-8")).hexdigest()
         definitions.append({"name": name, "line": line(lhs), "end_line": int(rhs.attrib["erow"]) + 1,
                             "column": int(lhs.attrib["scol"]) + 1, "end_column": int(rhs.attrib["ecol"]) + 1,
-                            "source": source.span(lhs, rhs), "digest": digest, "facts": facts, "lineage": lineage,
+                            "source": source.span(lhs, rhs), "digest": digest, "assignment_operator": assignment_operator,
+                            "facts": facts, "lineage": lineage,
                             **fingerprints(source, rhs)})
         if rhs.tag == "func_definition" and body is not None:
             if counts[name] == 1:

@@ -25,6 +25,8 @@ The command reconstructs two synthetic Git commits and replays archived evidence
 
 On seven actual changes from TorQ and kdb+tick, Atlas 0.4 matched 34 checked source claims. One example is a hook that used to be defined as a literal function. The revised q code tries to retain a hook already installed in the running process. Atlas shows both assignments and marks the new value unresolved. [Historical cases and reproducible checks](docs/public-reviews.md)
 
+The review also compares the underlying dependency map across commits and lists advisory release impact per declared process. A changed expression can leave the map intact, while a changed wire contract can send a consumer with identical local code to compatibility review. [Worked release comparison and deployment receipts](docs/release-impact.md)
+
 ## Further investigations
 
 A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.

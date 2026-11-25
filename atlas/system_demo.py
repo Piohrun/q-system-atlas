@@ -74,6 +74,11 @@ def build_bundle(args):
     sources = source_model(base, head)
     from .change_inventory import inventory as change_inventory
     project["change_inventory"] = change_inventory(review, indexed, sources)
+    from .map_release_view import process_anchor
+    for process in project["processes"]:
+        if not process.get("unassigned"):
+            process["release_anchor"] = process_anchor(process["name"])
+    project["release_review"] = True
 
     def report(title, stem, data, render):
         links.append(dict(title=title, href=stem + ".html"))

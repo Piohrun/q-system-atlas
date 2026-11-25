@@ -34,6 +34,7 @@ class Snapshot:
     partial_sources: dict = field(default_factory=dict)
     duplicates: set = field(default_factory=set)
     diagnostics: list = field(default_factory=list)
+    modes: dict = field(default_factory=dict)
 
     def note(self, path, line, message):
         self.diagnostics.append(dict(path=path, line=line, message=message))
@@ -116,6 +117,7 @@ def index(repo, revision, library, read, cache, *, persist=None):
             continue
         path = entry.path
         snap.blobs[path] = entry.oid
+        snap.modes[path] = entry.mode
         reason = source_skip_reason(entry)
         if reason:
             snap.unavailable.add(path)

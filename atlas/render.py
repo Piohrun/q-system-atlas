@@ -570,10 +570,15 @@ main{padding-bottom:55px}.intro{padding:32px 0 22px;border-bottom:2px solid var(
 def render_html(review: dict, investigations=None) -> str:
     from .test_plan_view import test_plan_html
     from .review_overview import STYLE as OVERVIEW_STYLE, overview_html
+    from .map_release_view import STYLE as MAP_STYLE, render_map_delta, render_release_impact
     index = _Index(review)
     changes, gaps = review["changes"], review["diagnostics"]
     files = review["files"]
     nav = [("review-takeaway", "Overview"), ("changes", "Functions")]
+    if "map_delta" in review:
+        nav.insert(1, ("map-delta", "Map changes"))
+    if "release_impact" in review:
+        nav.insert(2, ("release-impact", "Release impact"))
     if (review.get("test_plan") or {}).get("bindings"):
         nav.append(("test-plan", "Test plan"))
     if review.get("clone_changes"):
@@ -595,7 +600,7 @@ def render_html(review: dict, investigations=None) -> str:
     nav.extend([("tables", "Tables"), ("evidence", "Test evidence"), ("gaps", "Analysis gaps")])
     header = ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
               '<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;">'
-              '<title>Change review · Q System Atlas</title><style>' + STYLE + OVERVIEW_STYLE + '</style></head><body>'
+              '<title>Change review · Q System Atlas</title><style>' + STYLE + OVERVIEW_STYLE + MAP_STYLE + '</style></head><body>'
               '<header class="top"><div class="wrap"><span class="brand">Q System Atlas</span><nav aria-label="Report sections">'
               + "".join(f'<a href="#{anchor}">{name}</a>' for anchor, name in nav) + '</nav></div></header>')
     ids = ' &nbsp;→&nbsp; '.join(f'{s.title()} <code title="{_h(review[s])}">{_h(review[s][:12])}</code>' for s in SIDES)
@@ -606,7 +611,10 @@ def render_html(review: dict, investigations=None) -> str:
     pieces = [header, '<main><div class="intro"><h1>Change review</h1>',
               f'<p class="revs">{ids}</p><p>{_count(len(changes), "function change")} · '
               f'Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}</p></div>',
-              overview_html(review, index), _changed_files_html(review),
+              overview_html(review, index),
+              render_map_delta(review["map_delta"]) if "map_delta" in review else "",
+              render_release_impact(review["release_impact"]) if "release_impact" in review else "",
+              _changed_files_html(review),
               ('<p>' + _h(support_line(support)) + '</p>') if support.get("total") else "",
               ('<section><h2>Process startup changes</h2>' + _list(_h(item) for item in launch) + '</section>') if launch else "",
               _section_title("Function changes", "changes")]
@@ -693,6 +701,8 @@ def render_text(review: dict) -> str:
     files = review["files"]
     lines = ["Q System Atlas · Change review", f'Base {review["base"]} → Head {review["head"]}',
              f'{_count(len(review["changes"]), "function change")} · Base {_count(files["base"], "q file")} · Head {_count(files["head"], "q file")}']
+    from .brief import map_release_summary
+    lines.extend(map_release_summary(review, 30))
     if review.get("scenario_support", {}).get("total"):
         from .scenarios import support_line
         lines.append(support_line(review["scenario_support"]))

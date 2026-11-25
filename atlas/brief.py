@@ -7,6 +7,25 @@ from .guide_changes import summary as guide_summary
 from .render import safe_text
 
 
+def map_release_summary(review, limit):
+    rows = []
+    if "map_delta" in review:
+        summary = review["map_delta"]["summary"]
+        rows.append(f'Dependency map · {summary["added"]} added · {summary["removed"]} removed · '
+                    f'{summary["uncertain"]} uncertain differences · {summary["partial_scopes"]} scopes with gaps')
+    if "release_impact" in review:
+        roles = review["release_impact"]["processes"]
+        rows.append(f'Advisory release impact · {len(roles)} declared processes')
+        relevant = sorted(roles, key=lambda r: (r["status"] == "no-known-change", r["process"]))
+        for role in relevant[:limit]:
+            reason = next((r["message"] for r in role["reasons"] if r["kind"] == "instance-evidence"),
+                          role["reasons"][0]["message"] if role["reasons"] else role["advice"])
+            rows.append(f'  {role["process"]} · {role["status"]} · {reason}')
+        if len(roles) > limit:
+            rows.append(f'  {len(roles)-limit} more processes in the review.')
+    return rows
+
+
 def render_brief(review, limit=8):
     def clip(text, width):
         return text if len(text) <= width else text[:width - 1] + "…"
@@ -42,6 +61,7 @@ def render_brief(review, limit=8):
 
     lines = ["Q System Atlas · Review brief", f'{review["base"][:12]} → {review["head"][:12]} · '
              f'{count(review["changed_files"], "changed q file")} · {count(review["changes"], "changed function record")}']
+    lines.extend(map_release_summary(review, limit))
     for side in ("base", "head"):
         run = review["evidence"].get(side)
         if run is None:
