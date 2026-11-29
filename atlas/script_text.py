@@ -6,7 +6,7 @@ import re
 def _terminator(data, first_invalid):
     """Conservative lexical proof for q scripts with an undecodable footer. Return byte end and line."""
     stack = []
-    block = False
+    block = 0
     after_k_line = False
     cursor = 0
     for number, raw in enumerate(data[:first_invalid].split(b"\n"), 1):
@@ -19,15 +19,15 @@ def _terminator(data, first_invalid):
             return None
         marker = line.rstrip(b" \t")
         if block:
-            if marker == b"\\":
-                block = False
+            # q nests block comments: a solitary slash inside one opens another.
+            block += (marker == b"/") - (marker == b"\\")
             continue
         if marker in {b"/", b"\\"}:
             if stack:
                 return None
             if marker == b"\\":
                 return end, number
-            block = True
+            block = 1
             continue
         if not marker or marker.lstrip(b" \t").startswith(b"/"):
             continue

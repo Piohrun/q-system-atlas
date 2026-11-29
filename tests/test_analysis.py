@@ -220,6 +220,21 @@ class AnalysisTests(unittest.TestCase):
         batch = analyze_batch([b".x.y:{[a] a}\nf:{[m] `:a.txt 0:.x.y m}\n", b"g:{x}\n"], self.library)[0]
         self.assertIn(".x.y", [fact["target"] for fact in batch["definitions"][1]["facts"]])
 
+    def test_block_comments_nest_as_q_reads_them(self):
+        """Native q 4.1 binds a and y for the first script, a and x for the second."""
+        def names(text):
+            report = analyze_file(text, self.library)
+            self.assertFalse(report["withheld"], report["diagnostics"])
+            return [d["name"] for d in report["definitions"]], report.get("partial_source")
+        nested = b"a:{1}\n/\nblock\n/\ninner\n\\\nx:{1}\n\\\ny:{2}\n"
+        self.assertEqual(names(nested), (["a", "y"], None))
+        self.assertEqual(names(b"a:{1}\n/\nblock\n\\\nx:{1}\n\\\ny:{2}\n"), (["a", "x"], None))
+        self.assertEqual(names(b"a:{1}\n/\n/\n/\n\\\n\\\nhidden:{0}\n\\\nb:{2}\n")[0], ["a", "b"])
+        # The terminator that follows a nested block still ends the script before an undecodable footer.
+        found, partial = names(nested + b"\\\nfooter \xff bytes\n")
+        self.assertEqual(found, ["a", "y"])
+        self.assertEqual(partial["terminator_line"], 10)
+
     def test_structural_fingerprints_and_clone_eligibility(self):
         def hash_of(code):
             return self.parse("f:" + code)["definitions"][0]

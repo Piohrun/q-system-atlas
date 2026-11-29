@@ -1044,20 +1044,20 @@ def mask_script_comments(source):
     if not re.search(rb"(?m)^[/\\][ \t\r]*$", source):
         return source
     rows = source.split(b"\n")
-    blocked = False
+    depth = 0
     trailing = False
     for i, row in enumerate(rows):
         marker = row.rstrip(b" \t\r")
         if trailing:
             rows[i] = b""
-        elif blocked:
+        elif depth:
+            # q nests block comments: a solitary slash inside one opens another.
             rows[i] = b""
-            if marker == b"\\":
-                blocked = False
+            depth += (marker == b"/") - (marker == b"\\")
         elif marker in {b"/", b"\\"}:
             rows[i] = b""
-            blocked = marker == b"/"
-            trailing = not blocked
+            depth = int(marker == b"/")
+            trailing = not depth
     return b"\n".join(rows)
 
 

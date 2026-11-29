@@ -206,6 +206,8 @@ class SubdirectoryRunTests(unittest.TestCase):
         self.assertIsNone(prefix)
         self.assertIn("several directories of the repository (desk, risk)", note)
         self.assertEqual(working_directory(reported, tracked, "/ci/workspace/app/risk")[0], "risk")
+        # resQ can start below its project directory, which a resq.json further up names.
+        self.assertEqual(working_directory(reported, tracked, "/ci/workspace/app/risk/tests")[0], "risk")
         self.assertIsNone(working_directory(reported, tracked, "/ci/workspace/elsewhere")[0])
         self.assertIsNone(working_directory(reported, tracked, "relative/risk")[0])
 

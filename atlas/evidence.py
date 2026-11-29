@@ -110,10 +110,14 @@ def working_directory(reported, tracked, cwd=None):
                 prefix = candidate[:-len(path) - 1]
                 hits[prefix] = hits.get(prefix, 0) + 1
     if isinstance(cwd, str) and cwd.startswith("/"):
-        # The recorded working directory ends with the same directory names.
+        # resQ starts in its project directory or below it, so the directory
+        # names of the project appear together in the recorded start directory.
         ran_in = PurePosixPath(cwd).parts
-        narrowed = {prefix: count for prefix, count in hits.items()
-                    if ran_in[-len(PurePosixPath(prefix).parts):] == PurePosixPath(prefix).parts}
+
+        def within(prefix):
+            names = PurePosixPath(prefix).parts
+            return any(ran_in[i:i + len(names)] == names for i in range(1, len(ran_in) - len(names) + 1))
+        narrowed = {prefix: count for prefix, count in hits.items() if within(prefix)}
         hits = narrowed or hits
     best = max(hits.values(), default=0)
     example = _display(min(reported))[:160]
