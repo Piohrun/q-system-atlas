@@ -33,18 +33,19 @@ CI can also attach resQ mutation and benchmark results, export candidate tests t
 
 A reviewer can also follow the [declared q startup order](docs/load-context.md), inspect [declared table and IPC identities](docs/deployment.md), compare [table schemas](docs/schemas.md) and [typed outcomes across inputs](docs/differential.md), investigate [unresolved dependencies](docs/gaps.md), review [repeated q statement blocks](docs/duplicates.md), and [export static OpenLineage job events](docs/openlineage.md). The [acceptance record](docs/acceptance.md) identifies the public and synthetic checks and the human outcomes still unmeasured.
 
-In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
+In the second 0.5 release candidate, start from a changed q function to find the declaration and possible assertions behind a passing resQ case. The development version matches cases from any resQ 2.x report. A native stack comparison can show two callers swapping their callees even when each function’s own sample count stays the same. A reconnect capture can distinguish an old receipt from a new send after q reuses a socket handle. The archived examples run offline. [Shared test files](examples/case_source/README.md) · [Changed sampled calls](examples/stack_routes/README.md) · [Reused q handles](examples/reconnect/README.md)
 
 In the development version, choose **Call paths** to ask how one function can reach another. In kdb+tick, asking how a subscription reaches table selection gives two clickable q expressions and the type check that guards the second call. [Call-path guide](docs/call-paths.md) · [What Atlas borrowed from Floorplan](examples/architecture_research/floorplan.md)
 
 ## Use it on a project
 
 ```sh
-./qatlas bundle --repo /path/to/project --base main --head feature/pricing \
+./qatlas doctor --repo /path/to/project
+./qatlas bundle --repo /path/to/project --merge-base main --head feature/pricing \
   --cache ./atlas-cache.sqlite --out ./pricing-review
 ```
 
-This reads committed Git blobs from both revisions without checking out or executing the application. Supply a merge-base as `--base` when the question is “what changed on this branch?” Open the resulting `index.html` for one workspace with System, Change review, Lineage, Runtime when captured, and Source. Use **Open separately** for a report’s direct local URL. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
+`doctor` checks Python, Git, the Tree-sitter CLI, the q grammar and the checkout, and names the step to take when one is missing. `bundle` reads committed Git blobs from both revisions without checking out or executing the application. `--merge-base BRANCH` answers “what changed on this branch?” by starting at the merge base of that branch and the head. Use `--base REV` to name the base commit yourself. Open the resulting `index.html` for one workspace with System, Change review, Lineage, Runtime when captured, and Source. Use **Open separately** for a report’s direct local URL. Keep the directory together to follow links between reports. The `data/` directory contains the corresponding machine-readable results. Bundles preserve the reviewed inputs as one unit. Use a fresh output directory for a different run. An identical build can reuse the same destination.
 
 A personal coding agent can use the [Atlas review skill](skills/atlas-review/SKILL.md) with these same local files.
 
@@ -60,11 +61,11 @@ With source alone you can navigate definitions, candidate callers and callees, s
   --base-trace before/trace.json --head-trace after/trace.json
 ```
 
-Each input is optional. Supply a report when attaching resQ coverage.
+Each input is optional. Supply a report when attaching resQ coverage. `--head-results DIR` or `--base-results DIR` takes `test-results.json`, `coverage.json` and `mutation-report.json` from one resQ output directory when they are present. [Review a project tested with resQ](docs/resq.md)
 
 | Evidence | How Atlas uses it |
 | --- | --- |
-| resQ v2 report and coverage | Matches the recorded revision and run IDs when available. Dirty or user-assigned revisions stay visible. File-specific, per-test hits associate tests with source. Aggregate counts cannot identify which test ran a function. |
+| resQ v2 report and coverage | Accepts any resQ 2.x release. Matches the recorded revision and run IDs when available. Dirty or user-assigned revisions stay visible. File-specific, per-test hits associate tests with source. Aggregate counts cannot identify which test ran a function. |
 | JUnit XML | `--base-junit` or `--head-junit` supplies that side's case verdicts. JUnit records are explicitly assigned to a revision by the caller and carry no inferred q coverage. |
 | State capture | Matches the scenario name, qualified function, Git path and digest of the measured source file. Added, changed and missing values remain distinguishable, including JSON null. [Example](examples/system/evidence/head/state.json) |
 | Trace and profile | Verifies revision-scoped source digests and line bounds. Per-process sequences and propagated IDs connect recorded sends and receives. Profile comparisons require the same scenario, collector, runtime, process instance ID, source path, method and clock or sampling interval. A capture can be read on its own. [Runtime guide](docs/runtime.md) |
@@ -129,7 +130,7 @@ Run `python3 examples/pilot/pilot.py prepare --participants 4 --cohort round1 --
 
 A source link identifies a possible relationship at that revision. A runtime link identifies an event in a particular recorded run. An owner, tour step or process assignment is an authored declaration. Atlas displays the source or observation supporting each.
 
-The index considers tracked regular `.q` files up to 4 MiB. A non-UTF-8 footer after a verified script terminator is omitted with an exact byte range. [Source coverage](docs/source.md#scripts-with-a-non-utf-8-footer) Recovery, ambiguous redefinitions, incomplete measurements and unresolvable dynamic evaluation are visible in the reports. Computed handles, generated code, runtime schemas and process startup configuration can change what actually executes. Parse acceptance alone does not establish the accuracy of every inferred relationship.
+The index considers tracked regular `.q` files up to 4 MiB. A non-UTF-8 footer after a verified script terminator is omitted with an exact byte range. [Source coverage](docs/source.md#scripts-with-a-non-utf-8-footer) Recovery, ambiguous redefinitions, incomplete measurements and unresolvable dynamic evaluation are visible in the reports. Computed handles, generated code, runtime schemas and process startup configuration can change what actually executes. Parse acceptance alone does not establish the accuracy of every inferred relationship. To measure the index on your own code, compare it with q's own parser: `python3 examples/native_index/check.py --repo /path/to/project --native-q q` lists any function name or reference where the two differ, without evaluating the project. [Method and public results](examples/native_index/README.md)
 
 ## Development
 

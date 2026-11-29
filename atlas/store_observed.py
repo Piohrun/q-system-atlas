@@ -186,7 +186,7 @@ def collect(snap, repo, *, report=None, coverage=None, junit=None, state=None, t
         raise AtlasError("Attach one test report, JUnit file, state file, trace, native stack capture or foreign-key observation. Coverage belongs with a resQ report.")
     receipts = {}
     if report or junit:
-        run = load_evidence(report, coverage, snap.revision) if report else load_junit(junit, snap.revision)
+        run = load_evidence(report, coverage, snap.revision, set(snap.blobs)) if report else load_junit(junit, snap.revision)
         rows = list(test_rows(snap, run))
         summary = {k: run[k] for k in ("run_id", "revision_binding", "binding", "limitations", "diagnostics")}
         receipts = run["artifacts"]

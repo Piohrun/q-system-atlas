@@ -60,6 +60,69 @@ class Followons(unittest.TestCase):
         attached = resq_quality.mutations(report, self.json("receipt.json", receipt), snap, changes, "head")
         self.assertNotIn("source_verified", attached["rows"][0])
 
+    def test_mutation_report_provenance_links_survivors_without_a_receipt(self):
+        """resQ after 2.4.1 records the commit and source digests before it runs a mutant."""
+        repo = self.root / "repo"
+        git = fixture_git(repo)
+        source = b".desk.tier:{[x] $[x>=5;2;1]}\n"
+        (repo / "tier.q").write_bytes(source)
+        git("add", ".")
+        git("commit", "-qm", "tier")
+        snap = snapshot(repo, "HEAD")
+        changes = [dict(path="tier.q", name=".desk.tier", head=True)]
+        digest = hashlib.sha256(source).hexdigest()
+        row = dict(id=0, file="tier.q", function=".desk.tier", line=1, column=20, mutator="comparison",
+                   description="threshold change", status="survived", killedBy="")
+
+        def model(vcs=None, sources=None, receipt=None, **extra):
+            doc = dict(kind="resq-mutation-report", schemaVersion=1, framework="resQ", mutants=[row], filesChanged=[], **extra)
+            if vcs is not None:
+                doc["vcs"] = vcs
+            if sources is not None:
+                doc["sources"] = sources
+            return resq_quality.mutations(self.json("mutation.json", doc), receipt, snap, changes, "head")
+
+        clean = dict(sha=snap.revision, branch="main", dirty=False, status="ok")
+        linked = model(clean, {"tier.q": digest})
+        self.assertEqual(linked["binding"], "resq-commit")
+        self.assertIs(linked["rows"][0]["source_verified"], True)
+        self.assertEqual(linked["rows"][0]["change_index"], 0)
+        self.assertNotIn("source_receipt", linked)
+        self.assertIn("recorded by resQ", resq_quality.mutation_binding_note(linked))
+        # A report from 2.4.1 or earlier has neither field and stays caller-assigned.
+        legacy = model()
+        self.assertEqual(legacy["binding"], "user-assigned")
+        self.assertNotIn("source_verified", legacy["rows"][0])
+        self.assertIn("supplied by the caller", resq_quality.mutation_binding_note(legacy))
+        self.assertIn("supplied by the caller", resq_quality.mutation_binding_note(
+            {k: v for k, v in legacy.items() if k != "binding"}))
+        for status in ("unavailable", "disabled"):
+            outside = model(dict(sha="", branch="", dirty=False, status=status), {"tier.q": digest})
+            self.assertEqual(outside["binding"], "user-assigned")
+            self.assertNotIn("source_verified", outside["rows"][0])
+        dirty = model(dict(clean, dirty=True), {"tier.q": digest})
+        self.assertEqual(dirty["binding"], "dirty")
+        self.assertNotIn("source_verified", dirty["rows"][0])
+        # A differing digest withholds that file and names it; the counts remain.
+        for sources in ({"tier.q": OLD}, {}, {"tier.q": digest.upper()}, {"../tier.q": digest}):
+            drifted = model(clean, sources)
+            self.assertNotIn("source_verified", drifted["rows"][0])
+            self.assertEqual(drifted["counts"], {"survived": 1})
+            self.assertEqual(bool(sources), "source_mismatches" in drifted)
+        self.assertIn("differ from the reviewed Git blob", resq_quality.mutation_binding_note(model(clean, {"tier.q": OLD})))
+        changed_doc = dict(kind="resq-mutation-report", schemaVersion=1, mutants=[row], vcs=clean, sources={"tier.q": digest},
+                           filesChanged=[{"path": "stray.txt", "change": "created", "mutants": [0]}])
+        changed = resq_quality.mutations(self.json("mutation.json", changed_doc), None, snap, changes, "head")
+        self.assertNotIn("source_verified", changed["rows"][0])
+        self.assertIn("working-tree changes", resq_quality.mutation_binding_note(changed))
+        with self.assertRaisesRegex(AtlasError, "records commit " + PRIOR):
+            model(dict(clean, sha=PRIOR), {"tier.q": digest})
+        for vcs in (dict(clean, dirty="no"), [], dict(clean, sha=5)):
+            with self.assertRaises(ValueError):
+                model(vcs, {"tier.q": digest})
+        with self.assertRaises(ValueError):
+            model(clean, ["tier.q"])
+
     def test_reported_performance_gate_and_baseline_visible(self):
         comp = dict(benchmarkId="b", testId="t", suite="Market", description="Tier", unit="nanoseconds",
                     classification="inconclusive", reason="environment-mismatch", file="tests/bench.q",

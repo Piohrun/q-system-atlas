@@ -186,7 +186,7 @@ def _project(args):
     if getattr(args, "coverage", None) and not args.report:
         raise AtlasError("--coverage requires --report")
     if getattr(args, "report", None):
-        evidence = load_evidence(args.report, args.coverage, snap.revision)
+        evidence = load_evidence(args.report, args.coverage, snap.revision, set(snap.blobs))
     if getattr(args, "junit", None):
         from .evidence import load_junit
         evidence = load_junit(args.junit, snap.revision)

@@ -1,0 +1,276 @@
+{
+  "base": {
+    "artifacts": {
+      "coverage.json": {
+        "portable": {
+          "bytes": 9578,
+          "sha256": "f4fe053826c19d5cf5ad23d804c834792dc8f817c978217c14d0cabeca89cf23"
+        },
+        "raw": {
+          "bytes": 7736,
+          "sha256": "6b54d472545819c2a7bb88d863558a0dd0861ce6c5886a3f1213560d603b825e"
+        }
+      },
+      "test-results.json": {
+        "portable": {
+          "bytes": 4449,
+          "sha256": "9c7a79d5704019c3e50afeb05a939bb23d73fac64658b85f983229f629f9e2d3"
+        },
+        "raw": {
+          "bytes": 49862,
+          "sha256": "98821e4e588dc933d86e22b1351c8279eeb76f3e561237a02a1865d5dff94caf"
+        }
+      }
+    },
+    "cases": [
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "keeps the row count",
+        "kind": "test",
+        "line": 6,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "checks price and a conditional floor",
+        "kind": "test",
+        "line": 12,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "case_b47f57c2bb4d0a36b3a36eb6003cbdfb",
+        "description": "checks a tier [case 1]",
+        "kind": "case",
+        "line": 19,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "case_bd746c8e783769816c3982991199d9e2",
+        "description": "checks a tier [case 2]",
+        "kind": "case",
+        "line": 19,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated",
+        "kind": "test",
+        "line": 22,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated (2)",
+        "kind": "test",
+        "line": 25,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "a helper owns the assertion",
+        "kind": "test",
+        "line": 28,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 0,
+        "caseId": "",
+        "description": "a local word and quoted decoys",
+        "kind": "test",
+        "line": 31,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "generated name",
+        "kind": "test",
+        "line": 38,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 2,
+        "caseId": "",
+        "description": "runtime rows",
+        "kind": "test",
+        "line": 41,
+        "runtime_case_count": 2,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated",
+        "kind": "test",
+        "line": 48,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Risk pricing"
+      }
+    ],
+    "commit": "8ef1762659d29af71df1542c524a820567cda648"
+  },
+  "head": {
+    "artifacts": {
+      "coverage.json": {
+        "portable": {
+          "bytes": 9578,
+          "sha256": "4211946fe00d14414d882daacec9c69d0e8890a9076f019adbb3d923aed20f42"
+        },
+        "raw": {
+          "bytes": 7736,
+          "sha256": "d1a741a634288efe119c0af17238941e6219798a5ad9ea34c2a176440564cdca"
+        }
+      },
+      "test-results.json": {
+        "portable": {
+          "bytes": 4451,
+          "sha256": "563e32b5e8681b44b9d59c0dfd3107d7b24748587c525e2a218397160b64ff5d"
+        },
+        "raw": {
+          "bytes": 49838,
+          "sha256": "307400cb960974a662cf3d77042b41d4984d4418bf7fb4c747f1eb20fb674f5b"
+        }
+      }
+    },
+    "cases": [
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "keeps the row count",
+        "kind": "test",
+        "line": 7,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "checks price and a conditional floor",
+        "kind": "test",
+        "line": 13,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "case_b47f57c2bb4d0a36b3a36eb6003cbdfb",
+        "description": "checks a tier [case 1]",
+        "kind": "case",
+        "line": 20,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "case_bd746c8e783769816c3982991199d9e2",
+        "description": "checks a tier [case 2]",
+        "kind": "case",
+        "line": 20,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated",
+        "kind": "test",
+        "line": 23,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated (2)",
+        "kind": "test",
+        "line": 26,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "a helper owns the assertion",
+        "kind": "test",
+        "line": 29,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 0,
+        "caseId": "",
+        "description": "a local word and quoted decoys",
+        "kind": "test",
+        "line": 32,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "generated name",
+        "kind": "test",
+        "line": 39,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 2,
+        "caseId": "",
+        "description": "runtime rows",
+        "kind": "test",
+        "line": 42,
+        "runtime_case_count": 2,
+        "status": "pass",
+        "suite": "Desk pricing"
+      },
+      {
+        "assertsRun": 1,
+        "caseId": "",
+        "description": "repeated",
+        "kind": "test",
+        "line": 49,
+        "runtime_case_count": 0,
+        "status": "pass",
+        "suite": "Risk pricing"
+      }
+    ],
+    "commit": "8634436653d39f4ce2f76d554823cc7117bee9a3"
+  }
+}

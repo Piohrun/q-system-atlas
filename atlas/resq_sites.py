@@ -11,8 +11,12 @@ def integer(value, minimum, field):
     return value
 
 
-def collect(files, attributed, limitations):
-    """Read file-level site inventories once. Function entries repeat the same sites."""
+def collect(files, attributed, limitations, entered=None):
+    """Read file-level site inventories once. Function entries repeat the same sites.
+
+    `entered` receives the executions that ran a statement directly in a named
+    function's body. That statement runs only inside a call of the function.
+    """
     sites = {}
     unmatched = set(attributed)
     for file in _rows(files, "coverage files"):
@@ -52,6 +56,9 @@ def collect(files, attributed, limitations):
                     if (hits and not instrumented) or any(count > hits for count in per_test.values()):
                         raise ValueError("Inconsistent resQ site instrumentation and hit counts.")
                     site["outcomes"].append(dict(label=label, hits=hits, test_ids=sorted(per_test)))
+                    if (entered is not None and kind == "statement" and per_test and site["function"]
+                            and row.get("lambdaDepth") == 0 and row.get("anonymous") is False):
+                        entered.setdefault((path, site["function"]), set()).update(per_test)
                 if kind == "branch" and indices != {0, 1}:
                     raise ValueError("A resQ branch requires true and false outcomes.")
                 sites[identity] = site

@@ -1,5 +1,6 @@
 """Command-line entry points for review, table lookup and the self-contained demo."""
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -9,7 +10,7 @@ from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from . import __version__
 from .demo import EXAMPLES, create_demo
-from .evidence import VERIFIED_RESQ_BINDINGS, load_benchmark_evidence, load_evidence, load_junit
+from .evidence import DIRTY_TREE_HINT, VERIFIED_RESQ_BINDINGS, load_benchmark_evidence, load_evidence, load_junit
 from .workspace import grammar, snapshot as load_snapshot, snapshots
 from .render import fact_label, render_html, render_text, safe_text
 from .repository import AtlasError, resolve
@@ -32,12 +33,42 @@ def write_file(path, content):
             temporary.unlink(missing_ok=True)
 
 
+@contextmanager
+def evidence_input(label, *paths):
+    """Name the side, kind and file of a rejected evidence input.
+
+    The adapters validate content. A CI log also needs to say which of several
+    supplied files was absent, unreadable or bound to another commit.
+    """
+    names = " and ".join(str(path) for path in paths if path is not None)
+    try:
+        yield
+    except FileNotFoundError as exc:
+        raise AtlasError(f"{label}: no such file: {exc.filename or names}") from exc
+    except json.JSONDecodeError as exc:
+        raise AtlasError(f"{label} ({names}) is not valid JSON: {exc.msg} at line {exc.lineno}, column {exc.colno}.") from exc
+    except UnicodeDecodeError as exc:
+        raise AtlasError(f"{label} ({names}) is not UTF-8 text.") from exc
+    except OSError as exc:
+        raise AtlasError(f"{label} ({names}): {exc.strerror or exc}") from exc
+    except ValueError as exc:
+        raise AtlasError(f"{label} ({names}): {exc}") from exc
+
+
 def review_context(args):
     """Bind each artifact to the same immutable revisions used for both views."""
     from .evidence_manifest import SIDES, review_inputs
     from .runtime import load_trace
 
     repo = args.repo.resolve()
+    target = getattr(args, "merge_base", None)
+    if target and args.base:
+        raise AtlasError("Choose the base commit with --base or the target branch with --merge-base.")
+    if target:
+        from .repository import merge_base
+        args.base = merge_base(repo, target, args.head)
+    if not args.base:
+        raise AtlasError("Supply --base REV, or --merge-base BRANCH to review what the head adds to that branch.")
     revisions = [resolve(repo, ref) for ref in (args.base, args.head)]
     evidence, traces = {}, {}
     receipts = {"base": {}, "head": {}}
@@ -58,6 +89,7 @@ def review_context(args):
         if any(destination == path or destination in path.parents for path in inputs if path != cache):
             raise AtlasError("Use separate paths for review evidence inputs and the output bundle.")
     benchmark_evidence, mutation_inputs = {}, {}
+    from .repository import entries
     for side, revision in zip(SIDES, revisions):
         fields = paths[side]
         report, coverage, junit, trace = (fields.get(kind) for kind in ("report", "coverage", "junit", "trace"))
@@ -67,22 +99,29 @@ def review_context(args):
             raise AtlasError(f"The {side} coverage artifact requires its matching resQ test report.")
         run = None
         if report:
-            run = load_evidence(report, coverage, revision)
+            with evidence_input(f"{side} resQ report" + (" or coverage" if coverage else ""), report, coverage):
+                run = load_evidence(report, coverage, revision, {entry.path for entry in entries(repo, revision)})
         elif junit:
-            run = load_junit(junit, revision)
+            with evidence_input(f"{side} JUnit report", junit):
+                run = load_junit(junit, revision)
         evidence[side] = run
         if run:
             receipts[side].update(run["artifacts"])
         if benchmark_path := fields.get("benchmark_report"):
-            benchmark = load_benchmark_evidence(benchmark_path, revision)
+            with evidence_input(f"{side} resQ benchmark report", benchmark_path):
+                benchmark = load_benchmark_evidence(benchmark_path, revision)
             if coverage and run["revision_binding"] not in VERIFIED_RESQ_BINDINGS:
-                raise AtlasError(f"The {side} coverage run must report the matching Git commit without a dirty-tree flag.")
+                raise AtlasError(f"The {side} coverage run must report the matching Git commit without a dirty-tree flag. "
+                                 + DIRTY_TREE_HINT)
             if run and run["run_id"] == benchmark["run_id"]:
                 raise AtlasError(f"The {side} primary and separate benchmark runs must have distinct run IDs. "
                                  "Use the primary report alone for benchmarks measured in the same run.")
             benchmark_evidence[side] = benchmark
             receipts[side]["resq_benchmark_report"] = benchmark["artifact"]
-        traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side]) if trace else None
+        traces[side] = None
+        if trace:
+            with evidence_input(f"{side} runtime trace", trace):
+                traces[side] = load_trace(trace, revision, repo=repo, receipts=receipts[side])
         mutation, receipt = fields.get("mutation"), fields.get("mutation_receipt")
         if receipt and not mutation:
             raise AtlasError(f"The {side} mutation receipt requires a mutation report.")
@@ -111,8 +150,10 @@ def review_context(args):
     from .text_edits import add_executable_edits
     with grammar() as library:
         base, head = snapshots(repo, revisions, args.cache, library=library)
-        states = (observations(paths["base"].get("state"), base, receipts=receipts["base"]),
-                  observations(paths["head"].get("state"), head, receipts=receipts["head"]))
+        states = []
+        for side, snap in (("base", base), ("head", head)):
+            with evidence_input(f"{side} state capture", paths[side].get("state")):
+                states.append(observations(paths[side].get("state"), snap, receipts=receipts[side]))
         review = compare(base, head, evidence, states)
         add_executable_edits(review["changes"], library)
         from .test_source import attach as attach_test_source
@@ -139,7 +180,8 @@ def review_context(args):
         review["mutation"] = {}
         for side, snap in (("base", base), ("head", head)):
             if side in mutation_inputs:
-                model = mutations(*mutation_inputs[side], snap, review["changes"], side)
+                with evidence_input(f"{side} resQ mutation report or receipt", *mutation_inputs[side]):
+                    model = mutations(*mutation_inputs[side], snap, review["changes"], side)
                 review["mutation"][side] = model
                 receipts[side]["resq_mutation"] = model["artifact"]
                 if model.get("source_receipt"):
@@ -228,9 +270,9 @@ def demo(args):
 
 
 def register_commands(sub):
-    from . import (call_path, deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
+    from . import (call_path, deployment, doctor, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
                    openlineage, prepare_parser, profile_runs, qprof, runtime, schema_analysis, source_browser, stack_routes, stack_samples, store_observed, system_demo, trace_coverage)
-    for module in (call_path, deployment, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
+    for module in (call_path, deployment, doctor, duplicates, eod_checkpoint, evidence_store, explore, gaps, history, import_trace, lineage, load_context,
                    openlineage, prepare_parser, profile_runs, qprof, runtime, schema_analysis, source_browser, stack_routes, stack_samples, store_observed, system_demo, trace_coverage):
         module.add_commands(sub)
 
@@ -244,9 +286,14 @@ def add_review_inputs(parser):
     parser.add_argument("--deployment-receipt", type=Path, metavar="FILE",
                         help="Compare an offline receipt of deployed process builds and subsequent reloads.")
     parser.add_argument("--repo", type=Path, default=Path("."), help="Repository to read (default: current directory).")
-    parser.add_argument("--base", required=True, help="Base commit or ref.")
+    parser.add_argument("--base", help="Base commit or ref.")
+    parser.add_argument("--merge-base", metavar="BRANCH",
+                        help="Use the merge base of BRANCH and the head as the base: what this branch changes.")
     parser.add_argument("--head", default="HEAD", help="Head commit or ref (default: HEAD).")
     for side in ("base", "head"):
+        parser.add_argument(f"--{side}-results", type=Path, metavar="DIR",
+                            help=f"resQ output directory for {side}. Uses its test-results.json, coverage.json "
+                                 "and mutation-report.json when present.")
         parser.add_argument(f"--{side}-trace", type=Path, help=f"Source-verified runtime capture for {side}.")
         parser.add_argument(f"--{side}-junit", type=Path, help=f"Alternative JUnit XML test outcomes for {side}.")
         parser.add_argument(f"--{side}-report", type=Path, help=f"resQ v2 test-results.json for {side}.")

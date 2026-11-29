@@ -7,6 +7,10 @@ import re
 
 
 VERIFIED_RESQ_BINDINGS = {"resq-commit", "ci-commit"}
+# A resQ test report counts untracked files, so an earlier run's report directory
+# inside the checkout marks the next run dirty.
+DIRTY_TREE_HINT = ("resQ counts untracked files as a dirty tree. Write reports outside the checkout "
+                   "or list their directory in .gitignore before the first run.")
 
 
 def _object(value, field):
@@ -84,6 +88,60 @@ def artifact_receipt(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
+def working_directory(reported, tracked, cwd=None):
+    """Find the directory, relative to the Git root, that a producer's relative paths start from.
+
+    resQ writes paths relative to the directory it ran in. In a repository that
+    keeps its q project in a subdirectory, none of them names a tracked file as
+    written. Return (prefix, note): "" when the paths start at the Git root, the
+    directory when one accounts for most reported q files, or None with a reason.
+    """
+    reported = {path for path in reported if path and path.endswith(".q")}
+    at_root = len(reported & tracked)
+    if not reported or at_root * 2 > len(reported):
+        return "", None
+    by_name = {}
+    for path in tracked:
+        by_name.setdefault(path.rsplit("/", 1)[-1], []).append(path)
+    hits = {}
+    for path in reported:
+        for candidate in by_name.get(path.rsplit("/", 1)[-1], ()):
+            if candidate.endswith("/" + path):
+                prefix = candidate[:-len(path) - 1]
+                hits[prefix] = hits.get(prefix, 0) + 1
+    if isinstance(cwd, str) and cwd.startswith("/"):
+        # The recorded working directory ends with the same directory names.
+        ran_in = PurePosixPath(cwd).parts
+        narrowed = {prefix: count for prefix, count in hits.items()
+                    if ran_in[-len(PurePosixPath(prefix).parts):] == PurePosixPath(prefix).parts}
+        hits = narrowed or hits
+    best = max(hits.values(), default=0)
+    example = _display(min(reported))[:160]
+    if best <= at_root or best * 2 <= len(reported):
+        if at_root:
+            return "", None
+        return None, (f"None of the {len(reported)} q files this run reports is tracked at the reviewed commit, "
+                      f"for example {example}. Its tests and hits could not be matched to source.")
+    top = sorted(prefix for prefix, count in hits.items() if count == best)
+    if len(top) > 1:
+        return None, ("The paths this run reports resolve under several directories of the repository ("
+                      + ", ".join(_display(prefix)[:80] for prefix in top[:3]) + "). Its tests and hits were not matched to source.")
+    return top[0], (f"resQ reported paths relative to {_display(top[0])[:160]}/, the directory it ran in. "
+                    "Atlas matched them to the tracked files under that directory.")
+
+
+def _rebase(tests, sites, prefix):
+    """Rewrite run-relative paths as repository paths. Keep the reported test file for its identity."""
+    for row in tests:
+        if row.get("file"):
+            if "resq_source" in row:
+                row["resq_source"]["reported_file"] = row["file"]
+            row["file"] = f'{prefix}/{row["file"]}'
+        row["locations"] = {name: [f"{prefix}/{path}" for path in paths] for name, paths in row["locations"].items()}
+    for site in sites:
+        site["path"] = f'{prefix}/{site["path"]}'
+
+
 def _binding(report, run, revision, limitations):
     vcs = _object(run.get("vcs", {}), "run.vcs")
     ci = _object(run.get("ci", {}), "run.ci")
@@ -99,7 +157,8 @@ def _binding(report, run, revision, limitations):
         sha = _text(value, field)
         if sha:
             if sha.lower() != revision.lower():
-                raise ValueError(f"{field} differs from the requested Git revision.")
+                raise ValueError(f"{field} differs from the requested Git revision. The report records "
+                                 f"{_display(sha)[:64]} and this side of the review is {revision}.")
             matches.append(field)
     dirty = False
     for obj in (vcs, recorded):
@@ -107,7 +166,8 @@ def _binding(report, run, revision, limitations):
             raise ValueError("The resQ dirty-tree indicator must be boolean.")
         dirty = dirty or obj.get("dirty", False)
     if dirty:
-        limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit.")
+        limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit. "
+                        + DIRTY_TREE_HINT)
     if not matches:
         return "User-assigned revision (resQ supplied no commit)", "dirty" if dirty else "user-assigned"
     if dirty:
@@ -121,6 +181,9 @@ def _tests(report):
     result = {}
     parent_ids = {}
     allowed = {"pass", "fail", "error", "skip", "pending"}
+    # A full-profile report names the identity algorithm behind its test IDs.
+    manifest = report.get("manifest")
+    algorithm = manifest.get("identityAlgorithm") if isinstance(manifest, dict) else None
     for raw in _rows(report.get("tests"), "tests"):
         test_id = _id(raw.get("testId"), "testId")
         case_id = _text(raw.get("caseId", ""), "caseId")
@@ -136,6 +199,8 @@ def _tests(report):
         # or contain the separator inside either title. Source matching needs the originals.
         source = dict(suite=raw["suite"], description=raw["description"], parameter_case=bool(case_id),
                       framework_version=report["frameworkVersion"], test_id=test_id)
+        if isinstance(algorithm, str):
+            source["identity_algorithm"] = algorithm
         if isinstance(raw.get("kind"), str):
             source["kind"] = raw["kind"]
         reported_line = raw.get("line")
@@ -163,7 +228,7 @@ def _path(value):
     return path.as_posix() if path.parts and value.isprintable() else None
 
 
-def _attribute(measurement, tests, parents, limitations, site_hits):
+def _attribute(measurement, tests, parents, limitations, site_hits, unentered):
     if measurement is None:
         limitations.add("No per-test coverage contexts were supplied.")
         return
@@ -188,6 +253,7 @@ def _attribute(measurement, tests, parents, limitations, site_hits):
         executions_by_parent.setdefault(parent, []).append(execution)
     seen_contexts = set()
     covered_executions = set()
+    recorded_hit = False
     for ctx in contexts:
         kind = ctx.get("kind")
         context_id = _id(ctx.get("contextId"), "coverage contextId")
@@ -220,6 +286,7 @@ def _attribute(measurement, tests, parents, limitations, site_hits):
                 hits = integer(metric.get("hits"), 0, "metric hits")
                 file = _path(_text(metric.get("file"), "coverage site file"))
                 if file and hits:
+                    recorded_hit = True
                     site_id = _id(metric.get("siteId"), "coverage site ID")
                     edge = integer(metric.get("edgeIndex"), 0, "edge index") if metric["kind"] == "branch" else -1
                     if metric["kind"] == "branch" and (edge not in (0, 1) or metric.get("edgeLabel") != ("true", "false")[edge]):
@@ -234,6 +301,9 @@ def _attribute(measurement, tests, parents, limitations, site_hits):
             if type(hits) is not int or hits < 0:
                 raise ValueError("Function coverage hits must be a nonnegative integer.")
             if hits == 0:
+                # An explicit zero is the producer's statement that this context never entered the function.
+                if isinstance(metric.get("function"), str) and isinstance(metric.get("file"), str):
+                    unentered.add((execution, metric["function"], _path(metric["file"])))
                 continue
             name = _id(metric.get("function"), "covered function")
             file = _path(_text(metric.get("file"), "coverage file"))
@@ -241,8 +311,37 @@ def _attribute(measurement, tests, parents, limitations, site_hits):
                 limitations.add("Function hits with non-repository-relative source paths were withheld.")
                 continue
             matches.setdefault(name, set()).add(file)
+            recorded_hit = True
     if set(tests) != covered_executions:
         limitations.add("Some reported test executions have no attributable coverage context.")
+    if covered_executions and not recorded_hit:
+        limitations.add("No test context recorded a coverage hit, so no test is attributed to a function. With "
+                        "function-only coverage this happens when a later test file loads the same source again. "
+                        "A run with -cov-statements keeps statement hits.")
+
+
+def _entered_from_sites(entered, unentered, tests, limitations):
+    """Keep a test's function hit when resQ recorded its statements and no function-entry metric.
+
+    A source file loaded again by a later test file loses resQ's function probes
+    while its statement probes remain. A top-level statement of a named function
+    body runs only inside a call of that function in the same test context.
+    """
+    added = set()
+    for (path, name), executions in entered.items():
+        for execution in executions:
+            if (execution, name, path) in unentered:
+                continue
+            paths = tests[execution]["locations"].setdefault(name, set())
+            if path not in paths:
+                paths.add(path)
+                added.add((path, name))
+    if added:
+        limitations.add(f"resQ recorded statement hits and no function-entry metric for {len(added)} function(s). "
+                        "Their test hits come from statements directly in the function body.")
+
+
+def _finish_locations(tests):
     for row in tests.values():
         row["locations"] = {name: sorted(paths) for name, paths in sorted(row["locations"].items())}
         row["functions"] = list(row["locations"])
@@ -267,7 +366,8 @@ def load_benchmark_evidence(path: Path, revision: str) -> dict:
     report, receipt = _load(path, "benchmark test-results.json")
     provenance, limitations = _run_provenance(report, revision)
     if provenance["revision_binding"] not in VERIFIED_RESQ_BINDINGS:
-        raise ValueError("A separate benchmark run must report the matching Git commit without a dirty-tree flag.")
+        raise ValueError("A separate benchmark run must report the matching Git commit without a dirty-tree flag. "
+                         + DIRTY_TREE_HINT)
     analysis = benchmark_analysis(report.get("benchmarkAnalysis", {"enabled": False}))
     if analysis is None:
         raise ValueError("A separate benchmark run requires enabled benchmarkAnalysis in its resQ report.")
@@ -275,8 +375,12 @@ def load_benchmark_evidence(path: Path, revision: str) -> dict:
                 artifact=receipt, benchmark_analysis=analysis, limitations=sorted(limitations))
 
 
-def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: str) -> dict:
-    """Read report fields needed for review, checking provenance before attribution."""
+def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: str, tracked=None) -> dict:
+    """Read report fields needed for review, checking provenance before attribution.
+
+    `tracked` holds the q paths of the reviewed commit. With it, a run made in a
+    subdirectory of the repository has its relative paths matched to that directory.
+    """
     report, receipt = _load(report_path, "test-results.json")
     artifacts = {"resq_report": receipt}
     provenance, limitations = _run_provenance(report, revision)
@@ -299,13 +403,26 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         summary = _object(coverage.get("summary", {}), "coverage.summary")
         if summary.get("statementMode") and summary.get("statementSiteInstrumentationComplete") is False:
             limitations.add("Some statement sites were outside this run’s instrumentation.")
-        site_hits = {}
-        _attribute(coverage.get("contextMeasurement"), tests, parents, limitations, site_hits)
+        site_hits, unentered = {}, set()
+        _attribute(coverage.get("contextMeasurement"), tests, parents, limitations, site_hits, unentered)
         if "files" in coverage:
             from .resq_sites import collect
-            details["coverage_sites"] = collect(coverage["files"], site_hits, limitations)
+            entered = {}
+            details["coverage_sites"] = collect(coverage["files"], site_hits, limitations, entered)
+            _entered_from_sites(entered, unentered, tests, limitations)
         elif site_hits:
             limitations.add("resQ supplied site hits without a file-level location inventory.")
+        _finish_locations(tests)
+    if tracked is not None:
+        rows, sites = list(tests.values()), details.get("coverage_sites", [])
+        reported = ({row["file"] for row in rows if row.get("file")} | {site["path"] for site in sites}
+                    | {path for row in rows for paths in row["locations"].values() for path in paths})
+        prefix, note = working_directory(reported, tracked, report["run"].get("cwd"))
+        if note:
+            limitations.add(note)
+        if prefix:
+            _rebase(rows, sites, prefix)
+            details["working_directory"] = prefix
     diagnostics = []
     for raw in _rows(report.get("diagnostics", []), "diagnostics"):
         message = _display(_text(raw.get("message"), "diagnostic message"))

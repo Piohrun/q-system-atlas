@@ -62,6 +62,14 @@ def fact_label(kind):
     return LABELS.get(kind, kind.replace("-", " ").capitalize())
 
 
+# A lambda applied where it is written needs no qualifier. The others do not establish that the site ran.
+LAMBDA_SCOPES = {
+    "protected": " (inside a protected evaluation)",
+    "error-handler": " (inside an error handler, which runs when the protected expression signals)",
+    "nested": " (inside a nested function; the source does not show where that function is applied)",
+}
+
+
 def effect_label(site):
     label = fact_label(site["kind"])
     if disk := site.get("file_operand"):
@@ -77,6 +85,8 @@ def site_label(site):
         label += " when " + " and ".join(g["expression"] for g in site["guards"])
     if site.get("phase") == "projection-construction":
         label += " at projection construction"
+    if scope := LAMBDA_SCOPES.get(site.get("lambda_scope")):
+        label += scope
     if site.get("other_definitions"):
         places = [d["path"] + " (" + ", ".join(d["processes"]) + ")" for d in site["other_definitions"]]
         label += " · " + ", ".join(places)

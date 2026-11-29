@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -171,7 +172,32 @@ def iterator_application(source, node, bound):
     return name, operand, arguments, projected
 
 
+def applied_completely(source, fn, params, args, left, right):
+    """True when a literal lambda receives every argument where it is written, so its body runs there."""
+    if params is not None:
+        # {..}[] calls a lambda of any rank up to one with the generic null.
+        return not args or (all(arg is not None for arg in args) and len(args) >= literal_arity(source, fn))
+    return int(left is not None) + int(right is not None) >= literal_arity(source, fn)
+
+
+def projected_literal(source, node):
+    """Return the literal lambda of {..}[a;b] when its brackets leave at least one argument open."""
+    from .lineage import unparen
+    if node is None or node.tag != "func_app" or field(node, "parameters") is None:
+        return None
+    fn = unparen(field(node, "function"))
+    if fn is None or fn.tag != "func_definition":
+        return None
+    slots = parts(field(node, "parameters"))
+    open_slots = literal_arity(source, fn) - sum(arg is not None for arg in slots)
+    return fn if slots and open_slots > 0 else None
+
+
 class FunctionScan:
+    # A function body lists what its nested lambdas can reach. The startup scan
+    # reports only what a top-level statement itself evaluates and turns this off.
+    scan_nested = True
+
     def __init__(self, source, namespace, arities, bound, *, spans=False):
         self.source = source
         self.text = source.text
@@ -254,6 +280,9 @@ class FunctionScan:
                 continue
             if item.tag == "func_definition":
                 self.emit(item, "unresolved-nested-scope", self.text(item))
+                if self.scan_nested:
+                    # A lambda body has its own scope. Columns reach it as arguments only.
+                    self.lambda_body(item, "nested")
                 continue
             if item.tag == "func_app":
                 fn = field(item, "function")
@@ -375,15 +404,46 @@ class FunctionScan:
                 return
             self.facts[-1]["iterator"] = operator
         elif operand.tag == "func_definition" and not projected:
-            body = field(operand, "body")
-            if body is not None:
-                inner = FunctionScan(self.source, self.namespace, self.arities,
-                                     local_names(self.source, body, field(operand, "parameters")), spans=self.spans)
-                inner.visit(body)
-                self.facts.extend(dict(f, enclosing_iterator=f.get("enclosing_iterator", operator),
-                                       iterator_path=[operator, *f.get("iterator_path", [])]) for f in inner.facts)
+            self.iterated_body(operand, operator)
+        elif self.scan_nested and not projected and (literal := self.bracket_projection(operand)) is not None:
+            # {..}[ctx] each xs: q has no closures, so context reaches an iterated
+            # lambda through a bracket projection that the iterator completes.
+            self.iterated_body(literal, operator)
+            for arg in parts(field(operand, "parameters")):
+                if arg is not None:
+                    self.visit(arg)
         else:
             self.visit(operand)
+
+    def iterated_body(self, fn, operator):
+        body = field(fn, "body")
+        if body is not None:
+            inner = FunctionScan(self.source, self.namespace, self.arities,
+                                 local_names(self.source, body, field(fn, "parameters")), spans=self.spans)
+            inner.visit(body)
+            self.facts.extend(dict(f, enclosing_iterator=f.get("enclosing_iterator", operator),
+                                   iterator_path=[operator, *f.get("iterator_path", [])]) for f in inner.facts)
+
+    def bracket_projection(self, node):
+        return projected_literal(self.source, node)
+
+    def lambda_body(self, fn, scope):
+        """Scan a literal lambda that this expression applies. q lambdas see their own locals and globals only."""
+        body = field(fn, "body")
+        if body is None:
+            return
+        inner = FunctionScan(self.source, self.namespace, self.arities,
+                             local_names(self.source, body, field(fn, "parameters")), spans=self.spans)
+        inner.visit(body)
+        self.facts.extend(dict(f, lambda_scope=f.get("lambda_scope", scope)) for f in inner.facts)
+
+    def applied_literal(self, fn, params, args, left, right):
+        """A literal lambda with every argument supplied runs where it is written."""
+        if applied_completely(self.source, fn, params, args, left, right):
+            self.lambda_body(fn, "applied")
+        else:
+            self.emit(fn, "unresolved-nested-scope", self.text(fn))
+            self.lambda_body(fn, "nested")
 
     def complete_projection(self, inner, supplied, first_fact):
         """Fill the remaining slots of one directly applied, named bracket projection."""
@@ -446,10 +506,16 @@ class FunctionScan:
             self.query_calls(node, template=False)
             self.functional(node, name, args)
             return
-        if name in {"+::", ",::"} and left is not None:
+        if self.scan_nested and fn is not None and fn.tag == "func_definition":
+            self.applied_literal(fn, params, args, left, right)
+        compound = operator is not None and operator.tag == "assignment_func" and name not in {":", "::"}
+        if (name in {"+::", ",::"} or compound) and left is not None:
             binding = field(left, "function") if left.tag == "func_app" else left
             if binding is not None and binding.tag == "variable":
-                self.emit(binding, "modify-binding-by-name", qualify(self.namespace, self.text(binding)))
+                # x+:1 amends a local when the body assigns x with a plain colon.
+                # Any other name, and every op:: form, is amended as a global.
+                if name.endswith("::") or self.text(binding) not in self.bound:
+                    self.emit(binding, "modify-binding-by-name", qualify(self.namespace, self.text(binding)))
                 indices = field(left, "parameters")
                 if indices is not None:
                     self.visit(indices)
@@ -462,6 +528,18 @@ class FunctionScan:
                 self.emit(left, "replace-binding-by-name", qualify(self.namespace, dest))
             if right is not None:
                 self.visit(right)
+            return
+        if self.scan_nested and name in {".", "@"} and len(args) == 3 and all(arg is not None for arg in args) and \
+                unparen(args[0]).tag == "func_definition":
+            # With a literal lambda first, three arguments are protected evaluation:
+            # the lambda runs on the second argument and the third handles its error.
+            self.lambda_body(unparen(args[0]), "protected")
+            self.visit(args[1])
+            handler = unparen(args[2])
+            if handler.tag == "func_definition":
+                self.lambda_body(handler, "error-handler")
+            else:
+                self.visit(args[2])
             return
         if name in {".", "@"} and args and all(arg is not None for arg in args):
             # These operators dispatch on runtime types. The dyad can apply/index;
@@ -554,6 +632,8 @@ class FunctionScan:
     def visit(self, node):
         if node.tag == "func_definition":
             self.emit(node, "unresolved-nested-scope", self.text(node))
+            if self.scan_nested:
+                self.lambda_body(node, "nested")
         elif node.tag == "sql_expression":
             self.template(node)
         elif node.tag == "func_app":
@@ -678,6 +758,42 @@ def named_callable(source, rhs, namespace=".", known_lambdas=None):
     return fn, dict(bound=bound, remaining=remaining, **origin)
 
 
+def lambda_chain(source, expr):
+    """Return the names and the lambda of a:b:{...}, or None for any other expression."""
+    targets = []
+    while expr is not None and expr.tag == "func_app":
+        lhs, rhs = field(expr, "parameter1"), field(expr, "parameter2")
+        operator_text = source.text(field(expr, "function"))
+        if operator_text not in {":", "::"} or lhs is None or lhs.tag != "variable" or rhs is None:
+            return None
+        targets.append((lhs, operator_text))
+        expr = rhs
+    if len(targets) < 2 or expr is None or expr.tag != "func_definition":
+        return None
+    return targets, expr
+
+
+def namespace_switch(source, expr):
+    """Read a top-level system "d .ns". Return the namespace, None, or False for a switch Atlas cannot read."""
+    if expr.tag != "func_app":
+        return None
+    fn = field(expr, "function")
+    if fn is None or fn.tag != "variable" or source.text(fn) != "system":
+        return None
+    bracket = field(expr, "parameters")
+    operands = parts(bracket) if bracket is not None else [field(expr, "parameter1")]
+    if len(operands) != 1 or operands[0] is None or field(expr, "parameter2") is not None:
+        return None
+    text = source.text(operands[0])
+    if operands[0].tag == "string":
+        match = re.fullmatch(rf'"d\s+(\.|\.{COMPOUND_NAME})\s*"', text)
+        if match:
+            return match[1]
+        return False if re.match(r'"d\s+\S', text) else None
+    # system "d ",name computes the namespace that later definitions are bound in.
+    return False if re.match(r'\(?\s*"d\s', text) else None
+
+
 def extract(data, root, *, initial_namespace="."):
     from .dependencies import scan_loads
     from .timers import command_text, timer_command, timer_handler
@@ -699,7 +815,8 @@ def extract(data, root, *, initial_namespace="."):
     assignment_counts = Counter()
     conditional_inputs = []
     conditional_names = set()
-    for statement in root:
+    statements = list(root)
+    for position_in_file, statement in enumerate(statements):
         if statement.tag == "system_command":
             text = source.text(statement)
             entry = {"line": line(statement), "text": text}
@@ -727,6 +844,13 @@ def extract(data, root, *, initial_namespace="."):
                         conditional_names.add(qualify(namespace, source.text(lhs)))
             if command == r"\d":
                 match = re.fullmatch(rf"\\d\s+(\.|\.{COMPOUND_NAME})\s*", text)
+                following = next((node for node in statements[position_in_file + 1:]
+                                  if node.tag not in {"comment", "comment_block", "newline_extra", "semicolon"}), None)
+                if following is not None and int(following.get("scol")) > 0:
+                    # q reads an indented line as more of the command above it. The line defines
+                    # nothing and the namespace that follows is not the one written.
+                    return withheld(line(following), "An indented line continues the namespace command above it; "
+                                                     "file definitions withheld.")
                 if match:
                     namespace = match[1]
                 elif text.strip() != "\\d":
@@ -742,8 +866,29 @@ def extract(data, root, *, initial_namespace="."):
                 known_lambdas.clear()
                 rebound_names.add(name)
                 continue
+            # q parses a whole statement before running it. A lambda written after
+            # system "d .ns" in the same statement is bound in the new namespace and
+            # still resolves its own names in the one the statement was read in.
+            lookup_namespace = namespace
             for expr in statement:
                 if expr.tag in {"semicolon", "comment", "comment_block", "newline_extra"}:
+                    continue
+                switched = namespace_switch(source, expr)
+                if switched is False:
+                    return withheld(line(expr), "Unsupported namespace command; file definitions withheld.")
+                if switched:
+                    namespace = switched
+                    known_lambdas.clear()
+                if chain := lambda_chain(source, expr):
+                    # reset:init:{...} binds the same lambda to every name in the chain.
+                    targets, literal = chain
+                    for target, operator_text in targets:
+                        alias = qualify(namespace, source.text(target))
+                        assignment_counts[alias] += 1
+                        known_lambdas[alias] = (target, literal, lookup_namespace)
+                        if alias == ".z.ts" and operator_text == ":":
+                            timer_sites.append(timer_handler(source, lookup_namespace, literal))
+                        pending.append((alias, lookup_namespace, target, literal, literal, None, operator_text))
                     continue
                 lhs, rhs = field(expr, "parameter1"), field(expr, "parameter2")
                 assignment = (source.text(field(expr, "function")) in {":", "::"} and lhs is not None
@@ -753,7 +898,7 @@ def extract(data, root, *, initial_namespace="."):
                     assignment_counts[name] += 1
                 fn, projection = named_callable(source, rhs, namespace, known_lambdas) if assignment else (None, None)
                 if assignment and rhs.tag == "func_definition":
-                    known_lambdas[name] = (lhs, rhs, namespace)
+                    known_lambdas[name] = (lhs, rhs, lookup_namespace)
                 elif assignment and (rhs.tag in PASSIVE_LITERALS or projection and "target" in projection):
                     known_lambdas.pop(name, None)
                 else:
@@ -762,8 +907,8 @@ def extract(data, root, *, initial_namespace="."):
                     known_lambdas.clear()
                 if fn is not None:
                     if name == ".z.ts" and source.text(field(expr, "function")) == ":":
-                        timer_sites.append(timer_handler(source, namespace, rhs))
-                    pending.append((name, namespace, lhs, fn, rhs, projection, source.text(field(expr, "function"))))
+                        timer_sites.append(timer_handler(source, lookup_namespace, rhs))
+                    pending.append((name, lookup_namespace, lhs, fn, rhs, projection, source.text(field(expr, "function"))))
                 else:
                     entry = {"line": line(expr), "column": int(expr.get("scol")) + 1, "text": source.text(expr),
                              "syntax_sha256": syntax_encoding(source, expr)[0]}
@@ -916,6 +1061,37 @@ def mask_script_comments(source):
     return b"\n".join(rows)
 
 
+def rejoin_file_operator_names(source, root):
+    """Give a namespaced name its leading dot back after a file operator.
+
+    The pinned grammar reads `0:.ns.f x` as the atom `0:.` followed by the name
+    `ns.f`. q reads the file operator 0:, 1: or 2: followed by `.ns.f`.
+    """
+    atoms = [node for node in root.iter("invalid_atom")
+             if node.get("srow") == node.get("erow") and int(node.get("ecol")) - int(node.get("scol")) == 3]
+    if not atoms:
+        return
+    data = source.data if isinstance(source, Source) else source
+    offsets = [0, *(m.end() for m in re.finditer(b"\n", data))]
+    parents = {child: parent for parent in root.iter() for child in parent}
+    names = {(node.get("srow"), node.get("scol")): node for node in root.iter("variable")}
+    for atom in atoms:
+        start = offsets[int(atom.get("srow"))] + int(atom.get("scol"))
+        if not re.fullmatch(rb"[012]:\.", data[start:start + 3]):
+            continue
+        row, column = atom.get("erow"), atom.get("ecol")
+        name = names.get((row, column))
+        if name is None:
+            continue
+        moved = str(int(column) - 1)
+        atom.set("ecol", moved)
+        # The name and every expression that begins with it now start at the dot.
+        node = name
+        while node is not None and node is not atom and (node.get("srow"), node.get("scol")) == (row, column):
+            node.set("scol", moved)
+            node = parents.get(node)
+
+
 def analyze_file(source: bytes, library: Path, *, extractor=extract) -> dict:
     """Analyze UTF-8 source bytes, retaining one-based line and UTF-8 byte columns."""
     from .script_text import prefix_message, read_q_text
@@ -933,6 +1109,18 @@ def analyze_file(source: bytes, library: Path, *, extractor=extract) -> dict:
     result["partial_source"] = partial
     result.setdefault("diagnostics", []).append(dict(line=partial["terminator_line"], message=prefix_message(partial)))
     return result
+
+
+def parse_timeout():
+    """Seconds allowed for one parser invocation. A hung parser must not hold a CI job open."""
+    raw = os.environ.get("QATLAS_PARSE_TIMEOUT", "")
+    try:
+        seconds = float(raw) if raw.strip() else 300.0
+    except ValueError:
+        seconds = 0.0
+    if not 0 < seconds < float("inf"):
+        raise ValueError("QATLAS_PARSE_TIMEOUT must be a positive number of seconds.")
+    return seconds
 
 
 def analyze_batch(sources, library):
@@ -953,8 +1141,11 @@ def analyze_batch(sources, library):
             path = Path(tmp) / f"{i}.q"
             path.write_bytes(mask_script_comments(source))
             paths.append(str(path))
-        proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
-                               "--lang-name", "q", "--xml", *paths], capture_output=True)
+        try:
+            proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
+                                   "--lang-name", "q", "--xml", *paths], capture_output=True, timeout=parse_timeout())
+        except subprocess.TimeoutExpired:
+            return individual()
     if proc.returncode:
         return individual()
     try:
@@ -963,9 +1154,22 @@ def analyze_batch(sources, library):
         if ([node.get("name") for node in root] != paths or
                 any(program is None or program.find(".//ERROR") is not None for program in programs)):
             return individual()
-        return [extract(source, program) for source, program in zip(sources, programs)]
-    except (ET.ParseError, RecursionError):
+        results = []
+        for source, program in zip(sources, programs):
+            rejoin_file_operator_names(source, program)
+            results.append(extract(source, program))
+        return results
+    except Exception:  # noqa: BLE001 - the single-file path reports which file and why
         return individual()
+
+
+def cli_complaint(stderr):
+    """Quote the CLI's first line. An unsupported release usually rejects a parse option by name."""
+    lines = [row.strip() for row in stderr.decode("utf-8", "replace").splitlines() if row.strip()]
+    if not lines:
+        return ""
+    printable = "".join(c if c.isprintable() else " " for c in lines[0])[:300]
+    return f" The tree-sitter CLI reported: {printable} Run `qatlas doctor` to check the installed toolchain."
 
 
 def _analyze_text(source, library, extractor):
@@ -974,8 +1178,14 @@ def _analyze_text(source, library, extractor):
     with tempfile.TemporaryDirectory(prefix="atlas-parse-") as tmp:
         path = Path(tmp) / "source.q"
         path.write_bytes(mask_script_comments(source))
-        proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
-                               "--lang-name", "q", "--xml", str(path)], capture_output=True)
+        limit = parse_timeout()
+        try:
+            proc = subprocess.run(["tree-sitter", "parse", "--lib-path", str(library.resolve()),
+                                   "--lang-name", "q", "--xml", str(path)], capture_output=True, timeout=limit)
+        except subprocess.TimeoutExpired:
+            # A slow host can time out on a file that parses elsewhere. Keep it out of the parse cache.
+            return dict(withheld(1, f"The parser did not finish this file within {limit:g} seconds; file definitions "
+                                    "withheld. Set QATLAS_PARSE_TIMEOUT to allow longer."), transient=True)
     if proc.returncode:
         # The CLI appends its first recovery location after XML (including MISSING anonymous tokens).
         summary = proc.stdout.rsplit(b"</sources>", 1)[-1]
@@ -993,7 +1203,8 @@ def _analyze_text(source, library, extractor):
             except ET.ParseError:
                 pass
             return result
-        raise RuntimeError("Tree-sitter could not parse with the installed q grammar. Check the CLI and parser library.")
+        raise RuntimeError("Tree-sitter could not parse with the installed q grammar. Check the CLI and parser library."
+                           + cli_complaint(proc.stderr))
     try:
         root = ET.fromstring(proc.stdout.lstrip()).find("./source/program")
     except ET.ParseError:
@@ -1001,6 +1212,14 @@ def _analyze_text(source, library, extractor):
     if root is None:
         raise RuntimeError("Unexpected q grammar output. Rebuild the vendored parser.")
     try:
+        rejoin_file_operator_names(source, root)
         return extractor(source, root)
     except RecursionError:
         return withheld(1, "Expression nesting exceeds the analyzer limit; file definitions withheld.")
+    except Exception as exc:  # noqa: BLE001
+        if extractor is not extract:
+            raise
+        # One file the index cannot model must not end the review of every other file.
+        # The file stays visible as withheld source, with the fault to report.
+        return withheld(1, f"Atlas could not analyze this file ({type(exc).__name__}); file definitions withheld. "
+                           "Report this file and message as an Atlas defect.")

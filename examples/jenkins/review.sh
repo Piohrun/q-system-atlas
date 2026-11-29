@@ -31,6 +31,7 @@ collect)
         junit_var=${prefix}_JUNIT
         state_var=${prefix}_STATE
         trace_var=${prefix}_TRACE
+        mutation_var=${prefix}_MUTATION
         results=${!results_var:-}
         junit=${!junit_var:-}
         if [[ -n $results && -n $junit ]]; then
@@ -49,6 +50,7 @@ collect)
             fi
             args+=("--$side-junit=$junit")
         fi
+        if [[ -n ${!mutation_var:-} ]]; then args+=("--$side-mutation=$(workspace_path "${!mutation_var}")"); fi
         if [[ -n ${!state_var:-} ]]; then args+=("--$side-state=$(workspace_path "${!state_var}")"); fi
         if [[ -n ${!trace_var:-} ]]; then args+=("--$side-trace=$(workspace_path "${!trace_var}")"); fi
     done

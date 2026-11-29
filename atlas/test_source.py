@@ -5,7 +5,7 @@ import re
 
 from .analyze import Source, analyze_file, field, line, local_names, parts, regular_symbol
 
-# Public resQ 2.3.0's documented assertion exports. Unknown helpers remain unclassified.
+# resQ's documented 2.x assertion exports. Unknown helpers remain unclassified.
 DYADIC = set("""must musteq mustEqual mustmatch mustne mustNotEqual mustlt mustLessThan mustgt
 mustGreaterThan mustlike mustin mustnin mustnmatch mustwithin mustthrow mustnotthrow mustmatchignoringorder
 mustMatchIgnoringOrder mustincludecols mustmatchs mustMatchSnapshot mustmatchst mustMatchTextSnapshot
@@ -18,6 +18,11 @@ MAX_CASES = 4096
 MAX_SITES = 64
 MAX_EXECUTIONS = 4096
 MAX_REPORT_SITES = 8192
+# resQ keeps one test-identity algorithm and one documented DSL for a major release
+# line and names the algorithm in its execution manifest. The frozen case-source
+# corpus produced identical identities and declaration lines on 2.3.0 and 2.4.1.
+SUPPORTED_RELEASE = re.compile(r"2\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:[-+][0-9A-Za-z.+-]+)?")
+IDENTITY_ALGORITHM = "resq-test-case-id-v3"
 
 
 def dsl_word(text, shadows):
@@ -178,8 +183,19 @@ def declarations(original, library):
     return parsed
 
 
+def unsupported_framework(info):
+    """Explain why a report lies outside the resQ identity contract checked here."""
+    version = info.get("framework_version")
+    if not isinstance(version, str) or not SUPPORTED_RELEASE.fullmatch(version):
+        return "The resQ source identity and DSL are checked for resQ 2.x reports. This report names another release line."
+    algorithm = info.get("identity_algorithm")
+    if algorithm is not None and algorithm != IDENTITY_ALGORITHM:
+        return f"The report declares a test identity algorithm other than {IDENTITY_ALGORITHM}."
+    return None
+
+
 def check_parent_id(path, suite, title, info):
-    # resQ v2.3.0's published non-security identity uses byte counts and the
+    # resQ 2.x's published non-security identity (v3) uses byte counts and the
     # literal title of the parent declaration, before formatting case numbers.
     def frame(tag, value):
         return b"(%d:%s:%d:%s)" % (len(tag),tag,len(value),value)
@@ -204,10 +220,10 @@ def match(info, model, path=None):
             return {"state":"withheld","reason":"Unsupported declarative case title."}
         title=suffix[1]
     if path is not None:
-        if info.get("framework_version")!="2.3.0":
-            return {"state":"withheld","reason":"The resQ source identity and DSL have not been verified for this framework version."}
+        if reason := unsupported_framework(info):
+            return {"state":"withheld","reason":reason}
         if not check_parent_id(path,suite,title,info):
-            return {"state":"withheld","reason":"The reported parent test ID disagrees with the resQ 2.3.0 file, suite and title identity."}
+            return {"state":"withheld","reason":"The reported parent test ID disagrees with the resQ v3 file, suite and title identity."}
     source=[d for d in model["declarations"] if d["suite"]==suite and d["title"] is not None]
     rows=[d for d in source if (d["constructor"]=="shouldEach")==declarative]
     suffix=re.fullmatch(r"(.+) \(([2-9]|[1-9][0-9]+)\)",title)
@@ -264,7 +280,8 @@ def attach(plan, snapshots, evidence, library):
                     else:
                         remaining-=len(data)
                         cached[oid]=declarations(data,library)
-                result=match(info,cached[oid],path)
+                # resQ hashed the path it reported, which a subdirectory run writes relative to that directory.
+                result=match(info,cached[oid],info.get("reported_file",path))
                 if result["state"]=="candidate":
                     sites=result["assertions"]
                     if len(sites)>remaining_sites:

@@ -1,0 +1,285 @@
+{
+ "fixture_sha256": "6f50b1f9d6d06d3ae198d96c976991d61a9ad504dbe0ebe46e7a9e56fc0714f8",
+ "q_release": "2026.05.01",
+ "q_version": "4.1",
+ "rows": [
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 3,
+   "name": ".ni.leaf",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 4,
+   "name": ".ni.pair",
+   "params": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 5,
+   "name": ".ni.applied",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 6,
+   "name": ".ni.juxtaposed",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.pair",
+    ".ni.leaf"
+   ],
+   "line": 7,
+   "name": ".ni.guarded",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.pair"
+   ],
+   "line": 8,
+   "name": ".ni.dotted",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.pair"
+   ],
+   "line": 9,
+   "name": ".ni.context",
+   "params": [
+    "cfg",
+    "xs"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 10,
+   "name": ".ni.stored",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.pair",
+    ".ni.leaf"
+   ],
+   "line": 11,
+   "name": ".ni.passed",
+   "params": [
+    "xs"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 12,
+   "name": ".ni.inquery",
+   "params": [
+    "t"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 13,
+   "name": ".ni.functional",
+   "params": [
+    "t",
+    "aggs"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    "helper",
+    ".ni.leaf"
+   ],
+   "line": 14,
+   "name": ".ni.shadow",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.table",
+    ".ni.count"
+   ],
+   "line": 15,
+   "name": ".ni.append",
+   "params": [
+    "rows"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 16,
+   "name": ".ni.write",
+   "params": [
+    "m",
+    "p"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 18,
+   "name": ".nia.alpha",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".nia.alpha"
+   ],
+   "line": 19,
+   "name": ".nia.beta",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 21,
+   "name": ".nib.gamma",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    "gamma"
+   ],
+   "line": 21,
+   "name": ".nib.delta",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [],
+   "line": 22,
+   "name": ".nid.epsilon",
+   "params": [
+    "a"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    "epsilon"
+   ],
+   "line": 22,
+   "name": ".nid.zeta",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 29,
+   "name": ".nic.reset",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 29,
+   "name": ".nic.init",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".nic.reset",
+    ".nic.init"
+   ],
+   "line": 30,
+   "name": ".nic.user",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    ".ni.leaf"
+   ],
+   "line": 32,
+   "name": "outer",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "globals": [
+    "outer"
+   ],
+   "line": 32,
+   "name": "continued",
+   "params": [
+    "x"
+   ]
+  },
+  {
+   "file": "fixture.q",
+   "statements": 28,
+   "unparsed": 0
+  }
+ ],
+ "schema_version": 1
+}

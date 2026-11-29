@@ -119,6 +119,107 @@ class AnalysisTests(unittest.TestCase):
         self.assertIn(("unresolved-indirect-operation", ".:"), self.facts('f:{[k] @[.:;k;0]}'))
         self.assertTrue(analyze_file(b"f:{[v] .items,::v", self.library)["withheld"])
 
+    def scoped(self, text):
+        definition, = [d for d in self.parse(".x.y:{[a] a}\n" + text)["definitions"] if d["name"] != ".x.y"]
+        return [(fact["kind"], fact["target"], fact.get("lambda_scope") or fact.get("enclosing_iterator"))
+                for fact in definition["facts"]]
+
+    def test_applied_and_protected_lambdas_contribute_their_calls_and_writes(self):
+        """q agrees: value of each lambda lists .x.y among the globals of the body or a nested constant."""
+        call = ("call-candidate", ".x.y", "applied")
+        for text in ("f:{[a] {.x.y x}[a]}", "f:{[a] {.x.y x} a}", "f:{[a] ({.x.y x}) a}", "f:{[a] {.x.y 1}[]}",
+                     "f:{[a] $[a>0; {.x.y x} a; 0]}", "f:{[a] {[b] {.x.y x} b} a}"):
+            self.assertEqual(self.scoped(text), [call], text)
+        self.assertEqual(self.scoped("f:{[a] {.s.t::x; `trade insert x} a}"),
+                         [("replace-binding-by-name", ".s.t", "applied"), ("write-table-by-name", "trade", "applied")])
+        self.assertEqual(self.scoped("f:{[a] @[{.x.y x};a;{.x.y 0}]}"),
+                         [("call-candidate", ".x.y", "protected"), ("call-candidate", ".x.y", "error-handler")])
+        self.assertEqual(self.scoped("f:{[a] .[{.x.y[x;y]};(a;1);{0}]}"), [("application-candidate", ".x.y", "protected")])
+        # A named function in that position can also be data to amend.
+        self.assertIn(("unresolved-indirect-operation", ".x.y", None), self.scoped("f:{[a] @[.x.y;a;{0}]}"))
+        self.assertIn(("unresolved-indirect-operation", "a", None), self.scoped("f:{[a] @[a;0;{.x.y x}]}"))
+
+    def test_a_lambda_that_is_not_applied_here_stays_a_gap_and_lists_what_it_reaches(self):
+        gap = ("unresolved-nested-scope", "{.x.y x}", None)
+        nested = ("call-candidate", ".x.y", "nested")
+        for text in ("f:{[a] h:{.x.y x}; h a}", "f:{[a] .z.ts:{.x.y x}; a}", "f:{[xs] .u.retry[3;{.x.y x}]}",
+                     "f:{[a] @[a;0;{.x.y x}]}", "f:{[t] select v:{.x.y x} each px from t}"):
+            facts = self.scoped(text)
+            self.assertIn(gap, facts, text)
+            self.assertIn(nested, facts, text)
+        # A projection of a literal lambda does not run its body where it is written.
+        projected = self.scoped("f:{[a] r:{[d;p] .x.y p}[a]; r 1}")
+        self.assertEqual(projected[:2], [("unresolved-nested-scope", "{[d;p] .x.y p}", None), ("call-candidate", ".x.y", "nested")])
+        # q has no closures: an outer local named in a nested lambda is a global there.
+        self.assertIn(("application-candidate", "helper", "applied"), self.scoped("f:{[a] helper:{x}; {helper x}[a]}"))
+        aggregate = self.scoped("f:{[t;aggs] ?[t;();0b;raze {.x.y x}'[aggs]]}")
+        self.assertIn(("call-candidate", ".x.y", "nested"), aggregate)
+
+    def test_an_iterator_completes_a_bracket_projection_of_a_literal_lambda(self):
+        for text, operator in (("f:{[cfg;xs] {[cfg;n] .x.y n}[cfg] each xs}", "each"),
+                               ("f:{[cfg;xs] {[n;cfg] .x.y n}[;cfg] each xs}", "each"),
+                               ("f:{[cfg;xs] {[cfg;n] .x.y n}[cfg]'[xs]}", "'")):
+            self.assertEqual(self.scoped(text), [("call-candidate", ".x.y", operator)], text)
+        self.assertEqual(self.scoped("f:{[xs] {[a;b] .x.y a}[1;2] each xs}"), [("call-candidate", ".x.y", "applied")])
+
+    def test_compound_assignment_amends_a_global_unless_the_name_is_local(self):
+        """q: (value {[x] trade,:x}) 3 is ``trade, and (value {[x] loc:0; loc+:x; loc}) 3 is empty."""
+        modify = "modify-binding-by-name"
+        self.assertEqual(self.facts("f:{[x] trade,:x}"), {(modify, "trade")})
+        self.assertEqual(self.facts("f:{[x] cnt+:1; x}"), {(modify, "cnt")})
+        self.assertEqual(self.facts("f:{[x] .s.cnt-:1; x}"), {(modify, ".s.cnt")})
+        self.assertEqual(self.facts("f:{[x] trade[`px]*:x}"), {(modify, "trade")})
+        self.assertEqual(self.facts("\\d .book\nf:{[x] rows,:x}"), {(modify, ".book.rows")})
+        self.assertEqual(self.facts("f:{[x] .s.tab,:.x.y x}"), {(modify, ".s.tab"), ("application-candidate", ".x.y")})
+        for text in ("f:{[x] loc:0; loc+:x; loc}", "f:{[x] x+:1; x}", "f:{[t] t,:1; t}", "f:{y,:x; y}"):
+            self.assertEqual(self.facts(text), set(), text)
+        self.assertEqual(self.facts("f:{[x] loc:0; loc+::x}"), {(modify, "loc")})
+
+    def test_system_d_switches_the_namespace_as_q_binds_and_resolves_names(self):
+        def names(text):
+            return {d["name"]: {f["target"] for f in d["facts"] if "candidate" in f["kind"]}
+                    for d in self.parse(text)["definitions"]}
+        separate = 'system "d .order";\ncreate:{[a] a+1};\nhelper:{create x};\nsystem "d .";\nafter:{x};\n'
+        self.assertEqual(names(separate), {".order.create": set(), ".order.helper": {".order.create"}, "after": set()})
+        self.assertEqual(names(separate.replace('system "d .order"', "\\d .order").replace('system "d ."', "\\d .")
+                               .replace(";\n", "\n")), names(separate))
+        # One statement: q binds the names in .order and the lambdas still resolve in the root namespace.
+        together = 'system "d .order";\n  create:{[a] a+1};\n  helper:{create x};\nsystem "d .";\n'
+        self.assertEqual(names(together), {".order.create": set(), ".order.helper": {"create"}})
+        self.assertEqual(names('system "d .order"; create:{x}; helper:{create x}; system "d ."\n'), names(together))
+        self.assertEqual(set(names('system["d .o"];f:{x};\n')), {".o.f"})
+        for text in ('system "d";\nf:{x};\n', 'system "cd /tmp";\nf:{x};\n', 'f:{system "d .o"; x};\n', 'system "l a.q";\nf:{x};\n'):
+            self.assertEqual(set(names(text)), {"f"}, text)
+        for text in ('system "d ",string ns;\nf:{x};\n', 'system "d .a b";\nf:{x};\n'):
+            withheld = analyze_file(text.encode(), self.library)
+            self.assertTrue(withheld["withheld"], text)
+            self.assertIn("Unsupported namespace command", withheld["diagnostics"][0]["message"])
+
+    def test_chained_names_share_one_lambda(self):
+        report = self.parse("\\d .srv\nreset:init:{delete from `.srv.S}\ncaller:{reset[]; init[]}\n")
+        rows = {d["name"]: d for d in report["definitions"]}
+        self.assertEqual(set(rows), {".srv.reset", ".srv.init", ".srv.caller"})
+        self.assertEqual(rows[".srv.reset"]["source"], "reset:init:{delete from `.srv.S}")
+        self.assertEqual(rows[".srv.init"]["source"], "init:{delete from `.srv.S}")
+        for name in (".srv.reset", ".srv.init"):
+            self.assertEqual({(f["kind"], f["target"]) for f in rows[name]["facts"]}, {("write-table-by-name", ".srv.S")})
+        self.assertEqual({(f["kind"], f["target"]) for f in rows[".srv.caller"]["facts"]},
+                         {("application-candidate", ".srv.reset"), ("application-candidate", ".srv.init")})
+        # A chain that ends in data, and a script view, keep their existing reading.
+        self.assertEqual(self.parse("a:b:1\nv::w:{x}\n")["definitions"], [])
+
+    def test_a_namespaced_name_directly_after_a_file_operator_keeps_its_dot(self):
+        for text in ("f:{[m;p] (hsym `$p) 0:.x.y m; ::}", "f:{[m] `:a.txt 0:.x.y m}", "f:{[m] `:a.bin 1:.x.y m}",
+                     'f:{[m] r:("SJ";",") 0:.x.y m; r}'):
+            targets = [target for kind, target, _ in self.scoped(text) if kind == "call-candidate"]
+            self.assertEqual(targets, [".x.y"], text)
+        spaced, joined = (self.parse(".x.y:{[a] a}\nf:{[m] `:a.txt 0:" + gap + ".x.y m}")["definitions"][1]["facts"]
+                          for gap in (" ", ""))
+        located = lambda facts: [(f["target"], f["line"], f["column"]) for f in facts if f["kind"] == "call-candidate"]  # noqa: E731
+        self.assertEqual(located(joined), [(".x.y", 2, located(spaced)[0][2] - 1)])
+        batch = analyze_batch([b".x.y:{[a] a}\nf:{[m] `:a.txt 0:.x.y m}\n", b"g:{x}\n"], self.library)[0]
+        self.assertIn(".x.y", [fact["target"] for fact in batch["definitions"][1]["facts"]])
+
     def test_structural_fingerprints_and_clone_eligibility(self):
         def hash_of(code):
             return self.parse("f:" + code)["definitions"][0]

@@ -40,6 +40,50 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(evidence["binding"], "Commit recorded by resQ matches")
                 self.assertEqual(side == "head", any("Suite modified globals" in d for d in evidence["diagnostics"]))
 
+    def reloaded_source(self, **site_fields):
+        """Shape of a resQ run in which a second test file loaded the source again."""
+        site = dict(siteId="statement_1", function=".desk.reprice", line=2, column=2, eligible=True, instrumented=True,
+                    hits=1, lambdaDepth=0, anonymous=False, **site_fields)
+        self.coverage["files"] = [dict(path="src/pricing.q", statementSites=[site], branches=[])]
+        self.context["metrics"] = [dict(contextId=self.context["contextId"], kind="statement", file="src/pricing.q",
+                                        function="", siteId="statement_1", edgeIndex=-1, edgeLabel="", hits=1)]
+        return self.read()
+
+    def test_statement_hits_keep_the_function_when_its_entry_metric_is_absent(self):
+        evidence = self.reloaded_source()
+        row, = evidence["tests"]
+        self.assertEqual(row["locations"], {".desk.reprice": ["src/pricing.q"]})
+        self.assertEqual(row["functions"], [".desk.reprice"])
+        note, = [item for item in evidence["limitations"] if "no function-entry metric" in item]
+        self.assertIn("1 function(s)", note)
+        site, = evidence["coverage_sites"]
+        self.assertEqual(site["outcomes"][0]["test_ids"], [self.id])
+
+    def test_function_entry_metrics_need_no_statement_basis(self):
+        entry = dict(next(m for m in self.context["metrics"] if m["kind"] == "function"))
+        evidence = self.reloaded_source()
+        self.context["metrics"].append(entry)
+        both = self.read()
+        self.assertEqual(both["tests"][0]["locations"], evidence["tests"][0]["locations"])
+        self.assertFalse(any("no function-entry metric" in item for item in both["limitations"]))
+        nested = self.reloaded_source(lambdaId="lambda_1")
+        self.assertEqual(nested["tests"][0]["functions"], [".desk.reprice"])
+        self.coverage["files"][0]["statementSites"][0]["lambdaDepth"] = 1
+        self.context["metrics"] = self.context["metrics"][:1]
+        inner = self.read()
+        self.assertEqual(inner["tests"][0]["functions"], [])
+        # An explicit zero-hit entry metric contradicts the inference and wins.
+        self.coverage["files"][0]["statementSites"][0]["lambdaDepth"] = 0
+        self.context["metrics"].append(dict(entry, hits=0))
+        self.assertEqual(self.read()["tests"][0]["functions"], [])
+
+    def test_contexts_without_any_hit_are_reported(self):
+        self.context["metrics"] = []
+        evidence = self.read()
+        self.assertEqual(evidence["tests"][0]["functions"], [])
+        self.assertTrue(any("No test context recorded a coverage hit" in item for item in evidence["limitations"]))
+        self.assertFalse(any("No test context recorded" in item for item in self.reloaded_source()["limitations"]))
+
     def test_branch_metric_requires_agreement_between_index_and_label(self):
         metric = dict(self.context["metrics"][0], kind="branch", edgeIndex=0, edgeLabel="false", hits=1)
         self.context["metrics"] = [metric]

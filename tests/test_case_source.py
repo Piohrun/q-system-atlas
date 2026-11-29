@@ -26,19 +26,70 @@ class CaseSourceTests(unittest.TestCase):
         with grammar() as lib:
             cls.catalog = declarations((HERE/"test_controls.q").read_bytes(),lib)
 
-    def review(self, report=None, side="head"):
+    def review(self, report=None, side="head", records="recorded"):
         if report is None:
             report = self.report[side]
         source = self.root/"run.json"
         source.write_text(json.dumps(report))
         args = [ROOT/"qatlas","review","--repo",self.repo,"--base",self.refs["base"],"--head",self.refs["head"],
-                "--"+side+"-report",source,"--"+side+"-coverage",HERE/"recorded"/side/"coverage.json","--format","json"]
+                "--"+side+"-report",source,"--"+side+"-coverage",HERE/records/side/"coverage.json","--format","json"]
         return json.loads(subprocess.check_output(args))
 
     def test_all_frozen_native_locations_match_each_revision(self):
+        self.check_frozen_locations("recorded", "2.3.0")
+
+    def test_frozen_locations_match_the_current_resq_release(self):
+        """The same protocol, collected natively with resQ 2.4.1, yields the same source candidates."""
+        self.check_frozen_locations("recorded-2.4.1", "2.4.1")
+        old, new = (json.loads((HERE/name/"receipt.json").read_bytes()) for name in ("recorded", "recorded-2.4.1"))
         for side in self.refs:
-            evidence = self.review(side=side)["test_plan"]["runs"][side]
-            raw = {(t["caseId"] or t["testId"]):t for t in self.report[side]["tests"]}
+            self.assertEqual(new[side]["commit"], self.refs[side])
+            self.assertEqual(new[side]["cases"], old[side]["cases"])
+
+    def test_current_release_without_line_annotations_withholds_ambiguous_cases(self):
+        for side in self.refs:
+            report = json.loads((HERE/"recorded-2.4.1/no-lines"/side/"test-results.json").read_bytes())
+            self.assertTrue(all(t["line"] is None for t in report["tests"]))
+            tests = self.review(report, side, "recorded-2.4.1/no-lines")["test_plan"]["runs"][side]["tests"]
+            located = {t["label"]: t["case_source"]["declaration"]["line"] for t in tests
+                       if t["case_source"]["state"] == "candidate"}
+            self.assertEqual(located, {"Risk pricing / repeated": 48 + (side == "head")})
+            self.assertEqual(len(tests), 11)
+
+    def test_other_release_lines_and_identity_algorithms_are_withheld(self):
+        from atlas.test_source import unsupported_framework
+        for version in ("2.0.0", "2.3.0", "2.4.1", "2.10.3", "2.5.0-rc.1"):
+            self.assertIsNone(unsupported_framework(dict(framework_version=version)), version)
+            self.assertIsNone(unsupported_framework(dict(framework_version=version,
+                                                         identity_algorithm="resq-test-case-id-v3")))
+        for version in ("1.8.1", "3.0.0", "2.4", "2", "02.4.1", "2.4.1 ", "", None, 2):
+            self.assertIn("2.x", unsupported_framework(dict(framework_version=version)), version)
+        self.assertIn("identity algorithm", unsupported_framework(
+            dict(framework_version="2.4.1", identity_algorithm="resq-test-case-id-v4")))
+        report = json.loads((HERE/"recorded-2.4.1/head/test-results.json").read_bytes())
+        for change in (dict(frameworkVersion="3.0.0"), dict(manifest={"identityAlgorithm": "resq-test-case-id-v4"})):
+            modified = dict(report, **change)
+            coverage = json.loads((HERE/"recorded-2.4.1/head/coverage.json").read_bytes())
+            coverage["frameworkVersion"] = modified["frameworkVersion"]
+            target = self.root/"coverage-variant"
+            target.mkdir(exist_ok=True)
+            (target/"head").mkdir(exist_ok=True)
+            (target/"head/coverage.json").write_text(json.dumps(coverage))
+            source = self.root/"variant.json"
+            source.write_text(json.dumps(modified))
+            args = [ROOT/"qatlas","review","--repo",self.repo,"--base",self.refs["base"],"--head",self.refs["head"],
+                    "--head-report",source,"--head-coverage",target/"head/coverage.json","--format","json"]
+            tests = json.loads(subprocess.check_output(args))["test_plan"]["runs"]["head"]["tests"]
+            self.assertEqual({t["case_source"]["state"] for t in tests}, {"withheld"}, change)
+            # The verdicts and function attribution remain available without the source match.
+            self.assertEqual(len(tests), 11)
+
+    def check_frozen_locations(self, records, version):
+        for side in self.refs:
+            report = json.loads((HERE/records/side/"test-results.json").read_bytes())
+            self.assertEqual(report["frameworkVersion"], version)
+            evidence = self.review(report, side, records)["test_plan"]["runs"][side]
+            raw = {(t["caseId"] or t["testId"]):t for t in report["tests"]}
             self.assertEqual(len(evidence["tests"]),11)
             for item in evidence["tests"]:
                 case = raw[item["id"]]

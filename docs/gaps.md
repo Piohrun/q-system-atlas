@@ -7,6 +7,8 @@
 
 Each result includes the q expression or target, the source line around its anchor, Git blob, UTF-8 byte position, function, and any declared process or capability. The JSON records the full revision, manifest blob and analysis rules fingerprint. For a computed peer, the report identifies the evidence needed to establish delivery. For an application through a parameter, it asks for the bound value's type; q can apply a function or index a table with the same syntax. The ordinary change review and explorer include this guidance alongside their source links.
 
+A nested-function gap marks a literal lambda whose application the source does not show. The calls and writes in its body are listed on the enclosing function with that qualifier, so a reader can follow them while the gap states what remains open. A namespace selected with `system "d .name"` at the top level of a script is read like `\d .name`. q binds later definitions in that namespace, and a lambda written in the same statement as the switch still resolves its own unqualified names in the namespace the statement started in. A computed namespace, such as `system "d ",string ns`, withholds the file's definitions.
+
 A comparison groups sites by path, owner, phase, rule and target. It shows changes in how often that group appeared. Moving a statement to a different line within the same file has no effect on that count. Each side retains its own occurrence IDs and source locations. A disappearing site may reflect a rewrite, a deletion, a new source binding or parser recovery. The report lists withheld files, so they cannot silently become evidence that an unknown was resolved. These counts cover the constructs the analyzer recognized.
 
 ## Startup and deferred views

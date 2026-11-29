@@ -7,7 +7,7 @@ from pathlib import Path
 from .join_fields import ASOF, STANDARD_TERNARY, candidate_lines
 from .dotted_columns import lines as dotted_lines, query_candidates
 from .qsql_names import output_label, template_fields
-from .analyze import COMPOUND_NAME, field, identifier, is_functional, iterator_application, line, local_names, parts, qualify, regular_symbol, syntax_encoding
+from .analyze import COMPOUND_NAME, applied_completely, field, identifier, is_functional, iterator_application, line, local_names, parts, projected_literal, qualify, regular_symbol, syntax_encoding
 
 OPERATORS = frozenset("+ - * % & | < > = <= >= <> ~ ! div mod in within like wavg wsum xbar xprev".split())
 UNARY = frozenset("abs avg count dev distinct first last max min neg null prd sqrt sum sums".split())
@@ -359,6 +359,29 @@ class QueryScan:
             self.note(row, "upsert may receive a table value, a named binding or a file handle.")
         self.note(row, "Record layout and the target schema are needed to map inserted fields.")
 
+    def lambda_rows(self, fn, dest, *, scope=None, iterator=None):
+        """Read the queries of a literal lambda that this expression applies, iterates or protects."""
+        body = field(fn, "body")
+        if body is None:
+            return
+        inner = QueryScan(self.source, self.namespace, self.owner, local_names(self.source, body, field(fn, "parameters")))
+        for row in inner.scan(body, local_flows=False):
+            if iterator is not None:
+                row.setdefault("enclosing_iterator", iterator)
+                row["iterator_path"] = [iterator, *row.get("iterator_path", [])]
+                if row["destination"]["kind"] == "return":
+                    row["destination"] = {"kind": "iterator-result", "name": self.owner}
+            else:
+                row.setdefault("lambda_scope", scope)
+                if row["destination"]["kind"] == "return":
+                    # The lambda's result is the value of the expression that applies it.
+                    row["destination"] = dict(dest)
+                if scope == "error-handler":
+                    self.note(row, "Inside an error handler. It runs when the protected expression signals.")
+                elif scope == "protected":
+                    self.note(row, "Inside a protected evaluation.")
+            self.records.append(row)
+
     def walk(self, node, dest):
         if node.tag == "func_definition":
             return
@@ -388,22 +411,39 @@ class QueryScan:
             iteration = iterator_application(self.source, node, self.bound)
             if iteration:
                 operator, operand, arguments, projected = iteration
+                literal = None if projected or self.top_scope else projected_literal(self.source, operand)
                 if operand is not None and operand.tag == "func_definition" and not projected:
-                    body = field(operand, "body")
-                    if body is not None:
-                        bound = local_names(self.source, body, field(operand, "parameters"))
-                        inner = QueryScan(self.source, self.namespace, self.owner, bound)
-                        for row in inner.scan(body, local_flows=False):
-                            row.setdefault("enclosing_iterator", operator)
-                            row["iterator_path"] = [operator, *row.get("iterator_path", [])]
-                            if row["destination"]["kind"] == "return":
-                                row["destination"] = {"kind": "iterator-result", "name": self.owner}
-                            self.records.append(row)
+                    self.lambda_rows(operand, dest, iterator=operator)
+                elif literal is not None:
+                    # {..}[ctx] each xs: the iterator completes the bracket projection.
+                    self.lambda_rows(literal, dest, iterator=operator)
+                    for arg in parts(field(operand, "parameters")):
+                        if arg is not None:
+                            self.walk(arg, {"kind": "intermediate", "name": self.owner})
                 elif operand is not None and operand.tag != "func_definition":
                     self.walk(operand, {"kind": "intermediate", "name": self.owner})
                 for arg in arguments:
                     if arg is not None:
                         self.walk(arg, {"kind": "intermediate", "name": self.owner})
+                return
+            literal = unparen(fn) if fn is not None and not self.top_scope else None
+            if literal is not None and literal.tag == "func_definition":
+                if applied_completely(self.source, literal, param, parts(param) if param is not None else [], left, right):
+                    self.lambda_rows(literal, dest, scope="applied")
+                for arg in args:
+                    if arg is not None:
+                        self.walk(arg, {"kind": "intermediate", "name": self.owner})
+                return
+            if (not self.top_scope and name in {"@", "."} and param is not None and len(args) == 3
+                    and all(arg is not None for arg in args) and unparen(args[0]).tag == "func_definition"):
+                # Protected evaluation: the lambda runs on the second argument, the third handles its error.
+                self.lambda_rows(unparen(args[0]), dest, scope="protected")
+                self.walk(args[1], {"kind": "intermediate", "name": self.owner})
+                handler = unparen(args[2])
+                if handler.tag == "func_definition":
+                    self.lambda_rows(handler, dest, scope="error-handler")
+                else:
+                    self.walk(args[2], {"kind": "intermediate", "name": self.owner})
                 return
             if param is not None and is_functional(name, args):
                 self.functional(node, name, args, dest)

@@ -52,7 +52,28 @@ def git(repo, *args):
 
 
 def resolve(repo: Path, ref: str) -> str:
-    return git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip()
+    proc = subprocess.run(**command(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"), capture_output=True)
+    if proc.returncode:
+        detail = proc.stderr.decode(errors="replace").strip()
+        if "not a git repository" in detail:
+            raise AtlasError(f"{repo} is not inside a Git repository. Pass the checkout with --repo.")
+        hint = ""
+        shallow = subprocess.run(**command(repo, "rev-parse", "--is-shallow-repository"), capture_output=True)
+        if shallow.returncode == 0 and shallow.stdout.strip() == b"true":
+            hint = " This is a shallow clone: fetch the commit first, for example with a full-depth CI checkout."
+        raise AtlasError(f"Cannot resolve {ref!r} to a commit in {repo}.{hint}" + (f" Git said: {detail}" if detail else ""))
+    return proc.stdout.decode().strip()
+
+
+def merge_base(repo: Path, target: str, head: str) -> str:
+    """Return the commit a branch review starts from: the best common ancestor of target and head."""
+    commits = [resolve(repo, ref) for ref in (target, head)]
+    proc = subprocess.run(**command(repo, "merge-base", *commits), capture_output=True)
+    found = proc.stdout.decode().strip()
+    if proc.returncode or not found:
+        raise AtlasError(f"{target!r} and {head!r} have no common ancestor in {repo}. "
+                         "Fetch the target branch's history or choose the base commit with --base.")
+    return found
 
 
 def entries(repo, revision):
@@ -118,16 +139,19 @@ def manifest(data):
         raise AtlasError(f"Invalid .qatlas.json: {exc}") from exc
     if not isinstance(obj, dict) or type(obj.get("schema_version")) is not int or obj["schema_version"] != 1:
         raise AtlasError(".qatlas.json requires schema_version 1")
-    if set(obj) - {"schema_version", "processes", "capabilities", "catalog", "tours", "deployment", "load_contexts", "release_inputs"}:
-        raise AtlasError("Unknown section in .qatlas.json")
+    sections = ("schema_version", "processes", "capabilities", "catalog", "tours", "deployment", "load_contexts", "release_inputs")
+    if unknown := sorted(set(obj) - set(sections)):
+        raise AtlasError(f"Unknown section in .qatlas.json: {unknown[0]!r}. The sections are {', '.join(sections[1:])}.")
     result = {}
     for key in ("processes", "capabilities"):
         rules = obj.get(key, {})
-        if not isinstance(rules, dict) or not all(
-            name and isinstance(patterns, list) and patterns and
-            all(isinstance(p, str) and p for p in patterns) for name, patterns in rules.items()
-        ):
-            raise AtlasError(f"Each {key} entry in .qatlas.json needs a name and a list of patterns")
+        if not isinstance(rules, dict):
+            raise AtlasError(f"Each {key} entry in .qatlas.json needs a name and a list of patterns. {key} must be an object.")
+        for name, patterns in rules.items():
+            if not (name and isinstance(patterns, list) and patterns and all(isinstance(p, str) and p for p in patterns)):
+                example = '{"RDB": ["src/*.q"]}' if key == "processes" else '{"Pricing": [".desk.*"]}'
+                raise AtlasError(f"Each {key} entry in .qatlas.json needs a name and a list of patterns. "
+                                 f"Check {name!r}. A valid entry looks like {example}.")
         result[key] = rules
     if "release_inputs" in obj:
         from .release_inputs import validate_inputs

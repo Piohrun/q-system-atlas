@@ -17,6 +17,7 @@ The existing job supplies a checkout with both commits and their Git objects alr
 | `ATLAS_BASE_RESULTS`, `ATLAS_HEAD_RESULTS` | Optional resQ v2 run directories. Each holds `test-results.json` and, when collected, `coverage.json`. Atlas checks recorded SHAs and joins coverage by run ID. |
 | `ATLAS_EVIDENCE_MANIFEST` | Optional Atlas JSON manifest for per-revision evidence. Use it to attach coverage and performance reports from separate runs of the same commit. Manifest paths are relative to the manifest. [Format and example](review-followons.md#attach-coverage-and-benchmarks-from-separate-runs) |
 | `ATLAS_BASE_JUNIT`, `ATLAS_HEAD_JUNIT` | Optional alternative for either revision. Supply one JUnit XML file containing suites and named test cases. Atlas labels the revision as user-assigned and displays case outcomes. A head XML file also populates the Jenkins tests tab when the JUnit plugin is installed. |
+| `ATLAS_BASE_MUTATION`, `ATLAS_HEAD_MUTATION` | Optional resQ `mutation-report.json` for that revision. A report from a resQ release after 2.4.1 records its commit and source digests, and Atlas links each survivor to the reviewed source. A report that records another commit fails collection. |
 | `ATLAS_BASE_STATE`, `ATLAS_HEAD_STATE` | Optional Atlas scenario JSON with observed values bound to exact source hashes. |
 | `ATLAS_BASE_TRACE`, `ATLAS_HEAD_TRACE` | Optional Atlas trace capture from the respective commit. Matching workload, runtime, producer, method and site allow a profile comparison. |
 | `ATLAS_HEAD_EXIT` | Optional numeric exit status from the upstream head test command. Preserve this when the job should collect the review after a test runner fails. |
@@ -32,7 +33,9 @@ env.ATLAS_HEAD_EXIT = sh(returnStatus: true, script: '''
 env.ATLAS_HEAD_RESULTS = 'artifacts'
 ```
 
-Use a fresh test-output directory for each run. For separate coverage and benchmark runs, capture the correctness command's status in `ATLAS_HEAD_EXIT` and set `ATLAS_EVIDENCE_MANIFEST` to the file that lists both runs. Omit `ATLAS_HEAD_RESULTS` when the manifest already names the head report. If the correctness runner terminates before writing a report, omit the corresponding report and coverage entries and preserve its nonzero exit status. Atlas can still build a review from source and any available evidence.
+Use a fresh test-output directory for each run, and list it in the application's `.gitignore` or place it outside the checkout. resQ records a dirty tree when Git shows an untracked file, so one step's report directory marks the next step's run dirty and Atlas then withholds that run's attribution. Run `"$ATLAS_HOME/qatlas" doctor --repo "$WORKSPACE" --results artifacts` on the agent to see how a run binds before the review stage. [Review a project tested with resQ](resq.md)
+
+For separate coverage and benchmark runs, capture the correctness command's status in `ATLAS_HEAD_EXIT` and set `ATLAS_EVIDENCE_MANIFEST` to the file that lists both runs. Omit `ATLAS_HEAD_RESULTS` when the manifest already names the head report. If the correctness runner terminates before writing a report, omit the corresponding report and coverage entries and preserve its nonzero exit status. Atlas can still build a review from source and any available evidence.
 
 ### Build outcome
 

@@ -5,7 +5,7 @@ from pathlib import Path
 import json
 import math
 
-from .evidence import _id, _object, _path, _rows, _text, artifact_receipt
+from .evidence import _display, _id, _object, _path, _rows, _text, artifact_receipt
 from .repository import AtlasError
 from .deployment_receipt import _hex
 
@@ -80,6 +80,65 @@ def _mutation_receipt(receipt_path, run, snapshot):
     return sources
 
 
+def _located(run, path):
+    """Name a path the report wrote relative to the directory resQ ran in as a repository path."""
+    prefix = run.get("working_directory")
+    return f"{prefix}/{path}" if prefix and path else path
+
+
+def _run_directory(doc, run, snapshot):
+    """A mutation run in a subdirectory of the repository names its files from that directory."""
+    from .evidence import working_directory
+    reported = set()
+    sources = doc.get("sources")
+    if isinstance(sources, dict):
+        reported.update(path for path in sources if _path(path) == path)
+    for key in ("mutants", "testFiles"):
+        rows = doc.get(key)
+        for row in rows if isinstance(rows, list) else ():
+            if isinstance(row, dict) and isinstance(row.get("file"), str) and _path(row["file"]):
+                reported.add(_path(row["file"]))
+    prefix, note = working_directory(reported, set(snapshot.blobs))
+    if prefix:
+        run["working_directory"] = prefix
+    if note:
+        run["path_note"] = note
+
+
+def _recorded_provenance(doc, run, snapshot):
+    """Check the commit and source digests resQ records before it runs a mutant.
+
+    A report from an older resQ has neither field and stays caller-assigned.
+    A recorded commit other than the reviewed one is the wrong artifact for
+    this revision. A dirty tree or a differing file leaves survivors unlinked.
+    """
+    if "vcs" not in doc:
+        return {}
+    vcs = _object(doc["vcs"], "mutation report vcs")
+    sha = _text(vcs.get("sha", ""), "mutation report vcs.sha")
+    if vcs.get("status") != "ok" or not sha:
+        return {}
+    if sha.lower() != snapshot.revision.lower():
+        raise AtlasError(f"The mutation report records commit {_display(sha)[:64]}. "
+                         f"This side of the review is {snapshot.revision}.")
+    if type(vcs.get("dirty")) is not bool:
+        raise AtlasError("The mutation report's dirty-tree indicator must be boolean.")
+    if vcs["dirty"]:
+        run["binding"] = "dirty"
+        return {}
+    run["binding"] = "resq-commit"
+    verified, differing = {}, []
+    for path, digest in _object(doc.get("sources", {}), "mutation report sources").items():
+        located = _located(run, path) if _path(path) == path else None
+        if located and _hex(digest, (64,)) and snapshot.hashes.get(located) == digest:
+            verified[located] = digest
+        else:
+            differing.append(_display(path)[:240])
+    if differing:
+        run["source_mismatches"] = sorted(differing)
+    return verified
+
+
 def mutations(path, receipt_path, snapshot, changes, side):
     raw = Path(path).read_bytes()
     doc = _object(json.loads(raw), "mutation report")
@@ -87,8 +146,14 @@ def mutations(path, receipt_path, snapshot, changes, side):
             or doc["schemaVersion"] != 1 or doc.get("framework", "resQ") != "resQ"):
         raise AtlasError("Expected a resq-mutation-report version 1.")
     changed = {(row["path"], row["name"]): i for i, row in enumerate(changes) if row.get(side)}
-    run = dict(artifact=artifact_receipt(raw), revision=snapshot.revision, counts={}, rows=[], filesystem_changes=[])
-    inventory = _mutation_receipt(receipt_path, run, snapshot)
+    run = dict(artifact=artifact_receipt(raw), revision=snapshot.revision, binding="user-assigned",
+               counts={}, rows=[], filesystem_changes=[])
+    _run_directory(doc, run, snapshot)
+    inventory = _recorded_provenance(doc, run, snapshot)
+    if receipt_path is not None:
+        # A CI receipt remains the stricter, independent statement about a clean checkout.
+        inventory = {**inventory, **_mutation_receipt(receipt_path, run, snapshot)}
+        run["binding"] = "receipt"
     for record in _rows(doc.get("filesChanged", []), "mutation filesChanged"):
         file = _path(_text(record.get("path"), "mutation changed file"))
         if file:
@@ -104,7 +169,7 @@ def mutations(path, receipt_path, snapshot, changes, side):
         seen.add(ident)
         if status != "survived":
             continue
-        file = _path(_text(entry.get("file"), "mutation file"))
+        file = _located(run, _path(_text(entry.get("file"), "mutation file")))
         function = _id(entry.get("function"), "mutation function")
         line = _nat(entry.get("line"), "mutation line", 1)
         column = _nat(entry.get("column"), "mutation column", 1)
@@ -125,6 +190,30 @@ def mutations(path, receipt_path, snapshot, changes, side):
     run["counts"] = dict(sorted(counts.items()))
     run["rows"].sort(key=lambda row: ("change_index" not in row, row["path"] or "", row["line"], row["column"], row["id"]))
     return run
+
+
+def mutation_binding_note(run):
+    note = _binding_note(run)
+    return note + " " + run["path_note"] if run.get("path_note") else note
+
+
+def _binding_note(run):
+    # A review exported before the binding was recorded carries only the optional receipt.
+    binding = run.get("binding") or ("receipt" if run.get("source_receipt") else "user-assigned")
+    if binding == "dirty":
+        return ("resQ recorded a tracked file that differed from the commit when the mutants were made. "
+                "Survivors are listed without links to committed q.")
+    if binding == "user-assigned":
+        return ("Revision supplied by the caller. resQ records the commit and source digests in reports written "
+                "inside a Git checkout by releases after 2.4.1; a source receipt serves an older report.")
+    if run["filesystem_changes"]:
+        return "resQ reported working-tree changes during mutation. Source attribution was withheld."
+    basis = "the receipt" if binding == "receipt" else "the commit and source digests recorded by resQ"
+    note = f"Atlas links survivors when {basis} and the source coordinates match the reviewed commit."
+    if run.get("source_mismatches"):
+        note += (f' {len(run["source_mismatches"])} recorded source digest(s) differ from the reviewed Git blob, '
+                 "for example after a line-ending conversion at checkout. Survivors in those files stay unlinked.")
+    return note
 
 
 def mutation_cards(survivors, index):
@@ -159,12 +248,7 @@ def render_quality(review):
     for side in ("base", "head"):
         if run := review.get("mutation", {}).get(side):
             counts = " · ".join(f"{n} {status}" for status, n in run["counts"].items()) or "No mutants reported."
-            if not run.get("source_receipt"):
-                note = "Revision supplied by the caller. A source receipt is needed to link a survivor to committed q."
-            elif run["filesystem_changes"]:
-                note = "resQ reported working-tree changes during mutation. Source attribution was withheld."
-            else:
-                note = "Atlas links survivors when the receipt and source coordinates match the reviewed commit."
+            note = mutation_binding_note(run)
             rows = []
             for row in run["rows"][:100]:
                 path = row["path"]

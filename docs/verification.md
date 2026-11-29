@@ -6,6 +6,12 @@ Synthetic replays exercise observable effects such as the price stored after an 
 
 Agent-labelled, pre-frozen source questions extend the historical review benchmark. The first public/synthetic batch found six gaps in 48 questions on the 0.4.0 tag. A second, independent public batch recorded the first-run results separately. [Static source acceptance](static-acceptance.md)
 
+## Checks added in the development version
+
+- **Function index against q's parser.** Native q 4.1 grouped and parsed the committed text of TorQ, the TorQ Finance Starter Pack, KX kdb, kdb-tick and resQ 2.4.1 without evaluating it. Across 2,843 functions and 4,129 references to indexed functions, the index disagreed with q on 389 names or references at commit `ddcca74` and on 2 now. Both remaining sites apply a named function through a trap, which the same syntax uses to amend data. [Method, results and limits](../examples/native_index/README.md)
+- **Malformed inputs.** A structural fuzzer damaged each field of real resQ 2.4.1 reports, coverage and mutation reports, Atlas state captures and traces, about 12,600 variants in all. Each run ended with a review or a one-line error. A token-level mutation of 414 real q files produced 16,560 sources and 1,500 two-revision repositories. The analyzer withheld what the grammar rejected and raised no exception.
+- **resQ releases.** The frozen case-source protocol gave identical identities and declaration lines on resQ 2.3.0 and 2.4.1. [resQ project guide](resq.md)
+
 ## Checks added in 0.4
 
 - **History.** Across nine TorQ first-parent changes, two commits altered the selected startup function. One changed a use of the subscriptions table's `table` field. Across three kdb+tick transitions, one changed the selected subscriber function. Seven specific expectations check this evidence, including source lines. [History cases](history.md)

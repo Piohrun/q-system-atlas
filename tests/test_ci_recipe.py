@@ -55,6 +55,28 @@ class PipelineRecipeTests(unittest.TestCase):
         self.assertEqual(review["profiles"]["pairs"][0]["function"], ".desk.reprice")
         self.assertEqual(self.stage("check-head", ATLAS_REVIEW_DIR=directory.name).returncode, 0)
 
+    def test_mutation_report_is_archived_with_survivors_linked_to_the_commit(self):
+        source = subprocess.check_output(["git", "-C", self.repo, "show", self.head + ":src/pricing.q"])
+        row = 1 + next(i for i, text in enumerate(source.split(b"\n")) if b"update" in text)
+        report = dict(schemaVersion=1, kind="resq-mutation-report", framework="resQ",
+                      vcs=dict(sha=self.head, branch="", dirty=False, status="ok"),
+                      sources={"src/pricing.q": hashlib.sha256(source).hexdigest()}, filesChanged=[],
+                      mutants=[dict(id=4, file="src/pricing.q", function=".desk.reprice", line=row,
+                                    column=1 + source.split(b"\n")[row - 1].index(b"update"), mutator="statement",
+                                    description="statement removed", status="survived", killedBy="")])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "mutation-report.json")
+            path.write_text(json.dumps(report))
+            directory, review = self.collect(ATLAS_HEAD_RESULTS=EVIDENCE / "head", ATLAS_HEAD_MUTATION=path)
+            survivor, = review["mutation"]["head"]["rows"]
+            self.assertIs(survivor["source_verified"], True)
+            self.assertIn("mutant 4", (directory / "review.html").read_text())
+            report["vcs"]["sha"] = self.base
+            path.write_text(json.dumps(report))
+            wrong = self.stage("collect", ATLAS_HEAD_MUTATION=path)
+            self.assertEqual(wrong.returncode, 1)
+            self.assertIn(f"records commit {self.base}", wrong.stderr)
+
     def separate_runs(self, directory):
         manifest_path = directory / "evidence.json"
         head = EVIDENCE / "head"

@@ -65,6 +65,24 @@ class ChangedLineCoverage(unittest.TestCase):
         self.attach()
         self.assertNotIn("changed_line_coverage", self.change)
 
+    def test_top_level_statement_hits_identify_the_entered_function(self):
+        """A reloaded source loses resQ's function probes; its statement probes still name the test."""
+        def entered(**fields):
+            self.file["statementSites"] = [raw_site("statement", **fields)]
+            found = {}
+            hits = {(self.path, "statement", "statement_1", -1): {"case-1": 1}}
+            resq_sites.collect([self.file], hits, set(), found)
+            return found
+
+        self.assertEqual(entered(lambdaDepth=0, anonymous=False), {(self.path, ".book.tier"): {"case-1"}})
+        # A nested lambda can run after its defining call returned, and an older report has no depth.
+        for fields in (dict(lambdaDepth=1, anonymous=False), dict(lambdaDepth=0, anonymous=True), dict(),
+                       dict(lambdaDepth=0, anonymous=False, function="")):
+            self.assertEqual(entered(**fields), {}, fields)
+        found = {}
+        resq_sites.collect([self.file], {(self.path, "branch", "branch_1", 0): {"case-1": 1}}, set(), found)
+        self.assertEqual(found, {})
+
     def test_swapped_outcome_and_contradictory_hits(self):
         self.file["branches"][0]["edges"][1]["index"] = 0
         with self.assertRaises(ValueError):

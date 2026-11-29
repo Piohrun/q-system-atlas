@@ -115,7 +115,7 @@ def _cache_sources(files, library, read, cache, persist):
         for oid, parsed in zip(pending, analyze_batch([data for data, _, _ in pending.values()], library)):
             _, lines, digest = pending[oid]
             cache[oid] = parsed, lines, digest
-            if persist:
+            if persist and not parsed.get("transient"):
                 persist.put(oid, parsed)
         pending.clear()
 
@@ -150,7 +150,11 @@ def index(repo, revision, library, read, cache, *, persist=None):
     config_entry = next((f for f in files if f.path == ".qatlas.json"), None)
     if config_entry and (config_entry.mode == "120000" or config_entry.size > 1024 * 1024):
         raise AtlasError(f"{revision[:12]}: .qatlas.json must be a regular file under 1 MiB")
-    config = manifest(read(config_entry.oid) if config_entry else None)
+    try:
+        config = manifest(read(config_entry.oid) if config_entry else None)
+    except AtlasError as exc:
+        # A review reads the manifest of each revision. Say which commit holds the rejected one.
+        raise AtlasError(f"{exc} (at revision {revision[:12]})") from exc
     snap = Snapshot(revision, config=config, manifest_blob=config_entry.oid if config_entry else None)
     _cache_sources(files, library, read, cache, persist)
     for entry in files:

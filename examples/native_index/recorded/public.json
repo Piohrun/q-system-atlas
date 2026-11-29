@@ -1,0 +1,121 @@
+{
+ "baseline_atlas_commit": "ddcca74fb3697fa1b76f13f1f4f5b02547a07c8b",
+ "corpora": [
+  {
+   "baseline_counts": {
+    "functions compared": 1158,
+    "indexed definition q does not bind": 0,
+    "indexed function q references, no fact": 55,
+    "lambda q binds, absent from the index": 2,
+    "references to indexed functions": 1256
+   },
+   "corpus": "TorQ",
+   "counts": {
+    "application q holds as query data": 3,
+    "definition inside a longer statement": 1,
+    "files compared": 218,
+    "functions compared": 1160,
+    "indexed function q references, no fact": 2,
+    "indexed projection or other callable": 33,
+    "references to indexed functions": 1256
+   },
+   "differences": {
+    "indexed function q references, no fact": [
+     "code/processes/gateway.q:373 .gw.asyncexecjpts -> .gw.getserverids",
+     "code/processes/gateway.q:422 .gw.syncexecjpre36 -> .gw.getserverids"
+    ]
+   },
+   "repository": "https://github.com/DataIntellectTech/TorQ",
+   "revision": "629c93302d39b86d3216f5bec6450fbe30212fa2",
+   "tracked_q_files": 218
+  },
+  {
+   "baseline_counts": {
+    "functions compared": 29,
+    "indexed definition q does not bind": 0,
+    "indexed function q references, no fact": 0,
+    "lambda q binds, absent from the index": 0,
+    "references to indexed functions": 14
+   },
+   "corpus": "TorQ-Finance-Starter-Pack",
+   "counts": {
+    "files compared": 24,
+    "functions compared": 29,
+    "references to indexed functions": 14
+   },
+   "differences": {},
+   "repository": "https://github.com/DataIntellectTech/TorQ-Finance-Starter-Pack",
+   "revision": "50fcd5ad6d8e50fcd71965010ce38a1fccdad87b",
+   "tracked_q_files": 24
+  },
+  {
+   "baseline_counts": {
+    "functions compared": 145,
+    "indexed definition q does not bind": 0,
+    "indexed function q references, no fact": 11,
+    "lambda q binds, absent from the index": 0,
+    "references to indexed functions": 122
+   },
+   "corpus": "kdb",
+   "counts": {
+    "application q holds as query data": 5,
+    "files compared": 44,
+    "files q did not parse in full": 1,
+    "files the index withheld or read in part": 1,
+    "functions compared": 145,
+    "indexed projection or other callable": 1,
+    "references to indexed functions": 122
+   },
+   "differences": {},
+   "repository": "https://github.com/KxSystems/kdb",
+   "revision": "1daebf73349199b1318649fc2c5656cab2b4a7f2",
+   "tracked_q_files": 46
+  },
+  {
+   "baseline_counts": {
+    "functions compared": 14,
+    "indexed definition q does not bind": 0,
+    "indexed function q references, no fact": 1,
+    "lambda q binds, absent from the index": 0,
+    "references to indexed functions": 9
+   },
+   "corpus": "kdb-tick",
+   "counts": {
+    "files compared": 3,
+    "functions compared": 14,
+    "references to indexed functions": 9
+   },
+   "differences": {},
+   "repository": "https://github.com/KxSystems/kdb-tick",
+   "revision": "85c08ff192b0a103b323246c7300a37919be6159",
+   "tracked_q_files": 3
+  },
+  {
+   "baseline_counts": {
+    "functions compared": 1473,
+    "indexed definition q does not bind": 22,
+    "indexed function q references, no fact": 276,
+    "lambda q binds, absent from the index": 22,
+    "references to indexed functions": 2718
+   },
+   "corpus": "resQ 2.4.1",
+   "counts": {
+    "application q holds as query data": 3,
+    "definition inside a longer statement": 16,
+    "files compared": 208,
+    "files the index withheld or read in part": 71,
+    "functions compared": 1495,
+    "indexed projection or other callable": 2,
+    "references to indexed functions": 2728
+   },
+   "differences": {},
+   "repository": "https://github.com/Piohrun/resq",
+   "revision": "db6bdf7e6a73554e07a5dd387003438c814f67e2",
+   "tracked_q_files": 279
+  }
+ ],
+ "note": "Counts from examples/native_index/check.py. baseline_counts were measured with the same check on the baseline Atlas commit.",
+ "q_release": "2026.05.01",
+ "q_version": "4.1",
+ "schema_version": 1
+}

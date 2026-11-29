@@ -7,13 +7,14 @@ The offline PR review accepts optional evidence from a CI job or an approved loc
 ```sh
 ./qatlas bundle --repo /path/to/project --base BASE --head HEAD --out review \
   --head-report artifacts/test-results.json \
-  --head-mutation artifacts/mutation-report.json \
-  --head-mutation-receipt artifacts/mutation-receipt.json
+  --head-mutation artifacts/mutation-report.json
 ```
 
 Open **Mutation and benchmarks**. For a surviving mutant with checked source, the changed function also lists the mutant beside its source diff. A survivor identifies a change that the mutant's selected tests let through. Some survivors are equivalent mutations, so open the expression and examine the assertions before treating it as a coverage gap.
 
-A resQ v1 mutation report lacks a Git revision. A CI producer can record the reviewed commit, report bytes, and source bytes from the clean checkout used for the mutation run. Atlas verifies them against Git and shows unverified results without source attribution when the receipt is absent or resQ reports workspace changes. Use `--base-mutation` and `--base-mutation-receipt` for the base side.
+A mutation report from a resQ release after 2.4.1 records `vcs` and `sources`: the commit, whether a tracked file differed from it, and the SHA-256 of each mutated source file, all taken before any mutant runs. Atlas compares them with the reviewed commit and its Git blobs. A matching clean commit links each survivor to its source. A report that records another commit is rejected for that side. A dirty tree, or a file whose digest differs from the reviewed blob, leaves the affected survivors listed without source links, and the review says which. Atlas also withholds the links when resQ reports workspace changes during the run. Use `--base-mutation` for the base side.
+
+A report from resQ 2.4.1 or earlier lacks a Git revision. For such a report a CI producer can record the reviewed commit, report bytes and source bytes from the clean checkout used for the mutation run, and pass the receipt with `--head-mutation-receipt` or `--base-mutation-receipt`. Atlas verifies the receipt against Git. Without it the results appear without source attribution.
 
 ```json
 {

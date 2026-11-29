@@ -24,10 +24,34 @@ def _check_keys(fields, allowed, location):
         raise AtlasError(f"Unknown evidence manifest field in {location}: {extra[0]!r}.")
 
 
+# The names a resQ run writes into its -outDir.
+RESULT_FILES = (("report", "test-results.json"), ("coverage", "coverage.json"), ("mutation", "mutation-report.json"))
+
+
+def _results_directory(side, directory, fields):
+    """Use the artifacts present in one resQ output directory for a revision."""
+    directory = Path(directory)
+    if not directory.is_dir():
+        raise AtlasError(f"The {side} results directory does not exist: {directory}")
+    found = {key: directory / name for key, name in RESULT_FILES if (directory / name).is_file()}
+    if not found:
+        raise AtlasError(f"The {side} results directory {directory} holds none of "
+                         + ", ".join(name for _, name in RESULT_FILES) + ".")
+    if "coverage" in found and "report" not in found:
+        raise AtlasError(f"{found['coverage']} needs the test-results.json from the same resQ run beside it.")
+    for key, path in found.items():
+        if key in fields:
+            raise AtlasError(f"Set the {side} {key} with --{side}-results or its own flag once.")
+        fields[key] = path
+
+
 def review_inputs(args):
     paths = {side: {key: path for key in FLAG_FIELDS
                     if (path := getattr(args, f"{side}_{key}", None)) is not None}
              for side in SIDES}
+    for side in SIDES:
+        if (directory := getattr(args, f"{side}_results", None)) is not None:
+            _results_directory(side, directory, paths[side])
     path = getattr(args, "evidence_manifest", None)
     if path is None:
         return paths, None

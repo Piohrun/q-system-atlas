@@ -62,6 +62,8 @@ def conditional_paths(source, op, args):
 
 
 class StartupScan(FunctionScan):
+    scan_nested = False
+
     def __init__(self, source, namespace):
         super().__init__(source, namespace, {}, set(), spans=True)
 

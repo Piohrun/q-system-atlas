@@ -22,7 +22,9 @@ def public_extract(report,cov):
     return result,coverage
 
 
-PIN = "a3a84159bff04d218b53fcec11b932de42072728"
+PINS = {"2.3.0": "a3a84159bff04d218b53fcec11b932de42072728",
+        "2.4.1": "db6bdf7e6a73554e07a5dd387003438c814f67e2"}
+PIN = PINS["2.3.0"]
 
 
 def fixture(repo):
@@ -40,11 +42,11 @@ def fixture(repo):
     return refs
 
 
-def capture(root, checkout, *, no_lines=False):
+def capture(root, checkout, *, no_lines=False, release="2.3.0"):
     if root.exists():
         raise ValueError("Use a new output directory.")
-    if subprocess.check_output(["git","-C",checkout,"rev-parse","HEAD"],text=True).strip()!=PIN:
-        raise ValueError("Use the staged public resQ release specified in protocol.json.")
+    if subprocess.check_output(["git","-C",checkout,"rev-parse","HEAD"],text=True).strip()!=PINS[release]:
+        raise ValueError(f"Use the staged public resQ {release} release pinned in capture.py.")
     root.mkdir(parents=True)
     project=root/"project"
     refs=fixture(project)
@@ -81,5 +83,6 @@ if __name__=="__main__":
     p.add_argument("--work",type=Path,required=True)
     p.add_argument("--public-resq",type=Path,required=True)
     p.add_argument("--no-lines",action="store_true",help="Use the public release’s no-line-annotations mode.")
+    p.add_argument("--release",choices=sorted(PINS),default="2.3.0",help="Pinned public resQ release of the staged checkout.")
     args=p.parse_args()
-    capture(args.work.resolve(),args.public_resq.resolve(),no_lines=args.no_lines)
+    capture(args.work.resolve(),args.public_resq.resolve(),no_lines=args.no_lines,release=args.release)

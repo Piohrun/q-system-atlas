@@ -31,6 +31,38 @@ class IteratorLineageTests(unittest.TestCase):
             raise AssertionError(result["diagnostics"])
         return {d["name"]: d for d in result["definitions"]}
 
+    def test_queries_in_applied_protected_and_projected_lambdas_belong_to_the_function(self):
+        defs = self.parse("""\\d .desk
+plain:{[a] update px:2*px from `trade}
+guarded:{[a] @[{update px:2*px from `trade};a;{delete from `errs}]}
+applied:{[a] r:{update px:2*px from `trade}[a]; r}
+juxtaposed:{[a] {select sz from quote} a}
+context:{[a;c] {[c;x] select from trade where sym=c}[c] each a}
+stored:{[a] h:{select sz from quote}; h a}
+partial:{[a] {[x;y] select sz from quote}[a]}
+""")
+        def rows(name):
+            return [(q["operation"], q["inputs"][0]["name"], q["destination"]["kind"], q.get("lambda_scope"),
+                     q.get("iterator_path")) for q in defs[".desk." + name]["lineage"]]
+        self.assertEqual(rows("plain"), [("update", "trade", "named-table", None, None)])
+        self.assertEqual(rows("guarded"), [("update", "trade", "named-table", "protected", None),
+                                           ("delete", "errs", "named-table", "error-handler", None)])
+        handler = defs[".desk.guarded"]["lineage"][1]
+        self.assertTrue(any("error handler" in note for note in handler["unknown"]), handler)
+        self.assertEqual(rows("applied"), [("update", "trade", "named-table", "applied", None)])
+        # The lambda's result is the value of the expression that applies it.
+        self.assertEqual(rows("juxtaposed"), [("select", ".desk.quote", "return", "applied", None)])
+        self.assertEqual(rows("context"), [("select", ".desk.trade", "iterator-result", None, ["each"])])
+        # A stored lambda and a projection supply no evidence that their queries ran here.
+        self.assertEqual(rows("stored"), [])
+        self.assertEqual(rows("partial"), [])
+        writes = {name: {(f["kind"], f["target"], f.get("lambda_scope")) for f in defs[".desk." + name]["facts"]
+                         if f["kind"] == "write-table-by-name"} for name in ("plain", "guarded", "applied")}
+        self.assertEqual(writes["plain"], {("write-table-by-name", "trade", None)})
+        self.assertEqual(writes["guarded"], {("write-table-by-name", "trade", "protected"),
+                                             ("write-table-by-name", "errs", "error-handler")})
+        self.assertEqual(writes["applied"], {("write-table-by-name", "trade", "applied")})
+
     def test_applied_literals_have_scoped_lineage_and_operator_provenance(self):
         shapes = {"fixed": ["each"], "glyph": ["'"], "bracket": ["each"], "nested": ["each", "each"], "fold": ["over"]}
         for name, operators in shapes.items():

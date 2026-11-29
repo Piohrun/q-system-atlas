@@ -26,7 +26,7 @@ export QATLAS_PARSER_DIR=/opt/atlas/parsers/q-release
 ./qatlas review --repo /work/book --base HEAD~1 --head HEAD --cache /work/cache/atlas.sqlite --html review.html
 ```
 
-Set an absolute path explicitly. Atlas reads `manifest.json` and `q.so` from that directory. It checks the current CLI, grammar sources, language ABI, platform and library digest, then uses the CLI to load the library and parse the known function before opening the parse cache. Analysis runs directly against the selected library. A project checkout supplies the source blobs to analyze. Atlas never discovers a parser directory or compiler settings from that checkout.
+Run `./qatlas doctor` on the analyst machine to confirm the installed CLI and the prepared directory before the first review. Set an absolute path explicitly. Atlas reads `manifest.json` and `q.so` from that directory. It checks the current CLI, grammar sources, language ABI, platform and library digest, then uses the CLI to load the library and parse the known function before opening the parse cache. Analysis runs directly against the selected library. A project checkout supplies the source blobs to analyze. Atlas never discovers a parser directory or compiler settings from that checkout.
 
 If source, platform, library or CLI checks fail, prepare a matching bundle or restore the originally distributed files. Unset `QATLAS_PARSER_DIR` to use the ordinary temporary build on a machine with `cc`. The cache key and report provenance use the language sources and tool version in both modes. A cache built on a preparation host can be reused locally with the matching Atlas release.
 

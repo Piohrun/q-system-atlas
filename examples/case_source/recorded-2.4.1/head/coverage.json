@@ -1,0 +1,310 @@
+{
+  "contextMeasurement": {
+    "contextLimit": 10000,
+    "contexts": [
+      {
+        "attempt": 0,
+        "contextId": "case_b47f57c2bb4d0a36b3a36eb6003cbdfb",
+        "description": "checks a tier [case 1]",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "case_b47f57c2bb4d0a36b3a36eb6003cbdfb",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_e2bc7859500f84cb44a5c68cd1d3760a"
+      },
+      {
+        "attempt": 0,
+        "contextId": "case_bd746c8e783769816c3982991199d9e2",
+        "description": "checks a tier [case 2]",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "case_bd746c8e783769816c3982991199d9e2",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_e2bc7859500f84cb44a5c68cd1d3760a"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_1991a39c259b879e44f1a1a5becd1132",
+        "description": "generated name",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_1991a39c259b879e44f1a1a5becd1132",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_1991a39c259b879e44f1a1a5becd1132"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_210c8529395e58962633afd339cfed4e",
+        "description": "repeated",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_210c8529395e58962633afd339cfed4e",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Risk pricing",
+        "testId": "test_210c8529395e58962633afd339cfed4e"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_2a71e81b24ca59365205224aefe8e2ed",
+        "description": "runtime rows",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_2a71e81b24ca59365205224aefe8e2ed",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 2,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_2a71e81b24ca59365205224aefe8e2ed"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_42dd793b86e866857ad15f0c0d963cf1",
+        "description": "repeated (2)",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_42dd793b86e866857ad15f0c0d963cf1",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_42dd793b86e866857ad15f0c0d963cf1"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_4ac5dc26e9645e3ff7566dc1378ea8bf",
+        "description": "checks price and a conditional floor",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_4ac5dc26e9645e3ff7566dc1378ea8bf",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_4ac5dc26e9645e3ff7566dc1378ea8bf"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_9426120da13cabe7ad77b63a26e5dc41",
+        "description": "a helper owns the assertion",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_9426120da13cabe7ad77b63a26e5dc41",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_9426120da13cabe7ad77b63a26e5dc41"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_a8201c327b8c11e0bb857c8d402347ca",
+        "description": "repeated",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_a8201c327b8c11e0bb857c8d402347ca",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_a8201c327b8c11e0bb857c8d402347ca"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_b2d51c5b7e028cd748ab7fe24d470121",
+        "description": "a local word and quoted decoys",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_b2d51c5b7e028cd748ab7fe24d470121",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_b2d51c5b7e028cd748ab7fe24d470121"
+      },
+      {
+        "attempt": 0,
+        "contextId": "test_ee6af03a926e7b97e2104b9bdbc15317",
+        "description": "keeps the row count",
+        "file": "tests/test_controls.q",
+        "kind": "test",
+        "metrics": [
+          {
+            "contextId": "test_ee6af03a926e7b97e2104b9bdbc15317",
+            "edgeIndex": -1,
+            "edgeLabel": "",
+            "file": "src/pricing.q",
+            "function": ".desk.net",
+            "hits": 1,
+            "kind": "function",
+            "metricId": "metric_11e2a723237f265c3c268b923b8e5913",
+            "siteId": ""
+          }
+        ],
+        "suite": "Desk pricing",
+        "testId": "test_ee6af03a926e7b97e2104b9bdbc15317"
+      }
+    ],
+    "detail": "test",
+    "enabled": true,
+    "entryLimit": 250000,
+    "schemaVersion": 1,
+    "summary": {
+      "branchHits": 0,
+      "contextsStored": 11,
+      "droppedMetricHits": 0,
+      "functionHits": 12,
+      "metricEntriesStored": 11,
+      "overflowActivations": 0,
+      "statementHits": 0,
+      "truncated": false,
+      "unattributedHits": 0
+    }
+  },
+  "framework": "resQ",
+  "frameworkVersion": "2.4.1",
+  "kind": "resq-coverage",
+  "runId": "run_7e7f78ea2e8abb649cb665567d9d0ddd",
+  "schemaVersion": 2,
+  "summary": {
+    "branchInstrumentationComplete": false,
+    "branchInstrumentationPercent": 0,
+    "branchMode": false,
+    "branchPercent": 0,
+    "branchSitesEligible": 0,
+    "branchSitesInstrumented": 0,
+    "branchesFound": 0,
+    "branchesHit": 0,
+    "fallbackCounts": {
+      "function_wrapper_unavailable": 0,
+      "rewrite_rejected": 0,
+      "source_not_loaded": 0,
+      "statement_mode_disabled": 1
+    },
+    "filesFound": 1,
+    "filesLoaded": 1,
+    "filesWithStatements": 0,
+    "functionInstrumentationPercent": 100,
+    "functionPercent": 100,
+    "functionsEligible": 1,
+    "functionsFound": 1,
+    "functionsHit": 1,
+    "functionsInstrumented": 1,
+    "linePercent": 0,
+    "linesFound": 0,
+    "linesHit": 0,
+    "sourceParseComplete": true,
+    "sourceParseDiagnostics": [],
+    "statementFunctionsEligible": 1,
+    "statementFunctionsInstrumented": 0,
+    "statementInstrumentationComplete": false,
+    "statementInstrumentationPercent": 0,
+    "statementMode": false,
+    "statementSiteInstrumentationComplete": false,
+    "statementSiteInstrumentationPercent": 0,
+    "statementSitePercent": 0,
+    "statementSitesFound": 1,
+    "statementSitesHit": 0,
+    "statementSitesInstrumented": 0
+  }
+}
