@@ -125,6 +125,41 @@ class EvidenceTests(unittest.TestCase):
         for term in ("dirty", "incomplete test run", "omitted some evidence"):
             self.assertIn(term, limitations)
 
+    def test_a_dirty_tree_without_changed_or_untracked_q_source_keeps_its_commit(self):
+        """A resQ release after 2.4.1 says what kind of difference git reported."""
+        def binding(**vcs):
+            self.report["run"]["vcs"] = dict(sha=self.sha, branch="main", status="ok", **vcs)
+            result = self.read()
+            return result["revision_binding"], " ".join(result["limitations"])
+        # A report directory an earlier job step left in the checkout.
+        kind, notes = binding(dirty=True, trackedDirty=False, untrackedSources=0)
+        self.assertEqual(kind, "resq-commit")
+        self.assertIn("untracked files in the checkout, none of them q source", notes)
+        self.assertNotIn("dirty working tree", notes)
+        self.assertEqual(self.read()["tests"][0]["functions"], [".desk.reprice"])
+        kind, notes = binding(dirty=True, trackedDirty=True, untrackedSources=0)
+        self.assertEqual(kind, "dirty")
+        self.assertIn("A tracked file differed from the commit", notes)
+        kind, notes = binding(dirty=True, trackedDirty=False, untrackedSources=2)
+        self.assertEqual(kind, "dirty")
+        self.assertIn("2 q file(s) in the checkout were untracked", notes)
+        # Without the count git could not list the untracked files; an older resQ records neither field.
+        for vcs in (dict(trackedDirty=False), {}):
+            kind, notes = binding(dirty=True, **vcs)
+            self.assertEqual(kind, "dirty", vcs)
+            self.assertIn(".gitignore", notes)
+        self.assertEqual(binding(dirty=False, trackedDirty=False, untrackedSources=0)[0], "resq-commit")
+        for vcs in (dict(trackedDirty="no", untrackedSources=0), dict(trackedDirty=False, untrackedSources=-1),
+                    dict(trackedDirty=False, untrackedSources=True), dict(trackedDirty=0, untrackedSources=0)):
+            self.report["run"]["vcs"] = dict(sha=self.sha, branch="main", status="ok", dirty=True, **vcs)
+            with self.assertRaisesRegex(ValueError, "run.vcs"):
+                self.read()
+        # The manifest carries the dirty flag too; the run's detail explains both.
+        self.report["run"]["vcs"] = dict(sha=self.sha, branch="main", status="ok", dirty=True,
+                                         trackedDirty=False, untrackedSources=0)
+        self.report["manifest"] = {"revision": dict(sha=self.sha, branch="main", dirty=True, status="ok")}
+        self.assertEqual(self.read()["revision_binding"], "resq-commit")
+
     def test_aggregates_never_create_per_test_hits(self):
         del self.coverage["contextMeasurement"]
         result = self.read()

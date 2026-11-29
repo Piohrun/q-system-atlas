@@ -33,7 +33,7 @@ env.ATLAS_HEAD_EXIT = sh(returnStatus: true, script: '''
 env.ATLAS_HEAD_RESULTS = 'artifacts'
 ```
 
-Use a fresh test-output directory for each run, and list it in the application's `.gitignore` or place it outside the checkout. resQ records a dirty tree when Git shows an untracked file, so one step's report directory marks the next step's run dirty and Atlas then withholds that run's attribution. Run `"$ATLAS_HOME/qatlas" doctor --repo "$WORKSPACE" --results artifacts` on the agent to see how a run binds before the review stage. [Review a project tested with resQ](resq.md)
+Use a fresh test-output directory for each run, and list it in the application's `.gitignore` or place it outside the checkout. resQ records a dirty tree when Git shows an untracked file, so one step's report directory marks the next step's run dirty and Atlas then withholds that run's attribution. A resQ report that also records what kind of difference Git saw is bound to its commit when no q source was changed or untracked. Run `"$ATLAS_HOME/qatlas" doctor --repo "$WORKSPACE" --results artifacts` on the agent to see how a run binds before the review stage. [Review a project tested with resQ](resq.md)
 
 For separate coverage and benchmark runs, capture the correctness command's status in `ATLAS_HEAD_EXIT` and set `ATLAS_EVIDENCE_MANIFEST` to the file that lists both runs. Omit `ATLAS_HEAD_RESULTS` when the manifest already names the head report. If the correctness runner terminates before writing a report, omit the corresponding report and coverage entries and preserve its nonzero exit status. Atlas can still build a review from source and any available evidence.
 

@@ -211,6 +211,23 @@ class SubdirectoryRunTests(unittest.TestCase):
         self.assertIsNone(working_directory(reported, tracked, "/ci/workspace/elsewhere")[0])
         self.assertIsNone(working_directory(reported, tracked, "relative/risk")[0])
 
+    def test_a_recorded_path_base_needs_no_inference(self):
+        from atlas.evidence import working_directory
+        tracked = {"desk/src/pricing.q", "desk/tests/test_pricing.q", "risk/src/pricing.q", "risk/tests/test_pricing.q"}
+        reported = {"src/pricing.q", "tests/test_pricing.q"}
+        # Two subprojects share the layout. The report says which one it ran in.
+        self.assertEqual(working_directory(reported, tracked, declared="risk"), ("risk", None))
+        self.assertEqual(working_directory({"risk/src/pricing.q"}, tracked, declared=""), ("", None))
+        self.assertEqual(working_directory(set(), tracked, declared="risk"), ("risk", None))
+        prefix, note = working_directory(reported, tracked, declared="elsewhere")
+        self.assertIsNone(prefix)
+        self.assertIn("under the directory it records, for example elsewhere/src/pricing.q", note)
+        prefix, note = working_directory(reported, tracked, declared="")
+        self.assertIsNone(prefix)
+        for invalid in ("/abs", "../up", "a/../b", 3, "risk\x00"):
+            with self.assertRaisesRegex(ValueError, "pathBase"):
+                working_directory(reported, tracked, declared=invalid)
+
     def project(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -273,6 +290,31 @@ class SubdirectoryRunTests(unittest.TestCase):
         status, out, _ = run("doctor", "--repo", repo, "--ref", head, "--results", root / "run")
         self.assertEqual(status, 0)
         self.assertIn("relative to kdb/", out)
+        # A report that records where its paths start is matched there without a note.
+        report["run"]["vcs"].update(status="ok", pathBase="kdb")
+        (root / "run/test-results.json").write_text(json.dumps(report))
+        mutation["vcs"]["pathBase"] = "kdb"
+        (root / "run/mutation-report.json").write_text(json.dumps(mutation))
+        status, out, err = run("review", "--repo", repo, "--base", base, "--head", head, "--head-results", root / "run",
+                               "--format", "json")
+        self.assertEqual(status, 0, err)
+        stated = json.loads(out)
+        self.assertEqual(stated["evidence"]["head"]["working_directory"], "kdb")
+        self.assertFalse(any("relative to kdb/" in item for item in stated["evidence"]["head"]["limitations"]))
+        self.assertEqual(stated["evidence"]["head"]["tests"], review["evidence"]["head"]["tests"])
+        self.assertEqual(stated["mutation"]["head"]["working_directory"], "kdb")
+        self.assertNotIn("path_note", stated["mutation"]["head"])
+        self.assertIs(stated["mutation"]["head"]["rows"][0]["source_verified"], True)
+        # A base the tracked files do not bear out is reported, and nothing is matched under it.
+        report["run"]["vcs"]["pathBase"] = "services"
+        (root / "run/test-results.json").write_text(json.dumps(report))
+        (root / "run/mutation-report.json").unlink()
+        status, out, err = run("review", "--repo", repo, "--base", base, "--head", head, "--head-results", root / "run",
+                               "--format", "json")
+        self.assertEqual(status, 0, err)
+        wrong = json.loads(out)["evidence"]["head"]
+        self.assertNotIn("working_directory", wrong)
+        self.assertTrue(any("under the directory it records" in item for item in wrong["limitations"]))
 
     def test_a_report_from_another_tree_says_that_nothing_matched(self):
         root, repo, (base, head) = self.project()

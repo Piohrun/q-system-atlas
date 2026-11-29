@@ -88,15 +88,26 @@ def artifact_receipt(raw):
     return {"sha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw)}
 
 
-def working_directory(reported, tracked, cwd=None):
+def working_directory(reported, tracked, cwd=None, declared=None):
     """Find the directory, relative to the Git root, that a producer's relative paths start from.
 
-    resQ writes paths relative to the directory it ran in. In a repository that
+    resQ writes paths relative to its project directory. In a repository that
     keeps its q project in a subdirectory, none of them names a tracked file as
     written. Return (prefix, note): "" when the paths start at the Git root, the
-    directory when one accounts for most reported q files, or None with a reason.
+    directory otherwise, or None with a reason. `declared` is the directory a
+    report states (run.vcs.pathBase). Without one, the directory that accounts
+    for most reported q files is used and the note says so.
     """
     reported = {path for path in reported if path and path.endswith(".q")}
+    if declared is not None:
+        if not isinstance(declared, str) or (declared and _path(declared) != declared):
+            raise ValueError("vcs.pathBase must be a path below the repository root.")
+        resolved = {f"{declared}/{path}" if declared else path for path in reported}
+        if reported and not resolved & tracked:
+            return None, (f"None of the {len(reported)} q files this run reports is tracked at the reviewed commit "
+                          f"under the directory it records, for example {_display(min(resolved))[:200]}. "
+                          "Its tests and hits could not be matched to source.")
+        return declared, None
     at_root = len(reported & tracked)
     if not reported or at_root * 2 > len(reported):
         return "", None
@@ -146,6 +157,34 @@ def _rebase(tests, sites, prefix):
         site["path"] = f'{prefix}/{site["path"]}'
 
 
+def _source_differs(vcs, limitations):
+    """Decide whether a dirty tree could have run q source other than the commit's.
+
+    git calls a tree dirty for a changed source and for a report directory an
+    earlier job step left behind alike. A resQ release after 2.4.1 says which it
+    saw: whether a tracked file differed, and how many untracked q files there
+    were. With neither, the q source the run loaded was the commit's.
+    """
+    tracked, untracked = vcs.get("trackedDirty"), vcs.get("untrackedSources")
+    if tracked is not None and type(tracked) is not bool:
+        raise ValueError("run.vcs.trackedDirty must be boolean.")
+    if untracked is not None and (type(untracked) is not int or untracked < 0):
+        raise ValueError("run.vcs.untrackedSources must be a nonnegative integer.")
+    if tracked is False and untracked == 0:
+        limitations.add("resQ recorded untracked files in the checkout, none of them q source. "
+                        "Its tracked files matched the commit.")
+        return False
+    if tracked:
+        reason = " A tracked file differed from the commit."
+    elif untracked:
+        reason = f" {untracked} q file(s) in the checkout were untracked."
+    else:
+        # An older resQ, or one whose untracked files git could not list.
+        reason = " " + DIRTY_TREE_HINT
+    limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit." + reason)
+    return True
+
+
 def _binding(report, run, revision, limitations):
     vcs = _object(run.get("vcs", {}), "run.vcs")
     ci = _object(run.get("ci", {}), "run.ci")
@@ -170,8 +209,7 @@ def _binding(report, run, revision, limitations):
             raise ValueError("The resQ dirty-tree indicator must be boolean.")
         dirty = dirty or obj.get("dirty", False)
     if dirty:
-        limitations.add("resQ recorded a dirty working tree. The executed source may differ from the commit. "
-                        + DIRTY_TREE_HINT)
+        dirty = _source_differs(vcs, limitations)
     if not matches:
         return "User-assigned revision (resQ supplied no commit)", "dirty" if dirty else "user-assigned"
     if dirty:
@@ -421,7 +459,9 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
         rows, sites = list(tests.values()), details.get("coverage_sites", [])
         reported = ({row["file"] for row in rows if row.get("file")} | {site["path"] for site in sites}
                     | {path for row in rows for paths in row["locations"].values() for path in paths})
-        prefix, note = working_directory(reported, tracked, report["run"].get("cwd"))
+        recorded = _object(report["run"].get("vcs", {}), "run.vcs")
+        prefix, note = working_directory(reported, tracked, report["run"].get("cwd"),
+                                         recorded.get("pathBase") if recorded.get("status") == "ok" else None)
         if note:
             limitations.add(note)
         if prefix:

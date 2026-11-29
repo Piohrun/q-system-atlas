@@ -98,7 +98,9 @@ def _run_directory(doc, run, snapshot):
         for row in rows if isinstance(rows, list) else ():
             if isinstance(row, dict) and isinstance(row.get("file"), str) and _path(row["file"]):
                 reported.add(_path(row["file"]))
-    prefix, note = working_directory(reported, set(snapshot.blobs))
+    vcs = doc.get("vcs")
+    declared = vcs.get("pathBase") if isinstance(vcs, dict) and vcs.get("status") == "ok" else None
+    prefix, note = working_directory(reported, set(snapshot.blobs), declared=declared)
     if prefix:
         run["working_directory"] = prefix
     if note:
