@@ -71,7 +71,7 @@ Matching a case to its declaration relies on resQ's test identity algorithm `res
 
 `run.vcs.trackedDirty`, `run.vcs.untrackedSources` and `run.vcs.pathBase` are optional additions to the report. Atlas uses them when present and falls back to the dirty flag and to path matching when they are absent.
 
-A mutation report from a resQ release after 2.4.1 records the commit and the SHA-256 of each mutated source file. Atlas checks both against the reviewed commit and links each survivor to its source. A report from 2.4.1 or earlier carries neither field. Its survivors are listed without source links unless the job supplies a [mutation receipt](review-followons.md#read-mutation-and-benchmark-results).
+A mutation report from resQ 2.5.0 or later records the commit and the SHA-256 of each mutated source file. Atlas checks both against the reviewed commit and links each survivor to its source. A report from 2.4.1 or earlier carries neither field. Its survivors are listed without source links unless the job supplies a [mutation receipt](review-followons.md#read-mutation-and-benchmark-results).
 
 ## When evidence arrives without attribution
 
