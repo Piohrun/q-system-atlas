@@ -60,7 +60,11 @@ class RunIndex:
         tests = []
         for test_id in sorted(self.used):
             t = self.tests.get(test_id, {})
-            tests.append(dict(id=test_id, label=t.get("label"), status=t.get("status"), file=t.get("file")))
+            entry = dict(id=test_id, label=t.get("label"), status=t.get("status"), file=t.get("file"))
+            for key in ("failure_details", "error_detail", "skip_reason"):
+                if t.get(key):
+                    entry[key] = t[key]
+            tests.append(entry)
         return dict(revision=self.snapshot.revision, binding=(self.run or {}).get("binding"),
                     revision_binding=self.binding, run_id=(self.run or {}).get("run_id"),
                     limitations=list((self.run or {}).get("limitations", [])),

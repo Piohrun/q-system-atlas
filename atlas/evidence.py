@@ -11,6 +11,11 @@ VERIFIED_RESQ_BINDINGS = {"resq-commit", "ci-commit"}
 # inside the checkout marks the next run dirty.
 DIRTY_TREE_HINT = ("resQ counts untracked files as a dirty tree. Write reports outside the checkout "
                    "or list their directory in .gitignore before the first run.")
+MAX_FAILURE_DETAILS = 32
+MAX_ERROR_FRAMES = 40
+MAX_DETAIL_TEXT = 2000
+MAX_DIFF_TEXT = 4000
+MAX_SKIP_REASON = 500
 
 
 def _object(value, field):
@@ -40,6 +45,17 @@ def _id(value, field):
 
 def _display(value):
     return " ".join("".join(c if c.isprintable() else " " for c in value).split())
+
+
+def _clean_text(value, limit, *, multiline=False):
+    value = value.replace("\r\n", "\n").replace("\r", "\n")
+    if not multiline:
+        cleaned = _display(value)
+    else:
+        cleaned = "".join(c if c.isprintable() or c in "\n\t" else " " for c in value).strip("\n")
+    if len(cleaned) > limit:
+        return cleaned[:limit - 1].rstrip() + "…"
+    return cleaned
 
 
 def revision_binding_kind(run):
@@ -153,6 +169,12 @@ def _rebase(tests, sites, prefix):
                 row["resq_source"]["reported_file"] = row["file"]
             row["file"] = f'{prefix}/{row["file"]}'
         row["locations"] = {name: [f"{prefix}/{path}" for path in paths] for name, paths in row["locations"].items()}
+        if detail := row.get("error_detail"):
+            if detail.get("file"):
+                detail["file"] = f'{prefix}/{detail["file"]}'
+            for frame in detail.get("frames", ()):
+                if frame.get("file"):
+                    frame["file"] = f'{prefix}/{frame["file"]}'
     for site in sites:
         site["path"] = f'{prefix}/{site["path"]}'
 
@@ -219,10 +241,115 @@ def _binding(report, run, revision, limitations):
     return "Commit recorded by resQ matches", "resq-commit"
 
 
-def _tests(report):
+def _failure_details(raw, limitations):
+    if "failureDetails" not in raw:
+        return None
+    items = _rows(raw["failureDetails"], "failureDetails")
+    if not items:
+        return None
+    details = []
+    for item in items:
+        assertion = _clean_text(_text(item.get("assertion"), "failureDetails.assertion"), 120)
+        if not assertion:
+            raise ValueError("failureDetails.assertion must be non-empty.")
+        ordinal = item.get("ordinal")
+        if type(ordinal) is not int or ordinal < 1:
+            raise ValueError("failureDetails.ordinal must be a positive integer.")
+        summary = _clean_text(_text(item.get("summary"), "failureDetails.summary"), MAX_DETAIL_TEXT, multiline=True)
+        entry = {"assertion": assertion, "ordinal": ordinal, "summary": summary}
+        for src, dst, limit, multiline in (
+            ("expected", "expected", MAX_DETAIL_TEXT, True),
+            ("actual", "actual", MAX_DETAIL_TEXT, True),
+            ("expectedType", "expected_type", 64, False),
+            ("actualType", "actual_type", 64, False),
+            ("diff", "diff", MAX_DIFF_TEXT, True),
+        ):
+            if src in item:
+                text = _clean_text(_text(item[src], f"failureDetails.{src}"), limit, multiline=multiline)
+                if src in ("expected", "actual") or text:
+                    entry[dst] = text
+        if len(details) < MAX_FAILURE_DETAILS:
+            details.append(entry)
+    if len(items) > MAX_FAILURE_DETAILS:
+        limitations.add(f"Some tests recorded more than {MAX_FAILURE_DETAILS} structured failure details; "
+                        f"Atlas keeps the first {MAX_FAILURE_DETAILS} per test.")
+    return details
+
+
+def _error_detail(raw):
+    if "errorDetail" not in raw:
+        return None
+    detail = _object(raw["errorDetail"], "errorDetail")
+    if not detail:
+        return None
+    signal = _clean_text(_text(detail.get("signal"), "errorDetail.signal"), 500)
+    phase = _clean_text(_text(detail.get("phase"), "errorDetail.phase"), 120)
+    file_raw = _text(detail.get("file"), "errorDetail.file")
+    _text(detail.get("suite"), "errorDetail.suite")
+    _text(detail.get("test"), "errorDetail.test")
+    omitted_runner = detail.get("omittedRunnerFrames")
+    if type(omitted_runner) is not int or omitted_runner < 0:
+        raise ValueError("errorDetail.omittedRunnerFrames must be a nonnegative integer.")
+    omitted_middle = detail.get("omittedMiddleFrames")
+    if type(omitted_middle) is not int or omitted_middle < 0:
+        raise ValueError("errorDetail.omittedMiddleFrames must be a nonnegative integer.")
+    raw_frames = _rows(detail.get("frames"), "errorDetail.frames")
+    frames = []
+    for frame in raw_frames:
+        index = frame.get("index")
+        if index is not None and (type(index) is not int or index < 0):
+            raise ValueError("errorDetail.frames.index must be a nonnegative integer or null.")
+        line = frame.get("line")
+        if line is not None and (type(line) is not int or line < 0):
+            raise ValueError("errorDetail.frames.line must be a nonnegative integer or null.")
+        frame_file = _text(frame.get("file"), "errorDetail.frames.file")
+        function = _clean_text(_text(frame.get("function"), "errorDetail.frames.function"), 200)
+        code = _clean_text(_text(frame.get("code"), "errorDetail.frames.code"), 1000, multiline=True)
+        # Validate raw for schema fidelity, but omit it from stored evidence so
+        # absolute host paths in raw q backtrace lines never leak into reviews.
+        _text(frame.get("raw"), "errorDetail.frames.raw")
+        if len(frames) >= MAX_ERROR_FRAMES:
+            continue
+        parsed = {}
+        if index is not None:
+            parsed["index"] = index
+        safe_frame_file = _path(frame_file) if frame_file else None
+        if safe_frame_file:
+            parsed["file"] = safe_frame_file
+        if line is not None and line > 0:
+            parsed["line"] = line
+        if function:
+            parsed["function"] = function
+        if code:
+            parsed["code"] = code
+        frames.append(parsed)
+    entry = {
+        "signal": signal,
+        "phase": phase,
+        "frames": frames,
+        "omitted_runner_frames": omitted_runner,
+        "omitted_middle_frames": omitted_middle,
+    }
+    safe_file = _path(file_raw) if file_raw else None
+    if safe_file:
+        entry["file"] = safe_file
+    if len(raw_frames) > MAX_ERROR_FRAMES:
+        entry["frames_omitted"] = len(raw_frames) - MAX_ERROR_FRAMES
+    return entry
+
+
+def _skip_reason(raw):
+    if "skipReason" not in raw:
+        return None
+    reason = _clean_text(_text(raw["skipReason"], "skipReason"), MAX_SKIP_REASON)
+    return reason or None
+
+
+def _tests(report, limitations=None):
     result = {}
     parent_ids = {}
     allowed = {"pass", "fail", "error", "skip", "pending"}
+    notes = limitations if limitations is not None else set()
     # A full-profile report names the identity algorithm behind its test IDs.
     manifest = report.get("manifest")
     algorithm = manifest.get("identityAlgorithm") if isinstance(manifest, dict) else None
@@ -259,6 +386,12 @@ def _tests(report):
         file = raw.get("file")
         if isinstance(file, str) and _path(file):
             result[execution]["file"] = _path(file)
+        if failure_details := _failure_details(raw, notes):
+            result[execution]["failure_details"] = failure_details
+        if error_detail := _error_detail(raw):
+            result[execution]["error_detail"] = error_detail
+        if skip_reason := _skip_reason(raw):
+            result[execution]["skip_reason"] = skip_reason
         parent_ids[execution] = test_id
     return result, parent_ids
 
@@ -426,7 +559,7 @@ def load_evidence(report_path: Path, coverage_path: Optional[Path], revision: st
     report, receipt = _load(report_path, "test-results.json")
     artifacts = {"resq_report": receipt}
     provenance, limitations = _run_provenance(report, revision)
-    tests, parents = _tests(report)
+    tests, parents = _tests(report, limitations)
     details = {}
     if "benchmarkAnalysis" in report:
         from .resq_quality import benchmark_analysis

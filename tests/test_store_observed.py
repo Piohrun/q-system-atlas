@@ -90,3 +90,32 @@ class StoredObservationsTests(unittest.TestCase):
             empty = json.loads(subprocess.check_output([tool, "evidence", ".desk.reprice", "--revision", revision,
                                                         *common, "--offset", "5000", "--format", "json"], cwd=tmp))
             self.assertEqual(empty["observations"]["total"], 1)
+
+    def test_structured_failure_and_error_details_persisted_and_searchable(self):
+        original = EXAMPLES / "system/evidence/head/test-results.json"
+        doc = json.loads(original.read_bytes())
+        doc["tests"][0]["status"] = "error"
+        doc["tests"][0]["failureDetails"] = [{"assertion": "musteq", "ordinal": 1, "summary": "expected 2, got 3"}]
+        doc["tests"][0]["errorDetail"] = {
+            "signal": "domain",
+            "phase": "test",
+            "file": "tests/test_pricing.q",
+            "suite": "Repricing",
+            "test": "preserve the row count",
+            "omittedRunnerFrames": 0,
+            "omittedMiddleFrames": 0,
+            "frames": [{"index": 0, "file": "src/pricing.q", "line": 2, "function": ".desk.helper",
+                        "code": "1+`a", "raw": "  [0] src/pricing.q:2:.desk.helper:\n  1+`a"}],
+        }
+        with TemporaryDirectory() as tmp:
+            raw = Path(tmp) / "test-results.json"
+            raw.write_text(json.dumps(doc))
+            meta, rows = collect(self.snap, self.repo, report=raw)
+        db = self.connection()
+        self.assertTrue(persist(db, "snapshot", meta, rows))
+        by_signal = lookup_observed(db, "snapshot", "domain")
+        self.assertEqual(by_signal["total"], 1)
+        self.assertEqual(by_signal["rows"][0]["details"]["error_detail"]["signal"], "domain")
+        self.assertEqual(by_signal["rows"][0]["details"]["failure_details"][0]["assertion"], "musteq")
+        by_frame_fn = lookup_observed(db, "snapshot", ".desk.helper")
+        self.assertEqual(by_frame_fn["total"], 1)

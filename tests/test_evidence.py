@@ -20,11 +20,11 @@ class EvidenceTests(unittest.TestCase):
         self.test = self.report["tests"][0]
         self.id = self.test["testId"]
 
-    def read(self, with_coverage=True):
+    def read(self, with_coverage=True, tracked=None):
         root = Path(self.tmp.name)
         (root / "r.json").write_text(json.dumps(self.report))
         (root / "c.json").write_text(json.dumps(self.coverage))
-        return load_evidence(root / "r.json", root / "c.json" if with_coverage else None, self.sha)
+        return load_evidence(root / "r.json", root / "c.json" if with_coverage else None, self.sha, tracked=tracked)
 
     def test_committed_captures(self):
         for side in ("base", "head"):
@@ -221,6 +221,133 @@ class EvidenceTests(unittest.TestCase):
         self.coverage["schemaVersion"] = 3
         with self.assertRaisesRegex(ValueError, "schemaVersion 2"):
             self.read()
+
+    def test_structured_failure_error_and_skip_details(self):
+        # Empty resQ full/results defaults are omitted so passing tests stay compact.
+        self.test.update(failureDetails=[], errorDetail={}, skipReason="")
+        clean = self.read(with_coverage=False)["tests"][0]
+        for key in ("failure_details", "error_detail", "skip_reason"):
+            self.assertNotIn(key, clean)
+
+        failed = dict(self.test, testId="test_fail", status="fail", failureDetails=[{
+            "assertion": "musteq",
+            "ordinal": 2,
+            "summary": "expected 10, got 20",
+            "expected": "10",
+            "actual": "20",
+            "expectedType": "-7h",
+            "actualType": "-7h",
+            "diff": "- 10\n+ 20",
+        }], errorDetail={}, skipReason="")
+        errored = dict(self.test, testId="test_err", status="error", failureDetails=[], skipReason="", errorDetail={
+            "signal": "type",
+            "phase": "test",
+            "file": "tests/test_pricing.q",
+            "suite": "Repricing",
+            "test": "preserve the row count",
+            "omittedRunnerFrames": 2,
+            "omittedMiddleFrames": 0,
+            "frames": [
+                {"index": 0, "file": "src/pricing.q", "line": 4, "function": ".desk.reprice",
+                 "code": "1+`a", "raw": "  [0] /secret/host/src/pricing.q:4:.desk.reprice:\n  1+`a"},
+                {"index": 1, "file": "/dependent/secret.q", "line": 0, "function": ".ext.helper",
+                 "code": "x+y", "raw": "  [1] /dependent/secret.q:0:.ext.helper:\n  x+y"},
+                {"index": None, "file": "../outside.q", "line": None, "function": "",
+                 "code": "inline", "raw": "  ../outside.q"},
+            ],
+        })
+        skipped = dict(self.test, testId="test_skip", status="skip",
+                       failureDetails=[], errorDetail={}, skipReason="requires licensed feed")
+        self.report["tests"] = [failed, errored, skipped]
+        result = self.read(with_coverage=False)
+        serialized = json.dumps(result)
+        for leak in ("/secret/host", "/dependent/secret.q", "secret.q", "outside.q"):
+            self.assertNotIn(leak, serialized)
+        rows = {row["id"]: row for row in result["tests"]}
+        self.assertEqual(rows["test_fail"]["failure_details"][0], {
+            "assertion": "musteq",
+            "ordinal": 2,
+            "summary": "expected 10, got 20",
+            "expected": "10",
+            "actual": "20",
+            "expected_type": "-7h",
+            "actual_type": "-7h",
+            "diff": "- 10\n+ 20",
+        })
+        err = rows["test_err"]["error_detail"]
+        self.assertEqual(err["signal"], "type")
+        self.assertEqual(err["phase"], "test")
+        self.assertEqual(err["file"], "tests/test_pricing.q")
+        self.assertEqual(err["omitted_runner_frames"], 2)
+        self.assertEqual(err["frames"][0], {"index": 0, "file": "src/pricing.q", "line": 4,
+                                            "function": ".desk.reprice", "code": "1+`a"})
+        self.assertNotIn("file", err["frames"][1])
+        self.assertNotIn("line", err["frames"][1])
+        self.assertEqual(err["frames"][1]["function"], ".ext.helper")
+        self.assertNotIn("file", err["frames"][2])
+        self.assertEqual(rows["test_skip"]["skip_reason"], "requires licensed feed")
+
+        # Subdirectory rebasing rewrites error_detail file and frame paths too.
+        rebased = self.read(with_coverage=False, tracked={"qapp/tests/test_pricing.q", "qapp/src/pricing.q"})
+        rebased_err = {row["id"]: row for row in rebased["tests"]}["test_err"]["error_detail"]
+        self.assertEqual(rebased_err["file"], "qapp/tests/test_pricing.q")
+        self.assertEqual(rebased_err["frames"][0]["file"], "qapp/src/pricing.q")
+
+    def test_reject_malformed_failure_error_and_skip_details(self):
+        bad_payloads = [
+            ({"failureDetails": "not-a-list"}, "failureDetails"),
+            ({"failureDetails": [{"assertion": "", "ordinal": 1, "summary": "x"}]}, "assertion"),
+            ({"failureDetails": [{"assertion": "musteq", "ordinal": 0, "summary": "x"}]}, "ordinal"),
+            ({"failureDetails": [{"assertion": "musteq", "ordinal": True, "summary": "x"}]}, "ordinal"),
+            ({"failureDetails": [{"assertion": "musteq", "ordinal": 1, "summary": "x", "diff": 12}]}, "diff"),
+            ({"errorDetail": "boom"}, "errorDetail"),
+            ({"errorDetail": {"signal": "type", "phase": "test", "file": "", "suite": "s", "test": "t",
+                              "frames": [], "omittedRunnerFrames": -1, "omittedMiddleFrames": 0}},
+             "omittedRunnerFrames"),
+            ({"errorDetail": {"signal": "type", "phase": "test", "file": "", "suite": "s", "test": "t",
+                              "frames": [], "omittedRunnerFrames": True, "omittedMiddleFrames": 0}},
+             "omittedRunnerFrames"),
+            ({"errorDetail": {"signal": "type", "phase": "test", "file": "", "suite": "s", "test": "t",
+                              "frames": [{"index": 0, "file": "", "line": True, "function": "", "code": "", "raw": ""}],
+                              "omittedRunnerFrames": 0, "omittedMiddleFrames": 0}},
+             "frames.line"),
+            ({"skipReason": 42}, "skipReason"),
+        ]
+        for patch, pattern in bad_payloads:
+            with self.subTest(patch=patch):
+                saved = dict(self.test)
+                self.test.update(patch)
+                try:
+                    with self.assertRaisesRegex(ValueError, pattern):
+                        self.read(with_coverage=False)
+                finally:
+                    self.test.clear()
+                    self.test.update(saved)
+
+    def test_bounds_failure_details_and_error_frames(self):
+        self.test["failureDetails"] = [
+            {"assertion": "musteq", "ordinal": i + 1, "summary": f"fail {i}"}
+            for i in range(40)
+        ]
+        self.test["errorDetail"] = {
+            "signal": "stack",
+            "phase": "test",
+            "file": "tests/test_pricing.q",
+            "suite": "Repricing",
+            "test": "deep",
+            "omittedRunnerFrames": 0,
+            "omittedMiddleFrames": 0,
+            "frames": [
+                {"index": i, "file": "src/pricing.q", "line": i + 1, "function": f".f{i}", "code": "x", "raw": "x"}
+                for i in range(50)
+            ],
+        }
+        result = self.read(with_coverage=False)
+        row = result["tests"][0]
+        self.assertEqual(len(row["failure_details"]), 32)
+        self.assertTrue(any("first 32" in item for item in result["limitations"]))
+        self.assertEqual(len(row["error_detail"]["frames"]), 40)
+        self.assertEqual(row["error_detail"]["frames_omitted"], 10)
 
 
 if __name__ == "__main__":

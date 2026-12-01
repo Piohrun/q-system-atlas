@@ -41,7 +41,13 @@ def test_rows(snap, run):
     binding = run["revision_binding"]
     for test in run["tests"]:
         details = {k: v for k, v in test.items() if k not in {"functions", "locations"}}
-        yield row("test outcome", test["id"], binding, details, terms=(test.get("test_id"), test["label"]))
+        terms = [test.get("test_id"), test["label"]]
+        for item in test.get("failure_details", ()):
+            terms.append(item.get("assertion"))
+        if err := test.get("error_detail"):
+            terms.append(err.get("signal"))
+            terms.extend(frame.get("function") for frame in err.get("frames", ()))
+        yield row("test outcome", test["id"], binding, details, terms=terms)
         for name in test["functions"]:
             paths = test["locations"].get(name, [])
             matches = [d for d in snap.groups.get(name, []) if hit_match(binding, d, paths)]
