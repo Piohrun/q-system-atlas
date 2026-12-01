@@ -249,13 +249,15 @@ class EvidenceTests(unittest.TestCase):
             "omittedMiddleFrames": 0,
             "frames": [
                 {"index": 0, "file": "src/pricing.q", "line": 4, "function": ".desk.reprice",
-                 "code": "1+`a", "raw": "  [0] /secret/host/src/pricing.q:4:.desk.reprice:\n  1+`a"},
+                 "code": '.tst.covS[`s;`"/secret/host/src/pricing.q";4];1+`a',
+                 "raw": "  [0] /secret/host/src/pricing.q:4:.desk.reprice:\n  1+`a"},
                 {"index": 1, "file": "/dependent/secret.q", "line": 0, "function": ".ext.helper",
                  "code": "x+y", "raw": "  [1] /dependent/secret.q:0:.ext.helper:\n  x+y"},
                 {"index": None, "file": "../outside.q", "line": None, "function": "",
                  "code": "inline", "raw": "  ../outside.q"},
             ],
         })
+        self.report["run"]["cwd"] = "/secret/host"
         skipped = dict(self.test, testId="test_skip", status="skip",
                        failureDetails=[], errorDetail={}, skipReason="requires licensed feed")
         self.report["tests"] = [failed, errored, skipped]
@@ -280,7 +282,8 @@ class EvidenceTests(unittest.TestCase):
         self.assertEqual(err["file"], "tests/test_pricing.q")
         self.assertEqual(err["omitted_runner_frames"], 2)
         self.assertEqual(err["frames"][0], {"index": 0, "file": "src/pricing.q", "line": 4,
-                                            "function": ".desk.reprice", "code": "1+`a"})
+                                            "function": ".desk.reprice",
+                                            "code": '.tst.covS[`s;`"src/pricing.q";4];1+`a'})
         self.assertNotIn("file", err["frames"][1])
         self.assertNotIn("line", err["frames"][1])
         self.assertEqual(err["frames"][1]["function"], ".ext.helper")

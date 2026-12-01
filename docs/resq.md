@@ -54,10 +54,10 @@ It prints the number of reported executions, the revision binding and every limi
 
 | resQ command | Atlas reads | The review gains |
 | --- | --- | --- |
-| `resq test -json` | `test-results.json` | A verdict for each case and the commit the run recorded. |
+| `resq test -json` | `test-results.json` | A verdict for each case, the commit the run recorded, and (on resQ 2.6.1+ `full`/`results` profiles) structured assertion failures, parsed error backtraces and skip/pending reasons. |
 | `resq cover -cov-contexts -json` | `test-results.json` and `coverage.json` from the same run | The tests that entered each changed function, test files to run first, and the declaration and possible assertions behind a case. |
 | the same with `-cov-statements -cov-branches` | the same two files | Hit counts and branch outcomes on changed lines. Function hits also survive a source file that several test files load. |
-| `resq mutate -json` | `mutation-report.json` | Surviving mutants beside the changed function. |
+| `resq mutate -json` | `mutation-report.json` | Surviving mutants beside the changed function, plus mutation scores, run metadata and before/after mutant snippets when recorded. |
 | `-benchmark-gate` | `benchmarkAnalysis` in the report | The runner's baseline, classification and gate. A separate benchmark run attaches through an [evidence manifest](review-followons.md#attach-coverage-and-benchmarks-from-separate-runs). |
 | `-junit` | the XML file, with `--head-junit` | Verdicts only. JUnit carries no q coverage. |
 
@@ -71,7 +71,9 @@ Matching a case to its declaration relies on resQ's test identity algorithm `res
 
 `run.vcs.trackedDirty`, `run.vcs.untrackedSources` and `run.vcs.pathBase` are optional additions to the report. Atlas uses them when present and falls back to the dirty flag and to path matching when they are absent.
 
-A mutation report from a resQ release after 2.4.1 records the commit and the SHA-256 of each mutated source file. Atlas checks both against the reviewed commit and links each survivor to its source. A report from 2.4.1 or earlier carries neither field. Its survivors are listed without source links unless the job supplies a [mutation receipt](review-followons.md#read-mutation-and-benchmark-results).
+Structured per-test diagnostics (`failureDetails`, `errorDetail` and `skipReason`) added in resQ 2.6.1 (`full` and `results` profiles) are also optional. Atlas validates, sanitizes, rebases and renders them across HTML, text, brief, test-plan, overview and SQLite evidence views, and links backtrace frames to the source browser when the run is verified against the reviewed commit. Reports from `telemetry` profiles or earlier resQ 2.x releases that omit these fields continue to work unchanged.
+
+A mutation report from a resQ release after 2.4.1 records the commit and the SHA-256 of each mutated source file. Atlas checks both against the reviewed commit and links each survivor to its source. Reports from resQ 2.6.1+ also record `runId`, `labels`, `ci` (Atlas rejects a report whose `ci.commitSha` differs from the reviewed commit), `summary.score`/`coveredScore`, and per-mutant `original`/`mutated` slices. A report from 2.4.1 or earlier carries none of these provenance fields; its survivors are listed without source links unless the job supplies a [mutation receipt](review-followons.md#read-mutation-and-benchmark-results).
 
 ## When evidence arrives without attribution
 
@@ -92,7 +94,7 @@ A rejected input names the side, the artifact and the file, for example `head re
 
 ## Observed with resQ 2.4.1
 
-These runs used native q 4.1 and resQ 2.4.1. Both behaviours belong to resQ and affect what reaches Atlas.
+These runs used native q 4.1 and resQ 2.4.1. Both behaviours belong to resQ and affect what reaches Atlas; later resQ 2.6.x releases address them, while Atlas retains its fallbacks for older captures.
 
 - Two test files that each load `src/pricing.q` with `\l` gave `Coverage: 0% functions (0/3)` with seven passing tests. One test file alone gave 100%. The statement and branch probes kept their hits in the same run.
 - `tools/validate_report.py` rejected the report of `resq cover` without `-cov-statements` (`coverage.gates.completeness.measurable: disagrees with denominator`) and of `-cov-statements` without `-cov-branches` (the same message for `coverage.gates.branches`). `resq-merge` validates its inputs, so shards from those modes did not merge. Shards with both options merged and bound normally.

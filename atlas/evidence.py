@@ -276,7 +276,20 @@ def _failure_details(raw, limitations):
     return details
 
 
-def _error_detail(raw):
+def _strip_cwd(text, cwd):
+    if not text or not isinstance(cwd, str):
+        return text
+    norm = cwd.replace("\\", "/").rstrip("/")
+    if len(norm) > 1 and (norm.startswith("/") or re.match(r"^[a-zA-Z]:", norm)):
+        text = text.replace(norm + "/", "")
+    if "\\" in cwd:
+        win = cwd.rstrip("\\")
+        if len(win) > 2:
+            text = text.replace(win + "\\", "")
+    return text
+
+
+def _error_detail(raw, cwd=None):
     if "errorDetail" not in raw:
         return None
     detail = _object(raw["errorDetail"], "errorDetail")
@@ -304,7 +317,7 @@ def _error_detail(raw):
             raise ValueError("errorDetail.frames.line must be a nonnegative integer or null.")
         frame_file = _text(frame.get("file"), "errorDetail.frames.file")
         function = _clean_text(_text(frame.get("function"), "errorDetail.frames.function"), 200)
-        code = _clean_text(_text(frame.get("code"), "errorDetail.frames.code"), 1000, multiline=True)
+        code = _clean_text(_strip_cwd(_text(frame.get("code"), "errorDetail.frames.code"), cwd), 1000, multiline=True)
         # Validate raw for schema fidelity, but omit it from stored evidence so
         # absolute host paths in raw q backtrace lines never leak into reviews.
         _text(frame.get("raw"), "errorDetail.frames.raw")
@@ -350,6 +363,8 @@ def _tests(report, limitations=None):
     parent_ids = {}
     allowed = {"pass", "fail", "error", "skip", "pending"}
     notes = limitations if limitations is not None else set()
+    run_obj = report.get("run")
+    cwd = run_obj.get("cwd") if isinstance(run_obj, dict) else None
     # A full-profile report names the identity algorithm behind its test IDs.
     manifest = report.get("manifest")
     algorithm = manifest.get("identityAlgorithm") if isinstance(manifest, dict) else None
@@ -388,7 +403,7 @@ def _tests(report, limitations=None):
             result[execution]["file"] = _path(file)
         if failure_details := _failure_details(raw, notes):
             result[execution]["failure_details"] = failure_details
-        if error_detail := _error_detail(raw):
+        if error_detail := _error_detail(raw, cwd=cwd):
             result[execution]["error_detail"] = error_detail
         if skip_reason := _skip_reason(raw):
             result[execution]["skip_reason"] = skip_reason
