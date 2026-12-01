@@ -192,3 +192,41 @@ class TestPlanning(unittest.TestCase):
         self.assertEqual(row["head"]["state"], "no-attributed-hit")
         self.assertIn("JUnit supplies case outcomes", view.test_plan_html(p))
         self.assertIsNone(p["runs"]["base"]["binding"])
+
+    def test_structured_details_and_verified_backtrace_citations_in_test_plan(self):
+        from atlas.source_browser import bundle_citations, source_model
+        failed = execution(".book.mark", "rdb/edit.q", test_id="case-fail", status="fail")
+        failed["failure_details"] = [{
+            "assertion": "musteq", "ordinal": 1, "summary": "expected 1, got 2",
+            "expected": "1", "actual": "2", "diff": "- 1\n+ 2",
+        }]
+        errored = execution(".book.mark", "rdb/edit.q", test_id="case-err", status="error")
+        errored["error_detail"] = {
+            "signal": "type", "phase": "test", "file": "rdb/edit.q",
+            "omitted_runner_frames": 1, "omitted_middle_frames": 0,
+            "frames": [{"index": 0, "file": "rdb/edit.q", "line": 1, "function": ".book.mark", "code": "1+`a"}],
+        }
+        skipped = dict(id="case-skip", test_id="family", label="skip case", status="skip",
+                       functions=[], locations={}, skip_reason="requires market replay")
+        verified_plan = plan(self.base, self.head, None, run(failed, errored, skipped, bound=True))
+        unverified_plan = plan(self.base, self.head, None, run(failed, errored, skipped, bound=False))
+        model = source_model(self.base, self.head)
+        with bundle_citations(model):
+            verified_html = view.test_plan_html(verified_plan)
+            unverified_html = view.test_plan_html(unverified_plan)
+        verified_bt = verified_html.split('<ul class="backtrace">', 1)[1].split("</ul>", 1)[0]
+        unverified_bt = unverified_html.split('<ul class="backtrace">', 1)[1].split("</ul>", 1)[0]
+        self.assertIn('href="source.html#side=head&amp;path=rdb%2Fedit.q&amp;line=1"', verified_bt)
+        self.assertNotIn('href="source.html#side=head&amp;path=rdb%2Fedit.q&amp;line=1"', unverified_bt)
+        self.assertIn('<span class="loc">rdb/edit.q:1</span>', unverified_bt)
+        for expected in ("expected 1, got 2", "Assertion diff", "Error signal", "Backtrace · 1 frame", "requires market replay"):
+            self.assertIn(expected, verified_html)
+        brief_text = " ".join(view.test_plan_brief(verified_plan))
+        self.assertIn("error type at rdb/edit.q:1 in .book.mark", brief_text)
+        self.assertIn("skip: requires market replay", brief_text)
+        fail_only = plan(self.base, self.head, None, run(failed, bound=True))
+        self.assertIn("musteq #1: expected 1, got 2", " ".join(view.test_plan_brief(fail_only)))
+        plan_text = "\n".join(view.test_plan_text(verified_plan))
+        self.assertIn("Failure #1 (musteq): expected 1, got 2", plan_text)
+        self.assertIn("Error signal type during test · rdb/edit.q", plan_text)
+        self.assertIn("Skip reason · requires market replay", plan_text)

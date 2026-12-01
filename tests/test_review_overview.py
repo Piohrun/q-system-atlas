@@ -161,3 +161,20 @@ class ReviewOverview(unittest.TestCase):
         empty = Markup(render_html(m).split('class="review-overview"',1)[1].split('</section>',1)[0]).text
         self.assertIn('Git records a q file change in src/pricing.q',empty)
         self.assertNotIn('No changes to the system',empty)
+
+    def test_takeaway_surfaces_head_failure_detail_safely(self):
+        from atlas.brief import render_brief
+        m = deepcopy(self.model)
+        head_test = m['test_plan']['runs']['head']['tests'][0]
+        head_test['status'] = 'fail'
+        head_test['failure_details'] = [{
+            'assertion': 'musteq', 'ordinal': 1, 'summary': 'expected <2>, got <4>',
+        }]
+        m['evidence']['head']['tests'][0]['status'] = 'fail'
+        m['evidence']['head']['tests'][0]['failure_details'] = deepcopy(head_test['failure_details'])
+        m['verdict_changes'] = [{'id': head_test['id'], 'label': head_test['label'], 'base': 'pass', 'head': 'fail'}]
+        card = panel(render_html(m))
+        self.assertIn('Reported detail: musteq #1: expected &lt;2&gt;, got &lt;4&gt;.', card)
+        self.assertNotIn('<2>', card)
+        brief = render_brief(m)
+        self.assertIn('pass → fail · musteq #1: expected <2>, got <4>', brief)

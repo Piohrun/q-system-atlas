@@ -101,8 +101,12 @@ def render_brief(review, limit=8):
         for row in review["measurement_changes"]))
     section("Capabilities and walkthroughs to review", map(guide_summary, review.get("guide_changes", [])))
     section("Deployment declaration changes", (change_description(row) for row in review.get("deployment_changes", [])))
-    section("Changed test outcomes", (f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}'
-                                     for r in review["verdict_changes"]))
+    from .test_plan_view import test_detail_summary
+    head_tests = {t["id"]: t for t in (review["evidence"].get("head") or {}).get("tests", ())}
+    def verdict_line(r):
+        detail = test_detail_summary(head_tests[r["id"]], max_len=100) if r["id"] in head_tests else ""
+        return f'{r["label"]} · {r["base"] or "unobserved"} → {r["head"] or "unobserved"}' + (f' · {detail}' if detail else "")
+    section("Changed test outcomes", (verdict_line(r) for r in review["verdict_changes"]))
     from .change_explanation import source_detail
     queries = defaultdict(list)
     for query in review["query_changes"]:

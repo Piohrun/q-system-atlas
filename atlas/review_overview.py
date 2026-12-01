@@ -180,6 +180,9 @@ def _takeaway(review, i, groups, measured, queries, binding, tests):
         verdict = {"pass":"passed", "fail":"failed", "error":"reported an error", "skip":"was skipped"}.get(
             t["status"], "reported " + _h(t["status"]))
         evidence.append(f'Head test {text} {verdict}{count}.')
+        from .test_plan_view import test_detail_summary
+        if detail := test_detail_summary(t, max_len=120):
+            evidence.append(f'Reported detail: {_h(detail)}.')
         candidates = src.get("assertions") or []
         if src.get("state") == "candidate" and candidates:
             expr = candidates[0]["expression"]

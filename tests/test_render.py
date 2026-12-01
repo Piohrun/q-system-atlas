@@ -123,3 +123,61 @@ class RenderTests(TestCase):
             for val in ("entry.q", "Top-level source edit", "No changes to supported named functions",
                         "Two synthetic trades", "trade.price", "No test run"):
                 self.assertIn(val, output)
+
+    def test_structured_failure_error_and_skip_details_render_safely(self):
+        review = sample()
+        head_run = review["evidence"]["head"]
+        head_run["revision_binding"] = "resq-commit"
+        head_run["tests"][0].update(
+            status="fail",
+            failure_details=[{
+                "assertion": "musteq",
+                "ordinal": 2,
+                "summary": "expected <10>, got <20>\033[31m",
+                "expected": "10",
+                "actual": "20",
+                "expected_type": "-7h",
+                "actual_type": "-7h",
+                "diff": "- 10\n+ 20",
+            }],
+        )
+        head_run["tests"].append({
+            "id": "case-err",
+            "label": "price error",
+            "status": "error",
+            "functions": [],
+            "locations": {},
+            "error_detail": {
+                "signal": "<type>",
+                "phase": "test",
+                "file": "tests/test_price.q",
+                "omitted_runner_frames": 3,
+                "omitted_middle_frames": 0,
+                "frames": [{"index": 0, "file": "src/a&b.q", "line": 9, "function": ".desk.price", "code": "1+`a"}],
+            },
+        })
+        head_run["tests"].append({
+            "id": "case-skip",
+            "label": "price skip",
+            "status": "skip",
+            "functions": [],
+            "locations": {},
+            "skip_reason": "needs <licensed> feed",
+        })
+        html = render_html(review)
+        for expected in ("musteq", "#2", "expected &lt;10&gt;, got &lt;20&gt;", "Assertion diff", "- 10\n+ 20",
+                         "Error signal", "&lt;type&gt;", "Backtrace · 1 frame", "src/a&amp;b.q:9", ".desk.price",
+                         "Omitted frames: 3 runner", "Skip reason", "needs &lt;licensed&gt; feed"):
+            self.assertIn(expected, html)
+        parser = Links()
+        parser.feed(html)
+        self.assertEqual(len(parser.ids), len(set(parser.ids)))
+        self.assertTrue(all(h.startswith("#") and h[1:] in parser.ids for h in parser.hrefs))
+        self.assertFalse(set(parser.tags) & {'script', 'link', 'iframe', 'img', '10', '20', 'type', 'licensed'})
+
+        text = render_text(review)
+        for expected in ("Failure #2 (musteq): expected <10>, got <20>", "Expected (-7h): 10", "Actual (-7h): 20",
+                         "Error signal <type> during test · tests/test_price.q", "[0] src/a&b.q:9 · .desk.price · 1+`a",
+                         "Omitted frames: 3 runner", "Skip reason · needs <licensed> feed"):
+            self.assertIn(expected, text)
+        self.assertNotIn("\033", text)

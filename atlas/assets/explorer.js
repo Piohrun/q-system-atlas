@@ -94,10 +94,27 @@
     if (targetLine && follow)
       requestAnimationFrame(() => box.querySelector(".focused")?.scrollIntoView({ block: "nearest" }));
   }
+  function testDetailSummary(test) {
+    if (test.failure_details?.length) {
+      const f = test.failure_details[0];
+      const line = (f.summary || "").split("\n")[0];
+      const more = test.failure_details.length > 1 ? " (+" + (test.failure_details.length - 1) + " more)" : "";
+      return f.assertion + " #" + f.ordinal + (line ? ": " + line : "") + more;
+    }
+    if (test.error_detail) {
+      const e = test.error_detail;
+      const frame = (e.frames || []).find((fr) => fr.file || fr.function);
+      const loc = frame ? (frame.file ? frame.file + (frame.line ? ":" + frame.line : "") : frame.function) : "";
+      return "error " + (e.signal || "unknown") + (loc ? " at " + loc : "");
+    }
+    if (test.skip_reason) return "skip: " + test.skip_reason;
+    return "";
+  }
   function testLabel(id) {
     const test = tests.get(id);
     if (!test) return el("span", id);
-    const label = test.status + " · " + test.label + " · " + id;
+    const detail = testDetailSummary(test);
+    const label = test.status + " · " + test.label + " · " + id + (detail ? " · " + detail : "");
     const file = scriptIndex.get(test.file);
     return file !== undefined && db.scripts[file].test_source
       ? a(label + " · " + test.file, "script/" + file + "/source/1")

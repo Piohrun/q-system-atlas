@@ -2,6 +2,7 @@
 from hashlib import sha256
 from html import escape
 
+from .evidence import VERIFIED_RESQ_BINDINGS
 from .test_plan import SIDES
 
 __test__ = False
@@ -38,6 +39,164 @@ def _test_label(test):
     elif test["label"] is None:
         parts.append("no verdict supplied")
     return " · ".join(parts)
+
+
+def _clip(text, limit):
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
+def test_detail_summary(test, max_len=140):
+    if failures := test.get("failure_details"):
+        first = failures[0]
+        head = f'{first["assertion"]} #{first["ordinal"]}'
+        if first.get("summary"):
+            head += ": " + first["summary"].splitlines()[0]
+        if len(failures) > 1:
+            head += f" (+{len(failures) - 1} more)"
+        return _clip(head, max_len)
+    if err := test.get("error_detail"):
+        sig = err.get("signal") or "unknown"
+        phase = f' ({err["phase"]})' if err.get("phase") and err["phase"] != "test" else ""
+        loc = ""
+        for frame in err.get("frames", ()):
+            if frame.get("file"):
+                loc = f'{frame["file"]}:{frame["line"]}' if frame.get("line") else frame["file"]
+                if frame.get("function"):
+                    loc += f' in {frame["function"]}'
+                break
+            if frame.get("function"):
+                loc = frame["function"]
+                break
+        return _clip(f'error {sig}{phase}' + (f' at {loc}' if loc else ""), max_len)
+    if reason := test.get("skip_reason"):
+        return _clip(f"skip: {reason}", max_len)
+    return ""
+
+
+def test_detail_text(test, indent="      "):
+    lines = []
+    for item in test.get("failure_details", ()):
+        summary = item.get("summary", "").splitlines()
+        head = f'{indent}Failure #{item["ordinal"]} ({item["assertion"]})'
+        if summary and summary[0]:
+            head += f': {summary[0]}'
+        lines.append(head)
+        for extra in summary[1:4]:
+            if extra.strip():
+                lines.append(f'{indent}  {extra}')
+        if "expected" in item or "actual" in item:
+            exp_t = f' ({item["expected_type"]})' if item.get("expected_type") else ""
+            act_t = f' ({item["actual_type"]})' if item.get("actual_type") else ""
+            if "expected" in item:
+                lines.append(f'{indent}  Expected{exp_t}: {_clip(item["expected"], 200)}')
+            if "actual" in item:
+                lines.append(f'{indent}  Actual{act_t}: {_clip(item["actual"], 200)}')
+        if item.get("diff"):
+            diff_lines = item["diff"].splitlines()
+            lines.append(f'{indent}  Diff:')
+            for row in diff_lines[:12]:
+                lines.append(f'{indent}    {row}')
+            if len(diff_lines) > 12:
+                lines.append(f'{indent}    … {len(diff_lines) - 12} more diff lines')
+    if err := test.get("error_detail"):
+        phase = f' during {err["phase"]}' if err.get("phase") else ""
+        where = f' · {err["file"]}' if err.get("file") else ""
+        lines.append(f'{indent}Error signal {err.get("signal") or "unknown"}{phase}{where}')
+        frames = err.get("frames", ())
+        for frame in frames[:12]:
+            idx = f'[{frame["index"]}] ' if "index" in frame else ""
+            loc = (f'{frame["file"]}:{frame["line"]}' if frame.get("file") and frame.get("line")
+                   else frame.get("file", ""))
+            code = frame.get("code", "").splitlines()[0] if frame.get("code") else ""
+            body = " · ".join(part for part in (loc, frame.get("function", ""), code) if part)
+            lines.append(f'{indent}  {idx}{body or "(frame)"}')
+        if len(frames) > 12:
+            lines.append(f'{indent}  … {len(frames) - 12} more stack frames')
+        omitted = []
+        if err.get("omitted_runner_frames"):
+            omitted.append(f'{err["omitted_runner_frames"]} runner')
+        if err.get("omitted_middle_frames"):
+            omitted.append(f'{err["omitted_middle_frames"]} middle')
+        if err.get("frames_omitted"):
+            omitted.append(f'{err["frames_omitted"]} over cap')
+        if omitted:
+            lines.append(f'{indent}  Omitted frames: {", ".join(omitted)}')
+    if reason := test.get("skip_reason"):
+        lines.append(f'{indent}Skip reason · {reason}')
+    return [_safe(line) for line in lines]
+
+
+def test_detail_html(test, side, *, verified=False):
+    from .source_browser import citation
+
+    chunks = []
+    if failures := test.get("failure_details"):
+        items = []
+        for item in failures:
+            head = f'<strong>{_h(item["assertion"])}</strong> <span class="muted">#{item["ordinal"]}</span>'
+            if item.get("summary"):
+                head += f' · {_h(item["summary"])}'
+            body = [f'<p>{head}</p>']
+            if "expected" in item or "actual" in item:
+                meta = []
+                if "expected" in item:
+                    exp_t = f' <span class="muted">({_h(item["expected_type"])})</span>' if item.get("expected_type") else ""
+                    meta.append(f'Expected{exp_t}: <code>{_h(item["expected"])}</code>')
+                if "actual" in item:
+                    act_t = f' <span class="muted">({_h(item["actual_type"])})</span>' if item.get("actual_type") else ""
+                    meta.append(f'Actual{act_t}: <code>{_h(item["actual"])}</code>')
+                body.append('<p class="meta">' + " · ".join(meta) + '</p>')
+            if item.get("diff"):
+                body.append(f'<details><summary>Assertion diff</summary><pre class="listing">{_h(item["diff"])}</pre></details>')
+            items.append("<li>" + "".join(body) + "</li>")
+        chunks.append('<ul class="failure-details">' + "".join(items) + '</ul>')
+    if err := test.get("error_detail"):
+        sig = f'<code>{_h(err.get("signal") or "unknown")}</code>'
+        phase = f' <span class="muted">during {_h(err["phase"])}</span>' if err.get("phase") else ""
+        where = ""
+        if err.get("file"):
+            link = citation(side, err["file"], 1, label=err["file"]) if verified else _h(err["file"])
+            where = f' · <span class="loc">{link}</span>'
+        parts = [f'<p><strong>Error signal</strong> {sig}{phase}{where}</p>']
+        if frames := err.get("frames"):
+            rows = []
+            for frame in frames:
+                pieces = []
+                if "index" in frame:
+                    pieces.append(f'<code>[{frame["index"]}]</code>')
+                if frame.get("file"):
+                    if verified and frame.get("line"):
+                        pieces.append(citation(side, frame["file"], frame["line"]))
+                    elif verified:
+                        pieces.append(citation(side, frame["file"], 1, label=frame["file"]))
+                    else:
+                        loc = f'{frame["file"]}:{frame["line"]}' if frame.get("line") else frame["file"]
+                        pieces.append(f'<span class="loc">{_h(loc)}</span>')
+                elif frame.get("line"):
+                    pieces.append(f'<span class="loc">line {frame["line"]}</span>')
+                if frame.get("function"):
+                    pieces.append(f'<code>{_h(frame["function"])}</code>')
+                row = " · ".join(pieces) if pieces else '<span class="muted">(frame)</span>'
+                if frame.get("code"):
+                    row += f'<pre class="listing">{_h(frame["code"])}</pre>'
+                rows.append(f'<li>{row}</li>')
+            count = f'{len(frames)} frame' + ("" if len(frames) == 1 else "s")
+            parts.append(f'<details open><summary>Backtrace · {count}</summary><ul class="backtrace">'
+                         + "".join(rows) + '</ul></details>')
+        omitted = []
+        if err.get("omitted_runner_frames"):
+            omitted.append(f'{err["omitted_runner_frames"]} runner')
+        if err.get("omitted_middle_frames"):
+            omitted.append(f'{err["omitted_middle_frames"]} middle')
+        if err.get("frames_omitted"):
+            omitted.append(f'{err["frames_omitted"]} over cap')
+        if omitted:
+            parts.append(f'<p class="hint">Omitted frames: {_h(", ".join(omitted))}.</p>')
+        chunks.append('<div class="error-detail">' + "".join(parts) + '</div>')
+    if reason := test.get("skip_reason"):
+        chunks.append(f'<p class="hint"><strong>Skip reason</strong> · {_h(reason)}</p>')
+    return '<div class="test-detail">' + "".join(chunks) + '</div>' if chunks else ""
 
 
 def _case_summary(test):
@@ -147,6 +306,7 @@ def test_plan_text(plan):
                     test = index[side][test_id]
                     where = f' · {test["file"]}' if test["file"] else ""
                     result.append(f'    {reason}{location} · {_test_label(test)} · {test_id}{where}')
+                    result.extend(test_detail_text(test, indent="      "))
                     case = _case_summary(test)
                     if case:
                         result.append("      " + case)
@@ -173,6 +333,8 @@ def test_plan_brief(plan):
             test = index[side][test_id]
             reason = "function hit" if test_id in direct else "related source" if test_id in nearby else "capability declaration"
             text = f'{reason} · {_test_label(test)} · {test["file"] or test_id}'
+            if detail := test_detail_summary(test, max_len=100):
+                text += " · " + detail
             if case := _case_summary(test):
                 text += " · " + case
         else:
@@ -225,13 +387,14 @@ def test_plan_html(plan):
             parts.extend(f'<li>{_h(t)}</li>' for t in run["limitations"] + run["diagnostics"])
             parts.append("</ul>")
         if run["tests"]:
+            verified = run.get("revision_binding") in VERIFIED_RESQ_BINDINGS
             parts.append("<ul>")
             for test in run["tests"]:
                 label = _h(_test_label(test))
                 parts.append(f'<li id="{_anchor(side, "test", test["id"])}">{label} · <code>{_h(test["id"])}</code>')
                 if test["file"]:
                     parts.append(f' · <a href="#{_anchor(side, "file", test["file"])}">{_h(test["file"])}</a>')
-                parts.append(_case_html(test,side) + "</li>")
+                parts.append(test_detail_html(test, side, verified=verified) + _case_html(test, side) + "</li>")
             parts.append("</ul>")
         for path, file in run["files"].items():
             parts.append(f'<details id="{_anchor(side,"file",path)}"><summary>{_h(path)} · {side} test source</summary>')
