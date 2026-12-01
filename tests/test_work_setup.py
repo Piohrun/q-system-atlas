@@ -401,6 +401,28 @@ class DoctorTests(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("--results needs --repo", err)
 
+    def test_doctor_reports_mutation_score_and_rejects_mismatched_ci_sha(self):
+        results = self.root / "mut-results"
+        results.mkdir()
+        doc = {
+            "kind": "resq-mutation-report", "schemaVersion": 1, "framework": "resQ",
+            "runId": "run_abc123",
+            "vcs": {"sha": self.head, "branch": "main", "dirty": False, "status": "ok"},
+            "ci": {"provider": "github-actions", "commitSha": self.head},
+            "summary": {"score": 80.0},
+            "sources": {}, "filesChanged": [], "mutants": [],
+        }
+        (results / "mutation-report.json").write_text(json.dumps(doc))
+        status, out, err = run("doctor", "--repo", self.repo, "--results", results)
+        self.assertEqual(status, 0, err)
+        self.assertIn("records this commit with a clean tree · score 80.0% · run run_abc123", out)
+        doc["ci"]["commitSha"] = self.base
+        (results / "mutation-report.json").write_text(json.dumps(doc))
+        status, out, _ = run("doctor", "--repo", self.repo, "--results", results)
+        self.assertEqual(status, 1)
+        self.assertIn("FAIL  resQ mutation", out)
+        self.assertIn("ci.commitSha records commit " + self.base, out)
+
     def test_unsupported_parser_cli_is_identified_with_its_own_message(self):
         tools = self.root / "old-tools"
         tools.mkdir()

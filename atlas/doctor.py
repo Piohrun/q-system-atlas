@@ -134,17 +134,29 @@ def results(directory, repo, ref):
                 yield NOTE, "resQ report", limitation
         if "mutation" in fields:
             import json
+            import math
             document = json.loads(fields["mutation"].read_bytes())
             vcs = document.get("vcs") if isinstance(document, dict) else None
-            if not isinstance(vcs, dict) or vcs.get("status") != "ok":
+            ci = document.get("ci") if isinstance(document, dict) else None
+            summary = document.get("summary") if isinstance(document, dict) else None
+            suffix_parts = []
+            if isinstance(summary, dict) and type(summary.get("score")) in (int, float) and math.isfinite(summary["score"]):
+                suffix_parts.append(f'score {summary["score"]:.1f}%')
+            if isinstance(document, dict) and isinstance(document.get("runId"), str) and document["runId"].strip():
+                suffix_parts.append(f'run {_display(document["runId"])[:64]}')
+            suffix = (" · " + " · ".join(suffix_parts)) if suffix_parts else ""
+            ci_sha = ci.get("commitSha") if isinstance(ci, dict) and isinstance(ci.get("commitSha"), str) else ""
+            if ci_sha and ci_sha.lower() != revision:
+                yield FAIL, "resQ mutation", f'ci.commitSha records commit {_display(ci_sha)[:64]}; {ref} is {revision}'
+            elif not isinstance(vcs, dict) or vcs.get("status") != "ok":
                 yield NOTE, "resQ mutation", ("records no commit. Survivors are listed without source links unless "
-                                              "a receipt is supplied (docs/review-followons.md).")
+                                              f"a receipt is supplied (docs/review-followons.md).{suffix}")
             elif str(vcs.get("sha", "")).lower() != revision:
                 yield FAIL, "resQ mutation", f'records commit {_display(str(vcs.get("sha")))[:64]}; {ref} is {revision}'
             elif vcs.get("dirty") is not False:
-                yield NOTE, "resQ mutation", "a tracked file differed from the commit. Survivors stay unlinked."
+                yield NOTE, "resQ mutation", f"a tracked file differed from the commit. Survivors stay unlinked.{suffix}"
             else:
-                yield OK, "resQ mutation", "records this commit with a clean tree"
+                yield OK, "resQ mutation", f"records this commit with a clean tree{suffix}"
     except (OSError, ValueError) as exc:
         yield FAIL, "resQ results", str(exc)
 

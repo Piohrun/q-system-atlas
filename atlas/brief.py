@@ -31,7 +31,8 @@ def evidence_summary(review):
     rows = []
     for side in ("base", "head"):
         if run := review.get("mutation", {}).get(side):
-            rows.append(f'{side.title()} mutation evidence · {run["counts"].get("survived", 0)} survivors')
+            score = f' · score {run["score"]:.1f}%' if run.get("score") is not None else ""
+            rows.append(f'{side.title()} mutation evidence · {run["counts"].get("survived", 0)} survivors{score}')
         for run, separate in benchmark_runs(review, side):
             bench = run["benchmark_analysis"]
             counts = Counter(row["classification"] for row in bench["comparisons"])

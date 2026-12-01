@@ -5,18 +5,28 @@ from pathlib import Path
 import json
 import math
 
-from .evidence import _display, _id, _object, _path, _rows, _text, artifact_receipt
+from .evidence import _clean_text, _display, _id, _object, _path, _rows, _text, artifact_receipt
 from .repository import AtlasError
 from .deployment_receipt import _hex
 
 
 OUTCOMES = {"killed", "timeout", "survived", "uncovered", "unloaded", "unmatched", "unapplied", "error"}
+MAX_MUTATION_LABELS = 32
+MAX_MUTANT_SNIPPET = 240
 
 
 def _nat(value, field, minimum=0):
     if type(value) is not int or value < minimum:
         raise AtlasError(f"{field} needs an integer of at least {minimum}.")
     return value
+
+
+def _optional_percent(value, field):
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0 or value > 100:
+        raise AtlasError(f"{field} must be a percentage between 0 and 100 or null.")
+    return round(float(value), 1)
 
 
 def benchmark_analysis(value):
@@ -141,6 +151,50 @@ def _recorded_provenance(doc, run, snapshot):
     return verified
 
 
+def _mutation_labels(doc):
+    if "labels" not in doc:
+        return {}
+    raw = _object(doc["labels"], "mutation report labels")
+    cleaned = {}
+    for key, value in sorted(raw.items()):
+        k = _display(_text(key, "mutation report label key"))[:80]
+        v = _display(_text(value, "mutation report label value"))[:120]
+        if k and len(cleaned) < MAX_MUTATION_LABELS:
+            cleaned[k] = v
+    return cleaned
+
+
+def _mutation_ci(doc, snapshot):
+    if "ci" not in doc:
+        return None
+    raw = _object(doc["ci"], "mutation report ci")
+    fields = {}
+    for src, dst in (("provider", "provider"), ("pipelineId", "pipeline_id"), ("jobName", "job_name"),
+                     ("actor", "actor"), ("url", "url"), ("commitSha", "commit_sha")):
+        if src in raw:
+            val = _display(_text(raw[src], f"mutation report ci.{src}"))[:240]
+            if val:
+                fields[dst] = val
+    if commit_sha := fields.get("commit_sha"):
+        if commit_sha.lower() != snapshot.revision.lower():
+            raise AtlasError(f"The mutation report ci.commitSha records commit {_display(commit_sha)[:64]}. "
+                             f"This side of the review is {snapshot.revision}.")
+    provider = fields.get("provider", "")
+    meaningful = (provider and provider.lower() != "none") or any(k != "provider" for k in fields)
+    return fields if meaningful else None
+
+
+def _mutant_snippet(row):
+    from .render import _h
+    if "original" not in row and "mutated" not in row:
+        return ""
+    orig = row.get("original", "")
+    mut = row.get("mutated", "")
+    before = f'<code>{_h(orig)}</code>' if orig else '<span class="muted">(empty)</span>'
+    after = f'<code>{_h(mut)}</code>' if mut else '<span class="muted">(removed)</span>'
+    return f' · {before} → {after}'
+
+
 def mutations(path, receipt_path, snapshot, changes, side):
     raw = Path(path).read_bytes()
     doc = _object(json.loads(raw), "mutation report")
@@ -150,6 +204,18 @@ def mutations(path, receipt_path, snapshot, changes, side):
     changed = {(row["path"], row["name"]): i for i, row in enumerate(changes) if row.get(side)}
     run = dict(artifact=artifact_receipt(raw), revision=snapshot.revision, binding="user-assigned",
                counts={}, rows=[], filesystem_changes=[])
+    if "runId" in doc:
+        run["run_id"] = _id(doc["runId"], "mutation report runId")
+    if labels := _mutation_labels(doc):
+        run["labels"] = labels
+    if ci := _mutation_ci(doc, snapshot):
+        run["ci"] = ci
+    if "summary" in doc:
+        summary = _object(doc["summary"], "mutation report summary")
+        if "score" in summary:
+            run["score"] = _optional_percent(summary["score"], "mutation report summary.score")
+        if "coveredScore" in summary:
+            run["covered_score"] = _optional_percent(summary["coveredScore"], "mutation report summary.coveredScore")
     _run_directory(doc, run, snapshot)
     inventory = _recorded_provenance(doc, run, snapshot)
     if receipt_path is not None:
@@ -167,6 +233,8 @@ def mutations(path, receipt_path, snapshot, changes, side):
         status = _id(entry.get("status"), "mutation outcome")
         if ident in seen or status not in OUTCOMES:
             raise AtlasError("Duplicate mutant ID or unknown mutation outcome.")
+        orig = _text(entry["original"], "mutant original") if "original" in entry else None
+        mut = _text(entry["mutated"], "mutant mutated") if "mutated" in entry else None
         counts[status] += 1
         seen.add(ident)
         if status != "survived":
@@ -177,6 +245,10 @@ def mutations(path, receipt_path, snapshot, changes, side):
         column = _nat(entry.get("column"), "mutation column", 1)
         row = dict(id=ident, path=file, function=function, line=line, column=column,
                    mutator=_id(entry.get("mutator"), "mutator"), description=_text(entry.get("description"), "mutation description"))
+        if orig is not None:
+            row["original"] = _clean_text(orig, MAX_MUTANT_SNIPPET, multiline=True)
+        if mut is not None:
+            row["mutated"] = _clean_text(mut, MAX_MUTANT_SNIPPET, multiline=True)
         definition = snapshot.definitions.get((file, function))
         lines = snapshot.source_lines.get(file, ())
         coordinate = (line, column)
@@ -223,7 +295,7 @@ def mutation_cards(survivors, index):
     rows = []
     for side, row in survivors[:40]:
         link = _where(index, side, row["path"], row["line"], row["column"], row["function"])
-        rows.append(f'<li>{side.title()} · {link} · {_h(row["description"])} · mutant {row["id"]}</li>')
+        rows.append(f'<li>{side.title()} · {link} · {_h(row["description"])}{_mutant_snippet(row)} · mutant {row["id"]}</li>')
     extra = '<p>More survivors are listed in the review JSON.</p>' if len(survivors) > 40 else ""
     return '<ul>' + "".join(rows) + '</ul>' + extra
 
@@ -250,6 +322,23 @@ def render_quality(review):
     for side in ("base", "head"):
         if run := review.get("mutation", {}).get(side):
             counts = " · ".join(f"{n} {status}" for status, n in run["counts"].items()) or "No mutants reported."
+            lead = []
+            if run.get("run_id"):
+                lead.append(f'Run <code>{_h(run["run_id"])}</code>')
+            lead.append(_h(counts))
+            if run.get("score") is not None:
+                score_text = f'score {run["score"]:.1f}%'
+                if run.get("covered_score") is not None and run["covered_score"] != run["score"]:
+                    score_text += f' (covered {run["covered_score"]:.1f}%)'
+                lead.append(_h(score_text))
+            meta_parts = []
+            if ci := run.get("ci"):
+                ci_bits = [ci[k] for k in ("provider", "pipeline_id", "job_name", "actor") if ci.get(k)]
+                if ci_bits:
+                    meta_parts.append("CI · " + " / ".join(ci_bits))
+            if labels := run.get("labels"):
+                meta_parts.append("Labels · " + ", ".join(f"{k}={v}" for k, v in sorted(labels.items())))
+            meta_html = f'<p class="meta">{_h(" · ".join(meta_parts))}</p>' if meta_parts else ""
             note = mutation_binding_note(run)
             rows = []
             for row in run["rows"][:100]:
@@ -257,10 +346,12 @@ def render_quality(review):
                 location = (_h(f'{path}:{row["line"]}:{row["column"]}') if path else "Path unavailable")
                 if row.get("source_verified"):
                     location = citation(side, path, row["line"], f'{path}:{row["line"]}:{row["column"]}', column=row["column"])
-                rows.append(f'<li>{location} · <code>{_h(row["function"])}</code> · {_h(row["description"])} · mutant {row["id"]}</li>')
+                rows.append(f'<li>{location} · <code>{_h(row["function"])}</code> · {_h(row["description"])}'
+                            f'{_mutant_snippet(row)} · mutant {row["id"]}</li>')
             extra = (f'<p>Showing 100 of {len(run["rows"])} survivors. All are in the review JSON.</p>'
                      if len(run["rows"]) > 100 else "")
-            sections.append(f'<h3>{side.title()} mutation results</h3><p>{_h(counts)}</p><p>{note}</p><ul>{"".join(rows)}</ul>{extra}')
+            sections.append(f'<h3>{side.title()} mutation results</h3><p>{" · ".join(lead)}</p>{meta_html}'
+                            f'<p>{note}</p><ul>{"".join(rows)}</ul>{extra}')
         for run, separate in benchmark_runs(review, side):
             bench = run["benchmark_analysis"]
             gate = bench["gate"]

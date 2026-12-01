@@ -123,6 +123,81 @@ class Followons(unittest.TestCase):
         with self.assertRaises(ValueError):
             model(clean, ["tier.q"])
 
+    def test_enriched_mutation_report_metadata_snippets_and_ci_provenance(self):
+        from atlas.brief import evidence_summary
+        repo = self.root / "repo-enriched"
+        git = fixture_git(repo)
+        source = b".desk.tier:{[x] x+:1; $[x>=5;2;1]}\n"
+        (repo / "tier.q").write_bytes(source)
+        git("add", ".")
+        git("commit", "-qm", "tier")
+        snap = snapshot(repo, "HEAD")
+        changes = [dict(path="tier.q", name=".desk.tier", head=True)]
+        digest = hashlib.sha256(source).hexdigest()
+        clean = dict(sha=snap.revision, branch="main", dirty=False, status="ok")
+        mutants = [
+            dict(id=0, file="tier.q", function=".desk.tier", line=1, column=26, mutator="comparison",
+                 description="replace >= with >", status="survived", killedBy="", original=">=", mutated=">"),
+            dict(id=1, file="tier.q", function=".desk.tier", line=1, column=17, mutator="statement",
+                 description="remove statement", status="survived", killedBy="", original="x+:1", mutated=""),
+            dict(id=2, file="tier.q", function=".desk.tier", line=1, column=28, mutator="literal",
+                 description="replace 5 with 6", status="killed", killedBy="tests/t.q", original="5", mutated="6"),
+        ]
+        doc = dict(
+            kind="resq-mutation-report", schemaVersion=1, framework="resQ",
+            runId="run_0123456789abcdef0123456789abcdef",
+            labels={"env": "ci", "suite": "pricing"},
+            ci={"provider": "github-actions", "pipelineId": "99", "jobName": "mutate",
+                "actor": "bot", "url": "https://example.invalid/run/99", "commitSha": snap.revision},
+            vcs=clean, sources={"tier.q": digest},
+            summary={"mutants": 3, "killed": 1, "timedOut": 0, "survived": 2,
+                     "notCovered": 0, "notAssessed": 0, "score": 33.3, "coveredScore": 50.0},
+            filesChanged=[], mutants=mutants,
+        )
+        run = resq_quality.mutations(self.json("enriched.json", doc), None, snap, changes, "head")
+        self.assertEqual(run["run_id"], "run_0123456789abcdef0123456789abcdef")
+        self.assertEqual(run["labels"], {"env": "ci", "suite": "pricing"})
+        self.assertEqual(run["ci"]["provider"], "github-actions")
+        self.assertEqual(run["score"], 33.3)
+        self.assertEqual(run["covered_score"], 50.0)
+        by_id = {row["id"]: row for row in run["rows"]}
+        self.assertEqual((by_id[0]["original"], by_id[0]["mutated"]), (">=", ">"))
+        self.assertEqual((by_id[1]["original"], by_id[1]["mutated"]), ("x+:1", ""))
+
+        html = resq_quality.render_quality({"mutation": {"head": run}})
+        for expected in ("run_0123456789abcdef0123456789abcdef", "score 33.3%", "(covered 50.0%)",
+                         "CI · github-actions / 99 / mutate / bot", "Labels · env=ci, suite=pricing",
+                         "<code>&gt;=</code> → <code>&gt;</code>", "<code>x+:1</code> → <span class=\"muted\">(removed)</span>"):
+            self.assertIn(expected, html)
+        self.assertNotIn("https://example.invalid", html)
+        self.assertIn("score 33.3%", " ".join(evidence_summary({"mutation": {"head": run}})))
+
+        # Local default ci ("none") is omitted cleanly.
+        local_doc = dict(doc, ci={"provider": "none", "pipelineId": "", "jobName": "", "actor": "", "url": ""})
+        local_run = resq_quality.mutations(self.json("local.json", local_doc), None, snap, changes, "head")
+        self.assertNotIn("ci", local_run)
+
+        # ci.commitSha mismatch fails closed even without vcs.
+        bad_ci = dict(doc, ci={"provider": "jenkins", "commitSha": PRIOR})
+        with self.assertRaisesRegex(AtlasError, "ci.commitSha records commit " + PRIOR):
+            resq_quality.mutations(self.json("bad-ci.json", bad_ci), None, snap, changes, "head")
+        bad_ci_no_vcs = {k: v for k, v in bad_ci.items() if k != "vcs"}
+        with self.assertRaisesRegex(AtlasError, "ci.commitSha records commit " + PRIOR):
+            resq_quality.mutations(self.json("bad-ci-novcs.json", bad_ci_no_vcs), None, snap, changes, "head")
+
+        # Invalid field types fail closed.
+        for patch, exc_type in (
+            ({"runId": ""}, ValueError),
+            ({"labels": ["bad"]}, ValueError),
+            ({"ci": "github"}, ValueError),
+            ({"summary": {"score": 150}}, AtlasError),
+            ({"summary": {"score": True}}, AtlasError),
+            ({"mutants": [dict(mutants[2], original=123)]}, ValueError),
+        ):
+            bad = dict(doc, **patch)
+            with self.assertRaises(exc_type):
+                resq_quality.mutations(self.json("bad-type.json", bad), None, snap, changes, "head")
+
     def test_reported_performance_gate_and_baseline_visible(self):
         comp = dict(benchmarkId="b", testId="t", suite="Market", description="Tier", unit="nanoseconds",
                     classification="inconclusive", reason="environment-mismatch", file="tests/bench.q",
